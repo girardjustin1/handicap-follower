@@ -7,7 +7,7 @@
  *   - Handles: @nick, @kostos, @femi and a few staff-looking words are taken.
  *   - Photo: kept as a local object URL; nothing is uploaded.
  */
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { DEMO_ACCOUNT, DEMO_SESSIONS, DEMO_TAKEN } from './fixtures';
 import {
   HANDLE_RULE,
@@ -33,8 +33,41 @@ export interface DemoAccountSeed extends Partial<AccountSnapshot> {
   sessions?: DeviceSession[];
 }
 
-export function useDemoAccountSettings(seed?: DemoAccountSeed): AccountSettingsApi {
+/** Demo favorites on this device (the app with no Clerk key keeps them across reloads). */
+const favKey = (k: string) => `hf-prototype-favorites:${k}`;
+function readFavorites(k: string): { favorites: string[]; favoritedAt: Record<string, string> } | null {
+  try {
+    const v = JSON.parse(window.localStorage.getItem(favKey(k)) ?? 'null') as { favorites?: unknown; favoritedAt?: unknown } | null;
+    if (!v || !Array.isArray(v.favorites)) return null;
+    return { favorites: v.favorites.filter((x): x is string => typeof x === 'string'), favoritedAt: (v.favoritedAt as Record<string, string>) ?? {} };
+  } catch {
+    return null;
+  }
+}
+function writeFavorites(k: string, favorites: string[], favoritedAt: Record<string, string> = {}) {
+  try {
+    window.localStorage.setItem(favKey(k), JSON.stringify({ favorites, favoritedAt }));
+  } catch {
+    /* private mode: won't persist */
+  }
+}
+
+/**
+ * `persistFavoritesFor`: a user id to keep Favorites under in localStorage (the
+ * demo app); omitted (Storybook) they're memory only.
+ */
+export function useDemoAccountSettings(seed?: DemoAccountSeed, persistFavoritesFor?: string | null): AccountSettingsApi {
   const [account, setAccount] = useState<AccountSnapshot>(() => ({ ...DEMO_ACCOUNT, ...seed }));
+  const [favFor, setFavFor] = useState<string | null>(null);
+  useEffect(() => {
+    if (!persistFavoritesFor || favFor === persistFavoritesFor) return;
+    const stored = readFavorites(persistFavoritesFor);
+    if (stored) setAccount((a) => ({ ...a, ...stored }));
+    setFavFor(persistFavoritesFor);
+  }, [persistFavoritesFor, favFor]);
+  useEffect(() => {
+    if (persistFavoritesFor && favFor === persistFavoritesFor) writeFavorites(persistFavoritesFor, account.favorites, account.favoritedAt);
+  }, [persistFavoritesFor, favFor, account.favorites, account.favoritedAt]);
   const [sessions, setSessions] = useState<DeviceSession[]>(() => seed?.sessions ?? DEMO_SESSIONS());
   const pending = useRef<Contact | null>(null);
   const tries = useRef(0);
@@ -153,7 +186,7 @@ export function useDemoAccountSettings(seed?: DemoAccountSeed): AccountSettingsA
 
       addFavorite: async (id) => {
         await wait(null, 300);
-        setAccount((a) => (a.favorites.includes(id) ? a : { ...a, favorites: [id, ...a.favorites] }));
+        setAccount((a) => (a.favorites.includes(id) ? a : { ...a, favorites: [id, ...a.favorites], favoritedAt: { ...a.favoritedAt, [id]: new Date().toISOString() } }));
         return ok;
       },
       removeFavorite: async (id) => {

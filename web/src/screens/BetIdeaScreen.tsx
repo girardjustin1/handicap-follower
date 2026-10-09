@@ -12,6 +12,7 @@ import { ideaTitle } from '../domain/derive';
 import { ProfileTopBar, Screen } from '../components/chrome';
 import { LinesList, MatchStatus, SportTag, TimestampLink } from '../components/bet';
 import { SAMPLES } from '../components/autofill';
+import { HeartButton } from '../components/save';
 import { Byline, Composer, EngagementBar, PersonAvatar, TailFadeVote, TakeCard } from '../components/social';
 
 interface Props {
@@ -58,7 +59,7 @@ export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, r
 
   return (
     <Screen
-      top={<ProfileTopBar subtitle="Bet idea" onBack={onBack} />}
+      top={<ProfileTopBar subtitle="Bet idea" onBack={onBack} actions={<HeartButton kind="idea" id={idea.id} label={ideaTitle(idea)} variant="round" />} />}
       nav={
         <Box sx={{ flexShrink: 0, bgcolor: 'background.default', borderTop: 1, borderColor: 'divider', pt: 1 }}>
           <Composer

@@ -87,7 +87,8 @@ export function Thread({ avatar, children, line = false, sx }: { avatar: ReactNo
 
 // ---- engagement --------------------------------------------------------------------
 
-export function EngagementBar({ idea, onComments }: { idea: Pick<BetIdea, 'comments' | 'tails' | 'fades'>; onComments?: () => void }) {
+/** Comments · tailed · (`save`, a ♥) · share. */
+export function EngagementBar({ idea, onComments, save }: { idea: Pick<BetIdea, 'comments' | 'tails' | 'fades'>; onComments?: () => void; save?: ReactNode }) {
   return (
     <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mt: 1.25, color: 'text.secondary' }}>
       <ButtonBase onClick={onComments} sx={{ gap: 0.75, borderRadius: 1, px: 0.5 }}>
@@ -98,6 +99,7 @@ export function EngagementBar({ idea, onComments }: { idea: Pick<BetIdea, 'comme
         <ThumbUpRounded sx={{ fontSize: 16, color: 'tail.main' }} />
         <Typography variant="caption" sx={{ fontWeight: 600 }}>{fmtCount(idea.tails)} tailed</Typography>
       </Stack>
+      {save}
       <ReplyRounded sx={{ fontSize: 22, transform: 'scaleX(-1)', color: 'text.secondary' }} />
     </Stack>
   );

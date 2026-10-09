@@ -20,6 +20,7 @@ import { BottomNav, HeadlineTabs, PillTabs, ProfileTopBar, Screen, type NavKey }
 import { BetRow } from '../components/bet';
 import { MomentPost } from '../components/feedItems';
 import { PersonAvatar } from '../components/social';
+import { HeartButton } from '../components/save';
 
 export type ProfileTab = 'bets' | 'posts' | 'insights';
 
@@ -79,6 +80,7 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episode, videoAt
         <Stack direction="row" sx={{ position: 'absolute', inset: 0, p: 2, justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <IconButton aria-label="Back" onClick={onBack} sx={{ color: '#fff', bgcolor: 'rgba(0,0,0,0.25) !important' }}><ChevronLeftRounded /></IconButton>
           <Stack direction="row" spacing={1}>
+            <HeartButton kind="capper" id={h.id} label={h.name} variant="image" />
             <IconButton aria-label="Share" sx={{ color: '#fff', bgcolor: 'rgba(0,0,0,0.25) !important' }}><IosShareRounded fontSize="small" /></IconButton>
             <IconButton aria-label="More" sx={{ color: '#fff', bgcolor: 'rgba(0,0,0,0.25) !important' }}><MoreHorizRounded /></IconButton>
           </Stack>
@@ -127,7 +129,7 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episode, videoAt
 
   return (
     <Screen
-      top={collapsed ? <ProfileTopBar person={h} subtitle={h.tagline} onBack={onBack} /> : undefined}
+      top={collapsed ? <ProfileTopBar person={h} subtitle={h.tagline} onBack={onBack} actions={<HeartButton kind="capper" id={h.id} label={h.name} variant="round" />} /> : undefined}
       nav={<BottomNav value="cappers" onChange={onNavigate} />}
     >
       {!collapsed && header}

@@ -44,6 +44,13 @@ function path(a: FlowNode, b: FlowNode) {
   return `M${sx},${sy} C${sx + m},${sy} ${tx - m},${ty} ${tx},${ty}`;
 }
 
+/** Right-hand gutter the Account tab's links run down, then along a bus line above their row. */
+const GUTTER = 982;
+function busPath(a: FlowNode, b: FlowNode) {
+  const busY = b.y - H / 2 - 18;
+  return `M${a.x + W / 2},${a.y} H${GUTTER} V${busY} H${b.x} V${b.y - H / 2 - 4}`;
+}
+
 function Diagram() {
   const tabs = TAB_IDS.map(byId);
   const auth = NODES.filter((n) => n.file === 'AuthScreens');
@@ -52,7 +59,7 @@ function Diagram() {
   const key = (a: string, b: string) => `${a}>${b}`;
   const set = new Set(drawn.map((e) => key(e.from, e.to)));
   return (
-    <Box component="svg" viewBox="0 0 1000 850" role="img" aria-label="Flow map of the app's screens" sx={{ width: '100%', height: 'auto', display: 'block', fontFamily: lightTheme.typography.fontFamily }}>
+    <Box component="svg" viewBox="0 0 1000 820" role="img" aria-label="Flow map of the app's screens" sx={{ width: '100%', height: 'auto', display: 'block', fontFamily: lightTheme.typography.fontFamily }}>
       <defs>
         <marker id="fm-main" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0,0 L10,5 L0,10 z" fill={p.primary.main} />
@@ -66,17 +73,18 @@ function Diagram() {
       <rect x={10} y={4} width={980} height={200} rx={16} fill={p.background.subtle} />
       <text x={22} y={198} fontSize={12} fontWeight={700} fill={p.text.secondary}>SIGNED OUT · log in & sign up</text>
       <rect x={20} y={230} width={970} height={84} rx={16} fill="none" stroke={p.primary.main} strokeOpacity={0.35} strokeDasharray="6 4" />
-      <text x={985} y={226} textAnchor="end" fontSize={12} fontWeight={700} fill={p.primary.main}>BOTTOM NAV · any tab to any tab</text>
+      <text x={975} y={226} textAnchor="end" fontSize={12} fontWeight={700} fill={p.primary.main}>BOTTOM NAV · Board · Cappers · Feed · Account</text>
+      <text x={30} y={226} fontSize={12} fontWeight={700} fill={p.text.secondary}>TOP BAR on every tab: 🔔 Inbox · 🔍 Search</text>
       <text x={30} y={604} fontSize={12} fontWeight={700} fill={p.text.secondary}>PUSHED SCREENS · opened from a tab, Back returns</text>
-      <rect x={10} y={640} width={980} height={200} rx={16} fill={p.background.subtle} />
-      <text x={22} y={664} fontSize={12} fontWeight={700} fill={p.text.secondary}>ACCOUNT &amp; SETTINGS · opened from ☰ on any tab</text>
+      <rect x={10} y={660} width={980} height={140} rx={16} fill={p.background.subtle} />
+      <text x={22} y={684} fontSize={12} fontWeight={700} fill={p.text.secondary}>ACCOUNT &amp; SETTINGS · pushed from the Account tab</text>
 
       {/* Edges: minor first so main ones draw on top */}
       {[...drawn].sort((a, b) => Number(!!a.main) - Number(!!b.main)).map((e) => {
         const a = byId(e.from);
         const b = byId(e.to);
-        let d = path(a, b);
-        if (set.has(key(e.to, e.from)) && Math.abs(b.y - a.y) <= 50) {
+        let d = e.bus ? busPath(a, b) : path(a, b);
+        if (!e.bus && set.has(key(e.to, e.from)) && Math.abs(b.y - a.y) <= 50) {
           const off = e.from < e.to ? -10 : 10;
           d = path({ ...a, y: a.y + off }, { ...b, y: b.y + off });
         }
@@ -89,6 +97,7 @@ function Diagram() {
             strokeOpacity={e.main ? 0.9 : 0.45}
             strokeWidth={e.main ? 2 : 1.25}
             strokeDasharray={e.main ? undefined : '4 3'}
+            strokeLinejoin="round"
             markerEnd={`url(#${e.main ? 'fm-main' : 'fm-other'})`}
           />
         );
@@ -131,7 +140,7 @@ export function FlowMap() {
       <Box sx={{ border: 1, borderColor: 'divider', borderRadius: 3, p: 2, bgcolor: 'background.default' }}>
         <Diagram />
         <Typography variant="caption" color="text.secondary" component="div" sx={{ mt: 1 }}>
-          Solid blue: the main journeys (each is a story under Flows). Dashed grey: other links between screens. Dashed box: an overlay, not a screen. Click a box to open its story. Sign-out and the game replay are in the table only.
+          Solid blue: the main journeys (each is a story under Flows). Dashed grey: other links between screens. Dashed box: an overlay, not a screen. The Account tab’s links run down the right-hand edge. Click a box to open its story. Sign-out, the game replay, Board’s My bets toggle and a few Saved links are in the table only.
         </Typography>
       </Box>
     </AppTheme>

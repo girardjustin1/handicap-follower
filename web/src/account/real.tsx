@@ -140,6 +140,7 @@ export function ClerkAccountSettingsProvider({ children }: { children: ReactNode
       pin: mine?.pin ?? 'unavailable',
       lock: mine?.lock ?? true,
       favorites: mine?.favorites ?? [],
+      favoritedAt: mine?.favoritedAt ?? {},
       privacy: mine?.privacy ?? { showVotes: false, findableByHandle: true },
       inviteUrl: typeof window === 'undefined' ? '' : `${window.location.origin}${window.location.pathname}`,
     };
@@ -373,7 +374,8 @@ export function ClerkAccountSettingsProvider({ children }: { children: ReactNode
         if (!user || !on) return noUser;
         const err = await insertFavorite(db(), slug);
         if (err) return { ok: false, error: err };
-        setRows((r) => (r && r.for === userId && !r.favorites.includes(slug) ? { ...r, favorites: [slug, ...r.favorites] } : r));
+        const at = new Date().toISOString();
+        setRows((r) => (r && r.for === userId && !r.favorites.includes(slug) ? { ...r, favorites: [slug, ...r.favorites], favoritedAt: { ...r.favoritedAt, [slug]: at } } : r));
         return OK;
       },
 
