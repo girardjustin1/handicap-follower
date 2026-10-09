@@ -41,8 +41,15 @@ interface PgError {
   message?: string;
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** What the takes trigger says once a bet's game has started (private.takes_lock_votes). */
+export const VOTING_CLOSED = 'Voting closed at kickoff.';
+export const isVotingClosedError = (e: PgError) => e.code === 'P0001' && e.message === 'voting_closed';
+
 /** A failed write, as a sentence the UI can show. */
 function message(e: PgError): string {
+  if (isVotingClosedError(e)) return VOTING_CLOSED;
   if (e.code === '42501' || e.code === 'PGRST301') return 'Sign in to do that.';
   if (e.code === '23503') return 'Finish setting up your profile first.';
   if (e.code === '23514') return 'That’s too long (1,000 characters max).';
@@ -213,6 +220,17 @@ export async function loadMyReactions(sb: SupabaseClient, viewerId: string, targ
     out.set(key, (out.get(key) ?? new Set()).add(r.emoji));
   }
   return out;
+}
+
+/**
+ * One take by id (a shared #/thread/take/<id> link), or null when it doesn't exist or
+ * RLS hides it (someone else's private vote). Its bet idea is loaded separately.
+ */
+export async function loadTake(sb: SupabaseClient, takeId: string): Promise<{ take: Take | null; error: string | null }> {
+  if (!UUID.test(takeId)) return { take: null, error: null };
+  const { data, error } = await sb.from('takes').select(TAKE_COLS).eq('id', takeId).maybeSingle();
+  if (error) return { take: null, error: message(error) };
+  return { take: data ? rowToTake(data as TakeRow) : null, error: null };
 }
 
 export async function readCounts(sb: SupabaseClient, ideaId: string): Promise<IdeaCounts | undefined> {

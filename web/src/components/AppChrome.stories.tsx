@@ -4,12 +4,12 @@ import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { fn } from 'storybook/test';
-import { BottomNav, FeedTopBar, HeadlineTabs, PhoneFrame, PillTabs, ProfileTopBar, Segmented, type NavKey } from './chrome';
+import { BottomNav, FeedTopBar, HeadlineTabs, MissingScreen, PhoneFrame, PillTabs, ProfileTopBar, Segmented, type NavKey } from './chrome';
 import { AppMark, Logo, ROAR_INK } from './Logo';
 import { HeartButton } from './save';
 import { DEMO_PHOTO } from '../account/fixtures';
 import { ToastBanner, HandoffSheet } from '../prototype/overlays';
-import { FeedbackButton, WelcomeSheet } from '../prototype/Welcome';
+import { FeedbackButton, FeedbackSheet, InstallSheet, WelcomeSheet } from '../prototype/Welcome';
 import { handicappers, ideaById } from '../fixtures';
 import { ideaTitle } from '../domain/derive';
 
@@ -236,5 +236,79 @@ export const FeedbackOpen: Story = {
     <Phone>
       <FeedbackButton screenLabel="Bet idea · Ravens +3.5" initialOpen />
     </Phone>
+  ),
+};
+
+/** Signed in for real: the note is saved for the owner (public.feedback) instead of the share sheet. */
+export const FeedbackToAccount: Story = {
+  name: 'Feedback · saved to the account',
+  render: () => (
+    <Phone>
+      <FeedbackSheet open screenLabel="Bet idea · Ravens +3.5" onClose={fn()} onSend={async () => ({ ok: true })} initialMood="🙂" initialText="Love the timestamp links. Would want his teaser record too." />
+    </Phone>
+  ),
+};
+
+export const FeedbackSent: Story = {
+  name: 'Feedback · sent',
+  render: () => (
+    <Phone>
+      <FeedbackSheet open screenLabel="Feed" onClose={fn()} onSend={async () => ({ ok: true })} initialStatus={{ ok: true, text: 'Thanks! Sent to the ROAR team.' }} />
+    </Phone>
+  ),
+};
+
+export const FeedbackFails: Story = {
+  name: 'Feedback · couldn’t send',
+  render: () => (
+    <Phone>
+      <FeedbackSheet open screenLabel="Feed" onClose={fn()} onSend={async () => ({ ok: false, error: 'That’s a lot of feedback at once — try again in a few minutes.' })} initialText="One more thing…" initialStatus={{ ok: false, text: 'That’s a lot of feedback at once — try again in a few minutes.' }} />
+    </Phone>
+  ),
+};
+
+export const InstallIphone: Story = {
+  name: 'Add to Home Screen · iPhone steps',
+  render: () => (
+    <Phone>
+      <InstallSheet open platform="ios" onClose={fn()} />
+    </Phone>
+  ),
+};
+
+export const InstallChrome: Story = {
+  name: 'Add to Home Screen · Chrome install button',
+  render: () => (
+    <Phone>
+      <InstallSheet open platform="android" onClose={fn()} onInstall={async () => undefined} />
+    </Phone>
+  ),
+};
+
+/** A shared #/thread/take/<id> link, opened cold, while the take and its bet load. */
+export const SharedLinkLoading: Story = {
+  name: 'Shared link · loading',
+  render: () => (
+    <PhoneFrame>
+      <MissingScreen title="Comments" loading onBack={fn()} />
+    </PhoneFrame>
+  ),
+};
+
+export const SharedTakeNotAvailable: Story = {
+  name: 'Shared link · take on a bet still being checked',
+  render: () => (
+    <PhoneFrame>
+      <MissingScreen title="Comments" headline="This take isn’t available" body="The bet it’s on is still being checked. It shows up here once it’s confirmed." onBack={fn()} />
+    </PhoneFrame>
+  ),
+};
+
+export const SharedTakeGone: Story = {
+  name: 'Shared link · take gone (or private)',
+  render: () => (
+    <PhoneFrame>
+      <MissingScreen title="Comments" body="This conversation isn’t here anymore, or it’s private to the person who posted it." onBack={fn()} />
+    </PhoneFrame>
   ),
 };

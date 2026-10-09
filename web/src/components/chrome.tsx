@@ -3,6 +3,7 @@ import Avatar from '@mui/material/Avatar';
 import BottomNavigation from '@mui/material/BottomNavigation';
 import BottomNavigationAction from '@mui/material/BottomNavigationAction';
 import Box from '@mui/material/Box';
+import CircularProgress from '@mui/material/CircularProgress';
 import ButtonBase from '@mui/material/ButtonBase';
 import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
@@ -246,4 +247,37 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
 
 export function MeAvatar() {
   return <Avatar sx={{ width: 28, height: 28, fontSize: 12, bgcolor: '#0E1220' }}>Y</Avatar>;
+}
+
+/**
+ * A pushed screen for something that's still loading, isn't there, or isn't visible to
+ * you — what a shared link (#/idea/…, #/thread/take/…) shows instead of crashing.
+ * `loading`: a spinner under the top bar (or `status` when given).
+ */
+export function MissingScreen({ title, headline = `${title} not found`, body, loading = false, status, onBack }: {
+  /** Top bar subtitle: "Comments", "Bet idea". */
+  title: string;
+  headline?: string;
+  body?: string;
+  loading?: boolean;
+  /** Shown instead of the spinner while loading (the feed's load / error state). */
+  status?: ReactNode;
+  onBack?: () => void;
+}) {
+  return (
+    <Screen top={<ProfileTopBar subtitle={title} onBack={onBack} />}>
+      {loading ? (
+        status ?? (
+          <Box sx={{ flex: 1, display: 'grid', placeItems: 'center' }}>
+            <CircularProgress aria-label="Loading" />
+          </Box>
+        )
+      ) : (
+        <Box sx={{ px: 3, py: 6, textAlign: 'center' }}>
+          <Typography variant="subtitle1">{headline}</Typography>
+          {body && <Typography variant="body2" color="text.secondary">{body}</Typography>}
+        </Box>
+      )}
+    </Screen>
+  );
 }

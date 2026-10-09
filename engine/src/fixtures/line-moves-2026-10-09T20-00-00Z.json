@@ -1,0 +1,9 @@
+{
+  "generated_at": "2026-10-09T20:00:00Z",
+  "moves": [
+    { "idea_id": "i-ravens", "book": "betmgm", "from": { "line": 3.5, "price": -110 }, "to": { "line": 3, "price": -115 }, "selection": "Ravens +3.5", "captured_at": "2026-10-09T19:58:00Z", "leg_id": "l-ravens", "sport": "NFL", "matchup": "BAL @ KC" },
+    { "idea_id": "i-ravens", "book": "caesars", "from": { "line": 3.5, "price": -110 }, "to": { "line": 3, "price": -110 }, "selection": "Ravens +3.5", "captured_at": "2026-10-09T19:58:00Z" },
+    { "idea_id": "i-padres", "book": "draftkings", "from": { "line": null, "price": 120 }, "to": { "line": null, "price": 105 }, "selection": "Padres ML", "captured_at": "2026-10-09T19:58:00Z" },
+    { "idea_id": "i-unknown", "book": "fanduel", "from": { "line": 1, "price": -110 }, "to": { "line": 2, "price": -110 } }
+  ]
+}

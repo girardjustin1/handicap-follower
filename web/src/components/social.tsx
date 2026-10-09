@@ -108,15 +108,20 @@ export function EngagementBar({ idea, onComments, save }: { idea: Pick<BetIdea, 
 /**
  * The poll. Before you vote: two buttons. After: the split, like Yes 56% / No 44%.
  */
-export function TailFadeVote({ idea, onVote, closesLabel }: { idea: BetIdea; onVote?: (v: 'tail' | 'fade') => void; closesLabel?: string }) {
+/**
+ * Tail / Fade. Before you vote: two buttons ("vote to see the split"). After you vote,
+ * or once voting has `closed` (kickoff or graded — the database refuses votes then too):
+ * the split, with "Voting closed at kickoff" and no buttons.
+ */
+export function TailFadeVote({ idea, onVote, closesLabel, closed = false }: { idea: BetIdea; onVote?: (v: 'tail' | 'fade') => void; closesLabel?: string; closed?: boolean }) {
   const total = idea.tails + idea.fades;
   const share = tailShare(idea);
   const rows = [
     { key: 'tail' as const, label: 'Tail', pct: share, color: 'tail.main', icon: <ThumbUpRounded sx={{ fontSize: 16 }} /> },
-    { key: 'fade' as const, label: 'Fade', pct: 1 - share, color: 'fade.main', icon: <ThumbDownRounded sx={{ fontSize: 16 }} /> },
+    { key: 'fade' as const, label: 'Fade', pct: total ? 1 - share : 0, color: 'fade.main', icon: <ThumbDownRounded sx={{ fontSize: 16 }} /> },
   ];
 
-  if (!idea.myVote) {
+  if (!idea.myVote && !closed) {
     return (
       <Box sx={{ mt: 1.5 }}>
         <Stack direction="row" spacing={1}>
@@ -169,9 +174,18 @@ export function TailFadeVote({ idea, onVote, closesLabel }: { idea: BetIdea; onV
           );
         })}
       </Stack>
-      <Typography variant="caption" color="text.secondary" component="div" sx={{ mt: 0.75 }}>
-        {fmtCount(total)} votes{closesLabel && ` · ${closesLabel}`}
-      </Typography>
+      {closed ? (
+        <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center', mt: 0.75, color: 'text.secondary' }}>
+          <LockRounded aria-hidden sx={{ fontSize: 14 }} />
+          <Typography variant="caption" component="div" sx={{ color: 'inherit' }}>
+            {fmtCount(total)} votes · Voting closed at kickoff{idea.myVote ? '' : ' · you didn’t vote'}
+          </Typography>
+        </Stack>
+      ) : (
+        <Typography variant="caption" color="text.secondary" component="div" sx={{ mt: 0.75 }}>
+          {fmtCount(total)} votes{closesLabel && ` · ${closesLabel}`}
+        </Typography>
+      )}
     </Box>
   );
 }

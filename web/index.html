@@ -2,13 +2,39 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="%BASE_URL%icons/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="%BASE_URL%icons/favicon-16.png" />
+    <!-- Installable: Add to Home Screen (iPhone) / Install app (Chrome). %BASE_URL% is Vite's base
+         (/handicap-follower/ on GitHub Pages, / elsewhere); the manifest's own URLs are relative. -->
+    <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%icons/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" sizes="167x167" href="%BASE_URL%icons/apple-touch-icon-167.png" />
+    <link rel="apple-touch-icon" sizes="152x152" href="%BASE_URL%icons/apple-touch-icon-152.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <!-- Not black-translucent: that paints white status-bar text over the page, which suits the dark
+         Welcome screen but vanishes on every light in-app screen. Default keeps dark text on a white bar. -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#090B12" media="(prefers-color-scheme: dark)" />
     <meta name="apple-mobile-web-app-title" content="ROAR" />
     <meta name="description" content="Follow the call. Expert picks. Live odds. Community takes." />
+    <!-- Link previews (iMessage, X, Slack, Discord…). The app uses # routes, so every shared link gets this banner. -->
+    <meta property="og:site_name" content="ROAR" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="ROAR · Follow the call" />
+    <meta property="og:description" content="Tail or fade? Make your call. Expert picks. Live odds. Community takes." />
+    <meta property="og:url" content="%VITE_SITE_URL%/" />
+    <meta property="og:image" content="%VITE_SITE_URL%/og/roar-share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Tail or fade? Make your call. A Nick Kostos pick, Ravens +3.5, with Tail and Fade buttons." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ROAR · Follow the call" />
+    <meta name="twitter:description" content="Tail or fade? Make your call. Expert picks. Live odds. Community takes." />
+    <meta name="twitter:image" content="%VITE_SITE_URL%/og/roar-share.jpg" />
     <title>ROAR · Prototype</title>
   </head>
   <body>

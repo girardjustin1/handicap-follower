@@ -464,12 +464,16 @@ export const NOW = new Date('2026-10-08T14:10:00Z').getTime();
 export const LIVE_NOW = new Date('2026-10-08T12:47:00Z').getTime();
 
 // ---- inbox (sample) -------------------------------------------------------------------
+// The four kinds `pnpm notify` writes (engine/src/notify.ts), in its words. Newest first;
+// today (Oct 8, US Eastern) and yesterday, so the Inbox shows its day groups.
 
 export const notices: Notice[] = [
-  { id: 'n1', kind: 'bet', title: 'Kostos called 3 bets', body: 'White Sox ML, a 6-pt Cowboys/Texans teaser, and two Bucs–Cowboys props. See the reasoning and current lines.', postedAt: '2026-10-08T14:00:00Z', handicapperId: 'kostos', ideaId: 'i-teaser' },
-  { id: 'n2', kind: 'reply', title: 'Sharp Side Sam replied', body: '“Got +3.5 at -110 before it dipped to 3 at a couple books.”', postedAt: '2026-10-08T13:02:00Z', ideaId: 'i-ravens', read: true },
-  { id: 'n3', kind: 'line', title: 'Line moved on a bet you follow', body: 'Ravens +3.5 is +3 at BetMGM. DraftKings and FanDuel still have +3.5.', postedAt: '2026-10-08T13:30:00Z', ideaId: 'i-ravens', read: true },
-  { id: 'n4', kind: 'live', title: 'You Better You Bet is live', body: 'Nick Kostos is on air. We’ll pull bets as he names them.', postedAt: '2026-10-08T11:00:00Z', read: true },
+  { id: 'n1', kind: 'new_call', title: 'Kostos called 3 bets.', body: 'White Sox ML · 6-pt teaser: Cowboys -2.5 + Texans -1.5 · Jake Ferguson Over 27.5 Rec Yds. See the reasoning and current lines.', postedAt: '2026-10-08T14:00:00Z', handicapperId: 'kostos' },
+  { id: 'n2', kind: 'new_call', title: 'Kostos called Ravens +3.5.', body: 'See the reasoning and current line.', postedAt: '2026-10-08T13:35:00Z', handicapperId: 'kostos', ideaId: 'i-ravens' },
+  { id: 'n3', kind: 'line_moved', title: 'Line moved: Ravens +3.5 is +3 (-105) at BetMGM.', body: 'It was +3.5 (-110). See the current line.', postedAt: '2026-10-08T13:30:00Z', ideaId: 'i-ravens', handicapperId: 'kostos', read: true },
+  { id: 'n4', kind: 'daily', title: 'The Daily ROAR', body: 'Yesterday: 9 calls from the handicappers you follow. 6 calls finished — 4 won, 2 lost.', postedAt: '2026-10-08T11:00:00Z', read: true },
+  { id: 'n5', kind: 'result', title: 'Final whistle. Here’s how your calls finished.', body: '3 calls you tailed: 2 won, 1 lost.', postedAt: '2026-10-08T02:30:00Z', read: true },
+  { id: 'n6', kind: 'result', title: 'Final whistle: Jake Ferguson Over 27.5 Rec Yds won.', body: 'You tailed Kostos. See how the call finished.', postedAt: '2026-10-07T23:50:00Z', ideaId: 'i-ferguson', handicapperId: 'kostos', read: true },
 ];
 
 export { gameFeeds, feedIdFor, firstPlayOf } from './games';
