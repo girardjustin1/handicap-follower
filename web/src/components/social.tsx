@@ -58,15 +58,21 @@ export function PersonAvatar({ person, size = 44, followable = false }: { person
   );
 }
 
-export function Byline({ person, postedAt, now, extra }: { person: Person; postedAt?: string; now: number; extra?: ReactNode }) {
+/** Name · @handle · time. With `onOpen`, the name and handle open the person's profile. */
+export function Byline({ person, postedAt, now, extra, onOpen }: { person: Person; postedAt?: string; now: number; extra?: ReactNode; onOpen?: () => void }) {
+  const who = (
+    <>
+      <Typography variant="body2" component="span" sx={{ fontWeight: 700 }}>{person.name}</Typography>
+      {person.verified && <VerifiedRounded sx={{ fontSize: 16, color: 'primary.main' }} />}
+      <Typography variant="body2" component="span" noWrap sx={{ color: 'text.secondary' }}>@{person.handle}</Typography>
+    </>
+  );
   return (
     <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center', minWidth: 0, flexWrap: 'wrap' }}>
-      <Typography variant="body2" sx={{ fontWeight: 700 }}>{person.name}</Typography>
-      {person.verified && <VerifiedRounded sx={{ fontSize: 16, color: 'primary.main' }} />}
-      <Typography variant="body2" color="text.secondary" noWrap>
-        @{person.handle}
-        {postedAt && ` · ${fmtAgo(postedAt, now)}`}
-      </Typography>
+      {onOpen ? (
+        <ButtonBase onClick={onOpen} aria-label={`${person.name}'s profile`} sx={{ gap: 0.5, borderRadius: 1, '&:hover .MuiTypography-root:first-of-type': { textDecoration: 'underline' } }}>{who}</ButtonBase>
+      ) : who}
+      {postedAt && <Typography variant="body2" component="span" noWrap sx={{ color: 'text.secondary' }}>· {fmtAgo(postedAt, now)}</Typography>}
       {extra}
     </Stack>
   );
