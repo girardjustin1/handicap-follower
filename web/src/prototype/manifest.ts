@@ -3,7 +3,7 @@
  * Storybook "Prototype" stories, and the sync test all read from here — add a
  * screen here and the test tells you what else needs updating.
  */
-import type { Route } from './router';
+import type { AuthStep, Route } from './router';
 import { ideaTitle } from '../domain/derive';
 import * as fx from '../fixtures';
 
@@ -36,14 +36,31 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'ThreadTake', label: 'Comments · Sam’s take', route: { name: 'thread', kind: 'take', id: 't-sam' }, file: 'ThreadScreen', story: 'ThreadTake' },
   { id: 'ThreadMoment', label: 'Comments · Nick’s props', route: { name: 'thread', kind: 'moment', id: 'm-props' }, file: 'ThreadScreen', story: 'ThreadMoment' },
   { id: 'Search', label: 'Search', route: { name: 'search' }, file: 'SearchScreen', story: 'Search' },
-  { id: 'Welcome', label: 'Login · Welcome', route: { name: 'auth', step: 'welcome' }, file: 'AuthScreens', story: 'AuthSplash' },
-  { id: 'Login', label: 'Login · Email', route: { name: 'auth', step: 'login' }, file: 'AuthScreens', story: 'AuthLogin' },
-  { id: 'Signup', label: 'Sign up · Name, email & password', route: { name: 'auth', step: 'signup' }, file: 'AuthScreens', story: 'AuthSignup' },
-  { id: 'Verify', label: 'Login · Code', route: { name: 'auth', step: 'verify' }, file: 'AuthScreens', story: 'AuthVerify' },
-  { id: 'Onboard', label: 'Sign up · Pick who to follow', route: { name: 'auth', step: 'onboard' }, file: 'AuthScreens', story: 'AuthOnboard' },
+  { id: 'Welcome', label: 'Login · Welcome', route: { name: 'auth', step: 'welcome' }, file: 'SplashScreen', story: 'Splash' },
+  { id: 'Start', label: 'Login · Phone or email', route: { name: 'auth', step: 'start' }, file: 'EnterInfoScreen', story: 'Phone' },
+  { id: 'Code', label: 'Login · Code', route: { name: 'auth', step: 'code' }, file: 'CodeScreen', story: 'Empty' },
+  { id: 'Name', label: 'Sign up · Name', route: { name: 'auth', step: 'name' }, file: 'NameScreen', story: 'Empty' },
+  { id: 'Birthday', label: 'Sign up · Birthday', route: { name: 'auth', step: 'birthday' }, file: 'BirthdayScreen', story: 'Empty' },
+  { id: 'Under21', label: 'Sign up · Under 21', route: { name: 'auth', step: 'under21' }, file: 'BirthdayScreen', story: 'UnderTwentyOne' },
+  { id: 'Handle', label: 'Sign up · @handle', route: { name: 'auth', step: 'handle' }, file: 'HandleScreen', story: 'Empty' },
+  { id: 'PinCreate', label: 'Sign up · Create PIN', route: { name: 'auth', step: 'pin' }, file: 'PinScreens', story: 'CreateEmpty' },
+  { id: 'Unlock', label: 'Unlock · Enter PIN', route: { name: 'auth', step: 'unlock' }, file: 'PinScreens', story: 'UnlockEmpty' },
+  { id: 'Onboard', label: 'Sign up · Pick who to follow', route: { name: 'auth', step: 'onboard' }, file: 'OnboardScreens', story: 'PickWhoToFollow' },
 ];
 
 const TAB_LABEL = { feed: 'Feed', board: 'Board', cappers: 'Cappers', inbox: 'Inbox', bets: 'My Bets' } as const;
+const AUTH_LABEL: Record<AuthStep, string> = {
+  welcome: 'Login · Welcome',
+  start: 'Login · Phone or email',
+  code: 'Login · Code',
+  name: 'Sign up · Name',
+  birthday: 'Sign up · Birthday',
+  under21: 'Sign up · Under 21',
+  handle: 'Sign up · @handle',
+  pin: 'PIN · Create',
+  unlock: 'PIN · Unlock',
+  onboard: 'Sign up · Pick who to follow',
+};
 
 /** Human label for any route — used in feedback notes. */
 export function routeLabel(r: Route): string {
@@ -62,5 +79,5 @@ export function routeLabel(r: Route): string {
     return f ? `Game · ${f.away.abbr} @ ${f.home.abbr}${r.live ? ' live' : ''}` : 'Game';
   }
   if (r.name === 'search') return 'Search';
-  return `Login · ${r.step}`;
+  return AUTH_LABEL[r.step];
 }
