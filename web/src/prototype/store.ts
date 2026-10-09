@@ -1,13 +1,17 @@
 /**
- * Prototype state. Everything lives in memory and resets on reload — this is
- * for testing the experience, not a backend. Who's signed in lives in the auth
- * adapter (src/auth); with a real Clerk session, follows come from Supabase.
- * The one exception is Saved: hearted bets, moments and games are kept in
- * localStorage per signed-in user (usePersistedSaves) until real bets are live.
+ * Prototype state. Two modes:
+ *   * fixtures (demo, Storybook): everything lives in memory and resets on reload.
+ *   * live (a real Clerk session with a profile): App seeds `ideas`, `moments` and
+ *     `episodes` from Supabase (`seed`), and merges threads it loads (`thread`).
+ *     The reducer still applies votes, takes, replies and reactions at once
+ *     (optimistic); App sends each one to Supabase and then re-syncs from what
+ *     the server returns, so counts are the database's, not ours.
+ * Who's signed in lives in the auth adapter (src/auth). Saved bets, moments and
+ * games are kept in localStorage per signed-in user (usePersistedSaves).
  * Hearted handicappers are Favorites, which live with the account, not here.
  */
 import { useEffect, useReducer, type Dispatch } from 'react';
-import type { BetIdea, FeedItem, Line, Notice, Reply, Take, ThreadRef } from '../domain/types';
+import type { BetIdea, Episode, FeedItem, Line, Moment, Notice, Person, Reply, Take, ThreadRef } from '../domain/types';
 import { ideaTitle } from '../domain/derive';
 import * as fx from '../fixtures';
 
@@ -27,6 +31,12 @@ export interface SavedItem {
 }
 
 export interface State {
+  /** Where the bets came from. Starts on fixtures; `seed` switches to live. */
+  data: 'fixtures' | 'live';
+  /** The viewer's author id: 'me' on fixtures, the Clerk user id on live data. */
+  me: string;
+  episodes: Episode[];
+  moments: Moment[];
   ideas: BetIdea[];
   takes: Take[];
   replies: Reply[];
@@ -41,6 +51,18 @@ export interface State {
   now: number;
   /** Saved bets, moments and games, newest first. `for`: whose saves were loaded (null: not persisted). */
   saved: { for: string | null; items: SavedItem[] };
+  /** Live: authors of the takes and replies loaded so far. */
+  people: Person[];
+  /** Live: reply counts of moment threads that haven't been opened (from one bulk query). */
+  momentReplies: Record<string, number>;
+}
+
+/** What a loaded thread brings (live/social.ts `Thread`). */
+export interface ThreadData {
+  takes: Take[];
+  replies: Reply[];
+  people: Person[];
+  momentReactions?: Record<string, number>;
 }
 
 /** Moments in broadcast order — what a live replay reveals. */
@@ -49,6 +71,10 @@ export const REPLAY = fx.moments
   .sort((a, b) => (a.source.kind === 'youtube' && b.source.kind === 'youtube' ? a.source.t - b.source.t : 0));
 
 export const initialState = (): State => ({
+  data: 'fixtures',
+  me: 'me',
+  episodes: [fx.episode],
+  moments: fx.moments,
   ideas: fx.ideas.map((i) => ({ ...i })),
   takes: fx.takes.map((t) => ({ ...t, reactions: { ...t.reactions } })),
   replies: fx.replies.map((r) => ({ ...r })),
@@ -60,6 +86,8 @@ export const initialState = (): State => ({
   live: null,
   now: fx.NOW,
   saved: { for: null, items: [] },
+  people: [],
+  momentReplies: {},
 });
 
 export type Action =
@@ -84,18 +112,35 @@ export type Action =
   /** Put back an item removed from Saved (Undo), keeping where it was. */
   | { type: 'restoreSave'; item: SavedItem }
   | { type: 'loadSaved'; for: string; items: SavedItem[] }
-  | { type: 'reset' };
+  | { type: 'reset' }
+  /** Live data arrived (first load or a reload): the viewer, and newest-first episodes, moments and ideas. */
+  | { type: 'seed'; me: string; episodes: Episode[]; moments: Moment[]; ideas: BetIdea[] }
+  /** One idea loaded on its own (a direct link): add or replace it, its moment and episode. */
+  | { type: 'addDetail'; episode: Episode | null; moment: Moment; ideas: BetIdea[] }
+  /** The idea's counters as the database has them (after a write, or from Realtime). */
+  | { type: 'ideaCounts'; ideaId: string; counts: { tails: number; fades: number; comments: number } }
+  /** A thread as loaded from Supabase: replaces what we had for that idea or moment. */
+  | { type: 'thread'; ideaId?: string; momentId?: string; thread: ThreadData }
+  | { type: 'momentReplies'; counts: Record<string, number> }
+  | { type: 'notices'; notices: Notice[] };
 
 const iso = (ms: number) => new Date(ms).toISOString();
 export const toast = (title: string, body: string, ideaId?: string): Toast => ({ id: `t-${Date.now()}-${Math.random()}`, title, body, ideaId });
 const bump = (r: Record<string, number>, e: string) => ({ ...r, [e]: (r[e] ?? 0) + 1 });
 
 /** The viewer's take on an idea, if any. */
-export const myTake = (s: State, ideaId: string) => s.takes.find((t) => t.authorId === 'me' && t.ideaId === ideaId);
+export const myTake = (s: State, ideaId: string) => s.takes.find((t) => t.authorId === s.me && t.ideaId === ideaId);
 
 export function replyCount(s: State, ref: ThreadRef) {
-  return s.replies.filter((r) => r.parent.kind === ref.kind && r.parent.id === ref.id).length;
+  const loaded = s.replies.filter((r) => r.parent.kind === ref.kind && r.parent.id === ref.id).length;
+  // Live moments we haven't opened: the bulk count (never less than what's loaded).
+  return ref.kind === 'moment' ? Math.max(loaded, s.momentReplies[ref.id] ?? 0) : loaded;
 }
+
+const mergeById = <T extends { id: string }>(old: T[], fresh: T[]) => {
+  const ids = new Set(fresh.map((x) => x.id));
+  return [...fresh, ...old.filter((x) => !ids.has(x.id))];
+};
 
 export function reducer(s: State, a: Action): State {
   switch (a.type) {
@@ -122,7 +167,7 @@ export function reducer(s: State, a: Action): State {
       const mine = myTake(s, a.ideaId);
       const takes = mine
         ? s.takes.map((t) => (t.id === mine.id ? { ...t, action: a.vote, postedAt: iso(s.now) } : t))
-        : [{ id: `t-me-${a.ideaId}`, ideaId: a.ideaId, authorId: 'me', action: a.vote, postedAt: iso(s.now), reactions: {}, private: true }, ...s.takes];
+        : [{ id: `t-me-${a.ideaId}`, ideaId: a.ideaId, authorId: s.me, action: a.vote, postedAt: iso(s.now), reactions: {}, private: true }, ...s.takes];
       return {
         ...s,
         ideas,
@@ -139,7 +184,7 @@ export function reducer(s: State, a: Action): State {
       const mine = myTake(s, a.ideaId);
       const take: Take = mine
         ? { ...mine, text: a.text, private: false, postedAt: iso(s.now) }
-        : { id: `t-me-${a.ideaId}`, ideaId: a.ideaId, authorId: 'me', action: idea.myVote, text: a.text, postedAt: iso(s.now), reactions: {} };
+        : { id: `t-me-${a.ideaId}`, ideaId: a.ideaId, authorId: s.me, action: idea.myVote, text: a.text, postedAt: iso(s.now), reactions: {} };
       return {
         ...s,
         takes: [take, ...s.takes.filter((t) => t.id !== take.id)],
@@ -149,7 +194,7 @@ export function reducer(s: State, a: Action): State {
     }
 
     case 'reply': {
-      const r: Reply = { id: `r-${Date.now()}`, parent: a.ref, authorId: 'me', text: a.text, postedAt: iso(s.now), reactions: {} };
+      const r: Reply = { id: `r-${Date.now()}`, parent: a.ref, authorId: s.me, text: a.text, postedAt: iso(s.now), reactions: {} };
       const ideaId = a.ref.kind === 'take' ? s.takes.find((t) => t.id === a.ref.id)?.ideaId : undefined;
       return {
         ...s,
@@ -218,14 +263,87 @@ export function reducer(s: State, a: Action): State {
     case 'loadSaved':
       return { ...s, saved: { for: a.for, items: a.items } };
     case 'reset':
+      // Live votes and comments are real rows: nothing to reset here (App reloads instead).
+      if (s.data === 'live') return s;
       // Saves are the viewer's bookmarks, not demo state: a reset keeps them.
       return { ...initialState(), saved: s.saved };
+
+    case 'seed': {
+      // Leaving fixtures: none of the sample social layer, alerts or replay carries over.
+      const fresh = s.data !== 'live' || s.me !== a.me;
+      return {
+        ...s,
+        data: 'live',
+        me: a.me,
+        // A reload keeps anything loaded on its own (a direct link) that the pages don't have.
+        episodes: fresh ? a.episodes : mergeById(s.episodes, a.episodes),
+        moments: fresh ? a.moments : mergeById(s.moments, a.moments),
+        ideas: fresh ? a.ideas : mergeById(s.ideas, a.ideas),
+        ...(fresh ? { takes: [], replies: [], momentReactions: {}, notices: [], people: [], momentReplies: {}, live: null, now: Date.now() } : { now: Date.now() }),
+      };
+    }
+    case 'addDetail': {
+      const episodes = a.episode ? mergeById(s.episodes, [a.episode]) : s.episodes;
+      const keep = new Map(s.ideas.map((i) => [i.id, i]));
+      // Keep where an idea already sits in the list; new ones go after the rest.
+      const ideas = s.ideas.map((i) => a.ideas.find((x) => x.id === i.id) ?? i).concat(a.ideas.filter((x) => !keep.has(x.id)));
+      const moments = s.moments.some((m) => m.id === a.moment.id) ? s.moments.map((m) => (m.id === a.moment.id ? a.moment : m)) : [...s.moments, a.moment];
+      return { ...s, episodes, moments, ideas };
+    }
+    case 'ideaCounts':
+      return { ...s, ideas: s.ideas.map((i) => (i.id === a.ideaId ? { ...i, ...a.counts } : i)) };
+    case 'thread': {
+      const t = a.thread;
+      let { takes, replies, momentReactions } = s;
+      if (a.ideaId) {
+        const mine = myTake({ ...s, takes: t.takes }, a.ideaId);
+        takes = [...t.takes, ...s.takes.filter((x) => x.ideaId !== a.ideaId)];
+        const takeIds = new Set(s.takes.filter((x) => x.ideaId === a.ideaId).map((x) => x.id).concat(t.takes.map((x) => x.id)));
+        replies = [...s.replies.filter((r) => !(r.parent.kind === 'take' && takeIds.has(r.parent.id))), ...t.replies];
+        // The viewer's vote as the server has it.
+        const ideas = s.ideas.map((i) => {
+          if (i.id !== a.ideaId) return i;
+          const next = { ...i };
+          if (mine?.action) next.myVote = mine.action;
+          else delete next.myVote;
+          return next;
+        });
+        return { ...s, takes, replies, ideas, people: mergeById(s.people, t.people) };
+      }
+      if (a.momentId) {
+        replies = [...s.replies.filter((r) => !(r.parent.kind === 'moment' && r.parent.id === a.momentId)), ...t.replies];
+        momentReactions = { ...s.momentReactions, [a.momentId]: t.momentReactions ?? {} };
+        return { ...s, replies, momentReactions, people: mergeById(s.people, t.people), momentReplies: { ...s.momentReplies, [a.momentId]: t.replies.length } };
+      }
+      return s;
+    }
+    case 'momentReplies':
+      return { ...s, momentReplies: { ...s.momentReplies, ...a.counts } };
+    case 'notices':
+      return { ...s, notices: a.notices };
   }
+}
+
+const tOf = (m: Moment) => (m.source.kind === 'youtube' ? m.source.t : 0);
+
+/**
+ * Feed items for real moments: newest episode first, and inside an episode the latest
+ * moment first, so one show's calls stay together. X posts sort by when they were posted.
+ */
+export function momentFeed(moments: Moment[], episodes: Episode[]): FeedItem[] {
+  const started = new Map(episodes.map((e) => [e.id, Date.parse(e.startedAt)]));
+  const when = (m: Moment) => (m.source.kind === 'youtube' ? (started.get(m.source.episodeId) ?? Date.parse(m.postedAt)) : Date.parse(m.postedAt));
+  return [...moments]
+    .filter((m) => m.ideaIds.length > 0)
+    .sort((a, b) => when(b) - when(a) || tOf(b) - tOf(a) || Date.parse(b.postedAt) - Date.parse(a.postedAt))
+    .map((m): FeedItem => ({ kind: 'moment', id: `f-${m.id}`, momentId: m.id }));
 }
 
 /** Feed items for the current moment in the prototype. */
 export function feedFor(s: State): FeedItem[] {
-  const base = s.live
+  const base = s.data === 'live'
+    ? momentFeed(s.moments, s.episodes)
+    : s.live
     ? [
         { kind: 'live', id: 'f-live', episodeId: fx.episode.id, listeners: 1800 + s.live.index * 61 } as FeedItem,
         ...REPLAY.slice(0, s.live.index + 1)
@@ -235,7 +353,8 @@ export function feedFor(s: State): FeedItem[] {
     : fx.feed;
   const shown = new Set(base.flatMap((it) => (it.kind === 'take' ? [it.takeId] : [])));
   const mine = s.takes
-    .filter((t) => t.authorId === 'me' && !shown.has(t.id))
+    // Your own takes with something to say (a bare vote is private).
+    .filter((t) => t.authorId === s.me && !shown.has(t.id) && (s.data !== 'live' || !!t.text))
     .sort((a, b) => b.postedAt.localeCompare(a.postedAt))
     .map((t): FeedItem => ({ kind: 'take', id: `f-${t.id}`, takeId: t.id }));
   return s.live ? [base[0], ...mine, ...base.slice(1)] : [...mine, ...base];

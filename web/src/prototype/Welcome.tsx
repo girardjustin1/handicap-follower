@@ -73,12 +73,14 @@ export function WelcomeSheet({ onStartLive, initialOpen, live = false }: {
       <Box sx={{ mt: 2, p: 1.75, borderRadius: 3, bgcolor: 'background.subtle' }}>
         <Typography variant="body2" sx={{ fontWeight: 700 }}>What's real</Typography>
         <Typography variant="body2" color="text.secondary">
-          Quotes, timestamps and bets from the Oct 8, 2026 episode of You Better You Bet.
+          {live
+            ? 'Every confirmed bet from the shows we follow, with quotes, timestamps, TheRundown prices and grades. Your account, follows, votes, takes, comments and reactions are saved.'
+            : 'Quotes, timestamps and bets from the Oct 8, 2026 episode of You Better You Bet.'}
         </Typography>
         <Typography variant="body2" sx={{ fontWeight: 700, mt: 1 }}>What's made up</Typography>
         <Typography variant="body2" color="text.secondary">
           {live
-            ? 'Prices, other users, votes, comments, and anything marked sample. Your account, who you follow and follower counts are real and saved.'
+            ? 'Nothing on the bets. Game score pages exist only for games we track; the live-show replay is demo-only.'
             : 'Prices, follower counts, other users, votes, comments, and anything marked sample. Nothing you do is saved or sent.'}
         </Typography>
       </Box>
@@ -86,20 +88,22 @@ export function WelcomeSheet({ onStartLive, initialOpen, live = false }: {
         An independent prototype — not affiliated with or endorsed by Nick Kostos, Femi Abebefe, Westwood One, DraftKings,
         FanDuel or TheRundown. No real bets are placed.
       </Typography>
-      <Button
-        fullWidth
-        size="large"
-        variant="contained"
-        sx={{ mt: 2 }}
-        onClick={() => {
-          close();
-          onStartLive?.();
-        }}
-      >
-        Watch a show go live
-      </Button>
-      <Button fullWidth color="inherit" sx={{ mt: 1 }} onClick={close}>
-        Just look around
+      {onStartLive && (
+        <Button
+          fullWidth
+          size="large"
+          variant="contained"
+          sx={{ mt: 2 }}
+          onClick={() => {
+            close();
+            onStartLive();
+          }}
+        >
+          Watch a show go live
+        </Button>
+      )}
+      <Button fullWidth {...(onStartLive ? { color: 'inherit' as const, sx: { mt: 1 } } : { variant: 'contained' as const, size: 'large' as const, sx: { mt: 2 } })} onClick={close}>
+        {onStartLive ? 'Just look around' : 'Take a look'}
       </Button>
     </Sheet>
   );

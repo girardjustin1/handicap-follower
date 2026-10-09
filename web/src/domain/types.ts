@@ -89,6 +89,8 @@ export interface Leg {
   game: Game;
   selection: string;
   statedLine: number | null;
+  /** How this leg graded, when the engine has graded it (real data). Fixtures leave it out. */
+  result?: 'pending' | 'won' | 'lost' | 'push';
 }
 
 export interface Reason {
@@ -115,6 +117,11 @@ export interface BetIdea {
   /** What TheRundown matched it to. */
   match: { status: 'matched' | 'ambiguous' | 'unmatched'; market?: string };
   lines: Line[];
+  /**
+   * Multi-leg bets (teasers, parlays): the latest price per book for each leg, in leg
+   * order. Books store no combined price, so `lines` is often empty for these.
+   */
+  legLines?: Line[][];
   linesAreSample?: boolean;
   /** Social layer. */
   tails: number;

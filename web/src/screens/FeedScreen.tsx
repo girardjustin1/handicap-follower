@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import type { BetIdea, Episode, FeedItem, Handicapper, Moment, Person, Take, ThreadRef } from '../domain/types';
 import { BottomNav, FeedTopBar, PillTabs, Screen, type NavKey } from '../components/chrome';
-import { EngineNote, LiveBanner, MomentPost, PersonalizeCard } from '../components/feedItems';
+import { EngineNote, LiveBanner, LoadMore, MomentPost, PersonalizeCard } from '../components/feedItems';
 import { Byline, PersonAvatar, TakeCard, Thread } from '../components/social';
 import { BetIdeaCard } from '../components/bet';
 
@@ -16,8 +16,10 @@ export interface FeedData {
   ideas: BetIdea[];
   handicappers: Handicapper[];
   people: Person[];
-  episode: Episode;
-  videoAt: (t: number) => string;
+  /** Every episode the moments come from (a moment names its own). */
+  episodes: Episode[];
+  /** A timestamped link into an episode's video. */
+  videoAt: (episode: Episode, t: number) => string;
   takes: Take[];
   /** Comments in a post's thread. */
   replyCount: (ref: ThreadRef) => number;
@@ -25,6 +27,11 @@ export interface FeedData {
 
 interface Props extends FeedData {
   now: number;
+  /** Live data: still loading, or it failed (shown instead of the list). */
+  status?: ReactNode;
+  /** More, older moments can be loaded. */
+  onLoadMore?: () => void;
+  loadingMore?: boolean;
   initialTab?: FeedTab;
   following?: string[];
   onOpenIdea?: (i: BetIdea) => void;
@@ -34,18 +41,21 @@ interface Props extends FeedData {
   onNavigate?: (k: NavKey) => void;
 }
 
-export function FeedScreen({ items, moments, ideas, handicappers, people, episode, videoAt, takes, replyCount, now, initialTab = 'following', following = ['kostos', 'abebefe'], onOpenIdea, onOpenHandicapper, onOpenThread, onSearch, onNavigate }: Props) {
+export function FeedScreen({ items, moments, ideas, handicappers, people, episodes, videoAt, takes, replyCount, now, status, onLoadMore, loadingMore, initialTab = 'following', following = ['kostos', 'abebefe'], onOpenIdea, onOpenHandicapper, onOpenThread, onSearch, onNavigate }: Props) {
   const [tab, setTab] = useState<FeedTab>(initialTab);
   const moment = (id: string) => moments.find((m) => m.id === id)!;
   const idea = (id: string) => ideas.find((i) => i.id === id)!;
   const person = (id: string) => people.find((p) => p.id === id)!;
   const capper = (id: string) => handicappers.find((h) => h.id === id)!;
   const isLive = items.some((i) => i.kind === 'live');
+  const episodeOf = (m: Moment) => (m.source.kind === 'youtube' ? episodes.find((e) => e.id === (m.source as { episodeId: string }).episodeId) : undefined);
 
   const renderItem = (it: FeedItem) => {
     switch (it.kind) {
       case 'live': {
         const latest = items.find((x) => x.kind === 'moment');
+        const episode = episodes.find((e) => e.id === it.episodeId);
+        if (!episode) return null;
         return (
           <LiveBanner
             key={it.id}
@@ -58,14 +68,15 @@ export function FeedScreen({ items, moments, ideas, handicappers, people, episod
       }
       case 'moment': {
         const m = moment(it.momentId);
+        const ep = episodeOf(m);
         return (
           <MomentPost
             key={it.id}
             moment={m}
             author={capper(m.handicapperId)}
-            ideas={m.ideaIds.map(idea)}
-            episode={episode}
-            videoAt={videoAt}
+            ideas={m.ideaIds.map(idea).filter(Boolean)}
+            episode={ep}
+            videoAt={ep ? (t) => videoAt(ep, t) : undefined}
             now={now}
             pinned={it.pinned}
             replies={replyCount({ kind: 'moment', id: m.id })}
@@ -137,16 +148,18 @@ export function FeedScreen({ items, moments, ideas, handicappers, people, episod
       }
       nav={<BottomNav value="feed" onChange={onNavigate} />}
     >
-      {tab === 'live' &&
+      {status}
+      {!status && tab === 'live' &&
         (isLive ? items.map(renderItem) : (
           <Box sx={{ px: 3, py: 6, textAlign: 'center' }}>
             <Typography variant="subtitle1">Nobody's live right now</Typography>
             <Typography variant="body2" color="text.secondary">You Better You Bet airs weekday mornings. We'll ping you when it starts.</Typography>
           </Box>
         ))}
-      {tab === 'following' && (following.length ? followedItems.map(renderItem) : <PersonalizeCard />)}
-      {tab === 'ideas' && ideaList(ideasNewest)}
-      {tab === 'trending' && ideaList(trending)}
+      {!status && tab === 'following' && (following.length ? followedItems.map(renderItem) : <PersonalizeCard />)}
+      {!status && tab === 'ideas' && ideaList(ideasNewest)}
+      {!status && tab === 'trending' && ideaList(trending)}
+      {!status && tab !== 'live' && onLoadMore && <LoadMore onClick={onLoadMore} busy={loadingMore} />}
     </Screen>
   );
 }

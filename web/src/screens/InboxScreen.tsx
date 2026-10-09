@@ -20,6 +20,8 @@ const ICON = {
 
 interface Props {
   notices: Notice[];
+  /** Under the empty state: why it's empty (real accounts: alerts aren't sent yet). */
+  emptyNote?: string;
   now: number;
   onOpen?: (n: Notice) => void;
   onBack?: () => void;
@@ -29,7 +31,7 @@ interface Props {
  * Bet alerts, line moves and replies. Opened from the 🔔 in the top bar (it was
  * a bottom-nav tab): a pushed screen with Back, so the tabs stay four.
  */
-export function InboxScreen({ notices, now, onOpen, onBack }: Props) {
+export function InboxScreen({ notices, emptyNote, now, onOpen, onBack }: Props) {
   return (
     <Screen
       top={
@@ -45,6 +47,7 @@ export function InboxScreen({ notices, now, onOpen, onBack }: Props) {
         <Box sx={{ px: 3, py: 6, textAlign: 'center' }}>
           <Typography variant="subtitle1">You're all caught up</Typography>
           <Typography variant="body2" color="text.secondary">Bet alerts, line moves and replies show up here.</Typography>
+          {emptyNote && <Typography variant="caption" color="text.secondary" component="p" sx={{ mt: 1.5 }}>{emptyNote}</Typography>}
         </Box>
       )}
       {notices.map((n) => {

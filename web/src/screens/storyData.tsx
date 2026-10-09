@@ -4,7 +4,7 @@
  */
 import type { Meta } from '@storybook/react-vite';
 import { ChromeContext, PhoneFrame } from '../components/chrome';
-import type { ThreadRef } from '../domain/types';
+import type { Episode, ThreadRef } from '../domain/types';
 import { engine, episode, handicappers, ideas, moments, notices, replies, takes, users, videoAt } from '../fixtures';
 import { DEMO_ACCOUNT } from '../account/fixtures';
 import { initials } from '../account/types';
@@ -12,7 +12,10 @@ import { initials } from '../account/types';
 export const people = [...handicappers, engine, ...users];
 export const repliesTo = (ref: ThreadRef) => replies.filter((r) => r.parent.kind === ref.kind && r.parent.id === ref.id);
 export const replyCount = (ref: ThreadRef) => repliesTo(ref).length;
-export const feedData = { moments, ideas, handicappers, people, episode, videoAt, takes, replyCount };
+/** Fixture moments all come from the one Oct 8 episode. */
+export const episodes = [episode];
+export const videoAtEp = (_ep: Episode, t: number) => videoAt(t);
+export const feedData = { moments, ideas, handicappers, people, episodes, videoAt: videoAtEp, takes, replyCount };
 export const nick = handicappers[0];
 export const femi = handicappers[1];
 
