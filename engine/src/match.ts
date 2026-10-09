@@ -97,6 +97,22 @@ export interface RundownEvent {
   affiliate_deep_link_types?: Record<string, string>;
 }
 
+/**
+ * TheRundown's abbreviations, as the app should show them. Most are fine as they come;
+ * a few are odd (the Raiders are "LAS", Notre Dame "NDAME"). Keyed by sport, so a fix
+ * for one league never renames a team in another. Applied by `match` (new files) and
+ * `load` (older matched.json files), and by `pnpm fix-teams` for rows already stored.
+ */
+export const DISPLAY_ABBR: Record<string, Record<string, string>> = {
+  NFL: { LAS: 'LV' },
+  NCAAF: { NDAME: 'ND', OHST: 'OSU', NC: 'UNC', MIAMI: 'MIA' },
+};
+export const displayAbbr = (sport: string, abbr: string) => DISPLAY_ABBR[sport]?.[abbr] ?? abbr;
+
+/** Team names the extractor writes when it heard only one side ("Unknown", "TBD"). Not a team. */
+export const isPlaceholderTeam = (name: string | null | undefined) =>
+  !name || /^\s*(unknown|tbd|tba|n\/?a|none|opponent|\?+)\s*$/i.test(name);
+
 export const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 const has = (text: string, word: string) => !!word && ` ${norm(text)} `.includes(` ${norm(word)} `);
 /** Does a free-text team name refer to this TheRundown team? */
@@ -328,8 +344,8 @@ async function main() {
         ...(kind !== bet.bet_type ? { leg_type: kind } : {}),
         away: `${a.name} ${a.mascot}`,
         home: `${h.name} ${h.mascot}`,
-        away_abbr: a.abbreviation,
-        home_abbr: h.abbreviation,
+        away_abbr: displayAbbr(leg.sport, a.abbreviation),
+        home_abbr: displayAbbr(leg.sport, h.abbreviation),
         starts_at: ev.event_date,
         home_away_corrected: flipped,
         match: priced ? ('matched' as const) : ('ambiguous' as const),
