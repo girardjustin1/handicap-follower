@@ -14,6 +14,13 @@ import type { BetIdea, Episode, FeedItem, Game, Handicapper, Line, Moment, Notic
 
 // ---- people -----------------------------------------------------------------
 
+// Brand assets supplied by the owner (originals in /following, resized for the web).
+import kostosAvatar from '../assets/cappers/kostos.jpg';
+import abebefeAvatar from '../assets/cappers/abebefe.jpg';
+import abebefeBanner from '../assets/cappers/abebefe-banner.jpg';
+import allinAvatar from '../assets/cappers/allin.jpg';
+import allinBanner from '../assets/cappers/allin-banner.jpg';
+
 export const handicappers: Handicapper[] = [
   {
     id: 'kostos',
@@ -21,6 +28,7 @@ export const handicappers: Handicapper[] = [
     name: 'Nick Kostos',
     handle: 'TheKostos',
     hue: '#2F4BFF',
+    avatarUrl: kostosAvatar,
     verified: true,
     tagline: 'Host · You Better You Bet',
     bio: 'Daily sports betting show on Westwood One Sports. NFL, college football, MLB and props.',
@@ -37,12 +45,28 @@ export const handicappers: Handicapper[] = [
     name: 'Femi Abebefe',
     handle: 'FemiAbebefe',
     hue: '#7C3AED',
+    avatarUrl: abebefeAvatar,
+    bannerUrl: abebefeBanner,
     verified: true,
     tagline: 'Handicapper',
     bio: 'Picks followed from X.',
     followers: 386,
     following: 4,
     sources: [{ kind: 'x', label: '@FemiAbebefe', url: 'https://x.com/FemiAbebefe' }],
+  },
+  {
+    id: 'allin',
+    kind: 'handicapper',
+    name: 'All In Sports',
+    handle: 'Cousins_AllIn',
+    hue: '#DC2626',
+    avatarUrl: allinAvatar,
+    bannerUrl: allinBanner,
+    tagline: 'Million Dollar Marco & Tony Sharp',
+    bio: 'Weekly NFL picks and breakdowns on YouTube. New episodes every Wednesday.',
+    followers: 254,
+    following: 3,
+    sources: [{ kind: 'youtube', label: 'All In Sports', url: 'https://www.youtube.com/@Cousins_AllIn' }],
   },
   {
     id: 'pizzola',

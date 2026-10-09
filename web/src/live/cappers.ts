@@ -39,6 +39,9 @@ function toHandicapper(r: HandicapperRow): Handicapper {
     name: r.name,
     handle: r.handle,
     hue: r.hue,
+    // Photos and banners ship with the app (brand assets), keyed by slug.
+    avatarUrl: f?.avatarUrl,
+    bannerUrl: f?.bannerUrl,
     // The seed doesn't mark anyone verified yet; keep the fixture badge until it does.
     verified: r.verified || !!f?.verified,
     tagline: r.tagline || f?.tagline || '',

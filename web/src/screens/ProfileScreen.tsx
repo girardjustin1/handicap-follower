@@ -67,7 +67,15 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episode, videoAt
 
   const header = (
     <>
-      <Box sx={{ position: 'relative', height: 150, background: `linear-gradient(135deg, ${h.hue} 0%, ${alpha(h.hue, 0.55)} 55%, #0E1220 100%)` }}>
+      <Box
+        sx={{
+          position: 'relative',
+          height: 150,
+          background: h.bannerUrl
+            ? `linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 45%), center / cover no-repeat url("${h.bannerUrl}")`
+            : `linear-gradient(135deg, ${h.hue} 0%, ${alpha(h.hue, 0.55)} 55%, #0E1220 100%)`,
+        }}
+      >
         <Stack direction="row" sx={{ position: 'absolute', inset: 0, p: 2, justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <IconButton aria-label="Back" onClick={onBack} sx={{ color: '#fff', bgcolor: 'rgba(0,0,0,0.25) !important' }}><ChevronLeftRounded /></IconButton>
           <Stack direction="row" spacing={1}>
