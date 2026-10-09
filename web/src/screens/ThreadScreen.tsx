@@ -1,0 +1,104 @@
+import { useEffect, useRef } from 'react';
+import Box from '@mui/material/Box';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import ReplyRounded from '@mui/icons-material/ReplyRounded';
+import YouTube from '@mui/icons-material/YouTube';
+import type { BetIdea, Episode, Handicapper, Moment, Person, Reply, Take } from '../domain/types';
+import { ProfileTopBar, Screen } from '../components/chrome';
+import { BetIdeaCard, TimestampLink } from '../components/bet';
+import { Byline, Composer, PersonAvatar, ReactionBar, ReactionSummary, ReplyRow, TakeChip } from '../components/social';
+
+/** What the thread is about. */
+export type ThreadRoot =
+  | { kind: 'take'; take: Take; author: Person; idea: BetIdea }
+  | { kind: 'moment'; moment: Moment; author: Handicapper; ideas: BetIdea[]; episode?: Episode; videoAt?: (t: number) => string };
+
+interface Props {
+  root: ThreadRoot;
+  replies: Reply[];
+  people: Person[];
+  now: number;
+  /** Reactions on the root post. */
+  reactions: Record<string, number>;
+  onBack?: () => void;
+  onReply?: (text: string) => void;
+  onReact?: (emoji: string) => void;
+  onOpenIdea?: (i: BetIdea) => void;
+}
+
+const stamp = (iso: string) =>
+  new Date(iso).toLocaleString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) +
+  ' • ' +
+  new Date(iso).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit', timeZone: 'America/New_York' });
+
+/** The "Comments" screen from the reference: one post, its reactions, and the conversation under it. */
+export function ThreadScreen({ root, replies, people, now, reactions, onBack, onReply, onReact, onOpenIdea }: Props) {
+  const person = (id: string) => people.find((p) => p.id === id)!;
+  const endRef = useRef<HTMLDivElement>(null);
+  const count = replies.length;
+
+  // Keep the newest reply in view, like a chat.
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: 'end' });
+  }, [count]);
+
+  const postedAt = root.kind === 'take' ? root.take.postedAt : root.moment.postedAt;
+  const text = root.kind === 'take' ? root.take.text : root.moment.text;
+
+  return (
+    <Screen
+      top={<ProfileTopBar subtitle="Comments" onBack={onBack} />}
+      nav={
+        <Box sx={{ flexShrink: 0, bgcolor: 'background.default' }}>
+          <ReactionBar onReact={onReact} />
+          <Composer placeholder="Add a comment…" onSubmit={onReply} autoFocus />
+        </Box>
+      }
+    >
+      <Box sx={{ px: 2, pt: 1, pb: 2, borderBottom: 1, borderColor: 'divider' }}>
+        <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center' }}>
+          <PersonAvatar person={root.author} size={44} />
+          <Box sx={{ minWidth: 0 }}>
+            <Byline person={root.author} now={now} />
+            {root.kind === 'moment' && (
+              <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center' }}>
+                <YouTube sx={{ fontSize: 15, color: '#FF0033' }} />
+                <Typography variant="caption" color="text.secondary" noWrap>{root.episode?.title}</Typography>
+                {root.moment.source.kind === 'youtube' && root.videoAt && (
+                  <TimestampLink t={root.moment.source.t} href={root.videoAt(root.moment.source.t)} />
+                )}
+              </Stack>
+            )}
+          </Box>
+        </Stack>
+
+        {root.kind === 'take' && <Box sx={{ mt: 1.5 }}><TakeChip action={root.take.action} idea={root.idea} onClick={() => onOpenIdea?.(root.idea)} /></Box>}
+        {text && <Typography variant="body1" sx={{ mt: 1.5, fontSize: 17 }}>{text}</Typography>}
+        {root.kind === 'moment' && root.ideas.map((i) => <BetIdeaCard key={i.id} idea={i} onOpen={() => onOpenIdea?.(i)} />)}
+
+        <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mt: 2 }}>
+          <Typography variant="caption" color="text.secondary">{stamp(postedAt)}</Typography>
+          <ReplyRounded sx={{ fontSize: 22, transform: 'scaleX(-1)', color: 'text.secondary' }} />
+        </Stack>
+      </Box>
+
+      {Object.keys(reactions).length > 0 && (
+        <Box sx={{ px: 2, py: 1.25, borderBottom: 1, borderColor: 'divider' }}>
+          <ReactionSummary reactions={reactions} />
+        </Box>
+      )}
+
+      <Box sx={{ pt: 2 }}>
+        {count === 0 ? (
+          <Typography variant="body2" color="text.secondary" sx={{ px: 2, pb: 3 }}>
+            No comments yet. Start the conversation.
+          </Typography>
+        ) : (
+          replies.map((r, i) => <ReplyRow key={r.id} reply={r} author={person(r.authorId)} now={now} line={i < count - 1} />)
+        )}
+        <div ref={endRef} />
+      </Box>
+    </Screen>
+  );
+}

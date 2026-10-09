@@ -1,0 +1,72 @@
+import type { BetIdea, BetType, Leg, Line, Sport } from './types';
+import { implied } from './format';
+
+export type Movement = 'better' | 'same' | 'worse' | null;
+
+/**
+ * Is a line better or worse for the bettor than what was said?
+ * Spreads: more points is better. Overs: lower is better. Unders: higher is better.
+ */
+export function movement(leg: Leg, betType: BetType, line: number | null): Movement {
+  if (leg.statedLine === null || line === null) return null;
+  if (line === leg.statedLine) return 'same';
+  let higherIsBetter: boolean;
+  if (betType === 'spread' || betType === 'teaser') higherIsBetter = true;
+  else if (/\bunder\b/i.test(leg.selection)) higherIsBetter = true;
+  else if (/\bover\b/i.test(leg.selection)) higherIsBetter = false;
+  else return null;
+  return line > leg.statedLine === higherIsBetter ? 'better' : 'worse';
+}
+
+/** Best line for the bettor, then best price. */
+export function bestLine(idea: BetIdea): Line | null {
+  const leg = idea.legs[0];
+  if (!idea.lines.length) return null;
+  const rank = (l: Line) => ({ better: 2, same: 1, worse: 0 })[movement(leg, idea.betType, l.line) ?? 'same'];
+  return [...idea.lines].sort((a, b) => {
+    const r = rank(b) - rank(a);
+    if (r) return r;
+    if (a.line !== null && b.line !== null && a.line !== b.line) {
+      return movement({ ...leg, statedLine: b.line }, idea.betType, a.line) === 'better' ? -1 : 1;
+    }
+    return implied(a.price) - implied(b.price);
+  })[0];
+}
+
+export const tailShare = (i: BetIdea) => (i.tails + i.fades ? i.tails / (i.tails + i.fades) : 0);
+
+export const ideaTitle = (i: BetIdea) =>
+  i.legs.length > 1
+    ? `${i.teaserPoints ? `${i.teaserPoints}-pt teaser` : 'Parlay'}: ${i.legs.map((l) => l.selection).join(' + ')}`
+    : i.legs[0].selection;
+
+export interface Share<K extends string> {
+  key: K;
+  count: number;
+  pct: number;
+}
+
+function shares<K extends string>(keys: K[]): Share<K>[] {
+  const counts = new Map<K, number>();
+  keys.forEach((k) => counts.set(k, (counts.get(k) ?? 0) + 1));
+  return [...counts.entries()]
+    .map(([key, count]) => ({ key, count, pct: count / keys.length }))
+    .sort((a, b) => b.count - a.count);
+}
+
+/** A handicapper's own picks — including ones made as a guest on someone else's show. */
+export const ownPicks = (ideas: BetIdea[], handicapperId: string) =>
+  ideas.filter((i) => (i.handicapperId === handicapperId && i.attribution === 'own') || i.guestId === handicapperId);
+
+/** What a handicapper bets on — from their own picks only. */
+export function insights(ideas: BetIdea[], handicapperId?: string) {
+  const own = handicapperId ? ownPicks(ideas, handicapperId) : ideas.filter((i) => i.attribution === 'own');
+  return {
+    total: own.length,
+    sports: shares<Sport>(own.map((i) => i.legs[0].game.sport)),
+    betTypes: shares<BetType>(own.map((i) => i.betType)),
+    won: own.filter((i) => i.result === 'won').length,
+    lost: own.filter((i) => i.result === 'lost').length,
+    pending: own.filter((i) => i.result === 'pending').length,
+  };
+}

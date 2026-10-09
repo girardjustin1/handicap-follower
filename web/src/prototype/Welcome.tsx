@@ -1,0 +1,180 @@
+import { useState } from 'react';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import ButtonBase from '@mui/material/ButtonBase';
+import Fade from '@mui/material/Fade';
+import InputBase from '@mui/material/InputBase';
+import Slide from '@mui/material/Slide';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import SportsFootballRounded from '@mui/icons-material/SportsFootballRounded';
+import RateReviewRounded from '@mui/icons-material/RateReviewRounded';
+import { SAMPLES, useAutofill } from '../components/autofill';
+
+const SEEN_KEY = 'hf-prototype-welcome-seen';
+
+function readSeen() {
+  try {
+    return window.localStorage.getItem(SEEN_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function writeSeen() {
+  try {
+    window.localStorage.setItem(SEEN_KEY, '1');
+  } catch {
+    /* private mode — fine, they'll just see it again */
+  }
+}
+
+function Sheet({ open, onClose, children }: { open: boolean; onClose: () => void; children: React.ReactNode }) {
+  return (
+    <>
+      <Fade in={open}>
+        <Box onClick={onClose} sx={{ position: 'absolute', inset: 0, bgcolor: 'rgba(14,18,32,0.45)', zIndex: 40 }} />
+      </Fade>
+      <Slide in={open} direction="up" mountOnEnter unmountOnExit>
+        <Box sx={{ position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 41, bgcolor: 'background.default', borderRadius: '24px 24px 0 0', px: 2.5, pt: 1.25, pb: 'calc(28px + env(safe-area-inset-bottom))', maxHeight: '88%', overflowY: 'auto' }}>
+          <Box sx={{ width: 40, height: 5, borderRadius: 3, bgcolor: 'divider', mx: 'auto', mb: 2 }} />
+          {children}
+        </Box>
+      </Slide>
+    </>
+  );
+}
+
+/** First-visit explainer for people we share the prototype with. */
+export function WelcomeSheet({ onStartLive }: { onStartLive?: () => void }) {
+  const [open, setOpen] = useState(() => !readSeen());
+  const close = () => {
+    writeSeen();
+    setOpen(false);
+  };
+  return (
+    <Sheet open={open} onClose={close}>
+      <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', mb: 1.5 }}>
+        <Box sx={{ width: 44, height: 44, borderRadius: 3, bgcolor: 'primary.main', color: '#fff', display: 'grid', placeItems: 'center' }}>
+          <SportsFootballRounded />
+        </Box>
+        <Box>
+          <Typography variant="h6">Handicap Follower</Typography>
+          <Typography variant="caption" color="text.secondary">Prototype · we'd love your feedback</Typography>
+        </Box>
+      </Stack>
+      <Typography variant="body1">
+        Follow a handicapper and see every bet they name on their show — with the transcript, the reasoning, the best line,
+        and one tap to your sportsbook. Vote to tail or fade with everyone else.
+      </Typography>
+      <Box sx={{ mt: 2, p: 1.75, borderRadius: 3, bgcolor: 'background.subtle' }}>
+        <Typography variant="body2" sx={{ fontWeight: 700 }}>What's real</Typography>
+        <Typography variant="body2" color="text.secondary">
+          Quotes, timestamps and bets from the Oct 8, 2026 episode of You Better You Bet.
+        </Typography>
+        <Typography variant="body2" sx={{ fontWeight: 700, mt: 1 }}>What's made up</Typography>
+        <Typography variant="body2" color="text.secondary">
+          Prices, follower counts, other users, votes, comments, and anything marked sample. Nothing you do is saved or sent.
+        </Typography>
+      </Box>
+      <Typography variant="caption" color="text.secondary" component="p" sx={{ mt: 1.5 }}>
+        An independent prototype — not affiliated with or endorsed by Nick Kostos, Femi Abebefe, Westwood One, DraftKings,
+        FanDuel or TheRundown. No real bets are placed.
+      </Typography>
+      <Button
+        fullWidth
+        size="large"
+        variant="contained"
+        sx={{ mt: 2 }}
+        onClick={() => {
+          close();
+          onStartLive?.();
+        }}
+      >
+        Watch a show go live
+      </Button>
+      <Button fullWidth color="inherit" sx={{ mt: 1 }} onClick={close}>
+        Just look around
+      </Button>
+    </Sheet>
+  );
+}
+
+/**
+ * Feedback without a backend: hands the note to the phone's share sheet
+ * (text it, email it, whatever), or copies it on a laptop.
+ */
+export function FeedbackButton({ screenLabel, bottom = 92 }: { screenLabel: string; bottom?: number }) {
+  const [open, setOpen] = useState(false);
+  const [mood, setMood] = useState<string | null>(null);
+  const [text, setText] = useState('');
+  const [status, setStatus] = useState<string | null>(null);
+  const fill = useAutofill();
+
+  const send = async () => {
+    const body = `Handicap Follower feedback\nScreen: ${screenLabel}\n${mood ? `Feeling: ${mood}\n` : ''}\n${text}`.trim();
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'Handicap Follower feedback', text: body });
+        setStatus('Thanks! Sent.');
+      } else {
+        await navigator.clipboard.writeText(body);
+        setStatus('Copied — paste it into a text or email to send.');
+      }
+      setText('');
+      setMood(null);
+    } catch {
+      setStatus(null); // share sheet dismissed
+    }
+  };
+
+  return (
+    <>
+      <ButtonBase
+        onClick={() => {
+          setStatus(null);
+          setOpen(true);
+        }}
+        aria-label="Send feedback"
+        sx={{ position: 'absolute', left: 10, bottom, zIndex: 15, px: 1.5, py: 0.75, borderRadius: 99, bgcolor: 'primary.main', color: '#fff', fontSize: 12, fontWeight: 700, gap: 0.5, boxShadow: '0 6px 16px rgba(47,75,255,0.35)' }}
+      >
+        <RateReviewRounded sx={{ fontSize: 16 }} />
+        Feedback
+      </ButtonBase>
+      <Sheet open={open} onClose={() => setOpen(false)}>
+        <Typography variant="h6">What do you think?</Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          You're on <b>{screenLabel}</b>. Anything confusing, missing, or great?
+        </Typography>
+        <Stack direction="row" sx={{ justifyContent: 'space-between', mb: 2 }}>
+          {['😍', '🙂', '😐', '😕', '😤'].map((m) => (
+            <ButtonBase
+              key={m}
+              onClick={() => setMood(m)}
+              sx={{ fontSize: 30, width: 56, height: 56, borderRadius: 3, bgcolor: mood === m ? 'background.subtle' : 'transparent', outline: mood === m ? 2 : 0, outlineColor: 'primary.main' }}
+            >
+              {m}
+            </ButtonBase>
+          ))}
+        </Stack>
+        <InputBase
+          multiline
+          minRows={4}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onFocus={fill(text, setText, SAMPLES.feedback)}
+          placeholder="e.g. I'd want to see his record on teasers before tailing…"
+          sx={{ width: '100%', p: 1.5, borderRadius: 3, border: 1, borderColor: 'divider', fontSize: 15 }}
+        />
+        {status && (
+          <Typography variant="body2" sx={{ mt: 1.5, color: 'tail.main', fontWeight: 600 }}>
+            {status}
+          </Typography>
+        )}
+        <Button fullWidth size="large" variant="contained" sx={{ mt: 2 }} disabled={!text.trim() && !mood} onClick={send}>
+          Send feedback
+        </Button>
+      </Sheet>
+    </>
+  );
+}

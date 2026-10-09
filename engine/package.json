@@ -1,0 +1,12 @@
+{
+  "name": "engine",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.1.0",
+  "scripts": {
+    "check-keys": "node src/check-keys.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.133.0"
+  }
+}
