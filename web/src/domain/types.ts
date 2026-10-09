@@ -49,7 +49,8 @@ export interface Episode {
   videoUrl: string;
   /** When the broadcast started — segment times are offsets from here. */
   startedAt: string;
-  durationSec: number;
+  /** Null until the engine knows it (a live or just-ended broadcast). */
+  durationSec: number | null;
 }
 
 /** One moment of a show (or one X post) that the engine surfaced. */
