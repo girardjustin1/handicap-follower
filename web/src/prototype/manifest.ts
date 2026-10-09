@@ -35,6 +35,7 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'Search', label: 'Search', route: { name: 'search' }, file: 'SearchScreen', story: 'Search' },
   { id: 'Welcome', label: 'Login · Welcome', route: { name: 'auth', step: 'welcome' }, file: 'AuthScreens', story: 'AuthSplash' },
   { id: 'Login', label: 'Login · Email', route: { name: 'auth', step: 'login' }, file: 'AuthScreens', story: 'AuthLogin' },
+  { id: 'Signup', label: 'Sign up · Name, email & password', route: { name: 'auth', step: 'signup' }, file: 'AuthScreens', story: 'AuthSignup' },
   { id: 'Verify', label: 'Login · Code', route: { name: 'auth', step: 'verify' }, file: 'AuthScreens', story: 'AuthVerify' },
   { id: 'Onboard', label: 'Sign up · Pick who to follow', route: { name: 'auth', step: 'onboard' }, file: 'AuthScreens', story: 'AuthOnboard' },
 ];

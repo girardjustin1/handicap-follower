@@ -46,7 +46,12 @@ function Sheet({ open, onClose, children }: { open: boolean; onClose: () => void
 }
 
 /** First-visit explainer for people we share the prototype with. */
-export function WelcomeSheet({ onStartLive, initialOpen }: { onStartLive?: () => void; initialOpen?: boolean }) {
+export function WelcomeSheet({ onStartLive, initialOpen, live = false }: {
+  onStartLive?: () => void;
+  initialOpen?: boolean;
+  /** Signed in for real: the account and follows are saved. */
+  live?: boolean;
+}) {
   const [open, setOpen] = useState(() => initialOpen ?? !readSeen());
   const close = () => {
     writeSeen();
@@ -74,7 +79,9 @@ export function WelcomeSheet({ onStartLive, initialOpen }: { onStartLive?: () =>
         </Typography>
         <Typography variant="body2" sx={{ fontWeight: 700, mt: 1 }}>What's made up</Typography>
         <Typography variant="body2" color="text.secondary">
-          Prices, follower counts, other users, votes, comments, and anything marked sample. Nothing you do is saved or sent.
+          {live
+            ? 'Prices, other users, votes, comments, and anything marked sample. Your account, who you follow and follower counts are real and saved.'
+            : 'Prices, follower counts, other users, votes, comments, and anything marked sample. Nothing you do is saved or sent.'}
         </Typography>
       </Box>
       <Typography variant="caption" color="text.secondary" component="p" sx={{ mt: 1.5 }}>
