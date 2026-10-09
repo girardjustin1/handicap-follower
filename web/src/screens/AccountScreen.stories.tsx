@@ -24,6 +24,7 @@ function Demo({ seed, notice, reviewCount, install }: { seed?: DemoAccountSeed; 
       onEditProfile={fn()}
       onOpenPersonal={fn()}
       onOpenSecurity={fn()}
+      onOpenNotifications={fn()}
       onOpenPrivacy={fn()}
       onOpenFavorites={fn()}
       onOpenReview={reviewCount !== undefined ? fn() : undefined}
