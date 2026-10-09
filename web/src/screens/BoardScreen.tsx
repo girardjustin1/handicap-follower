@@ -10,6 +10,8 @@ import { gameKey, gamesOf, ideaTitle } from '../domain/derive';
 import { BottomNav, FeedTopBar, PillTabs, Screen, Segmented, type NavKey } from '../components/chrome';
 import { MyBetsSection } from '../components/myBets';
 import { Matchup, ResultBadge, SportTag } from '../components/bet';
+import { GameStatusChip } from '../components/game';
+import type { LiveChip } from '../live/games';
 import { useState } from 'react';
 
 export type BoardView = 'games' | 'mine';
@@ -29,13 +31,15 @@ interface Props {
   onNavigate?: (k: NavKey) => void;
   /** Splits upcoming games (soonest first) from earlier ones (latest first). Omit: one list, soonest first. */
   now?: number;
+  /** The live score / final for a game (live/games.ts liveChip), when the engine has one. */
+  statusOf?: (g: Game) => LiveChip | null;
 }
 
 /** A game that kicked off this long ago counts as earlier, not upcoming. */
 const GAME_WINDOW_MS = 4 * 60 * 60 * 1000;
 
 /** Every game that has a bet idea on it, soonest first — or, under "My bets", the bets you tailed. */
-export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onViewChange, handicappers, onOpenIdea, onOpenGame, hasGame = () => false, onNavigate, now }: Props) {
+export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onViewChange, handicappers, onOpenIdea, onOpenGame, hasGame = () => false, onNavigate, now, statusOf }: Props) {
   const [sport, setSport] = useState('all');
   const [ownView, setOwnView] = useState<BoardView>(viewProp);
   const view = onViewChange ? viewProp : ownView;
@@ -67,6 +71,7 @@ export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onVi
       )}
       {view === 'games' && list.map((entry) => {
         const { game, ideas: gi } = entry;
+        const chip = statusOf?.(game) ?? null;
         return (
         <Box key={gameKey(game)}>
         {entry === firstEarlier && (
@@ -82,6 +87,7 @@ export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onVi
             <Box sx={{ flex: 1, minWidth: 0 }}>
               <Typography variant="subtitle2" noWrap>{teamShort(game.away, game.sport)} @ {teamShort(game.home, game.sport)}</Typography>
               <Typography variant="caption" color="text.secondary"><SportTag sport={game.sport} /> · {fmtKickoff(game.startsAt)}</Typography>
+              {chip && <Box sx={{ mt: 0.25 }}><GameStatusChip chip={chip} /></Box>}
             </Box>
             <Typography variant="caption" sx={{ fontWeight: 700, color: 'primary.main' }}>{gi.length} idea{gi.length > 1 ? 's' : ''}</Typography>
             {hasGame(game) && <ChevronRightRounded sx={{ color: 'text.secondary', ml: -0.75 }} />}

@@ -7,6 +7,7 @@ import { gameKey, gamesOf } from '../domain/derive';
 import { firstPlayOf, gameFeeds, handicappers, ideas, momentById } from '../fixtures';
 import { isOnGame } from '../domain/game';
 import { screenMeta } from './storyData';
+import { finalCleCws, finalTbDal, liveFsuLou, pregameUgaBama } from '../live/sampleGames';
 
 export default { title: 'Screens/Board/Game', ...screenMeta } satisfies Meta;
 type Story = StoryObj;
@@ -48,3 +49,15 @@ export const GameNoFeedSaved: Story = {
     </SaveContext.Provider>
   ),
 };
+
+// ---- live data: rows the engine wrote to Supabase (recorded; no network in Storybook) ----
+
+const fromDb = (g: typeof finalTbDal, extra: object = {}) => () => <GameScreen {...props(g.feed)} ideas={g.ideas} {...extra} />;
+/** FSU @ LOU as it was live: score, clock, quarter and plays from `games` / `game_plays`. */
+export const GameLiveDb: Story = { name: 'Live data · live · FSU @ LOU (from Supabase rows)', render: fromDb(liveFsuLou) };
+/** TB @ DAL from the database: the same score, quarters and bet tracking as the saved feed. */
+export const GameFinalDb: Story = { name: 'Live data · final · TB @ DAL (from Supabase rows)', render: fromDb(finalTbDal, { onWatchReplay: fn() }) };
+/** UGA @ BAMA before kickoff: a scheduled row, no line history saved → no chart. */
+export const GamePregameDb: Story = { name: 'Live data · pre-game · UGA @ BAMA (from Supabase rows)', render: fromDb(pregameUgaBama) };
+/** Baseball: innings in the score table, no play-by-play. */
+export const GameFinalMlbDb: Story = { name: 'Live data · final · CLE @ CWS, MLB (from Supabase rows)', render: fromDb(finalCleCws) };

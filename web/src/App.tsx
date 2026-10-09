@@ -66,6 +66,7 @@ import { useReview } from './live/review';
 import { FeedbackScreen } from './screens/FeedbackScreen';
 import { useFeedback, type Mood } from './live/feedback';
 import { useAccountSaves } from './live/saves';
+import { PLAY_BY_PLAY_SPORTS, feedFromRows, liveChip, rowFor, useLiveGames, useLivePlays } from './live/games';
 
 /** Someone whose profile hasn't loaded (or was deleted): a neutral stand-in, never a crash. */
 const unknownPerson = (id: string): Person => ({ id, kind: 'user', name: 'ROAR member', handle: 'member', hue: '#5B6478' });
@@ -368,6 +369,13 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
   const haveRouteTake = !!routeTakeIdea && s.ideas.some((i) => i.id === routeTakeIdea);
   const takeFallback = useLiveTakeFallback(sync, routeTakeId, haveRouteTake, review.admin, useMemo(() => s.ideas.map((i) => i.id), [s.ideas]), dispatch);
 
+  // Live scores (engine → Supabase `games` / `game_plays`, followed by Realtime) on live data only.
+  const liveGames = useLiveGames(liveBets);
+  const routeReal = liveBets && route.name === 'game' && !fx.gameFeeds[route.id] ? gamesOf(visibleIdeas).get(route.id) : undefined;
+  const routeRow = routeReal ? rowFor(routeReal.game, liveGames.rows) : undefined;
+  const routePlays = useLivePlays(routeRow && PLAY_BY_PLAY_SPORTS.has(routeRow.sport) ? routeRow.rundown_event_id : null);
+  const statusOf = (g: Game) => liveChip(rowFor(g, liveGames.rows));
+
   const openIdea = (id: string) => go({ name: 'idea', id });
   const openThread = (ref: ThreadRef) => go({ name: 'thread', kind: ref.kind, id: ref.id });
   const capperById = (id: string) => cappers.find((h) => h.id === id);
@@ -394,6 +402,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
       hasGame={hasGame}
       onNavigate={nav}
       now={liveBets ? s.now : undefined}
+      statusOf={liveBets ? statusOf : undefined}
     />
   );
   const startLive = () => {
@@ -724,12 +733,14 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
     screen = <FeedbackScreen api={feedbackApi} now={liveBets ? wall : s.now} onBack={back} onOpenRoute={(hash) => (window.location.hash = hash)} />;
   } else if (route.name === 'game') {
     const saved = fx.gameFeeds[route.id];
-    const real = liveBets && !saved ? gamesOf(visibleIdeas).get(route.id) : undefined;
-    const feed = saved ?? (liveBets || sync.waiting ? undefined : Object.values(fx.gameFeeds)[0]);
+    const real = routeReal;
+    // A real game the engine is polling: its rows become the feed (score, plays, quarters — live).
+    const polled = real && routeRow ? feedFromRows(routeRow, routePlays.rows, real.game) : undefined;
+    const feed = saved ?? polled ?? (liveBets || sync.waiting ? undefined : Object.values(fx.gameFeeds)[0]);
     if (feed) {
       const props = {
         feed,
-        ideas: visibleIdeas.filter((i) => i.legs.some((l) => isOnGame(l, feed))),
+        ideas: polled && real ? real.ideas : visibleIdeas.filter((i) => i.legs.some((l) => isOnGame(l, feed))),
         handicappers: cappers,
         pickedAt: (i: { momentId: string }) => momentOf(i.momentId)?.postedAt,
         onBack: back,
