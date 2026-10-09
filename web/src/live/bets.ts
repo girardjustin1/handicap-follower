@@ -78,8 +78,18 @@ export function rowToEpisode(r: EpisodeRow, slugOf: SlugOf): Episode {
   };
 }
 
+/** Shown for a team the show didn't name (stored as null). */
+export const UNNAMED_TEAM = 'TBD';
+
 export function rowToGame(r: LegRow): Game {
-  return { sport: r.sport, away: r.away, home: r.home, awayAbbr: r.away_abbr, homeAbbr: r.home_abbr, startsAt: r.starts_at };
+  return {
+    sport: r.sport,
+    away: r.away ?? UNNAMED_TEAM,
+    home: r.home ?? UNNAMED_TEAM,
+    awayAbbr: r.away_abbr ?? UNNAMED_TEAM,
+    homeAbbr: r.home_abbr ?? UNNAMED_TEAM,
+    startsAt: r.starts_at,
+  };
 }
 
 export function rowToLeg(r: LegRow): Leg {

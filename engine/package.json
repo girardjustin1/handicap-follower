@@ -9,6 +9,8 @@
     "e2e-auth": "node src/e2e-auth.ts",
     "make-admin": "node src/make-admin.ts",
     "load": "node src/load.ts",
+    "refresh-lines": "node src/refresh-lines.ts",
+    "fix-teams": "node src/fix-teams.ts",
     "match": "node src/match.ts",
     "game": "node src/game.ts",
     "test": "node --test src/*.test.ts",

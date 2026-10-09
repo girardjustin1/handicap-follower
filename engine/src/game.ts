@@ -6,6 +6,7 @@
  *   → web/src/fixtures/games/<slug>.json
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { displayAbbr } from './match.ts';
 
 process.loadEnvFile(new URL('../../.env', import.meta.url));
 const H = { 'X-TheRundown-Key': process.env.THERUNDOWN_API_KEY! };
@@ -38,7 +39,10 @@ interface Play {
 const ev = (await get(`events/${eventId}?affiliate_ids=0`)).events[0];
 const away = ev.teams.find((t: { is_away: boolean }) => t.is_away);
 const home = ev.teams.find((t: { is_home: boolean }) => t.is_home);
-const abbr = (teamId?: number) => (teamId === away.team_id ? away.abbreviation : teamId === home.team_id ? home.abbreviation : null);
+// The same display abbreviations as the stored bets (LV, not LAS), so isOnGame() lines them up.
+const awayAbbr = displayAbbr('NFL', away.abbreviation);
+const homeAbbr = displayAbbr('NFL', home.abbreviation);
+const abbr = (teamId?: number) => (teamId === away.team_id ? awayAbbr : teamId === home.team_id ? homeAbbr : null);
 
 // Walk back through the play-by-play 500 at a time.
 const plays: Play[] = [];
@@ -81,15 +85,15 @@ const out = {
   event_id: eventId,
   fetched_at: new Date().toISOString(),
   sport: 'NFL',
-  away: { name: `${away.name} ${away.mascot}`, abbr: away.abbreviation },
-  home: { name: `${home.name} ${home.mascot}`, abbr: home.abbreviation },
+  away: { name: `${away.name} ${away.mascot}`, abbr: awayAbbr },
+  home: { name: `${home.name} ${home.mascot}`, abbr: homeAbbr },
   starts_at: ev.event_date,
   venue: s?.venue_name ? `${s.venue_name}${s.venue_location ? `, ${s.venue_location}` : ''}` : null,
   broadcast: s?.broadcast ?? null,
   status: s?.event_status ?? null,
   final: { away: s?.score_away ?? null, home: s?.score_home ?? null },
   by_period: { away: s?.score_away_by_period ?? [], home: s?.score_home_by_period ?? [] },
-  spread_history: { book: 'draftkings', side: home.abbreviation, points: spread },
+  spread_history: { book: 'draftkings', side: homeAbbr, points: spread },
   plays: plays
     .sort((a, b) => a.sequence - b.sequence)
     .map((p) => ({
