@@ -252,10 +252,11 @@ export function useLiveIdeaFallback(sync: LiveSync, id: string | null, have: boo
   const want = sync.source && id && !have && !sync.waiting ? id : null;
   const st = useIdea(want ? sync.source : null, want);
   const detail = st.detail;
-  const confirmed = !!detail && (detail.idea as { reviewStatus?: string }).reviewStatus !== 'needs_review';
+  // Friends only ever see confirmed ideas: needs-review (and anything else) stays hidden here.
+  const confirmed = !!detail && (detail.idea as { reviewStatus?: string }).reviewStatus === 'confirmed';
   useEffect(() => {
     if (detail && confirmed) {
-      const ok = detail.siblings.filter((i) => (i as { reviewStatus?: string }).reviewStatus !== 'needs_review');
+      const ok = detail.siblings.filter((i) => (i as { reviewStatus?: string }).reviewStatus === 'confirmed');
       dispatch({ type: 'addDetail', episode: detail.episode, moment: { ...detail.moment, ideaIds: ok.map((i) => i.id) }, ideas: ok });
     }
   }, [detail, confirmed, dispatch]);
