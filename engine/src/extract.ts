@@ -21,6 +21,7 @@ const args = process.argv.slice(2);
 const file = args.find((a) => !a.startsWith('--'));
 const aired = args[args.indexOf('--aired') + 1] && args.includes('--aired') ? args[args.indexOf('--aired') + 1] : null;
 const dryRun = args.includes('--dry-run');
+const host = args.includes('--host') ? args[args.indexOf('--host') + 1] : null;
 if (!file) {
   console.error('usage: pnpm extract <transcript.md> [--aired YYYY-MM-DD] [--dry-run]');
   process.exit(1);
@@ -107,7 +108,7 @@ Rules:
 
 const user = `Show: ${tr.title}
 Air date: ${aired ?? 'unknown — infer from the title'}
-Host: the show's host (the person the show is named after).
+Host(s): ${host ?? "the show's host (the person the show is named after)"}. Bets from any host count as "own".
 
 Transcript (one line per segment, prefixed with its second into the video):
 ${transcript}`;
