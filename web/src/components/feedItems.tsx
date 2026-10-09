@@ -50,7 +50,7 @@ export function MomentPost({ moment, author, ideas, episode, videoAt, now, pinne
         </Stack>
       )}
       <Thread avatar={<ButtonBase onClick={onOpenAuthor} sx={{ borderRadius: 99 }}><PersonAvatar person={author} followable /></ButtonBase>}>
-        <Byline person={author} postedAt={moment.postedAt} now={now} />
+        <Byline person={author} postedAt={moment.postedAt} now={now} onOpen={onOpenAuthor} />
         <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', mt: 0.25, mb: 0.75 }}>
           {moment.source.kind === 'youtube' ? (
             <>
