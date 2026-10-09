@@ -11,6 +11,7 @@ cd engine
 pnpm extract <transcript> [--aired YYYY-MM-DD] [--dry-run]   # Claude API (costs money) → out/<videoId>.bets.json
 pnpm match out/<videoId>.bets.json        # TheRundown (~1–9k data points) → out/<videoId>.matched.json
 pnpm load  out/<videoId>.bets.json        # Supabase (secret key) — reads the .matched.json beside it
+pnpm load  out/<videoId>.bets.json --dry-run   # what a (re)load would change; writes nothing
 ```
 
 - **extract** (`src/extract.ts`) reads a transcript (YouTube captions in
@@ -23,6 +24,10 @@ pnpm load  out/<videoId>.bets.json        # Supabase (secret key) — reads the 
   Props without a mapped market (receptions, sacks, first TD…) stay `ambiguous`.
 - **load** (`src/load.ts`) writes `episodes`, `moments` (one per distinct `t`),
   `bet_ideas`, `bet_legs`, `idea_reasons`, `line_snapshots` and one `ingest_jobs` row.
+  - Teams: TheRundown's names, with display abbreviations (`DISPLAY_ABBR` in `match.ts`:
+    Raiders `LV` not `LAS`, Notre Dame `ND`, Ohio State `OSU`, `UNC`, Miami `MIA`). A team
+    the show didn't name (the extractor's "Unknown") is stored as **null**, not a made-up
+    `UNK`; the app shows it as TBD.
   - Handicapper comes from the channel in `episodes/captions/index.tsv` (Kostos →
     `kostos`, All In Sports → `allin`); episodes not in the index use the transcript title.
   - `started_at` is `release_timestamp` from `episodes/captions/starts.tsv` (live-stream
@@ -34,15 +39,83 @@ pnpm load  out/<videoId>.bets.json        # Supabase (secret key) — reads the 
   - A guest who is also a seeded handicapper (matched by exact name, e.g. Rob Pizzola,
     Danny Kanell, Femi Abebefe) gets `guest_handicapper_id`. Non-host leans keep the
     speaker in `guest_name`.
-  - **Idempotent:** re-loading an episode deletes its moments (cascading to ideas, legs,
-    reasons and snapshots) and inserts fresh rows. Inputs are validated first; on a
-    PostgREST error the episode's rows are removed and a `failed` ingest job is recorded.
+  - Inputs are validated first. On a PostgREST error only the rows this run inserted are
+    removed (never ideas that were already there) and a `failed` ingest job is recorded.
+
+### Re-loading an episode (upsert)
+
+`pnpm load` on an episode that is already in Supabase **updates it in place**; it never
+deletes and re-inserts. A reload of an unchanged file writes nothing ("0 change(s)").
+
+- **Matching.** Each bet in the file is paired with a stored idea of the same episode by
+  moment `t` + bet type + normalized selection(s) (+ who), compared with the extraction *as
+  it was loaded* — so an idea the owner fixed in the review queue still matches (the first
+  `review_log` row's `before` is the original). Looser passes then pair a bet whose type
+  or line changed (same `t`, same games) and one whose `t` moved by ≤ 90 s.
+- **Kept ideas keep their ids** (idea, moment and leg ids), so takes, replies, reactions,
+  saves, notifications and `review_log` rows still point at them. `review_status`, the
+  reviewer's edits (selection, stated line, price, bet type, attribution, guest) and
+  `result` / `graded_at` are kept.
+- **A material change** — bet type, attribution / guest, a selection, a stated line or
+  price, teaser points, the number of legs or a leg's game — replaces the old extraction,
+  puts the idea back to `needs_review`, resets its grade to `pending`, drops the changed
+  legs' old prices, and adds a `review_log` row (`actor_id = 'engine:load'`, action
+  `edit`) whose note says what changed. That row's `after` is the new baseline, so the
+  same file loaded again is a no-op.
+- **Everything else** from the file is synced in place: team names / abbreviations,
+  kickoff, TheRundown event and market ids, confidence, reasons, moment text.
+- **Prices are not re-added.** Once a leg is priced, its `line_snapshots` belong to
+  `rematch` (fixes) and `refresh-lines` (history); a reload never puts the file's older —
+  possibly wrongly priced — snapshot back. Only a leg that was never priced (no
+  snapshots, no participant) takes the file's prices, e.g. after a re-match found its game.
+- **Removed bets** are deleted, and moments left with no ideas. The plan lists each with
+  its takes / notifications / saves (moments: replies / reactions / saves). Deleting an
+  idea with takes, or a moment with replies or reactions, is **refused** (exit 2, nothing
+  written) unless `--force`.
+- `--dry-run` prints the plan — counts, every changed / removed idea and why, every leg
+  field it would change — and writes nothing.
 
 Load everything that has been matched:
 
 ```bash
 for f in out/*.matched.json; do pnpm load "${f%.matched.json}.bets.json"; done
 ```
+
+## Before the games: `pnpm refresh-lines`
+
+```bash
+pnpm refresh-lines --dry-run     # what moved (prints the moves; writes nothing)
+pnpm refresh-lines               # insert the changed prices; write out/line-moves-<time>.json
+pnpm refresh-lines --hours 24    # window (default 72 h)
+pnpm refresh-lines --force       # also games checked < 2 h ago
+```
+
+- **Which bets:** confirmed, ungraded ideas (their ungraded legs) with a TheRundown event
+  whose game starts in the next N hours.
+- **Pricing:** the same as `match` for upcoming games — TheRundown's current main lines,
+  the selected team's own participant, the stated line with its sign if a book offers it,
+  else that book's main line.
+- **Writes** one new `line_snapshots` row (`captured_at` = now) per leg and book whose line
+  or price differs from that book's newest row (or that had none). Older rows stay as
+  history. The app reads the newest row per book (`current_lines` for single bets, newest
+  per leg + book for parlays / teasers), and so do `grade` and `rematch` now.
+- **Line moves** (a changed book that had a price before) are printed and, on a real run,
+  written to `out/line-moves-<time>.json` — `{ generated_at, window_hours, events_checked,
+  events_skipped, datapoints, snapshots_inserted, moves: [{ idea_id, leg_id, book, from:
+  {line, price}, to: {line, price}, selection, sport, matchup, starts_at, captured_at }] }`
+  — for `pnpm notify` to turn into alerts. refresh-lines never writes notifications.
+- **TheRundown budget:** one call per game (spread / moneyline / total together; props in
+  a second call), a game checked < 2 h ago is skipped (`out/cache/refresh-lines/state.json`),
+  and a response from the last 15 min is reused (`out/cache/refresh-lines/responses/`), so a
+  dry run followed by a real run pays once. The first run (13 games, 27 legs) cost 158
+  data points.
+
+## Fixing stored team names: `pnpm fix-teams`
+
+`pnpm fix-teams --dry-run` lists legs whose stored abbreviation isn't the display one
+(`LAS` → `LV`, `NDAME` → `ND`, `OHST` → `OSU`, …) or whose team is a placeholder
+("Unknown" / `UNK` → null); `pnpm fix-teams` fixes them. New loads already write them
+right; run it after adding to `DISPLAY_ABBR`.
 
 ## After the games: grade, and fix old prices
 
@@ -180,11 +253,26 @@ pnpm make-admin --remove you@example.com
 - Every review action is audited in `public.review_log` (who, when, `before` / `after`
   snapshots of the editable fields). Read it with the secret key, e.g.
   `GET /rest/v1/review_log?order=created_at.desc`. Undo in the app restores `before`.
-- Re-loading an episode (`pnpm load` on the same video) deletes and re-inserts its ideas,
-  so reviews of that episode are lost (the log keeps them, keyed by the old idea ids).
+- Re-loading an episode (`pnpm load` on the same video) keeps its ideas' ids and review
+  decisions; an idea whose extraction materially changed goes back to `needs_review`
+  with an `engine:load` row in `review_log` saying why (see *Re-loading an episode*).
 
 ## Other scripts
 
 - `pnpm check-keys` — checks each API key works (statuses only).
+
+### The scheduled run on the owner's Mac
+
+`~/Library/Application Support/ROAR/engine-run.sh` (launchd `com.roar.engine`) runs
+`ingest` then `grade` in the `engine-runner` worktree. To keep prices current and feed
+line-move alerts, add this after the `grade` line (the script is not in the repo; edit it
+by hand once this is merged and the runner worktree is moved to it):
+
+```zsh
+echo "--- refresh-lines"
+pnpm -s refresh-lines || echo "refresh-lines exited $?"
+```
+
+It is cheap to run every time: games checked in the last 2 hours are skipped.
 - `pnpm test` — unit tests (`src/*.test.ts`, `node --test`).
 - `pnpm e2e-auth` — signs a throwaway Clerk user in against Supabase's access rules.

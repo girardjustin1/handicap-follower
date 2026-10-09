@@ -19,6 +19,7 @@
  * and closing lines come from the on-disk cache.
  */
 import { BOOKS, datapointsUsed, get, legKind, pickLine, priceBooks, type BookLine } from './match.ts';
+import { latestPerBook } from './snapshots.ts';
 import { rest, selectAll } from './supabase.ts';
 
 export interface Snapshot { id?: number; book: string; line: number | null; price: number; link_depth: string; link_url: string | null; captured_at: string }
@@ -107,7 +108,8 @@ function snapshotFor(book: string, b: BookLine, old: Snapshot | undefined, leg: 
     price: Math.round(b.price),
     link_depth: old ? (old.link_depth === 'slip' && !keepSlip ? 'event' : old.link_depth) : 'none',
     link_url: url,
-    captured_at: b.updated_at ?? new Date().toISOString(),
+    // Never older than the row it replaces, so it stays the book's current row.
+    captured_at: [b.updated_at ?? new Date().toISOString(), old?.captured_at].filter((x): x is string => !!x).sort((x, y) => Date.parse(y) - Date.parse(x))[0],
   };
 }
 
@@ -119,7 +121,8 @@ async function main() {
   const select =
     'bet_legs?select=id,idea_id,selection,stated_line,starts_at,rundown_event_id,rundown_market_id,rundown_participant_id,' +
     'bet_ideas(bet_type,match_status),line_snapshots(id,book,line,price,link_depth,link_url,captured_at)&rundown_market_id=in.(2,3)&order=starts_at';
-  const legs = await selectAll<StoredLeg>(select);
+  // Only each book's current row is judged (and replaced); older rows are refresh-lines history.
+  const legs = (await selectAll<StoredLeg>(select)).map((l) => ({ ...l, line_snapshots: latestPerBook(l.line_snapshots) }));
   const affected = legs.map((l) => ({ leg: l, bad: badBooks(l) })).filter((x) => x.bad.length);
   const tally = (xs: typeof affected) => {
     const rows = xs.flatMap((x) => x.bad);
