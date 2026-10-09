@@ -10,12 +10,12 @@
  * reloaded thread), so what's on screen ends up being the database's.
  */
 import { useCallback, useEffect, useMemo, useRef, type Dispatch } from 'react';
-import type { Moment, ThreadRef } from '../domain/types';
+import type { Moment, Notice, ThreadRef } from '../domain/types';
 import { useBets, useIdea, type BetsState, type IdeaState } from '../live/hooks';
 import { LiveDataError } from '../live/bets';
 import { liveSource, type DataSource, type SocialApi } from '../live/source';
 import { supabase } from '../live/supabase';
-import { loadNotifications, markNoticeRead } from '../live/notifications';
+import { loadNotifications, markAllNoticesRead, markNoticeRead, subscribeNotifications } from '../live/notifications';
 import type { Action, State } from './store';
 
 /** Everything real is loaded in one go (there are ~100 confirmed moments); older pages load on demand. */
@@ -34,6 +34,7 @@ export interface LiveSync {
   reply(ref: ThreadRef, text: string): void;
   react(ref: ThreadRef, emoji: string): void;
   readNotice(id: string): void;
+  readAllNotices(): void;
   /** Load (or reload) a thread from Supabase into the store. */
   loadIdeaThread(ideaId: string): Promise<void>;
   loadMomentThread(momentId: string): Promise<void>;
@@ -83,6 +84,34 @@ export function useLiveSync({ active, viewerId, state: s, dispatch, say }: {
   useEffect(() => {
     if (seeded) refreshNotices();
   }, [seeded, refreshNotices]);
+  // New alerts while the app is open: on top of the Inbox, plus a toast. On (re)join,
+  // reload once so anything written while the socket was down shows up too.
+  useEffect(() => {
+    if (!source || !viewerId || !seeded) return;
+    let joined = false;
+    // pnpm notify writes a batch at once: gather a burst into one toast.
+    let burst: Notice[] = [];
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const unsubscribe = subscribeNotifications(supabase(), viewerId, {
+      onNotice: (notice) => {
+        burst.push(notice);
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          dispatch({ type: 'noticesArrived', notices: burst });
+          burst = [];
+        }, 600);
+      },
+      onStatus: (status) => {
+        if (status !== 'SUBSCRIBED') return;
+        if (joined) refreshNotices();
+        joined = true;
+      },
+    });
+    return () => {
+      clearTimeout(timer);
+      unsubscribe();
+    };
+  }, [source, viewerId, seeded, dispatch, refreshNotices]);
 
   // ---- re-sync helpers -----------------------------------------------------------------
   const loadIdeaThread = useCallback(
@@ -187,6 +216,15 @@ export function useLiveSync({ active, viewerId, state: s, dispatch, say }: {
     [source, dispatch],
   );
 
+  const readAllNotices = useCallback(() => {
+    dispatch({ type: 'readAllNotices' });
+    if (source && viewerId) {
+      void markAllNoticesRead(supabase(), viewerId).then((r) => {
+        if (r.error) say('Couldn’t mark your alerts read', r.error);
+      });
+    }
+  }, [source, viewerId, dispatch, say]);
+
   const failure = bets.error
     ? bets.error instanceof LiveDataError && bets.error.kind === 'signed-out'
       ? { kind: 'signed-out' as const, message: bets.error.message }
@@ -203,6 +241,7 @@ export function useLiveSync({ active, viewerId, state: s, dispatch, say }: {
     reply,
     react,
     readNotice,
+    readAllNotices,
     loadIdeaThread,
     loadMomentThread,
     refreshNotices,

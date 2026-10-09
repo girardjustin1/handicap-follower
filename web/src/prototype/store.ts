@@ -103,6 +103,9 @@ export type Action =
   | { type: 'toast'; toast: Toast }
   | { type: 'dismissToast' }
   | { type: 'readNotice'; id: string }
+  | { type: 'readAllNotices' }
+  /** New alerts while the app is open (Realtime, a burst at a time): add them on top and say so. */
+  | { type: 'noticesArrived'; notices: Notice[] }
   | { type: 'liveStart' }
   | { type: 'liveToggle' }
   | { type: 'liveTick' }
@@ -126,6 +129,15 @@ export type Action =
 
 const iso = (ms: number) => new Date(ms).toISOString();
 export const toast = (title: string, body: string, ideaId?: string): Toast => ({ id: `t-${Date.now()}-${Math.random()}`, title, body, ideaId });
+
+/** One alert: its own words. Several at once: how many, naming the first two (final whistles first). */
+const ARRIVAL_ORDER: Notice['kind'][] = ['result', 'new_call', 'line_moved', 'daily'];
+export function arrivalToast(fresh: Notice[]): Toast {
+  if (fresh.length === 1) return toast(fresh[0].title, fresh[0].body, fresh[0].ideaId);
+  const named = [...fresh].sort((x, y) => ARRIVAL_ORDER.indexOf(x.kind) - ARRIVAL_ORDER.indexOf(y.kind)).slice(0, 2).map((n) => n.title);
+  const rest = fresh.length - named.length;
+  return toast(`${fresh.length} new alerts`, `${named.join(' ')}${rest ? ` And ${rest} more in your Inbox.` : ''}`);
+}
 const bump = (r: Record<string, number>, e: string) => ({ ...r, [e]: (r[e] ?? 0) + 1 });
 
 /** The viewer's take on an idea, if any. */
@@ -220,6 +232,18 @@ export function reducer(s: State, a: Action): State {
       return { ...s, toast: null };
     case 'readNotice':
       return { ...s, notices: s.notices.map((n) => (n.id === a.id ? { ...n, read: true } : n)) };
+    case 'readAllNotices':
+      return s.notices.some((n) => !n.read) ? { ...s, notices: s.notices.map((n) => (n.read ? n : { ...n, read: true })) } : s;
+    case 'noticesArrived': {
+      const have = new Set(s.notices.map((n) => n.id));
+      const fresh = a.notices.filter((n, i) => !have.has(n.id) && a.notices.findIndex((m) => m.id === n.id) === i);
+      if (!fresh.length) return s;
+      return {
+        ...s,
+        notices: [...fresh, ...s.notices].sort((x, y) => y.postedAt.localeCompare(x.postedAt)),
+        toast: arrivalToast(fresh),
+      };
+    }
 
     case 'liveStart': {
       const first = REPLAY[0];
@@ -246,7 +270,7 @@ export function reducer(s: State, a: Action): State {
       const t = named.length > 1
         ? toast(`${caller} called ${named.length} bets`, `${named.map(ideaTitle).join(' · ')}. See the reasoning and current lines.`, named[0].id)
         : toast(`${caller} called ${ideaTitle(named[0])}`, 'See the reasoning and current line.', named[0].id);
-      const notice: Notice = { id: `n-${m.id}`, kind: 'bet', title: t.title, body: t.body, postedAt: iso(now), ideaId: named[0].id };
+      const notice: Notice = { id: `n-${m.id}`, kind: 'new_call', title: `${t.title}.`, body: t.body, postedAt: iso(now), ideaId: named[0].id };
       return { ...s, live: { ...s.live, index: next }, now, toast: t, notices: [notice, ...s.notices] };
     }
     case 'liveStop':
