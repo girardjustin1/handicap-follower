@@ -6,7 +6,7 @@ import Stack from '@mui/material/Stack';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import PlayArrowRounded from '@mui/icons-material/PlayArrowRounded';
 import StopRounded from '@mui/icons-material/StopRounded';
-import { PhoneFrame, type NavKey } from './components/chrome';
+import { MenuContext, PhoneFrame, type NavKey } from './components/chrome';
 import { BookHandoffContext } from './components/bet';
 import { AutofillContext, SAMPLES } from './components/autofill';
 import { FeedScreen } from './screens/FeedScreen';
@@ -27,11 +27,18 @@ import { REPLAY, feedFor, replyCount, toast, usePrototype } from './prototype/st
 import { useRoute, type Route } from './prototype/router';
 import { ToastBanner, HandoffSheet } from './prototype/overlays';
 import { ControlPanel } from './prototype/ControlPanel';
-import { FeedbackButton, WelcomeSheet } from './prototype/Welcome';
+import { FeedbackButton, FeedbackSheet, WelcomeSheet } from './prototype/Welcome';
 import { routeLabel } from './prototype/manifest';
 import { AuthContext, maskEmail, useAuthAdapter, type AuthResult, type AuthStep } from './auth/types';
 import { DemoAuthProvider } from './auth/demo';
 import { useLiveCappers } from './live/cappers';
+import { AccountScreen } from './screens/AccountScreen';
+import { PersonalInfoScreen } from './screens/PersonalInfoScreen';
+import { PinChangeScreen, SecurityScreen } from './screens/SecurityScreen';
+import { FavoritesScreen } from './screens/FavoritesScreen';
+import { PrivacyScreen } from './screens/PrivacyScreen';
+import { AccountSettingsContext, shareLink } from './account/types';
+import { useDemoAccountSettings } from './account/demo';
 
 const people = [...fx.handicappers, fx.engine, ...fx.users];
 const DEFAULT: Route = { name: 'tab', tab: 'feed' };
@@ -62,6 +69,12 @@ function Prototype() {
   const cappers = live.handicappers ?? fx.handicappers;
   const following = live.active ? (live.following ?? []) : s.following;
   const toggleFollow = (id: string) => (live.active ? void live.toggleFollow(id) : dispatch({ type: 'toggleFollow', id }));
+
+  // Account & settings (☰): real (Clerk + Supabase) when main.tsx provides it, demo fixtures otherwise.
+  const demoSettings = useDemoAccountSettings();
+  const settings = useContext(AccountSettingsContext) ?? demoSettings;
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const openMenu = useCallback(() => go({ name: 'account' }), [go]);
 
   // Signed-out visitors go through login, then land where their link pointed.
   const next = useRef<Route>(route.name === 'auth' ? DEFAULT : route);
@@ -212,6 +225,82 @@ function Prototype() {
           />
         );
         break;
+    }
+  } else if (route.name === 'account') {
+    const a = settings.account;
+    const demoHint = settings.kind === 'demo';
+    const reverify = { onStartReverify: settings.startReverify, onVerifyReverify: settings.verifyReverify };
+    switch (route.page) {
+      case 'personal':
+        screen = (
+          <PersonalInfoScreen
+            account={a}
+            demoHint={demoHint}
+            onBack={back}
+            onRename={settings.rename}
+            onCheckHandle={settings.checkHandle}
+            onSetHandle={settings.setHandle}
+            onAddContact={settings.addContact}
+            onVerifyContact={settings.verifyContact}
+            onResendCode={settings.resendContactCode}
+            onCancelAdd={() => void settings.cancelContact()}
+            onRemoveContact={settings.removeContact}
+            {...reverify}
+          />
+        );
+        break;
+      case 'security':
+        screen = (
+          <SecurityScreen
+            account={a}
+            onBack={back}
+            onChangePin={() => go({ name: 'account', page: 'pin' })}
+            onSetLock={settings.setLock}
+            onCheckPin={settings.checkPin}
+            onLoadSessions={settings.listSessions}
+            onRevokeSession={settings.revokeSession}
+          />
+        );
+        break;
+      case 'pin':
+        screen = (
+          <PinChangeScreen
+            hasPin={a.pin === 'set'}
+            demoHint={demoHint}
+            onClose={back}
+            onCheckPin={settings.checkPin}
+            onChangePin={settings.changePin}
+            {...reverify}
+            onDone={(msg) => {
+              dispatch({ type: 'toast', toast: toast('Security', msg) });
+              back();
+            }}
+          />
+        );
+        break;
+      case 'favorites':
+        screen = <FavoritesScreen account={a} handicappers={cappers} onBack={back} onAdd={settings.addFavorite} onRemove={settings.removeFavorite} />;
+        break;
+      case 'privacy':
+        screen = <PrivacyScreen account={a} onBack={back} onChange={settings.setPrivacy} />;
+        break;
+      default:
+        screen = (
+          <AccountScreen
+            account={a}
+            onClose={back}
+            onShare={() => shareLink(a.inviteUrl)}
+            onPhoto={settings.setPhoto}
+            onEditHandle={() => go({ name: 'account', page: 'personal' })}
+            onEditProfile={() => go({ name: 'account', page: 'personal' })}
+            onOpenPersonal={() => go({ name: 'account', page: 'personal' })}
+            onOpenSecurity={() => go({ name: 'account', page: 'security' })}
+            onOpenPrivacy={() => go({ name: 'account', page: 'privacy' })}
+            onOpenFavorites={() => go({ name: 'account', page: 'favorites' })}
+            onFeedback={() => setFeedbackOpen(true)}
+            onSignOut={() => void signOut()}
+          />
+        );
     }
   } else if (route.name === 'game') {
     const feed = fx.gameFeeds[route.id] ?? Object.values(fx.gameFeeds)[0];
@@ -392,6 +481,7 @@ function Prototype() {
   const showFeedback = inApp && (route.name === 'tab' || route.name === 'capper');
   const body = (
     <AutofillContext.Provider value>
+    <MenuContext.Provider value={openMenu}>
     <BookHandoffContext.Provider value={(line, selection) => dispatch({ type: 'handoff', line, selection })}>
       {screen}
       <ToastBanner
@@ -404,8 +494,10 @@ function Prototype() {
       />
       <HandoffSheet handoff={s.handoff} onClose={() => dispatch({ type: 'closeHandoff' })} />
       {showFeedback && <FeedbackButton screenLabel={routeLabel(route)} />}
+      {inApp && <FeedbackSheet open={feedbackOpen} screenLabel={routeLabel(route)} onClose={() => setFeedbackOpen(false)} />}
       {inApp && <WelcomeSheet live={live.active} onStartLive={startLive} />}
     </BookHandoffContext.Provider>
+    </MenuContext.Provider>
     </AutofillContext.Provider>
   );
 

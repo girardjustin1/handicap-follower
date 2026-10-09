@@ -19,8 +19,8 @@ const preview: Preview = {
         order: [
           'Overview', ['Welcome', 'Screen tracker', 'Flow map'],
           'Foundations', ['Colors', 'Typography', 'Icons & spacing'],
-          'Flows', ['Log in', 'Sign up', 'Tail a bet', 'Comment on a bet', 'Follow a handicapper', 'Watch a game', 'Live show'],
-          'Screens', ['Login & sign-up', 'Feed', ['Feed', 'Bet idea', 'Comments', 'Search'], 'Board', ['Board', 'Game'], 'Cappers', ['Cappers', 'Profile'], 'Inbox', 'My Bets'],
+          'Flows', ['Log in', 'Sign up', 'Tail a bet', 'Comment on a bet', 'Follow a handicapper', 'Watch a game', 'Live show', 'Manage your account'],
+          'Screens', ['Login & sign-up', 'Feed', ['Feed', 'Bet idea', 'Comments', 'Search'], 'Board', ['Board', 'Game'], 'Cappers', ['Cappers', 'Profile'], 'Inbox', 'My Bets', 'Account', ['Account', 'Personal information', 'Security', 'Favorites', 'Privacy']],
           'Concepts', ['About', '*'],
           'App chrome',
           'Components', ['Bets', 'Social', 'Feed items', 'Game', 'Inputs'],
