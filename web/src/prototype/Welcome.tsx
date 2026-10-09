@@ -46,8 +46,8 @@ function Sheet({ open, onClose, children }: { open: boolean; onClose: () => void
 }
 
 /** First-visit explainer for people we share the prototype with. */
-export function WelcomeSheet({ onStartLive }: { onStartLive?: () => void }) {
-  const [open, setOpen] = useState(() => !readSeen());
+export function WelcomeSheet({ onStartLive, initialOpen }: { onStartLive?: () => void; initialOpen?: boolean }) {
+  const [open, setOpen] = useState(() => initialOpen ?? !readSeen());
   const close = () => {
     writeSeen();
     setOpen(false);
@@ -104,8 +104,8 @@ export function WelcomeSheet({ onStartLive }: { onStartLive?: () => void }) {
  * Feedback without a backend: hands the note to the phone's share sheet
  * (text it, email it, whatever), or copies it on a laptop.
  */
-export function FeedbackButton({ screenLabel, bottom = 92 }: { screenLabel: string; bottom?: number }) {
-  const [open, setOpen] = useState(false);
+export function FeedbackButton({ screenLabel, bottom = 92, initialOpen = false }: { screenLabel: string; bottom?: number; initialOpen?: boolean }) {
+  const [open, setOpen] = useState(initialOpen);
   const [mood, setMood] = useState<string | null>(null);
   const [text, setText] = useState('');
   const [status, setStatus] = useState<string | null>(null);
