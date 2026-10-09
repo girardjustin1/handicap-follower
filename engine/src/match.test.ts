@@ -1,0 +1,167 @@
+/**
+ * Pricing a bet at the books: the right participant, the right side of the number.
+ * Fixtures are shaped like TheRundown v2 markets (participants with id/name, lines
+ * with string values, prices keyed by affiliate id).
+ */
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { BOOKS, lineForBook, pickLine, priceBooks, selectedTeam, type Market, type Participant, type Team } from './match.ts';
+
+const DK = BOOKS.draftkings;
+const FD = BOOKS.fanduel;
+const MGM = BOOKS.betmgm;
+const CZR = BOOKS.caesars;
+
+const price = (p: number, main = false, at = '2026-10-04T16:00:00Z') => ({ price: p, is_main_line: main, updated_at: at });
+
+const teams: Team[] = [
+  { team_id: 90, name: 'Los Angeles', mascot: 'Rams', abbreviation: 'LAR', is_away: true, is_home: false },
+  { team_id: 79, name: 'Philadelphia', mascot: 'Eagles', abbreviation: 'PHI', is_away: false, is_home: true },
+];
+
+// LAR @ PHI: the Eagles' main line is +3.5; +3 is an alternate (and so is -3).
+const eagles: Participant = {
+  id: 79,
+  name: 'Philadelphia Eagles',
+  lines: [
+    { value: '+3.5', prices: { [DK]: price(-105, true), [FD]: price(-110, true), [CZR]: price(-105) } },
+    { value: '+3', prices: { [DK]: price(-125), [FD]: price(-130), [CZR]: price(-120, false, '2026-10-04T16:58:00Z') } },
+    { value: '-3', prices: { [MGM]: price(230) } },
+    { value: '+2.5', prices: { [CZR]: price(-140, false, '2026-10-04T16:59:00Z') } },
+  ],
+};
+const rams: Participant = {
+  id: 90,
+  name: 'Los Angeles Rams',
+  lines: [
+    { value: '-3', prices: { [DK]: price(-112, true), [FD]: price(-115, true), [MGM]: price(-110, true) } },
+    { value: '+3', prices: { [DK]: price(-400) } },
+  ],
+};
+const spread: Market = { market_id: 2, name: 'Point Spread', participants: [rams, eagles] };
+
+describe('lineForBook — spreads', () => {
+  it('never prices "Eagles -3" at the Eagles +3 (the absolute-value bug)', () => {
+    const hit = lineForBook(eagles, DK, -3, false, null)!;
+    assert.notEqual(hit.line.value, '+3', 'priced the other side of the number');
+    // DK has no Eagles -3, so it falls back to the Eagles' main line, and says so.
+    assert.equal(hit.source, 'main');
+    assert.equal(hit.line.value, '+3.5');
+    assert.equal(hit.line.prices[DK].is_main_line, true);
+  });
+
+  it('matches the signed stated line when the book offers it', () => {
+    const hit = lineForBook(eagles, MGM, -3, false, null)!;
+    assert.equal(hit.line.value, '-3');
+    assert.equal(hit.source, 'stated');
+    const plus = lineForBook(eagles, DK, 3, false, null)!;
+    assert.equal(plus.line.value, '+3');
+    assert.equal(plus.source, 'stated');
+  });
+
+  it("Rams +3 at a book that only has the Rams' -3 main: main line, flagged as such", () => {
+    const hit = lineForBook(rams, FD, 3, false, null)!;
+    assert.equal(hit.line.value, '-3');
+    assert.equal(hit.source, 'main');
+  });
+
+  it('a book with no main flag uses the line nearest the other books\' main, not the newest alternate', () => {
+    // Caesars flags nothing; its newest lines are the +2.5 and +3 alternates.
+    const hit = lineForBook(eagles, CZR, null, false, null)!;
+    assert.equal(hit.line.value, '+3.5');
+    assert.equal(hit.source, 'main');
+  });
+
+  it('teaser legs use the main line even when the stated (teased) line is offered', () => {
+    const hit = lineForBook(eagles, MGM, -3, true, null)!;
+    // MGM's only Eagles line is -3 — it is also the only candidate for main.
+    assert.equal(hit.source, 'main');
+    const dk = lineForBook(rams, DK, 3, true, null)!;
+    assert.equal(dk.line.value, '-3');
+    assert.equal(dk.source, 'main');
+  });
+
+  it('returns nothing when the book does not price the participant', () => {
+    assert.equal(lineForBook(rams, CZR, -3, false, null), undefined);
+  });
+});
+
+describe('lineForBook — totals and props', () => {
+  const over: Participant = {
+    id: 1, name: 'Over',
+    lines: [
+      { value: '47.5', prices: { [DK]: price(-110, true) } },
+      { value: '48.5', prices: { [DK]: price(105) } },
+    ],
+  };
+  const ferguson: Participant = {
+    id: 5, name: 'Jake Ferguson',
+    lines: [
+      { value: 'Over 27.5', prices: { [DK]: price(-115, true), [FD]: price(-110, true) } },
+      { value: 'Under 27.5', prices: { [DK]: price(-105, true), [FD]: price(-110, true) } },
+      { value: 'Over 24.5', prices: { [FD]: price(-140) } },
+      { value: 'Under 30.5', prices: { [FD]: price(-150, false, '2026-10-08T23:00:00Z') } },
+    ],
+  };
+
+  it('a total matches the stated number on its own participant', () => {
+    assert.equal(lineForBook(over, DK, 48.5, false, 'over')!.line.value, '48.5');
+    assert.equal(lineForBook(over, DK, 50.5, false, 'over')!.line.value, '47.5');
+  });
+
+  it('a prop Over is priced on the Over line, never the Under at the same number', () => {
+    const o = lineForBook(ferguson, DK, 27.5, false, 'over')!;
+    assert.equal(o.line.value, 'Over 27.5');
+    assert.equal(o.source, 'stated');
+    const u = lineForBook(ferguson, DK, 27.5, false, 'under')!;
+    assert.equal(u.line.value, 'Under 27.5');
+  });
+
+  it('an Under not offered at the stated number falls back to the Under main, not an Over', () => {
+    const u = lineForBook(ferguson, FD, 24.5, false, 'under')!;
+    assert.equal(u.line.value, 'Under 27.5');
+    assert.equal(u.source, 'main');
+  });
+});
+
+describe('pickLine — the selected team', () => {
+  it('a spread picks the selected team\'s participant', () => {
+    assert.equal(pickLine(spread, 'spread', { selection: 'Eagles -3' }, { teams })!.id, 79);
+    assert.equal(pickLine(spread, 'spread', { selection: 'Rams +3' }, { teams })!.id, 90);
+  });
+
+  it('a moneyline picks the team\'s participant', () => {
+    const ml: Market = { market_id: 1, name: 'Moneyline', participants: [rams, eagles] };
+    assert.equal(pickLine(ml, 'moneyline', { selection: 'Eagles ML' }, { teams })!.name, 'Philadelphia Eagles');
+    assert.equal(pickLine(ml, 'moneyline', { selection: 'LAR ML' }, { teams })!.name, 'Los Angeles Rams');
+  });
+
+  it('a total picks Over vs Under', () => {
+    const total: Market = {
+      market_id: 3, name: 'Total',
+      participants: [{ id: 1, name: 'Over', lines: [] }, { id: 2, name: 'Under', lines: [] }],
+    };
+    assert.equal(pickLine(total, 'total', { selection: 'Under 51' }, { teams })!.name, 'Under');
+    assert.equal(pickLine(total, 'total', { selection: 'Buccaneers/Cowboys Over' }, { teams })!.name, 'Over');
+  });
+
+  it('a city shared by both teams resolves only by mascot', () => {
+    const la: Team[] = [
+      { team_id: 1, name: 'Los Angeles', mascot: 'Chargers', abbreviation: 'LAC', is_away: true, is_home: false },
+      { team_id: 2, name: 'Los Angeles', mascot: 'Rams', abbreviation: 'LAR', is_away: false, is_home: true },
+    ];
+    assert.equal(selectedTeam('Los Angeles Rams -2.5', la)!.mascot, 'Rams');
+    assert.equal(selectedTeam('Rams -2.5', la)!.mascot, 'Rams');
+    assert.equal(selectedTeam('Los Angeles -2.5', la), null);
+  });
+});
+
+describe('priceBooks', () => {
+  it('prices each book on the right side and records stated vs main', () => {
+    const books = priceBooks(eagles, { selection: 'Eagles -3', stated_line: -3 }, 'spread', {});
+    assert.deepEqual(
+      Object.fromEntries(Object.entries(books).map(([k, v]) => [k, v && [v.line, v.line_source]])),
+      { draftkings: [3.5, 'main'], fanduel: [3.5, 'main'], betmgm: [-3, 'stated'], caesars: [3.5, 'main'] },
+    );
+  });
+});
