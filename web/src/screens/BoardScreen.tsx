@@ -3,6 +3,7 @@ import ButtonBase from '@mui/material/ButtonBase';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { alpha } from '@mui/material/styles';
+import ChevronRightRounded from '@mui/icons-material/ChevronRightRounded';
 import type { BetIdea, Game, Handicapper } from '../domain/types';
 import { fmtKickoff } from '../domain/format';
 import { ideaTitle } from '../domain/derive';
@@ -14,11 +15,14 @@ interface Props {
   ideas: BetIdea[];
   handicappers: Handicapper[];
   onOpenIdea?: (i: BetIdea) => void;
+  /** Open the game page. Games without one aren't tappable. */
+  onOpenGame?: (g: Game) => void;
+  hasGame?: (g: Game) => boolean;
   onNavigate?: (k: NavKey) => void;
 }
 
 /** Every game that has a bet idea on it, soonest first. */
-export function BoardScreen({ ideas, handicappers, onOpenIdea, onNavigate }: Props) {
+export function BoardScreen({ ideas, handicappers, onOpenIdea, onOpenGame, hasGame = () => false, onNavigate }: Props) {
   const [sport, setSport] = useState('all');
   const games = new Map<string, { game: Game; ideas: BetIdea[] }>();
   for (const i of ideas) {
@@ -42,14 +46,19 @@ export function BoardScreen({ ideas, handicappers, onOpenIdea, onNavigate }: Pro
     >
       {list.map(({ game, ideas: gi }) => (
         <Box key={`${game.awayAbbr}@${game.homeAbbr}`} sx={{ px: 2, py: 1.75, borderBottom: 1, borderColor: 'divider' }}>
-          <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', mb: 1 }}>
+          <ButtonBase
+            disabled={!onOpenGame || !hasGame(game)}
+            onClick={() => onOpenGame?.(game)}
+            sx={{ display: 'flex', width: '100%', textAlign: 'left', gap: 1.5, alignItems: 'center', mb: 1, borderRadius: 2 }}
+          >
             <Matchup away={game.awayAbbr} home={game.homeAbbr} />
             <Box sx={{ flex: 1, minWidth: 0 }}>
               <Typography variant="subtitle2" noWrap>{game.away} @ {game.home}</Typography>
               <Typography variant="caption" color="text.secondary"><SportTag sport={game.sport} /> · {fmtKickoff(game.startsAt)}</Typography>
             </Box>
             <Typography variant="caption" sx={{ fontWeight: 700, color: 'primary.main' }}>{gi.length} idea{gi.length > 1 ? 's' : ''}</Typography>
-          </Stack>
+            {hasGame(game) && <ChevronRightRounded sx={{ color: 'text.secondary', ml: -0.75 }} />}
+          </ButtonBase>
           <Stack spacing={0.75} sx={{ pl: 7 }}>
             {gi.map((i) => (
               <ButtonBase

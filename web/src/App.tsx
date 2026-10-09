@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
+import CircularProgress from '@mui/material/CircularProgress';
 import Stack from '@mui/material/Stack';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import PlayArrowRounded from '@mui/icons-material/PlayArrowRounded';
 import StopRounded from '@mui/icons-material/StopRounded';
 import { PhoneFrame, type NavKey } from './components/chrome';
 import { BookHandoffContext } from './components/bet';
-import { AutofillContext } from './components/autofill';
+import { AutofillContext, SAMPLES } from './components/autofill';
 import { FeedScreen } from './screens/FeedScreen';
 import { BetIdeaScreen } from './screens/BetIdeaScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
@@ -17,33 +18,103 @@ import { InboxScreen } from './screens/InboxScreen';
 import { BoardScreen } from './screens/BoardScreen';
 import { ThreadScreen, type ThreadRoot } from './screens/ThreadScreen';
 import { SearchScreen } from './screens/SearchScreen';
+import { GameScreen, LiveGameScreen } from './screens/GameScreen';
+import { isOnGame } from './domain/game';
 import { CredentialsScreen, OnboardFollowScreen, SplashScreen, VerifyScreen } from './screens/AuthScreens';
-import type { ThreadRef } from './domain/types';
+import type { Game, ThreadRef } from './domain/types';
 import * as fx from './fixtures';
-import { REPLAY, feedFor, replyCount, usePrototype } from './prototype/store';
+import { REPLAY, feedFor, replyCount, toast, usePrototype } from './prototype/store';
 import { useRoute, type Route } from './prototype/router';
 import { ToastBanner, HandoffSheet } from './prototype/overlays';
 import { ControlPanel } from './prototype/ControlPanel';
 import { FeedbackButton, WelcomeSheet } from './prototype/Welcome';
 import { routeLabel } from './prototype/manifest';
+import { AuthContext, maskEmail, useAuthAdapter, type AuthResult, type AuthStep } from './auth/types';
+import { DemoAuthProvider } from './auth/demo';
+import { useLiveCappers } from './live/cappers';
 
 const people = [...fx.handicappers, fx.engine, ...fx.users];
 const DEFAULT: Route = { name: 'tab', tab: 'feed' };
 
+/**
+ * The prototype. main.tsx wraps it in the real (Clerk) auth provider when a
+ * publishable key is set; everywhere else — Storybook, no key — it runs on demo auth.
+ */
 export default function App({ initialSignedIn }: { initialSignedIn?: boolean } = {}) {
-  const [s, dispatch] = usePrototype(initialSignedIn);
+  const provided = useContext(AuthContext);
+  if (provided) return <Prototype />;
+  return (
+    <DemoAuthProvider initialSignedIn={initialSignedIn}>
+      <Prototype />
+    </DemoAuthProvider>
+  );
+}
+
+function Prototype() {
+  const auth = useAuthAdapter();
+  const [s, dispatch] = usePrototype();
   const { route, go, replace, back } = useRoute();
   const phone = useMediaQuery('(max-width: 600px)');
+  const signedIn = auth.status === 'signedIn';
+
+  // With a real session, handicappers and follows are live (Supabase); otherwise fixtures.
+  const live = useLiveCappers(auth, (msg) => dispatch({ type: 'toast', toast: toast('Something went wrong', msg) }));
+  const cappers = live.handicappers ?? fx.handicappers;
+  const following = live.active ? (live.following ?? []) : s.following;
+  const toggleFollow = (id: string) => (live.active ? void live.toggleFollow(id) : dispatch({ type: 'toggleFollow', id }));
 
   // Signed-out visitors go through login, then land where their link pointed.
   const next = useRef<Route>(route.name === 'auth' ? DEFAULT : route);
   const [signupFlow, setSignupFlow] = useState(false);
   useEffect(() => {
-    if (!s.signedIn && route.name !== 'auth') {
+    if (auth.status === 'signedOut' && route.name !== 'auth') {
       next.current = route;
       replace({ name: 'auth', step: 'welcome' });
     }
-  }, [s.signedIn, route, replace]);
+  }, [auth.status, route, replace]);
+
+  // Auth requests: busy/error go to the screens as props.
+  const [authBusy, setAuthBusy] = useState(false);
+  // Messages belong to the step they were raised on, so they vanish when you move on.
+  const [message, setMessage] = useState<{ step: string; error?: string; notice?: string } | null>(null);
+  const step = route.name === 'auth' ? route.step : null;
+  const authError = message && message.step === step ? (message.error ?? null) : null;
+  const codeNotice = message && message.step === step ? (message.notice ?? null) : null;
+  const run = useCallback(async (at: string, request: Promise<AuthResult>, onOk: (next: AuthStep) => void) => {
+    setAuthBusy(true);
+    setMessage(null);
+    try {
+      const r = await request;
+      if (r.ok) onOk(r.next);
+      else setMessage({ step: at, error: r.error });
+    } catch (e) {
+      setMessage({ step: at, error: (e as Error)?.message || 'Something went wrong. Try again.' });
+    } finally {
+      setAuthBusy(false);
+    }
+  }, []);
+
+  // Navigate after sign-in only once the session is active, so the redirect above doesn't bounce us.
+  const [landing, setLanding] = useState<Route | null>(null);
+  useEffect(() => {
+    if (signedIn && landing) {
+      replace(landing);
+      setLanding(null);
+    }
+  }, [signedIn, landing, replace]);
+  const finish = (fresh: boolean) => {
+    dispatch({ type: 'signIn', fresh });
+    setLanding(fresh ? { name: 'auth', step: 'onboard' } : next.current);
+  };
+  // A real session restored on a login screen (reload, back button) goes straight in.
+  useEffect(() => {
+    if (auth.kind === 'clerk' && signedIn && !landing && !authBusy && (step === 'welcome' || step === 'login' || step === 'signup')) replace(next.current);
+  }, [auth.kind, signedIn, landing, authBusy, step, replace]);
+
+  const signOut = async () => {
+    await auth.signOut();
+    dispatch({ type: 'signOut' });
+  };
 
   // During a live replay only the moments that have "aired" exist yet.
   const aired = s.live ? new Set(REPLAY.slice(0, s.live.index + 1).map((m) => m.id)) : null;
@@ -52,77 +123,120 @@ export default function App({ initialSignedIn }: { initialSignedIn?: boolean } =
 
   const openIdea = (id: string) => go({ name: 'idea', id });
   const openThread = (ref: ThreadRef) => go({ name: 'thread', kind: ref.kind, id: ref.id });
-  const capperById = (id: string) => fx.handicappers.find((h) => h.id === id);
+  const capperById = (id: string) => cappers.find((h) => h.id === id);
   const nav = (tab: NavKey) => go({ name: 'tab', tab });
+  const hasGame = (g: Game) => !!fx.feedIdFor(g);
+  const openGame = (g: Game) => {
+    const id = fx.feedIdFor(g);
+    if (id) go({ name: 'game', id });
+  };
   const startLive = () => {
     dispatch({ type: 'liveStart' });
     go({ name: 'tab', tab: 'feed' });
   };
 
   let screen: ReactNode = null;
-  if (route.name === 'auth') {
+  if (auth.status === 'loading') {
+    screen = (
+      <Box sx={{ flex: 1, display: 'grid', placeItems: 'center' }}>
+        <CircularProgress aria-label="Loading" />
+      </Box>
+    );
+  } else if (route.name === 'auth') {
     switch (route.step) {
       case 'welcome':
         screen = (
           <SplashScreen
             onCreate={() => {
               setSignupFlow(true);
+              setMessage(null);
               go({ name: 'auth', step: 'signup' });
             }}
             onLogin={() => {
               setSignupFlow(false);
+              setMessage(null);
               go({ name: 'auth', step: 'login' });
             }}
           />
         );
         break;
       case 'login':
-      case 'signup':
+      case 'signup': {
+        const signup = route.step === 'signup';
         screen = (
           <CredentialsScreen
             key={route.step}
             mode={route.step}
+            busy={authBusy}
+            error={authError}
+            onEdit={() => authError && setMessage(null)}
             onBack={back}
             onSwitch={() => {
-              setSignupFlow(route.step === 'login');
-              replace({ name: 'auth', step: route.step === 'login' ? 'signup' : 'login' });
+              setSignupFlow(!signup);
+              replace({ name: 'auth', step: signup ? 'login' : 'signup' });
             }}
-            onSubmit={() => go({ name: 'auth', step: 'verify' })}
+            onSubmit={(c) => {
+              setSignupFlow(signup);
+              void run(route.step, signup ? auth.signUp(c.name, c.email, c.password) : auth.signIn(c.email, c.password), (n) =>
+                n === 'verify' ? go({ name: 'auth', step: 'verify' }) : finish(signup),
+              );
+            }}
           />
         );
         break;
+      }
       case 'verify':
         screen = (
           <VerifyScreen
+            mode={signupFlow ? 'signup' : 'login'}
+            emailHint={auth.pendingEmail ? maskEmail(auth.pendingEmail) : undefined}
+            busy={authBusy}
+            error={authError}
+            onEdit={() => authError && setMessage(null)}
+            notice={codeNotice}
+            sampleCode={auth.kind === 'demo' ? SAMPLES.code : undefined}
             onClose={back}
-            onVerified={() => {
-              dispatch({ type: 'signIn', fresh: signupFlow });
-              replace(signupFlow ? { name: 'auth', step: 'onboard' } : next.current);
-            }}
+            onSubmit={(code) => void run('verify', auth.verifyCode(code), () => finish(signupFlow))}
+            onResend={() => void run('verify', auth.resendCode(), () => setMessage({ step: 'verify', notice: 'We sent a new code.' }))}
           />
         );
         break;
       case 'onboard':
         screen = (
           <OnboardFollowScreen
-            handicappers={fx.handicappers}
+            handicappers={cappers}
             ideas={s.ideas}
-            following={s.following}
-            onToggle={(id) => dispatch({ type: 'toggleFollow', id })}
+            following={following}
+            onToggle={toggleFollow}
             onDone={() => replace(next.current)}
           />
         );
         break;
     }
+  } else if (route.name === 'game') {
+    const feed = fx.gameFeeds[route.id] ?? Object.values(fx.gameFeeds)[0];
+    const props = {
+      feed,
+      ideas: s.ideas.filter((i) => i.legs.some((l) => isOnGame(l, feed))),
+      handicappers: fx.handicappers,
+      pickedAt: (i: { momentId: string }) => fx.momentById(i.momentId)?.postedAt,
+      onBack: back,
+      onOpenIdea: (i: { id: string }) => openIdea(i.id),
+    };
+    screen = route.live ? (
+      <LiveGameScreen key={`${route.id}-live`} {...props} start={fx.firstPlayOf(feed, 3)} />
+    ) : (
+      <GameScreen key={route.id} {...props} onWatchReplay={() => go({ name: 'game', id: route.id, live: true })} />
+    );
   } else if (route.name === 'search') {
     screen = (
       <SearchScreen
-        handicappers={fx.handicappers}
+        handicappers={cappers}
         ideas={visibleIdeas}
         users={fx.users}
-        following={s.following}
+        following={following}
         onCancel={back}
-        onToggleFollow={(id) => dispatch({ type: 'toggleFollow', id })}
+        onToggleFollow={toggleFollow}
         onOpenHandicapper={(h) => go({ name: 'capper', id: h.id })}
         onOpenIdea={(i) => openIdea(i.id)}
       />
@@ -182,10 +296,12 @@ export default function App({ initialSignedIn }: { initialSignedIn?: boolean } =
         onPostTake={(text) => dispatch({ type: 'postTake', ideaId: idea.id, text })}
         onOpenTake={(t) => openThread({ kind: 'take', id: t.id })}
         onOpenAuthor={() => go({ name: 'capper', id: idea.guestId ?? idea.handicapperId })}
+        onOpenGame={openGame}
+        hasGame={hasGame}
       />
     );
   } else if (route.name === 'capper') {
-    const h = capperById(route.id) ?? fx.handicappers[0];
+    const h = capperById(route.id) ?? cappers[0];
     screen = (
       <ProfileScreen
         key={h.id}
@@ -195,9 +311,9 @@ export default function App({ initialSignedIn }: { initialSignedIn?: boolean } =
         episode={fx.episode}
         videoAt={fx.videoAt}
         now={s.now}
-        isFollowing={s.following.includes(h.id)}
+        isFollowing={following.includes(h.id)}
         onBack={back}
-        onFollow={() => dispatch({ type: 'toggleFollow', id: h.id })}
+        onFollow={() => toggleFollow(h.id)}
         onOpenIdea={(i) => openIdea(i.id)}
         onNavigate={nav}
       />
@@ -213,13 +329,13 @@ export default function App({ initialSignedIn }: { initialSignedIn?: boolean } =
             ideas={visibleIdeas}
             takes={s.takes}
             replyCount={count}
-            handicappers={fx.handicappers}
+            handicappers={cappers}
             people={people}
             episode={fx.episode}
             videoAt={fx.videoAt}
             now={s.now}
             initialTab={s.live ? 'live' : 'following'}
-            following={s.following}
+            following={following}
             onOpenIdea={(i) => openIdea(i.id)}
             onOpenHandicapper={(h) => go({ name: 'capper', id: h.id })}
             onOpenThread={openThread}
@@ -229,15 +345,15 @@ export default function App({ initialSignedIn }: { initialSignedIn?: boolean } =
         );
         break;
       case 'board':
-        screen = <BoardScreen ideas={visibleIdeas} handicappers={fx.handicappers} onOpenIdea={(i) => openIdea(i.id)} onNavigate={nav} />;
+        screen = <BoardScreen ideas={visibleIdeas} handicappers={cappers} onOpenIdea={(i) => openIdea(i.id)} onOpenGame={openGame} hasGame={hasGame} onNavigate={nav} />;
         break;
       case 'cappers':
         screen = (
           <CappersScreen
-            handicappers={fx.handicappers}
+            handicappers={cappers}
             ideas={visibleIdeas}
-            following={s.following}
-            onToggleFollow={(h) => dispatch({ type: 'toggleFollow', id: h.id })}
+            following={following}
+            onToggleFollow={(h) => toggleFollow(h.id)}
             onOpen={(h) => go({ name: 'capper', id: h.id })}
             onNavigate={nav}
           />
@@ -261,18 +377,18 @@ export default function App({ initialSignedIn }: { initialSignedIn?: boolean } =
         screen = (
           <MyBetsScreen
             tailed={s.ideas.filter((i) => i.myVote === 'tail')}
-            following={fx.handicappers.filter((h) => s.following.includes(h.id))}
+            following={cappers.filter((h) => following.includes(h.id))}
             onOpenIdea={(i) => openIdea(i.id)}
             onOpenHandicapper={(h) => go({ name: 'capper', id: h.id })}
             onNavigate={nav}
-            onSignOut={() => dispatch({ type: 'signOut' })}
+            onSignOut={() => void signOut()}
           />
         );
         break;
     }
   }
 
-  const inApp = s.signedIn && route.name !== 'auth';
+  const inApp = signedIn && route.name !== 'auth';
   const showFeedback = inApp && (route.name === 'tab' || route.name === 'capper');
   const body = (
     <AutofillContext.Provider value>
@@ -288,7 +404,7 @@ export default function App({ initialSignedIn }: { initialSignedIn?: boolean } =
       />
       <HandoffSheet handoff={s.handoff} onClose={() => dispatch({ type: 'closeHandoff' })} />
       {showFeedback && <FeedbackButton screenLabel={routeLabel(route)} />}
-      {inApp && <WelcomeSheet onStartLive={startLive} />}
+      {inApp && <WelcomeSheet live={live.active} onStartLive={startLive} />}
     </BookHandoffContext.Provider>
     </AutofillContext.Provider>
   );
@@ -302,7 +418,11 @@ export default function App({ initialSignedIn }: { initialSignedIn?: boolean } =
     );
   }
 
-  return <PhoneFrame aside={<ControlPanel state={s} dispatch={dispatch} go={go} />}>{body}</PhoneFrame>;
+  return (
+    <PhoneFrame aside={<ControlPanel state={s} dispatch={dispatch} go={go} signedIn={signedIn} liveData={live.active} onSignOut={() => void signOut()} />}>
+      {body}
+    </PhoneFrame>
+  );
 }
 
 /** On a real phone there's no side panel — a small pill starts/stops the live replay. */

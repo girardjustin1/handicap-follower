@@ -46,8 +46,13 @@ function Sheet({ open, onClose, children }: { open: boolean; onClose: () => void
 }
 
 /** First-visit explainer for people we share the prototype with. */
-export function WelcomeSheet({ onStartLive }: { onStartLive?: () => void }) {
-  const [open, setOpen] = useState(() => !readSeen());
+export function WelcomeSheet({ onStartLive, initialOpen, live = false }: {
+  onStartLive?: () => void;
+  initialOpen?: boolean;
+  /** Signed in for real: the account and follows are saved. */
+  live?: boolean;
+}) {
+  const [open, setOpen] = useState(() => initialOpen ?? !readSeen());
   const close = () => {
     writeSeen();
     setOpen(false);
@@ -74,7 +79,9 @@ export function WelcomeSheet({ onStartLive }: { onStartLive?: () => void }) {
         </Typography>
         <Typography variant="body2" sx={{ fontWeight: 700, mt: 1 }}>What's made up</Typography>
         <Typography variant="body2" color="text.secondary">
-          Prices, follower counts, other users, votes, comments, and anything marked sample. Nothing you do is saved or sent.
+          {live
+            ? 'Prices, other users, votes, comments, and anything marked sample. Your account, who you follow and follower counts are real and saved.'
+            : 'Prices, follower counts, other users, votes, comments, and anything marked sample. Nothing you do is saved or sent.'}
         </Typography>
       </Box>
       <Typography variant="caption" color="text.secondary" component="p" sx={{ mt: 1.5 }}>
@@ -104,8 +111,8 @@ export function WelcomeSheet({ onStartLive }: { onStartLive?: () => void }) {
  * Feedback without a backend: hands the note to the phone's share sheet
  * (text it, email it, whatever), or copies it on a laptop.
  */
-export function FeedbackButton({ screenLabel, bottom = 92 }: { screenLabel: string; bottom?: number }) {
-  const [open, setOpen] = useState(false);
+export function FeedbackButton({ screenLabel, bottom = 92, initialOpen = false }: { screenLabel: string; bottom?: number; initialOpen?: boolean }) {
+  const [open, setOpen] = useState(initialOpen);
   const [mood, setMood] = useState<string | null>(null);
   const [text, setText] = useState('');
   const [status, setStatus] = useState<string | null>(null);
