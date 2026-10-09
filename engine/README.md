@@ -72,6 +72,45 @@ pnpm test              # unit tests (node --test)
 - Closing lines and finished games are cached in `out/cache/rundown/` (re-runs cost no
   data points); `ledger.jsonl` there records each call's data points.
 
+## Alerts: `pnpm notify`
+
+Writes the app's Inbox (`notifications`, service role). Run it after ingest and grade.
+
+```bash
+pnpm notify --dry-run              # what it would send; writes nothing
+pnpm notify                        # since the last full run (24h on the very first)
+pnpm notify --since 24h            # or 90m, 3d, an ISO time
+pnpm notify --only-user user_…     # one Clerk user only — use this for tests
+pnpm notify --no-daily             # skip The Daily ROAR
+pnpm notify --line-moves <file|dir>  # default: out/line-moves-*.json (refresh-lines)
+```
+
+| kind | who gets it | words |
+| --- | --- | --- |
+| `new_call` | followers of the handicapper (and of a seeded guest) when an idea is **confirmed** — ungraded, not a lean, with a game still to start | "Kostos called Ravens +3.5." / "See the reasoning and current line." Several at once → "Kostos called 3 bets." |
+| `result` | everyone who tailed it, when it's graded | "Final whistle: Ravens +3.5 won." Several at once → "Final whistle. Here's how your calls finished." + counts |
+| `line_moved` | everyone who tailed it, from `out/line-moves-*.json` (optional) | "Line moved: Ravens +3.5 is +3 (-115) at BetMGM." / "It was +3.5 (-110). See the current line." |
+| `daily` | each user who follows someone, once per US-Eastern day, only if there's something to count | "The Daily ROAR" / "Yesterday: 12 calls from the handicappers you follow. 8 calls finished — 5 won, 3 lost." |
+
+- **Idempotent.** Each row has a `dedupe_key` (unique per user + kind) and `covers` (every
+  idea / move / date a grouped row speaks for); anything already covered is never sent
+  again, so overlapping windows and re-runs send 0.
+- **Window.** `bet_ideas.confirmed_at` (kept by a trigger), `graded_at`, and the line-moves
+  file's `generated_at`. Each run is a row in `notify_runs`; the next full run starts 10
+  minutes before the last finished one. `--only-user` runs are tracked separately and never
+  move the full-run cursor.
+- Counts and copy only come from the database — nothing is estimated.
+
+**In the scheduled script** (`~/Library/Application Support/ROAR/engine-run.sh`, owner's
+machine — not in this repo), add one line after `pnpm -s grade` (it already runs in
+`$RUNNER/engine`):
+
+```bash
+pnpm -s notify || echo "notify exited $?"
+```
+
+The runner checkout must include this commit (and the `alerts` migration must be applied).
+
 ## Automation: `pnpm ingest`
 
 One command finds new episodes on the followed channels and pushes each through

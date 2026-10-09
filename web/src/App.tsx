@@ -751,13 +751,16 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
     screen = (
       <InboxScreen
         notices={s.notices}
-        emptyNote={liveBets ? 'Alerts aren’t being sent yet. When they are, new bets from people you follow land here.' : undefined}
+        emptyNote={liveBets && !following.length ? 'Follow a handicapper and their new calls land here.' : undefined}
         now={s.now}
         onBack={back}
+        onMarkAllRead={sync.readAllNotices}
         onOpen={(n) => {
           sync.readNotice(n.id);
           if (n.ideaId) openIdea(n.ideaId);
           else if (n.handicapperId) go({ name: 'capper', id: n.handicapperId });
+          else if (n.kind === 'result') go({ name: 'bets' });
+          else go({ name: 'tab', tab: 'board' });
         }}
       />
     );

@@ -71,3 +71,14 @@ export const shortName = (name: string) => {
   const w = name.trim().split(/\s+/);
   return w[0].length <= 3 && w.length > 2 ? `${w[0]} ${w[1]}` : w[0];
 };
+
+/** The US-Eastern calendar day of an instant, YYYY-MM-DD. */
+export const etDay = (t: number) => new Intl.DateTimeFormat('en-CA', { timeZone: ET, year: 'numeric', month: '2-digit', day: '2-digit' }).format(t);
+
+/** "Today", "Yesterday", else "Mon, Oct 6" (US Eastern). */
+export const fmtDay = (iso: string, now: number) => {
+  const d = etDay(new Date(iso).getTime());
+  if (d === etDay(now)) return 'Today';
+  if (d === etDay(now - 86_400_000)) return 'Yesterday';
+  return new Date(iso).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: ET });
+};
