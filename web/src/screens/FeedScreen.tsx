@@ -29,6 +29,9 @@ export interface FeedData {
 
 interface Props extends FeedData {
   now: number;
+  /** Pull down to refresh (touch). `refreshing` keeps the spinner up while it reloads. */
+  onRefresh?: () => void;
+  refreshing?: boolean;
   /** Live data: still loading, or it failed (shown instead of the list). */
   status?: ReactNode;
   /** More, older moments can be loaded. */
@@ -43,7 +46,7 @@ interface Props extends FeedData {
   onNavigate?: (k: NavKey) => void;
 }
 
-export function FeedScreen({ items, moments, ideas, handicappers, people, episodes, videoAt, takes, replyCount, now, status, onLoadMore, loadingMore, initialTab = 'following', following = ['kostos', 'abebefe'], onOpenIdea, onOpenHandicapper, onOpenThread, onSearch, onNavigate }: Props) {
+export function FeedScreen({ items, moments, ideas, handicappers, people, episodes, videoAt, takes, replyCount, now, status, onLoadMore, loadingMore, initialTab = 'following', following = ['kostos', 'abebefe'], onOpenIdea, onOpenHandicapper, onOpenThread, onSearch, onNavigate, onRefresh, refreshing }: Props) {
   const [tab, setTab] = useState<FeedTab>(initialTab);
   const moment = (id: string) => moments.find((m) => m.id === id)!;
   const idea = (id: string) => ideas.find((i) => i.id === id)!;
@@ -152,6 +155,8 @@ export function FeedScreen({ items, moments, ideas, handicappers, people, episod
 
   return (
     <Screen
+      onRefresh={onRefresh}
+      refreshing={refreshing}
       top={
         <>
           <FeedTopBar onSearch={onSearch} />

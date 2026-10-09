@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import Avatar from '@mui/material/Avatar';
 import BottomNavigation from '@mui/material/BottomNavigation';
 import BottomNavigationAction from '@mui/material/BottomNavigationAction';
@@ -53,11 +53,104 @@ export function PhoneFrame({ children, aside, width = 390, height = 844 }: { chi
 }
 
 /** Scrolling body + pinned bottom nav. */
-export function Screen({ top, children, nav }: { top?: ReactNode; children: ReactNode; nav?: ReactNode }) {
+/** Pull this far (after the 50% drag resistance) and let go to refresh. */
+const PULL_TRIGGER = 64;
+const PULL_MAX = 96;
+/** The spinner stays at least this long, so a fast reload doesn't just flicker. */
+const MIN_SPIN_MS = 700;
+
+/**
+ * Scrolling body + pinned bottom nav. With `onRefresh`, pulling down from the top of the list
+ * refreshes it (touch screens). `refreshing` keeps the spinner up while the data reloads.
+ */
+export function Screen({ top, children, nav, onRefresh, refreshing = false }: {
+  top?: ReactNode;
+  children: ReactNode;
+  nav?: ReactNode;
+  onRefresh?: () => void;
+  refreshing?: boolean;
+}) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const [pull, setPull] = useState(0);
+  const [spinning, setSpinning] = useState(false);
+  const busy = spinning || refreshing;
+  // The listeners are attached once; a re-render mid-pull (clocks tick) must not reset the gesture.
+  const refreshRef = useRef(onRefresh);
+  refreshRef.current = onRefresh;
+  const enabled = !!onRefresh;
+
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el || !enabled) return;
+    let startY: number | null = null;
+    let current = 0;
+    const down = (e: TouchEvent) => {
+      startY = el.scrollTop <= 0 ? e.touches[0].clientY : null;
+    };
+    const move = (e: TouchEvent) => {
+      if (startY === null) return;
+      const dy = e.touches[0].clientY - startY;
+      if (dy <= 0 || el.scrollTop > 0) {
+        current = 0;
+        setPull(0);
+        return;
+      }
+      e.preventDefault(); // our pull, not the page bounce
+      current = Math.min(dy * 0.5, PULL_MAX);
+      setPull(current);
+    };
+    const up = () => {
+      if (startY !== null && current >= PULL_TRIGGER) {
+        setSpinning(true);
+        refreshRef.current?.();
+        window.setTimeout(() => setSpinning(false), MIN_SPIN_MS);
+      }
+      startY = null;
+      current = 0;
+      setPull(0);
+    };
+    el.addEventListener('touchstart', down, { passive: true });
+    el.addEventListener('touchmove', move, { passive: false });
+    el.addEventListener('touchend', up);
+    el.addEventListener('touchcancel', up);
+    return () => {
+      el.removeEventListener('touchstart', down);
+      el.removeEventListener('touchmove', move);
+      el.removeEventListener('touchend', up);
+      el.removeEventListener('touchcancel', up);
+    };
+  }, [enabled]);
+
+  const offset = busy ? 52 : pull;
+  const ready = pull >= PULL_TRIGGER;
   return (
     <>
       {top && <Box sx={{ flexShrink: 0 }}>{top}</Box>}
-      <Box sx={{ flex: 1, overflowY: 'auto', overscrollBehavior: 'contain', '&::-webkit-scrollbar': { display: 'none' } }}>
+      <Box
+        ref={scroller}
+        sx={{ flex: 1, overflowY: 'auto', overscrollBehavior: 'contain', position: 'relative', '&::-webkit-scrollbar': { display: 'none' } }}
+      >
+        {onRefresh && (
+          <Box
+            role="status"
+            aria-live="polite"
+            sx={{ height: offset, overflow: 'hidden', display: 'grid', placeItems: 'center', transition: pull ? 'none' : 'height 200ms ease', color: 'text.secondary' }}
+          >
+            {(busy || pull > 8) && (
+              <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                <CircularProgress
+                  size={20}
+                  thickness={5}
+                  variant={busy ? 'indeterminate' : 'determinate'}
+                  value={busy ? undefined : Math.min(100, (pull / PULL_TRIGGER) * 100)}
+                />
+                <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary' }}>
+                  {busy ? 'Refreshing…' : ready ? 'Release to refresh' : 'Pull to refresh'}
+                </Typography>
+              </Stack>
+            )}
+          </Box>
+        )}
         {children}
       </Box>
       {nav}

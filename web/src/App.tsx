@@ -392,6 +392,20 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
   /** A pushed screen for something that isn't there (or isn't visible to friends). */
   const missing = (title: string, body: string, headline = `${title} not found`) => <MissingScreen title={title} headline={headline} body={body} onBack={back} />;
   const pending = (title: string) => <MissingScreen title={title} loading status={liveStatus} onBack={back} />;
+  /** Pull to refresh (Feed, Board): reload the real bets and alerts; the demo just re-renders. */
+  const [refreshAsked, setRefreshAsked] = useState(false);
+  const refresh = () => {
+    setRefreshAsked(true);
+    if (liveBets) {
+      sync.bets.reload();
+      sync.refreshNotices();
+    }
+  };
+  const refreshing = refreshAsked && liveBets && sync.bets.loading;
+  useEffect(() => {
+    if (refreshAsked && !sync.bets.loading) setRefreshAsked(false);
+  }, [refreshAsked, sync.bets.loading]);
+
   /** Board: "All games", or "My bets" (#/bets — it was the My Bets tab). The toggle swaps the URL in place. */
   const board = (view: 'games' | 'mine') => (
     <BoardScreen
@@ -405,6 +419,8 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
       hasGame={hasGame}
       onNavigate={nav}
       now={liveBets ? s.now : undefined}
+      onRefresh={refresh}
+      refreshing={refreshing}
     />
   );
   const startLive = () => {
@@ -951,6 +967,8 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
             onOpenThread={openThread}
             onSearch={() => go({ name: 'search' })}
             onNavigate={nav}
+            onRefresh={refresh}
+            refreshing={refreshing}
           />
         );
         break;

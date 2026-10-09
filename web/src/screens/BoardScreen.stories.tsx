@@ -24,3 +24,7 @@ export const BoardReal: Story = {
     <BoardScreen ideas={realConfirmed} view="games" handicappers={handicappers} onOpenIdea={fn()} onOpenGame={fn()} hasGame={() => true} onNavigate={fn()} now={Date.parse('2026-10-09T16:00:00Z')} />
   ),
 };
+export const BoardRefreshing: Story = {
+  name: 'All games · pull to refresh (refreshing)',
+  render: () => <BoardScreen ideas={ideas} tailed={tailed} view="games" handicappers={handicappers} onOpenIdea={fn()} onOpenGame={fn()} hasGame={(g) => !!feedIdFor(g)} onNavigate={fn()} onRefresh={fn()} refreshing />,
+};

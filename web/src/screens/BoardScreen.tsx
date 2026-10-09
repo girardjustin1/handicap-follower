@@ -29,13 +29,16 @@ interface Props {
   onNavigate?: (k: NavKey) => void;
   /** Splits upcoming games (soonest first) from earlier ones (latest first). Omit: one list, soonest first. */
   now?: number;
+  /** Pull down to refresh (touch). `refreshing` keeps the spinner up while it reloads. */
+  onRefresh?: () => void;
+  refreshing?: boolean;
 }
 
 /** A game that kicked off this long ago counts as earlier, not upcoming. */
 const GAME_WINDOW_MS = 4 * 60 * 60 * 1000;
 
 /** Every game that has a bet idea on it, soonest first — or, under "My bets", the bets you tailed. */
-export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onViewChange, handicappers, onOpenIdea, onOpenGame, hasGame = () => false, onNavigate, now }: Props) {
+export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onViewChange, handicappers, onOpenIdea, onOpenGame, hasGame = () => false, onNavigate, now, onRefresh, refreshing }: Props) {
   const [sport, setSport] = useState('all');
   const [ownView, setOwnView] = useState<BoardView>(viewProp);
   const view = onViewChange ? viewProp : ownView;
@@ -52,6 +55,8 @@ export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onVi
 
   return (
     <Screen
+      onRefresh={onRefresh}
+      refreshing={refreshing}
       top={
         <>
           <FeedTopBar title="Board" />
