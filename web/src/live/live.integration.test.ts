@@ -70,6 +70,13 @@ describe.runIf(ON)('live Supabase', () => {
     expect(ideas.every((i) => i.linesAreSample === false)).toBe(true);
     expect(new Set(ideas.map((i) => i.id)).size).toBe(ideas.length);
 
+    // What friends see: confirmed ideas only, and only moments that have one.
+    const confirmed = await loadLiveBets(sb, { confirmedOnly: true, limit: 200 });
+    console.log('confirmedOnly:', { moments: confirmed.moments.length, ideas: confirmed.ideas.length, nextCursor: confirmed.nextCursor });
+    expect(confirmed.ideas.every((i) => i.reviewStatus === 'confirmed')).toBe(true);
+    expect(confirmed.moments.every((m) => m.ideaIds.length > 0)).toBe(true);
+    expect(confirmed.ideas.length).toBe(ideas.filter((i) => i.reviewStatus === 'confirmed').length);
+
     const allin = await loadLiveBets(sb, { handicapperIds: ['allin'], limit: 200 });
     console.log('allin:', { episodes: allin.episodes.length, moments: allin.moments.length, ideas: allin.ideas.length });
     const detail = await loadLiveIdea(sb, ideas[0].id);

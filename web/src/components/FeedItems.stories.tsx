@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { fn } from 'storybook/test';
-import { EngineNote, LiveBanner, LiveDot, MomentPost, PersonalizeCard } from './feedItems';
+import { EngineNote, LiveBanner, LiveDot, LoadMore, LoadState, MomentPost, PersonalizeCard } from './feedItems';
 import { NOW, engine, episode, handicappers, ideaById, momentById, videoAt } from '../fixtures';
 import { componentMeta, pad } from './componentMeta';
 
@@ -54,4 +54,26 @@ export const LiveIndicator: Story = {
 export const Personalize: Story = {
   name: 'Personalize card (following nobody)',
   render: () => <PersonalizeCard onStart={fn()} />,
+};
+
+/** Real bets: what shows instead of a list while they load, when they fail, or when signed out. */
+export const LoadStates: Story = {
+  name: 'Loading, failed, signed out',
+  render: () => (
+    <>
+      <LoadState state="loading" />
+      <LoadState state="error" message="Couldn’t load moments: Failed to fetch" onRetry={fn()} />
+      <LoadState state="signed-out" onSignIn={fn()} />
+    </>
+  ),
+};
+
+export const ShowOlder: Story = {
+  name: 'Show older',
+  render: () => (
+    <>
+      <LoadMore onClick={fn()} />
+      <LoadMore busy />
+    </>
+  ),
 };
