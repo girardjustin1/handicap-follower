@@ -41,6 +41,7 @@ import LockRounded from '@mui/icons-material/LockRounded';
 import LogoutRounded from '@mui/icons-material/LogoutRounded';
 import MailOutlineRounded from '@mui/icons-material/MailOutlineRounded';
 import MoreHorizRounded from '@mui/icons-material/MoreHorizRounded';
+import NewspaperRounded from '@mui/icons-material/NewspaperRounded';
 import NotificationsRounded from '@mui/icons-material/NotificationsRounded';
 import OpenInNewRounded from '@mui/icons-material/OpenInNewRounded';
 import PauseRounded from '@mui/icons-material/PauseRounded';
@@ -65,9 +66,9 @@ import ScheduleRounded from '@mui/icons-material/ScheduleRounded';
 import ScoreboardRounded from '@mui/icons-material/ScoreboardRounded';
 import SearchRounded from '@mui/icons-material/SearchRounded';
 import SendRounded from '@mui/icons-material/SendRounded';
-import SensorsRounded from '@mui/icons-material/SensorsRounded';
 import ShieldOutlined from '@mui/icons-material/ShieldOutlined';
 import ShowChartRounded from '@mui/icons-material/ShowChartRounded';
+import SportsScoreRounded from '@mui/icons-material/SportsScoreRounded';
 import StarOutlineRounded from '@mui/icons-material/StarOutlineRounded';
 import StarRounded from '@mui/icons-material/StarRounded';
 import StopRounded from '@mui/icons-material/StopRounded';
@@ -119,6 +120,7 @@ export const ICONS = {
   LogoutRounded,
   MailOutlineRounded,
   MoreHorizRounded,
+  NewspaperRounded,
   NotificationsRounded,
   OpenInNewRounded,
   PauseRounded,
@@ -143,9 +145,9 @@ export const ICONS = {
   ScoreboardRounded,
   SearchRounded,
   SendRounded,
-  SensorsRounded,
   ShieldOutlined,
   ShowChartRounded,
+  SportsScoreRounded,
   StarOutlineRounded,
   StarRounded,
   StopRounded,

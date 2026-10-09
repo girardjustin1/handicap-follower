@@ -170,9 +170,12 @@ export type FeedItem =
   | { kind: 'engine'; id: string; postedAt: string; text: string; ideaId?: string }
   | { kind: 'take'; id: string; takeId: string };
 
+/** Inbox alerts, written by the engine's `pnpm notify` (see engine/src/notify.ts). */
+export type NoticeKind = 'new_call' | 'line_moved' | 'result' | 'daily';
+
 export interface Notice {
   id: string;
-  kind: 'bet' | 'live' | 'line' | 'reply';
+  kind: NoticeKind;
   title: string;
   body: string;
   postedAt: string;
