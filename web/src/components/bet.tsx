@@ -7,6 +7,7 @@ import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { alpha } from '@mui/material/styles';
 import CheckCircleRounded from '@mui/icons-material/CheckCircleRounded';
+import XIcon from '@mui/icons-material/X';
 import HelpRounded from '@mui/icons-material/HelpRounded';
 import LinkOffRounded from '@mui/icons-material/LinkOffRounded';
 import OpenInNewRounded from '@mui/icons-material/OpenInNewRounded';
@@ -300,6 +301,22 @@ export function BetRow({ idea, onOpen, status }: { idea: BetIdea; onOpen?: () =>
         )}
       </Box>
     </ButtonBase>
+  );
+}
+
+/** "Posted on X" with the X mark, linking to the post (the X counterpart of TimestampLink). */
+export function XPostLink({ url }: { url: string }) {
+  return (
+    <Box
+      component="a"
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, color: 'text.secondary', fontSize: 12.5, fontWeight: 600, textDecoration: 'none', '&:hover': { textDecoration: 'underline', color: 'text.primary' } }}
+    >
+      <XIcon sx={{ fontSize: 13, color: 'text.primary' }} />
+      Posted on X
+    </Box>
   );
 }
 

@@ -7,11 +7,10 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { alpha, keyframes } from '@mui/material/styles';
 import YouTube from '@mui/icons-material/YouTube';
-import XIcon from '@mui/icons-material/X';
 import PushPinRounded from '@mui/icons-material/PushPinRounded';
 import type { BetIdea, Episode, Handicapper, Moment, Person } from '../domain/types';
 import { fmtCount } from '../domain/format';
-import { BetIdeaCard, TimestampLink } from './bet';
+import { BetIdeaCard, TimestampLink, XPostLink } from './bet';
 import { Byline, EngagementBar, PersonAvatar, Thread } from './social';
 import { HeartButton } from './save';
 
@@ -59,10 +58,7 @@ export function MomentPost({ moment, author, ideas, episode, videoAt, now, pinne
               {videoAt && <TimestampLink t={moment.source.t} href={videoAt(moment.source.t)} />}
             </>
           ) : (
-            <>
-              <XIcon sx={{ fontSize: 13 }} />
-              <Typography variant="caption" color="text.secondary">Posted on X</Typography>
-            </>
+            <XPostLink url={moment.source.url} />
           )}
         </Stack>
         <Typography variant="body1" sx={!expanded && long ? { display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical', overflow: 'hidden' } : undefined}>
