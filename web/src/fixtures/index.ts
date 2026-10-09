@@ -21,6 +21,8 @@ import abebefeAvatar from '../assets/cappers/abebefe.jpg';
 import abebefeBanner from '../assets/cappers/abebefe-banner.jpg';
 import allinAvatar from '../assets/cappers/allin.jpg';
 import allinBanner from '../assets/cappers/allin-banner.jpg';
+import codyAvatar from '../assets/cappers/codybrown.jpg';
+import codyBanner from '../assets/cappers/codybrown-banner.jpg';
 
 export const handicappers: Handicapper[] = [
   {
@@ -69,6 +71,21 @@ export const handicappers: Handicapper[] = [
     followers: 254,
     following: 3,
     sources: [{ kind: 'youtube', label: 'All In Sports', url: 'https://www.youtube.com/@Cousins_AllIn' }],
+  },
+  {
+    id: 'codybrown',
+    kind: 'handicapper',
+    name: 'Cody Brown',
+    handle: 'CodyBrownBets',
+    hue: '#003A70',
+    avatarUrl: codyAvatar,
+    bannerUrl: codyBanner,
+    verified: true,
+    tagline: 'Free NFL picks & data every day',
+    bio: 'Free NFL picks and data every day, with analysis on every pick.',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'x', label: '@CodyBrownBets', url: 'https://x.com/CodyBrownBets' }],
   },
   {
     id: 'pizzola',
