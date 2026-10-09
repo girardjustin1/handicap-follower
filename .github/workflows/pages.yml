@@ -6,7 +6,9 @@ name: Publish prototype + Storybook
 
 on:
   push:
-    branches: [main]
+    # prototype-* branches publish too, so a PR can be tried on a phone before merging.
+    # There is one site: the most recent push wins.
+    branches: [main, 'prototype-*']
   workflow_dispatch:
 
 permissions:
