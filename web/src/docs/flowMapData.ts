@@ -65,6 +65,7 @@ export const NODES: FlowNode[] = [
   { id: 'favorites', label: 'Favorites', file: 'FavoritesScreen', story: ['Screens/Account/Favorites', 'Empty'], x: 340, y: 750 },
   { id: 'privacy', label: 'Privacy', file: 'PrivacyScreen', story: ['Screens/Account/Privacy', 'Defaults'], x: 510, y: 750 },
   { id: 'review', label: 'Review queue', file: 'ReviewScreen', story: ['Screens/Account/Review queue', 'Idea'], x: 860, y: 840, note: 'admins only' },
+  { id: 'feedbacklist', label: 'Feedback notes', file: 'FeedbackScreen', story: ['Screens/Account/Feedback (owner)', 'List'], x: 680, y: 840, note: 'admins only' },
   { id: 'handoff', label: 'Book hand-off', file: null, story: ['App chrome/Nav, bars & overlays', 'HandoffSlip'], x: 620, y: 550 },
 ];
 
@@ -121,6 +122,7 @@ export const EDGES: FlowEdge[] = [
   { from: 'account', to: 'favorites', via: 'onOpenFavorites', note: 'same list as the ♥ on a handicapper', bus: true },
   { from: 'account', to: 'privacy', via: 'onOpenPrivacy', bus: true },
   { from: 'account', to: 'review', via: 'onOpenReview', note: 'admins only (is_admin): confirm, fix or reject unsure bet ideas', bus: true },
+  { from: 'account', to: 'feedbacklist', via: 'onOpenFeedbackList', note: 'admins only (is_admin): every note sent from the Feedback sheet', bus: true },
   { from: 'account', to: 'welcome', via: 'onSignOut', note: 'Sign out', tableOnly: true },
 ];
 

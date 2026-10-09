@@ -31,19 +31,21 @@ import { HandleScreen } from './screens/HandleScreen';
 import { PinCreateScreen, PinUnlockScreen } from './screens/PinScreens';
 import { OnboardFollowScreen, SuccessScreen } from './screens/OnboardScreens';
 import { isOnGame } from './domain/game';
-import { gameKey, gamesOf } from './domain/derive';
+import { gameKey, gamesOf, votingClosed } from './domain/derive';
 import type { BetIdea, Episode, Game, Moment, Person, ThreadRef } from './domain/types';
 import * as fx from './fixtures';
 import { REPLAY, feedFor, replyCount, toast, usePersistedSaves, usePrototype } from './prototype/store';
-import { useLiveIdeaFallback, useLiveIdeaPage, useLiveMomentPage, useLiveSync } from './prototype/liveSync';
+import { useLiveIdeaFallback, useLiveIdeaPage, useLiveMomentPage, useLiveSync, useLiveTakeFallback } from './prototype/liveSync';
 import { fixturesSource } from './live/source';
 import { LoadState } from './components/feedItems';
-import { ProfileTopBar, Screen } from './components/chrome';
+import { MissingScreen } from './components/chrome';
 import { useRoute, type AuthStep, type Route } from './prototype/router';
 import { ToastBanner, HandoffSheet } from './prototype/overlays';
 import { ControlPanel } from './prototype/ControlPanel';
-import { FeedbackButton, FeedbackSheet, WelcomeSheet } from './prototype/Welcome';
+import { FeedbackButton, FeedbackSheet, InstallSheet, WelcomeSheet, type SendFeedback } from './prototype/Welcome';
+import { useInstall } from './prototype/install';
 import { routeLabel } from './prototype/manifest';
+import { toHash } from './prototype/router';
 import { AuthContext, useAuthAdapter } from './auth/types';
 import { DemoAuthProvider, type DemoSeed } from './auth/demo';
 import { DemoAccountContext } from './auth/account';
@@ -61,6 +63,9 @@ import { withAppPin } from './account/withAppPin';
 import { useLiveAccount } from './live/account';
 import { ReviewScreen } from './screens/ReviewScreen';
 import { useReview } from './live/review';
+import { FeedbackScreen } from './screens/FeedbackScreen';
+import { useFeedback, type Mood } from './live/feedback';
+import { useAccountSaves } from './live/saves';
 
 /** Someone whose profile hasn't loaded (or was deleted): a neutral stand-in, never a crash. */
 const unknownPerson = (id: string): Person => ({ id, kind: 'user', name: 'ROAR member', handle: 'member', hue: '#5B6478' });
@@ -112,6 +117,8 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
   const toggleFollow = (id: string) => (live.active ? void live.toggleFollow(id) : dispatch({ type: 'toggleFollow', id }));
   // Review queue (owner only): demo fixtures on demo auth, the admin-checked RPCs for a real session.
   const review = useReview(auth);
+  // Feedback notes: saved to Supabase for a real session (owner reads them); the demo keeps the share sheet.
+  const feedbackApi = useFeedback(auth);
 
   // ---- bets: real (Supabase) for the same sessions as the cappers above; fixtures otherwise ----
   const viewerId = live.active ? (auth.user?.id ?? null) : null;
@@ -133,12 +140,15 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
   /** Security lock off (saved in profile_settings): no "Enter your PIN" on open. */
   const lockOff = settings.account.status === 'ready' && !settings.account.lock;
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [installOpen, setInstallOpen] = useState(false);
+  const install = useInstall();
 
   // ---- Saved (♥) ---------------------------------------------------------------------------
   // Hearted handicappers ARE Favorites (Account & settings; Supabase in the real app), so the two
-  // stay in sync. Bets, moments and games (real or fixture) are saved in the prototype store, on
-  // this device per signed-in user, until saves get a table.
-  usePersistedSaves(s, dispatch, persistFor);
+  // stay in sync. Bets, moments and games: on the account (public.saves) for a real signed-in
+  // friend — device saves from before are moved up once — and on this device in the demo.
+  const accountSaves = useAccountSaves({ active: live.active, userId: auth.user?.id ?? null, state: s, dispatch, say });
+  usePersistedSaves(s, dispatch, auth.kind === 'demo' ? persistFor : null);
   const favorites = settings.account.favorites;
   /** Hearts flip at once; the Favorites write catches up (or flips back with a toast). */
   const [favPending, setFavPending] = useState<Record<string, { on: boolean; at: string }>>({});
@@ -155,7 +165,11 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
   };
   const isSaved = (kind: SaveKind, id: string) => (kind === 'capper' ? isFavorite(id) : s.saved.items.some((x) => x.kind === kind && x.id === id));
   const toggleSave = (kind: SaveKind, id: string) =>
-    kind === 'capper' ? void setFavorite(id, !isFavorite(id)) : dispatch({ type: 'toggleSave', kind, id, at: new Date().toISOString() });
+    kind === 'capper'
+      ? void setFavorite(id, !isFavorite(id))
+      : accountSaves.active
+        ? accountSaves.toggle(kind, id)
+        : dispatch({ type: 'toggleSave', kind, id, at: new Date().toISOString() });
   const saveApi: SaveApi = { isSaved, toggle: toggleSave };
   const favIds = [...new Set([...favorites, ...Object.keys(favPending)])].filter(isFavorite);
   const savedEntries: SavedEntry[] = [
@@ -331,7 +345,14 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
   const visibleIdeas = sync.waiting ? [] : aired ? s.ideas.filter((i) => aired.has(i.momentId) || momentOf(i.momentId)?.source.kind === 'x') : s.ideas;
   const count = (ref: ThreadRef) => replyCount(s, ref);
   // Live: social actions go to Supabase too (liveSync); fixtures: the reducer alone.
-  const vote = (ideaId: string, v: 'tail' | 'fade') => sync.vote(ideaId, v);
+  /** Tail / Fade close at kickoff (the database refuses late votes too). Live data: the real clock. */
+  const wall = useWallClock(liveBets);
+  const clock = () => (liveBets ? wall : s.now);
+  const vote = (ideaId: string, v: 'tail' | 'fade') => {
+    const idea = s.ideas.find((i) => i.id === ideaId);
+    if (idea && votingClosed(idea, clock())) return say('Voting closed at kickoff', 'Tail and fade lock once the game starts.');
+    sync.vote(ideaId, v);
+  };
   const postTake = (ideaId: string, text: string) => sync.postTake(ideaId, text);
 
   // A live idea / thread page loads its conversation (and follows Realtime counts).
@@ -342,6 +363,10 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
   useLiveMomentPage(sync, liveBets && route.name === 'thread' && route.kind === 'moment' ? route.id : null);
   const routeTakeIdea = liveBets && route.name === 'thread' && route.kind === 'take' ? s.takes.find((t) => t.id === route.id)?.ideaId ?? null : null;
   useLiveIdeaPage(sync, routeTakeIdea, dispatch);
+  // A shared take link opened cold: load the take, its bet and the conversation.
+  const routeTakeId = liveBets && route.name === 'thread' && route.kind === 'take' ? route.id : null;
+  const haveRouteTake = !!routeTakeIdea && s.ideas.some((i) => i.id === routeTakeIdea);
+  const takeFallback = useLiveTakeFallback(sync, routeTakeId, haveRouteTake, review.admin, useMemo(() => s.ideas.map((i) => i.id), [s.ideas]), dispatch);
 
   const openIdea = (id: string) => go({ name: 'idea', id });
   const openThread = (ref: ThreadRef) => go({ name: 'thread', kind: ref.kind, id: ref.id });
@@ -354,15 +379,8 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
     if (id) go({ name: 'game', id });
   };
   /** A pushed screen for something that isn't there (or isn't visible to friends). */
-  const missing = (title: string, body: string, headline = `${title} not found`) => (
-    <Screen top={<ProfileTopBar subtitle={title} onBack={back} />}>
-      <Box sx={{ px: 3, py: 6, textAlign: 'center' }}>
-        <Typography variant="subtitle1">{headline}</Typography>
-        <Typography variant="body2" color="text.secondary">{body}</Typography>
-      </Box>
-    </Screen>
-  );
-  const pending = (title: string) => <Screen top={<ProfileTopBar subtitle={title} onBack={back} />}>{liveStatus ?? spinner}</Screen>;
+  const missing = (title: string, body: string, headline = `${title} not found`) => <MissingScreen title={title} headline={headline} body={body} onBack={back} />;
+  const pending = (title: string) => <MissingScreen title={title} loading status={liveStatus} onBack={back} />;
   /** Board: "All games", or "My bets" (#/bets — it was the My Bets tab). The toggle swaps the URL in place. */
   const board = (view: 'games' | 'mine') => (
     <BoardScreen
@@ -693,6 +711,8 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
             onOpenFavorites={() => go({ name: 'account', page: 'favorites' })}
             onOpenReview={review.admin ? () => go({ name: 'review' }) : undefined}
             reviewCount={review.count}
+            onOpenFeedbackList={review.admin ? () => go({ name: 'feedback' }) : undefined}
+            onInstall={install.standalone ? undefined : () => setInstallOpen(true)}
             onFeedback={() => setFeedbackOpen(true)}
             onSignOut={() => void signOut()}
           />
@@ -700,6 +720,8 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
     }
   } else if (route.name === 'review') {
     screen = <ReviewScreen api={review.api} handicappers={cappers} onBack={back} />;
+  } else if (route.name === 'feedback') {
+    screen = <FeedbackScreen api={feedbackApi} now={liveBets ? wall : s.now} onBack={back} onOpenRoute={(hash) => (window.location.hash = hash)} />;
   } else if (route.name === 'game') {
     const saved = fx.gameFeeds[route.id];
     const real = liveBets && !saved ? gamesOf(visibleIdeas).get(route.id) : undefined;
@@ -719,7 +741,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
         <GameScreen key={route.id} id={route.id} {...props} onWatchReplay={() => go({ name: 'game', id: route.id, live: true })} />
       );
     } else if (real) {
-      screen = <GameInfoScreen key={route.id} now={s.now} game={real.game} ideas={real.ideas} handicappers={cappers} onBack={back} onOpenIdea={(i) => openIdea(i.id)} />;
+      screen = <GameInfoScreen key={route.id} id={route.id} now={s.now} game={real.game} ideas={real.ideas} handicappers={cappers} onBack={back} onOpenIdea={(i) => openIdea(i.id)} />;
     } else {
       screen = sync.waiting ? pending('Game') : missing('Game', 'No bet ideas on this game.');
     }
@@ -733,6 +755,8 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
         moments={s.moments}
         handicappers={cappers}
         games={fx.gameFeeds}
+        realGames={liveBets ? Object.fromEntries([...gamesOf(visibleIdeas)].map(([k, v]) => [k, v.game])) : undefined}
+        note={accountSaves.active ? (accountSaves.imported ? `Saved to your account — ${accountSaves.imported} from this device moved over.` : 'Saved to your account — the same list on every device.') : undefined}
         now={s.now}
         onBack={back}
         onOpen={(e) => {
@@ -742,9 +766,12 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
           else go({ name: 'capper', id: e.id });
         }}
         onUnsave={(e) => toggleSave(e.kind, e.id)}
-        onRestore={(e) =>
-          e.kind === 'capper' ? void setFavorite(e.id, true) : dispatch({ type: 'restoreSave', item: { kind: e.kind, id: e.id, savedAt: e.savedAt ?? new Date().toISOString() } })
-        }
+        onRestore={(e) => {
+          if (e.kind === 'capper') return void setFavorite(e.id, true);
+          const item = { kind: e.kind, id: e.id, savedAt: e.savedAt ?? new Date().toISOString() };
+          if (accountSaves.active) accountSaves.restore(item);
+          else dispatch({ type: 'restoreSave', item });
+        }}
       />
     );
   } else if (route.name === 'inbox') {
@@ -815,7 +842,11 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
         />
       );
     } else {
-      screen = sync.waiting ? pending('Comments') : missing('Comments', 'This conversation isn’t here anymore.');
+      screen = sync.waiting || takeFallback.loading
+        ? pending('Comments')
+        : takeFallback.hidden
+          ? missing('Comments', 'The bet it’s on is still being checked. It shows up here once it’s confirmed.', 'This take isn’t available')
+          : missing('Comments', 'This conversation isn’t here anymore, or it’s private to the person who posted it.');
     }
   } else if (route.name === 'idea') {
     // Fixtures fall back to the first idea (old demo links); live data never guesses.
@@ -841,6 +872,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
         replyCount={(id) => count({ kind: 'take', id })}
         people={people}
         now={s.now}
+        closed={votingClosed(idea, clock())}
         onBack={back}
         onVote={(v) => vote(idea.id, v)}
         onPostTake={(text) => postTake(idea.id, text)}
@@ -916,6 +948,9 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
   }
 
   const inApp = g.kind === 'in' && route.name !== 'auth' && !celebrate;
+  /** Real sessions save the note for the owner; the demo hands it to the share sheet (no onSend). */
+  const sendFeedback: SendFeedback | undefined =
+    feedbackApi?.kind === 'live' ? (note) => feedbackApi.send({ mood: note.mood as Mood | null, text: note.text, screen: routeLabel(route), route: toHash(route) }) : undefined;
   const showFeedback = inApp && (route.name === 'tab' || route.name === 'bets' || route.name === 'capper');
   const body = (
     <AutofillContext.Provider value={demo}>
@@ -932,8 +967,9 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
         }}
       />
       <HandoffSheet handoff={s.handoff} sample={!liveBets} onClose={() => dispatch({ type: 'closeHandoff' })} />
-      {showFeedback && <FeedbackButton screenLabel={routeLabel(route)} />}
-      {inApp && <FeedbackSheet open={feedbackOpen} screenLabel={routeLabel(route)} onClose={() => setFeedbackOpen(false)} />}
+      {showFeedback && <FeedbackButton screenLabel={routeLabel(route)} onSend={sendFeedback} />}
+      {inApp && <FeedbackSheet open={feedbackOpen} screenLabel={routeLabel(route)} onSend={sendFeedback} onClose={() => setFeedbackOpen(false)} />}
+      {inApp && <InstallSheet open={installOpen} platform={install.platform} onInstall={install.prompt ?? undefined} onClose={() => setInstallOpen(false)} />}
       {inApp && <WelcomeSheet live={live.active} onStartLive={live.active ? undefined : startLive} />}
     </BookHandoffContext.Provider>
     </SaveContext.Provider>
@@ -955,6 +991,17 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
       {body}
     </PhoneFrame>
   );
+}
+
+/** The real time, ticking every 30 s while `on` (so Tail / Fade lock at kickoff on an open page). */
+function useWallClock(on: boolean) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!on) return;
+    const t = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(t);
+  }, [on]);
+  return now;
 }
 
 /** On a real phone there's no side panel — a small pill starts/stops the live replay. */

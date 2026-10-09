@@ -2,9 +2,21 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="%BASE_URL%icons/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="%BASE_URL%icons/favicon-16.png" />
+    <!-- Installable: Add to Home Screen (iPhone) / Install app (Chrome). %BASE_URL% is Vite's base
+         (/handicap-follower/ on GitHub Pages, / elsewhere); the manifest's own URLs are relative. -->
+    <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%icons/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" sizes="167x167" href="%BASE_URL%icons/apple-touch-icon-167.png" />
+    <link rel="apple-touch-icon" sizes="152x152" href="%BASE_URL%icons/apple-touch-icon-152.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <!-- Not black-translucent: that paints white status-bar text over the page, which suits the dark
+         Welcome screen but vanishes on every light in-app screen. Default keeps dark text on a white bar. -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#090B12" media="(prefers-color-scheme: dark)" />
     <meta name="apple-mobile-web-app-title" content="ROAR" />

@@ -6,6 +6,8 @@ import AddRounded from '@mui/icons-material/AddRounded';
 import FavoriteRounded from '@mui/icons-material/FavoriteRounded';
 import BadgeOutlined from '@mui/icons-material/BadgeOutlined';
 import FactCheckOutlined from '@mui/icons-material/FactCheckOutlined';
+import ForumOutlined from '@mui/icons-material/ForumOutlined';
+import InstallMobileOutlined from '@mui/icons-material/InstallMobileOutlined';
 import KeyboardArrowDownRounded from '@mui/icons-material/KeyboardArrowDownRounded';
 import LogoutRounded from '@mui/icons-material/LogoutRounded';
 import PrivacyTipOutlined from '@mui/icons-material/PrivacyTipOutlined';
@@ -29,7 +31,7 @@ import { BottomNav, FeedTopBar, type NavKey } from '../components/chrome';
  * settings list (each pushed from here). Everything here is real in the hosted
  * app (Clerk + Supabase); Storybook and the demo use fixtures.
  */
-export function AccountScreen({ account, initialNotice = null, savedCount, onNavigate, onOpenSaved, onShare, onPhoto, onEditHandle, onEditProfile, onOpenPersonal, onOpenSecurity, onOpenPrivacy, onOpenFavorites, onOpenReview, reviewCount, onFeedback, onSignOut }: {
+export function AccountScreen({ account, initialNotice = null, savedCount, onNavigate, onOpenSaved, onShare, onPhoto, onEditHandle, onEditProfile, onOpenPersonal, onOpenSecurity, onOpenPrivacy, onOpenFavorites, onOpenReview, reviewCount, onOpenFeedbackList, onInstall, onFeedback, onSignOut }: {
   account: AccountSnapshot;
   initialNotice?: string | null;
   /** How many things are saved (bets, moments, games, handicappers). */
@@ -49,6 +51,10 @@ export function AccountScreen({ account, initialNotice = null, savedCount, onNav
   onOpenReview?: () => void;
   /** Bet ideas waiting for review (null while counting). */
   reviewCount?: number | null;
+  /** Admins only: opens the feedback notes friends sent. The row is hidden without it. */
+  onOpenFeedbackList?: () => void;
+  /** Not opened from the Home Screen yet: how to add ROAR there. The row is hidden without it. */
+  onInstall?: () => void;
   onFeedback?: () => void;
   onSignOut?: () => void;
 }) {
@@ -129,6 +135,10 @@ export function AccountScreen({ account, initialNotice = null, savedCount, onNav
       {onOpenReview && (
         <SettingsRow icon={<FactCheckOutlined />} label="Review queue" sub="Bet ideas the engine wasn’t sure about" value={reviewCount ?? undefined} chevron onClick={onOpenReview} />
       )}
+      {onOpenFeedbackList && (
+        <SettingsRow icon={<ForumOutlined />} label="Feedback from friends" sub="Every note sent from the Feedback button" chevron onClick={onOpenFeedbackList} />
+      )}
+      {onInstall && <SettingsRow icon={<InstallMobileOutlined />} label="Add ROAR to your Home Screen" sub="Opens full screen, like an app" chevron onClick={onInstall} />}
       <SettingsRow icon={<RateReviewOutlined />} label="Feedback" sub="Tell us what’s confusing, missing or great" chevron onClick={onFeedback} />
       <SettingsRow icon={<LogoutRounded />} label="Sign out" tone="danger" onClick={onSignOut} sx={{ mt: 1 }} />
     </>,

@@ -25,6 +25,7 @@ import DynamicFeedRounded from '@mui/icons-material/DynamicFeedRounded';
 import EditRounded from '@mui/icons-material/EditRounded';
 import ErrorRounded from '@mui/icons-material/ErrorRounded';
 import FactCheckOutlined from '@mui/icons-material/FactCheckOutlined';
+import ForumOutlined from '@mui/icons-material/ForumOutlined';
 import FavoriteBorderRounded from '@mui/icons-material/FavoriteBorderRounded';
 import FavoriteRounded from '@mui/icons-material/FavoriteRounded';
 import FormatQuoteRounded from '@mui/icons-material/FormatQuoteRounded';
@@ -32,6 +33,7 @@ import HelpOutlineRounded from '@mui/icons-material/HelpOutlineRounded';
 import HelpRounded from '@mui/icons-material/HelpRounded';
 import HourglassTopRounded from '@mui/icons-material/HourglassTopRounded';
 import InfoOutlined from '@mui/icons-material/InfoOutlined';
+import InstallMobileOutlined from '@mui/icons-material/InstallMobileOutlined';
 import IosShareRounded from '@mui/icons-material/IosShareRounded';
 import KeyboardArrowDownRounded from '@mui/icons-material/KeyboardArrowDownRounded';
 import LaptopMacRounded from '@mui/icons-material/LaptopMacRounded';
@@ -104,6 +106,7 @@ export const ICONS = {
   EditRounded,
   ErrorRounded,
   FactCheckOutlined,
+  ForumOutlined,
   FavoriteBorderRounded,
   FavoriteRounded,
   FormatQuoteRounded,
@@ -111,6 +114,7 @@ export const ICONS = {
   HelpRounded,
   HourglassTopRounded,
   InfoOutlined,
+  InstallMobileOutlined,
   IosShareRounded,
   KeyboardArrowDownRounded,
   LaptopMacRounded,
