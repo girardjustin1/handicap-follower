@@ -16,6 +16,7 @@ import type { BetIdea, Episode, FeedItem, Game, Handicapper, Line, Moment, Notic
 
 // Brand assets supplied by the owner (originals in /following, resized for the web).
 import kostosAvatar from '../assets/cappers/kostos.jpg';
+import kostosBanner from '../assets/cappers/kostos-banner.jpg';
 import abebefeAvatar from '../assets/cappers/abebefe.jpg';
 import abebefeBanner from '../assets/cappers/abebefe-banner.jpg';
 import allinAvatar from '../assets/cappers/allin.jpg';
@@ -29,6 +30,7 @@ export const handicappers: Handicapper[] = [
     handle: 'TheKostos',
     hue: '#2F4BFF',
     avatarUrl: kostosAvatar,
+    bannerUrl: kostosBanner,
     verified: true,
     tagline: 'Host · You Better You Bet',
     bio: 'Daily sports betting show on Westwood One Sports. NFL, college football, MLB and props.',
