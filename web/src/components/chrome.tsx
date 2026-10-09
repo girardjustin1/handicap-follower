@@ -22,15 +22,16 @@ import { PersonAvatar } from './social';
 import { InPhoneFrame } from './frame';
 import { Logo } from './Logo';
 
-/** A 390×844 phone viewport for screen stories. */
-export function PhoneFrame({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
+/** A 390×844 phone viewport for screen stories (pass width/height for other phones, e.g. 375×667). */
+export function PhoneFrame({ children, aside, width = 390, height = 844 }: { children: ReactNode; aside?: ReactNode; width?: number; height?: number }) {
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, bgcolor: '#E9ECF2', py: 4, px: 2 }}>
       <Box
         sx={{
-          width: 390,
-          height: 844,
-          borderRadius: '44px',
+          width,
+          height,
+          flexShrink: 0,
+          borderRadius: height < 700 ? '28px' : '44px',
           overflow: 'hidden',
           bgcolor: 'background.default',
           boxShadow: '0 0 0 10px #0E1220, 0 30px 60px rgba(14,18,32,0.25)',

@@ -65,7 +65,6 @@ import SendRounded from '@mui/icons-material/SendRounded';
 import SensorsRounded from '@mui/icons-material/SensorsRounded';
 import ShieldOutlined from '@mui/icons-material/ShieldOutlined';
 import ShowChartRounded from '@mui/icons-material/ShowChartRounded';
-import SportsFootballRounded from '@mui/icons-material/SportsFootballRounded';
 import StarOutlineRounded from '@mui/icons-material/StarOutlineRounded';
 import StarRounded from '@mui/icons-material/StarRounded';
 import StopRounded from '@mui/icons-material/StopRounded';
@@ -140,7 +139,6 @@ export const ICONS = {
   SensorsRounded,
   ShieldOutlined,
   ShowChartRounded,
-  SportsFootballRounded,
   StarOutlineRounded,
   StarRounded,
   StopRounded,

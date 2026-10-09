@@ -21,7 +21,7 @@ interface Props {
   author: Handicapper;
   episode?: Episode;
   videoAt?: (t: number) => string;
-  /** Everyone's takes on this bet ("What people are saying"). */
+  /** Everyone's takes on this bet ("The conversation"). */
   takes: Take[];
   /** Reply count for a take's thread. */
   replyCount?: (takeId: string) => number;
@@ -63,7 +63,7 @@ export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, r
       nav={
         <Box sx={{ flexShrink: 0, bgcolor: 'background.default', borderTop: 1, borderColor: 'divider', pt: 1 }}>
           <Composer
-            placeholder={idea.myVote ? `Why are you ${idea.myVote === 'tail' ? 'tailing' : 'fading'}?` : 'Tailing or fading? Say why…'}
+            placeholder={idea.myVote ? `Why are you ${idea.myVote === 'tail' ? 'tailing' : 'fading'}?` : 'Tail or fade? Make your case.'}
             onSubmit={onPostTake}
             inputRef={composerRef}
             sample={SAMPLES.take}
@@ -113,7 +113,7 @@ export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, r
         <EngagementBar idea={idea} onComments={jumpToConversation} />
       </Box>
 
-      <SectionLabel>The case, from the show</SectionLabel>
+      <SectionLabel>The call</SectionLabel>
       <Box sx={{ mx: 2, p: 1.75, borderRadius: 3, bgcolor: 'background.subtle' }}>
         <Typography variant="body2" sx={{ fontStyle: 'italic' }}>“{moment.text}”</Typography>
         {t !== null && videoAt && (
@@ -135,7 +135,7 @@ export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, r
         </Stack>
       </Box>
 
-      <SectionLabel>Where it is now</SectionLabel>
+      <SectionLabel>The line</SectionLabel>
       {idea.betType === 'teaser' && (
         <Typography variant="caption" color="text.secondary" component="div" sx={{ px: 2, pb: 1 }}>
           Books can't pre-load a teaser. Open the game, add both legs, then switch your slip to Teaser.
@@ -147,7 +147,7 @@ export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, r
       )}
 
       <Stack ref={sayingRef} direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', px: 2, pt: 3, pb: 1, scrollMarginTop: 8 }}>
-        <Typography variant="subtitle1" color="text.secondary">What people are saying</Typography>
+        <Typography variant="subtitle1" color="text.secondary">The conversation</Typography>
         <ButtonBase onClick={() => setSort(sort === 'trending' ? 'newest' : 'trending')} sx={{ color: 'primary.main', fontWeight: 700, fontSize: 13, gap: 0.25 }}>
           <KeyboardArrowDownRounded sx={{ fontSize: 18 }} />
           {sort === 'trending' ? 'Trending' : 'Newest'}
@@ -155,7 +155,7 @@ export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, r
       </Stack>
       {visible.length === 0 ? (
         <Typography variant="body2" color="text.secondary" sx={{ px: 2, pb: 3 }}>
-          No takes yet. Tail or fade, then say why — you'll be first.
+          No takes yet. Tail or fade, then make your case — you'll be first.
         </Typography>
       ) : (
         visible.map((tk) => (

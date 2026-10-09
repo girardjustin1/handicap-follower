@@ -150,7 +150,7 @@ export function SecurityScreen({ account, initialView = 'main', initialSessions,
       <SettingsRow
         bold
         icon={<PinOutlined />}
-        label="Handicap Follower PIN"
+        label="ROAR PIN"
         sub={pinSub}
         end={
           <Pill tone="secondary" size="small" disabled={pin === 'locked' || pin === 'unavailable'} onClick={onChangePin}>
@@ -254,7 +254,7 @@ function PinPrompt({ title, sub, busy, initialDigits = '', initialError = null, 
       <BottomSheet open={help} onClose={() => setHelp(false)} label="About your PIN">
         <Typography sx={{ fontSize: 22, fontWeight: 800, letterSpacing: '-0.02em' }}>About your PIN</Typography>
         <Typography sx={{ color: 'text.secondary', mt: 1 }}>
-          Your 4-digit PIN unlocks Handicap Follower on this device. It isn’t your log-in: you always log in with a code sent to your phone or email.
+          Your 4-digit PIN unlocks ROAR on this device. It isn’t your log-in: you always log in with a code sent to your phone or email.
         </Typography>
         <Typography sx={{ color: 'text.secondary', mt: 1 }}>
           Forgot it? Sign out, log back in with a code, and make a new PIN. After 5 wrong tries we sign you out to keep your account safe.

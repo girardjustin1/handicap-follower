@@ -5,11 +5,11 @@ import Slide from '@mui/material/Slide';
 import Fade from '@mui/material/Fade';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import BoltRounded from '@mui/icons-material/BoltRounded';
 import ReceiptLongRounded from '@mui/icons-material/ReceiptLongRounded';
 import type { Line } from '../domain/types';
 import { BOOKS, fmtLine, fmtPrice } from '../domain/format';
 import type { Toast } from './store';
+import { AppMark } from '../components/Logo';
 
 /** iOS-style push banner inside the phone. */
 export function ToastBanner({ toast, onOpen, onClose }: { toast: Toast | null; onOpen?: (t: Toast) => void; onClose: () => void }) {
@@ -21,12 +21,10 @@ export function ToastBanner({ toast, onOpen, onClose }: { toast: Toast | null; o
             onClick={() => (toast.ideaId ? onOpen?.(toast) : onClose())}
             sx={{ width: '100%', textAlign: 'left', alignItems: 'flex-start', gap: 1.25, p: 1.5, borderRadius: 4, bgcolor: 'rgba(250,250,252,0.94)', backdropFilter: 'blur(16px)', boxShadow: '0 10px 30px rgba(14,18,32,0.18)', color: '#0E1220' }}
           >
-            <Box sx={{ width: 36, height: 36, borderRadius: 2, bgcolor: '#2F4BFF', color: '#fff', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
-              <BoltRounded fontSize="small" />
-            </Box>
+            <AppMark size={36} decorative sx={{ borderRadius: '9px' }} />
             <Box sx={{ minWidth: 0, flex: 1 }}>
               <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-                <Typography variant="caption" sx={{ fontWeight: 700, color: '#69728A', letterSpacing: '0.02em' }}>HANDICAP FOLLOWER</Typography>
+                <Typography variant="caption" sx={{ fontWeight: 700, color: '#69728A', letterSpacing: '0.02em' }}>ROAR</Typography>
                 <Typography variant="caption" sx={{ color: '#69728A' }}>now</Typography>
               </Stack>
               <Typography variant="body2" sx={{ fontWeight: 800 }}>{toast.title}</Typography>

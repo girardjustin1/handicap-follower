@@ -137,7 +137,7 @@ function PinColumn({ children }: { children: ReactNode }) {
 // ---- create + confirm ----------------------------------------------------------------------------
 
 /**
- * "Create a Handicap Follower PIN" → "Please confirm your PIN". Mismatch shakes,
+ * "Create a ROAR PIN" → "Please confirm your PIN". Mismatch shakes,
  * says so, and starts over. The PIN goes to the server (bcrypt) only after both match.
  */
 export function PinCreateScreen({ initialPhase = 'create', initialFirst = '', initialDigits = '', initialError = null, busy = false, error, reset = false, onBack, onSubmit }: {
@@ -190,7 +190,7 @@ export function PinCreateScreen({ initialPhase = 'create', initialFirst = '', in
   return (
     <Page left={confirm ? <BackButton disabled={busy} onClick={() => { setPhase('create'); setFirst(''); setProblem(null); setRound((r) => r + 1); }} /> : onBack && <BackButton onClick={onBack} />}>
       <PinColumn>
-      <Title sx={{ mt: 1, textAlign: 'center' }}>{confirm ? 'Please confirm your PIN' : reset ? 'Create a new PIN' : 'Create a Handicap Follower PIN'}</Title>
+      <Title sx={{ mt: 1, textAlign: 'center' }}>{confirm ? 'Please confirm your PIN' : reset ? 'Create a new PIN' : 'Create a ROAR PIN'}</Title>
       <Subtitle sx={{ textAlign: 'center' }}>
         {confirm ? 'Enter the same 4 digits again.' : 'You’ll use this to unlock the app on this device.'}
       </Subtitle>
@@ -249,7 +249,7 @@ export function PinUnlockScreen({ who, initialDigits = '', busy = false, error, 
     <Page>
       <PinColumn>
         <Title sx={{ mt: 1, textAlign: 'center' }}>Enter your PIN</Title>
-        <Subtitle sx={{ textAlign: 'center' }}>{who ? `Unlock Handicap Follower for ${who}.` : 'Unlock Handicap Follower on this device.'}</Subtitle>
+        <Subtitle sx={{ textAlign: 'center' }}>{who ? `Unlock ROAR for ${who}.` : 'Unlock ROAR on this device.'}</Subtitle>
         <PinEntry
           key={attempt}
           label="Enter your PIN"

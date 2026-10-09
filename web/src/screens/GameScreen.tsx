@@ -31,12 +31,15 @@ interface Props {
   onWatchReplay?: () => void;
 }
 
-function SectionLabel({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
+function SectionLabel({ children, sub, right }: { children: React.ReactNode; sub?: string; right?: React.ReactNode }) {
   return (
-    <Stack direction="row" sx={{ alignItems: 'baseline', justifyContent: 'space-between', px: 2, pt: 3, pb: 1 }}>
-      <Typography variant="subtitle1">{children}</Typography>
-      {right}
-    </Stack>
+    <Box sx={{ px: 2, pt: 3, pb: 1 }}>
+      <Stack direction="row" sx={{ alignItems: 'baseline', justifyContent: 'space-between' }}>
+        <Typography variant="subtitle1">{children}</Typography>
+        {right}
+      </Stack>
+      {sub && <Typography variant="body2" color="text.secondary">{sub}</Typography>}
+    </Box>
   );
 }
 
@@ -122,8 +125,11 @@ export function GameScreen({ id, feed, ideas, handicappers, pickedAt, atPlay, re
         </Box>
       )}
 
-      <SectionLabel right={<Typography variant="caption" color="text.secondary">{ideas.length} from the shows</Typography>}>
-        {g.phase === 'final' ? 'How the bets did' : g.phase === 'live' ? 'Bets, live' : 'Bets on this game'}
+      <SectionLabel
+        sub={g.phase === 'final' ? 'Here’s how the calls finished.' : undefined}
+        right={<Typography variant="caption" color="text.secondary">{ideas.length} from the shows</Typography>}
+      >
+        {g.phase === 'final' ? 'Final whistle.' : g.phase === 'live' ? 'Bets, live' : 'Bets on this game'}
       </SectionLabel>
       {ideas.length === 0 ? (
         <Typography variant="body2" color="text.secondary" sx={{ px: 2 }}>No one you follow has a bet on this game yet.</Typography>
