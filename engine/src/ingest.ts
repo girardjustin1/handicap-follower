@@ -9,6 +9,11 @@
  *   pnpm ingest --only <videoId>      just this video
  *   pnpm ingest --since 7d            window (default 14d; also 48h, 2w, YYYY-MM-DD)
  *   pnpm ingest --limit 15            how many of each channel's latest videos to look at
+ *   pnpm ingest --sources x           only X (or youtube); default both. --only <videoId> skips X.
+ *
+ * X sources (x.ts): new posts since each source's cursor are read (X API, no Claude spend),
+ * then — with --spend, under the same cap — extracted in one request per account, matched
+ * and loaded as X moments. A dry run lists the new posts and their estimated cost.
  *
  * INGEST_ALLOW_SPEND=1 in the environment is the same as --spend.
  *
@@ -33,6 +38,7 @@ import {
   parseSince, skipReason, videoInfo, writeTsvRows, type CaptionStatus, type JobRow, type Known, type VideoInfo,
 } from './discover.ts';
 import { Supabase, channelHandle, readSources, youtubeSource, type YoutubeSource } from './sources.ts';
+import { ingestX } from './x.ts';
 import { transcribe } from './whisper.ts';
 
 const run = promisify(execFile);
@@ -55,7 +61,7 @@ const CAPTIONS = new URL('../../episodes/captions/', import.meta.url);
 const argv = process.argv.slice(2);
 const flag = (name: string) => argv.includes(name);
 const opt = (name: string) => (argv.includes(name) ? argv[argv.indexOf(name) + 1] : undefined);
-const OPTIONS = new Set(['--spend', '--run', '--dry-run', '--max-usd', '--only', '--since', '--limit']);
+const OPTIONS = new Set(['--spend', '--run', '--dry-run', '--max-usd', '--only', '--since', '--limit', '--sources']);
 for (const a of argv) if (a.startsWith('--') && !OPTIONS.has(a)) throw new Error(`unknown option ${a}`);
 
 const envSpend = process.env.INGEST_ALLOW_SPEND === '1' || process.env.INGEST_ALLOW_SPEND === 'true';
@@ -67,6 +73,8 @@ const only = opt('--only');
 const now = new Date();
 const since = parseSince(opt('--since') ?? '14d', now);
 const limit = Number(opt('--limit') ?? 15);
+const kinds = new Set((opt('--sources') ?? 'youtube,x').split(',').map((k) => k.trim()));
+for (const k of kinds) if (k !== 'youtube' && k !== 'x') throw new Error(`--sources: unknown kind ${k} (youtube, x)`);
 const budget = new Budget(mode === 'spend', maxUsd);
 const writes = mode !== 'dry-run';
 
@@ -307,8 +315,21 @@ async function processVideo(c: Candidate, est: ReturnType<typeof makeEstimator>,
 log(`ingest · ${mode}${mode === 'spend' ? ` · cap $${maxUsd.toFixed(2)}` : ''} · since ${since.toISOString().slice(0, 16)}Z${only ? ` · only ${only}` : ''}`);
 
 const sources = await readSources(sb);
-for (const s of sources.filter((s) => s.kind === 'x')) log(`skipped: X not built yet — ${s.slug} ${s.label}`);
-const youtube = sources.filter((s) => s.kind === 'youtube').map(youtubeSource);
+const failed = { n: 0 };
+
+// X first: posts are short (cents to extract) and their games are usually soon.
+let xCalls = 0;
+if (kinds.has('x') && !only) {
+  const x = await ingestX({
+    sb, mode, budget, since, now, log,
+    runMatch: (file) => node('src/match.ts', [file]),
+  });
+  rows.push(...x.rows);
+  xCalls = x.xCalls;
+  failed.n += x.failed;
+} else if (sources.some((s) => s.kind === 'x')) log(`skipped: X sources (${only ? '--only' : '--sources'})`);
+
+const youtube = kinds.has('youtube') ? sources.filter((s) => s.kind === 'youtube').map(youtubeSource) : [];
 for (const s of youtube) for (const n of s.notes) log(`note: ${s.slug} — ${n}`);
 
 const { known, slugById, durationById, dbRuns } = await readKnown();
@@ -318,7 +339,6 @@ const est = makeEstimator([...fileRuns, ...dbRuns.filter((r) => !fileIds.has(r.v
 
 const infoDir = mkdtempSync(join(tmpdir(), 'ingest-info-'));
 const candidates: Candidate[] = [];
-const failed = { n: 0 };
 
 for (const src of youtube) {
   let entries;
@@ -384,12 +404,14 @@ const widths = head.map((h, i) => Math.max(h.length, ...table.map((r) => r[i].le
 const line = (cells: string[]) => cells.map((c, i) => c.padEnd(widths[i])).join('  ');
 const pending = rows.filter((r) => r.pending && r.est);
 const pendingUsd = pending.reduce((a, r) => a + r.est!.totalUsd, 0);
-const basis = [...new Set(rows.filter((r) => r.est).map((r) => `${r.slug}: ${est.basis(r.slug)}`))];
+const basis = [...new Set(rows.filter((r) => r.est && !r.id.startsWith('x:')).map((r) => `${r.slug}: ${est.basis(r.slug)}`))];
+if (rows.some((r) => r.est && r.id.startsWith('x:'))) basis.push('X posts: past X batches (ingest_jobs) or, with none yet, output ≈ input (min 4k)');
 
 log(`\n${line(head)}\n${widths.map((w) => '─'.repeat(w)).join('  ')}`);
 for (const r of table) log(line(r));
-log(`\n${pending.length} episode${pending.length === 1 ? '' : 's'} to process · estimated ${usd(pendingUsd)} (claude-opus-5-5 at $4 / $20 per MTok${pending.some((r) => r.est!.whisperUsd) ? ', Whisper $0.006/min' : ''})`);
-const waiting = rows.filter((r) => !r.pending && r.est);
+if (kinds.has('x') && !only) log(`\nX API: ${xCalls} call${xCalls === 1 ? '' : 's'} this run`);
+log(`\n${pending.length} episode${pending.length === 1 ? '' : 's'} / X batch${pending.length === 1 ? '' : 'es'} to process · estimated ${usd(pendingUsd)} (claude-opus-5-5 at $4 / $20 per MTok${pending.some((r) => r.est!.whisperUsd) ? ', Whisper $0.006/min' : ''})`);
+const waiting = rows.filter((r) => !r.pending && r.est && !r.id.startsWith('x:'));
 if (waiting.length) log(`${waiting.length} waiting for captions · ~${usd(waiting.reduce((a, r) => a + r.est!.totalUsd, 0))} once they arrive (estimated from duration)`);
 for (const b of basis) log(`  output tokens estimated from ${b}`);
 if (mode === 'spend') log(`spent this run: ${usd(budget.spent)} of ${usd(maxUsd)} cap`);

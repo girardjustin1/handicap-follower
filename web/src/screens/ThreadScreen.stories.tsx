@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import { ThreadScreen } from './ThreadScreen';
-import { LIVE_NOW, NOW, episode, ideaById, momentById, takeById, videoAt } from '../fixtures';
+import { LIVE_NOW, NOW, episode, handicappers, ideaById, momentById, takeById, videoAt } from '../fixtures';
 import { nick, people, repliesTo, screenMeta } from './storyData';
 
 export default { title: 'Screens/Feed/Comments', ...screenMeta } satisfies Meta;
@@ -74,6 +74,25 @@ export const ThreadMoment: Story = {
         root={{ kind: 'moment', moment: m, author: nick, ideas: m.ideaIds.map(ideaById), episode, videoAt }}
         replies={repliesTo({ kind: 'moment', id: m.id })}
         reactions={{ '🔥': 9, '💰': 4 }}
+        people={people}
+        now={NOW}
+        onBack={fn()}
+        onReply={fn()}
+        onReact={fn()}
+      />
+    );
+  },
+};
+/** Comments on a post from X: the X mark and a link to the post, no episode or timestamp. */
+export const ThreadXPost: Story = {
+  name: 'On Femi’s X post',
+  render: () => {
+    const m = momentById('m-femi');
+    return (
+      <ThreadScreen
+        root={{ kind: 'moment', moment: m, author: handicappers.find((h) => h.id === m.handicapperId)!, ideas: m.ideaIds.map(ideaById) }}
+        replies={[]}
+        reactions={{}}
         people={people}
         now={NOW}
         onBack={fn()}
