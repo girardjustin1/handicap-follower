@@ -6,7 +6,10 @@
  *   pnpm make-admin --list                  # who is an admin now
  *   pnpm make-admin --remove you@example.com
  *
- * Needs CLERK_SECRET_KEY, SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in ../.env.
+ *   pnpm make-admin --dev you@example.com   # a development-instance account (localhost/previews)
+ *
+ * Uses the PRODUCTION Clerk instance (CLERK_SECRET_KEY_PROD, the www.roarbet.app accounts) by
+ * default; --dev uses CLERK_SECRET_KEY. Also needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in ../.env.
  * Prints names, emails and statuses only — never keys or tokens.
  */
 import { rest } from './supabase.ts';
@@ -41,9 +44,14 @@ export function describeUser(u: ClerkUser): string {
   return `${name} · ${contact} · ${u.id}`;
 }
 
+// Production accounts (www.roarbet.app) unless --dev is passed.
+const useDev = process.argv.includes('--dev');
+if (useDev) process.argv.splice(process.argv.indexOf('--dev'), 1);
+
 function clerkKey(): string {
-  const key = process.env.CLERK_SECRET_KEY ?? '';
-  if (!key) throw new Error('CLERK_SECRET_KEY must be set in .env');
+  const name = useDev ? 'CLERK_SECRET_KEY' : 'CLERK_SECRET_KEY_PROD';
+  const key = process.env[name] ?? '';
+  if (!key) throw new Error(`${name} must be set in .env`);
   return key;
 }
 

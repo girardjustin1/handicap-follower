@@ -21,8 +21,8 @@ current Supabase project.
 ## 2. Engine runs by itself
 - [x] **Fix:** `lineForBook` priced the wrong side; stored rows re-priced (`pnpm rematch`)
 - [x] `pnpm ingest` finds new streams → captions/Whisper → extract → match → load, with a spend gate + budget cap
-- [ ] Turn on the scheduled workflow (needs GitHub secrets + spend approval)
-- [ ] Refresh lines on a schedule (line snapshots, "line moved" notices)
+- [x] Scheduled on the owner's Mac (launchd, 7 AM / 7 PM): ingest → grade → refresh-lines → notify, $2/run cap
+- [x] Refresh lines on a schedule (line history + line-moved alerts)
 - [x] Grade bets won/lost after each game from TheRundown (`pnpm grade`)
 - [x] Owner-only review queue for `needs_review` bets (`pnpm make-admin <email>` after signing up)
 - [ ] Optional: X posts from @TheKostos and @FemiAbebefe
@@ -30,18 +30,19 @@ current Supabase project.
 - [ ] Spend caps and a daily cost log (TheRundown data points, Claude, Whisper)
 
 ## 3. Beta setup
-- [ ] Set the GitHub Actions variables so the hosted site uses real Clerk + Supabase
-- [ ] Check that Clerk dev login works on girardjustin1.github.io
-- [ ] Invite-only sign-up (Clerk allowlist or restricted sign-up)
-- [ ] A "21+ · for fun, not betting advice" note at sign-up
-- [ ] Feedback button saves notes to Supabase so I can read them
+- [x] Live at https://www.roarbet.app on Vercel (main → production, a preview per PR); Storybook stays on GitHub Pages
+- [x] Clerk production instance on roarbet.app (email + phone codes, Pro plan); Supabase trusts https://clerk.roarbet.app
+- [x] Sign-up stays open to anyone with the link (owner's choice)
+- [x] 21+ birthday gate at sign-up; "opinions, not advice · bet responsibly" on profiles
+- [x] Feedback button saves notes to Supabase (owner-only list)
 - [x] Code-only login (email or phone), birthday 21+, @handle, PIN app lock, 30-day sessions
-- [ ] Installable on phones (web app manifest + icons)
+- [x] Installable on phones (manifest + the ROAR R icon), share banner for every link
 
 ## 4. Polish
 - [x] ROAR rebrand: wordmark, Welcome screen, brand voice
 - [x] Account & settings, Saved, new global nav
-- [ ] Notifications for new bets, line moves and results
+- [x] In-app alerts for new calls, line moves, results and The Daily ROAR
+- [ ] Push notifications to phones
 - [ ] Accessibility pass on every screen
 
 ## Not doing (public-launch only)
