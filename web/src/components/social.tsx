@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type ReactNode, type Ref } from 'react';
 import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
@@ -289,8 +289,10 @@ export function ReactionBar({ onReact }: { onReact?: (r: string) => void }) {
  * The comment box. Empty: $ (tag a bet) and @ (mention) shortcuts. Typing:
  * the send button turns blue. Enter sends.
  */
-export function Composer({ placeholder = 'Add a comment…', onSubmit, autoFocus, prefill, sample = SAMPLES.comment }: {
+export function Composer({ placeholder = 'Add a comment…', onSubmit, autoFocus, prefill, sample = SAMPLES.comment, inputRef }: {
   placeholder?: string; onSubmit?: (text: string) => void; autoFocus?: boolean; prefill?: string;
+  /** Lets a screen focus the box (e.g. tapping a comment count). */
+  inputRef?: Ref<HTMLInputElement>;
   /** What autofill puts in when the field is tapped (prototype only). */
   sample?: string;
 }) {
@@ -317,6 +319,7 @@ export function Composer({ placeholder = 'Add a comment…', onSubmit, autoFocus
         placeholder={placeholder}
         value={text}
         autoFocus={autoFocus}
+        inputRef={inputRef}
         onChange={(e) => setText(e.target.value)}
         onFocus={fill(text, setText, sample)}
         onKeyDown={(e) => e.key === 'Enter' && send()}

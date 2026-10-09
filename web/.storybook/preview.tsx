@@ -14,7 +14,7 @@ const preview: Preview = {
       },
     },
     options: {
-      storySort: { order: ['Screens', 'Components'] },
+      storySort: { order: ['App chrome', 'Screens', ['Feed', 'Board', 'Cappers', 'Inbox', 'My Bets', 'Login & sign-up'], 'Components', 'Prototype'] },
     },
     a11y: { test: 'todo' },
   },
