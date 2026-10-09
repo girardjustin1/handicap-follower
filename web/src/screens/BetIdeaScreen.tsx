@@ -2,10 +2,11 @@ import { useRef, useState } from 'react';
 import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
 import KeyboardArrowDownRounded from '@mui/icons-material/KeyboardArrowDownRounded';
+import ChevronRightRounded from '@mui/icons-material/ChevronRightRounded';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { alpha } from '@mui/material/styles';
-import type { BetIdea, Episode, Handicapper, Moment, Person, Take } from '../domain/types';
+import type { BetIdea, Episode, Game, Handicapper, Moment, Person, Take } from '../domain/types';
 import { BET_TYPE_LABEL, fmtKickoff, fmtPrice } from '../domain/format';
 import { ideaTitle } from '../domain/derive';
 import { ProfileTopBar, Screen } from '../components/chrome';
@@ -31,13 +32,16 @@ interface Props {
   onPostTake?: (text: string) => void;
   onOpenTake?: (take: Take) => void;
   onOpenAuthor?: () => void;
+  /** Open a leg's game page, when it has one. */
+  onOpenGame?: (game: Game) => void;
+  hasGame?: (game: Game) => boolean;
 }
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return <Typography variant="overline" color="text.secondary" component="div" sx={{ px: 2, pt: 2.5, pb: 0.5 }}>{children}</Typography>;
 }
 
-export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, replyCount = () => 0, people, now, onBack, onVote, onPostTake, onOpenTake, onOpenAuthor }: Props) {
+export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, replyCount = () => 0, people, now, onBack, onVote, onPostTake, onOpenTake, onOpenAuthor, onOpenGame, hasGame = () => false }: Props) {
   const [sort, setSort] = useState<'trending' | 'newest'>('trending');
   const sayingRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLInputElement>(null);
@@ -86,11 +90,18 @@ export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, r
           )}
         </Stack>
         <Typography variant="h5" sx={{ mt: 0.5 }}>{ideaTitle(idea)}</Typography>
-        {idea.legs.map((l) => (
-          <Typography key={l.selection} variant="body2" color="text.secondary">
-            {l.game.away} @ {l.game.home} · {fmtKickoff(l.game.startsAt)}
-          </Typography>
-        ))}
+        {idea.legs.map((l) =>
+          onOpenGame && hasGame(l.game) ? (
+            <ButtonBase key={l.selection} onClick={() => onOpenGame(l.game)} sx={{ display: 'flex', fontSize: 14, color: 'primary.main', fontWeight: 700 }}>
+              {l.game.away} @ {l.game.home} · {fmtKickoff(l.game.startsAt)}
+              <ChevronRightRounded sx={{ fontSize: 18 }} />
+            </ButtonBase>
+          ) : (
+            <Typography key={l.selection} variant="body2" color="text.secondary">
+              {l.game.away} @ {l.game.home} · {fmtKickoff(l.game.startsAt)}
+            </Typography>
+          ),
+        )}
         <Typography variant="body2" color="text.secondary">
           Said on air: <b>{idea.legs.map((l) => l.selection).join(' + ')}</b>
           {idea.statedPrice !== null && ` at ${fmtPrice(idea.statedPrice)}`}
