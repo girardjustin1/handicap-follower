@@ -113,10 +113,32 @@ export function WelcomeSheet({ onStartLive, initialOpen, live = false }: {
  */
 export function FeedbackButton({ screenLabel, bottom = 92, initialOpen = false }: { screenLabel: string; bottom?: number; initialOpen?: boolean }) {
   const [open, setOpen] = useState(initialOpen);
+  return (
+    <>
+      <ButtonBase
+        onClick={() => setOpen(true)}
+        aria-label="Send feedback"
+        sx={{ position: 'absolute', left: 10, bottom, zIndex: 15, px: 1.5, py: 0.75, borderRadius: 99, bgcolor: 'primary.main', color: '#fff', fontSize: 12, fontWeight: 700, gap: 0.5, boxShadow: '0 6px 16px rgba(47,75,255,0.35)' }}
+      >
+        <RateReviewRounded sx={{ fontSize: 16 }} />
+        Feedback
+      </ButtonBase>
+      <FeedbackSheet open={open} screenLabel={screenLabel} onClose={() => setOpen(false)} />
+    </>
+  );
+}
+
+/** The feedback note itself — opened by FeedbackButton, and by Account › Feedback. */
+export function FeedbackSheet({ open, screenLabel, onClose }: { open: boolean; screenLabel: string; onClose: () => void }) {
   const [mood, setMood] = useState<string | null>(null);
   const [text, setText] = useState('');
   const [status, setStatus] = useState<string | null>(null);
   const fill = useAutofill();
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setStatus(null);
+  }
 
   const send = async () => {
     const body = `Handicap Follower feedback\nScreen: ${screenLabel}\n${mood ? `Feeling: ${mood}\n` : ''}\n${text}`.trim();
@@ -136,52 +158,39 @@ export function FeedbackButton({ screenLabel, bottom = 92, initialOpen = false }
   };
 
   return (
-    <>
-      <ButtonBase
-        onClick={() => {
-          setStatus(null);
-          setOpen(true);
-        }}
-        aria-label="Send feedback"
-        sx={{ position: 'absolute', left: 10, bottom, zIndex: 15, px: 1.5, py: 0.75, borderRadius: 99, bgcolor: 'primary.main', color: '#fff', fontSize: 12, fontWeight: 700, gap: 0.5, boxShadow: '0 6px 16px rgba(47,75,255,0.35)' }}
-      >
-        <RateReviewRounded sx={{ fontSize: 16 }} />
-        Feedback
-      </ButtonBase>
-      <Sheet open={open} onClose={() => setOpen(false)}>
-        <Typography variant="h6">What do you think?</Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-          You're on <b>{screenLabel}</b>. Anything confusing, missing, or great?
+    <Sheet open={open} onClose={onClose}>
+      <Typography variant="h6">What do you think?</Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+        You're on <b>{screenLabel}</b>. Anything confusing, missing, or great?
+      </Typography>
+      <Stack direction="row" sx={{ justifyContent: 'space-between', mb: 2 }}>
+        {['😍', '🙂', '😐', '😕', '😤'].map((m) => (
+          <ButtonBase
+            key={m}
+            onClick={() => setMood(m)}
+            sx={{ fontSize: 30, width: 56, height: 56, borderRadius: 3, bgcolor: mood === m ? 'background.subtle' : 'transparent', outline: mood === m ? 2 : 0, outlineColor: 'primary.main' }}
+          >
+            {m}
+          </ButtonBase>
+        ))}
+      </Stack>
+      <InputBase
+        multiline
+        minRows={4}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        onFocus={fill(text, setText, SAMPLES.feedback)}
+        placeholder="e.g. I'd want to see his record on teasers before tailing…"
+        sx={{ width: '100%', p: 1.5, borderRadius: 3, border: 1, borderColor: 'divider', fontSize: 15 }}
+      />
+      {status && (
+        <Typography variant="body2" sx={{ mt: 1.5, color: 'tail.main', fontWeight: 600 }}>
+          {status}
         </Typography>
-        <Stack direction="row" sx={{ justifyContent: 'space-between', mb: 2 }}>
-          {['😍', '🙂', '😐', '😕', '😤'].map((m) => (
-            <ButtonBase
-              key={m}
-              onClick={() => setMood(m)}
-              sx={{ fontSize: 30, width: 56, height: 56, borderRadius: 3, bgcolor: mood === m ? 'background.subtle' : 'transparent', outline: mood === m ? 2 : 0, outlineColor: 'primary.main' }}
-            >
-              {m}
-            </ButtonBase>
-          ))}
-        </Stack>
-        <InputBase
-          multiline
-          minRows={4}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onFocus={fill(text, setText, SAMPLES.feedback)}
-          placeholder="e.g. I'd want to see his record on teasers before tailing…"
-          sx={{ width: '100%', p: 1.5, borderRadius: 3, border: 1, borderColor: 'divider', fontSize: 15 }}
-        />
-        {status && (
-          <Typography variant="body2" sx={{ mt: 1.5, color: 'tail.main', fontWeight: 600 }}>
-            {status}
-          </Typography>
-        )}
-        <Button fullWidth size="large" variant="contained" sx={{ mt: 2 }} disabled={!text.trim() && !mood} onClick={send}>
-          Send feedback
-        </Button>
-      </Sheet>
-    </>
+      )}
+      <Button fullWidth size="large" variant="contained" sx={{ mt: 2 }} disabled={!text.trim() && !mood} onClick={send}>
+        Send feedback
+      </Button>
+    </Sheet>
   );
 }

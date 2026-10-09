@@ -7,6 +7,7 @@ import { lightTheme } from './theme/theme';
 import './index.css';
 import App from './App.tsx';
 import { ClerkAuthProvider } from './auth/clerk';
+import { ClerkAccountSettingsProvider } from './account/real';
 
 // Real accounts when a Clerk key is configured; otherwise App falls back to demo auth.
 const clerkKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
@@ -21,7 +22,9 @@ createRoot(document.getElementById('root')!).render(
         // Clerk's after-sign-in/out navigations are no-ops instead of full-page reloads.
         <ClerkProvider publishableKey={clerkKey} routerPush={noNavigate} routerReplace={noNavigate}>
           <ClerkAuthProvider>
-            <App />
+            <ClerkAccountSettingsProvider>
+              <App />
+            </ClerkAccountSettingsProvider>
           </ClerkAuthProvider>
         </ClerkProvider>
       ) : (
