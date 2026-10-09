@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import { BetIdeaScreen } from './BetIdeaScreen';
-import { NOW, episode, handicappers, ideaById, momentById, takes, videoAt } from '../fixtures';
+import { NOW, episode, feedIdFor, handicappers, ideaById, momentById, takes, videoAt } from '../fixtures';
 import { people, replyCount, screenMeta } from './storyData';
 
 export default { title: 'Screens/Feed/Bet idea', ...screenMeta } satisfies Meta;
@@ -23,6 +23,8 @@ const ideaStory = (id: string, vote?: 'tail' | 'fade') => () => {
       onBack={fn()}
       onVote={fn()}
       onPostTake={fn()}
+      onOpenGame={fn()}
+      hasGame={(g) => !!feedIdFor(g)}
       onOpenTake={fn()}
     />
   );

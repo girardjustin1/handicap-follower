@@ -24,6 +24,9 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'BetIdeaTeaser', label: 'Bet idea · Teaser', route: { name: 'idea', id: 'i-teaser' }, file: 'BetIdeaScreen', story: 'IdeaTeaser' },
   { id: 'Profile', label: 'Profile · Nick Kostos', route: { name: 'capper', id: 'kostos' }, file: 'ProfileScreen', story: 'ProfileTop' },
   { id: 'Board', label: 'Board', route: { name: 'tab', tab: 'board' }, file: 'BoardScreen', story: 'Board' },
+  { id: 'GameLive', label: 'Game · TB @ DAL live (replay)', route: { name: 'game', id: 'tb-dal-2026-10-08', live: true }, file: 'GameScreen', story: 'GameLive' },
+  { id: 'GameFinal', label: 'Game · TB @ DAL final', route: { name: 'game', id: 'tb-dal-2026-10-08' }, file: 'GameScreen', story: 'GameFinal' },
+  { id: 'GamePregame', label: 'Game · BAL @ ATL pre-game', route: { name: 'game', id: 'bal-atl-2026-10-11' }, file: 'GameScreen', story: 'GamePregame' },
   { id: 'Cappers', label: 'Cappers', route: { name: 'tab', tab: 'cappers' }, file: 'CappersScreen', story: 'Cappers' },
   { id: 'Inbox', label: 'Inbox', route: { name: 'tab', tab: 'inbox' }, file: 'InboxScreen', story: 'Inbox' },
   { id: 'MyBets', label: 'My Bets', route: { name: 'tab', tab: 'bets' }, file: 'MyBetsScreen', story: 'MyBets' },
@@ -50,6 +53,10 @@ export function routeLabel(r: Route): string {
     return h ? `Profile · ${h.name}` : 'Profile';
   }
   if (r.name === 'thread') return 'Comments';
+  if (r.name === 'game') {
+    const f = fx.gameFeeds[r.id];
+    return f ? `Game · ${f.away.abbr} @ ${f.home.abbr}${r.live ? ' live' : ''}` : 'Game';
+  }
   if (r.name === 'search') return 'Search';
   return `Login · ${r.step}`;
 }

@@ -17,8 +17,10 @@ import { InboxScreen } from './screens/InboxScreen';
 import { BoardScreen } from './screens/BoardScreen';
 import { ThreadScreen, type ThreadRoot } from './screens/ThreadScreen';
 import { SearchScreen } from './screens/SearchScreen';
+import { GameScreen, LiveGameScreen } from './screens/GameScreen';
+import { isOnGame } from './domain/game';
 import { CredentialsScreen, OnboardFollowScreen, SplashScreen, VerifyScreen } from './screens/AuthScreens';
-import type { ThreadRef } from './domain/types';
+import type { Game, ThreadRef } from './domain/types';
 import * as fx from './fixtures';
 import { REPLAY, feedFor, replyCount, usePrototype } from './prototype/store';
 import { useRoute, type Route } from './prototype/router';
@@ -54,6 +56,11 @@ export default function App({ initialSignedIn }: { initialSignedIn?: boolean } =
   const openThread = (ref: ThreadRef) => go({ name: 'thread', kind: ref.kind, id: ref.id });
   const capperById = (id: string) => fx.handicappers.find((h) => h.id === id);
   const nav = (tab: NavKey) => go({ name: 'tab', tab });
+  const hasGame = (g: Game) => !!fx.feedIdFor(g);
+  const openGame = (g: Game) => {
+    const id = fx.feedIdFor(g);
+    if (id) go({ name: 'game', id });
+  };
   const startLive = () => {
     dispatch({ type: 'liveStart' });
     go({ name: 'tab', tab: 'feed' });
@@ -114,6 +121,21 @@ export default function App({ initialSignedIn }: { initialSignedIn?: boolean } =
         );
         break;
     }
+  } else if (route.name === 'game') {
+    const feed = fx.gameFeeds[route.id] ?? Object.values(fx.gameFeeds)[0];
+    const props = {
+      feed,
+      ideas: s.ideas.filter((i) => i.legs.some((l) => isOnGame(l, feed))),
+      handicappers: fx.handicappers,
+      pickedAt: (i: { momentId: string }) => fx.momentById(i.momentId)?.postedAt,
+      onBack: back,
+      onOpenIdea: (i: { id: string }) => openIdea(i.id),
+    };
+    screen = route.live ? (
+      <LiveGameScreen key={`${route.id}-live`} {...props} start={fx.firstPlayOf(feed, 3)} />
+    ) : (
+      <GameScreen key={route.id} {...props} onWatchReplay={() => go({ name: 'game', id: route.id, live: true })} />
+    );
   } else if (route.name === 'search') {
     screen = (
       <SearchScreen
@@ -182,6 +204,8 @@ export default function App({ initialSignedIn }: { initialSignedIn?: boolean } =
         onPostTake={(text) => dispatch({ type: 'postTake', ideaId: idea.id, text })}
         onOpenTake={(t) => openThread({ kind: 'take', id: t.id })}
         onOpenAuthor={() => go({ name: 'capper', id: idea.guestId ?? idea.handicapperId })}
+        onOpenGame={openGame}
+        hasGame={hasGame}
       />
     );
   } else if (route.name === 'capper') {
@@ -229,7 +253,7 @@ export default function App({ initialSignedIn }: { initialSignedIn?: boolean } =
         );
         break;
       case 'board':
-        screen = <BoardScreen ideas={visibleIdeas} handicappers={fx.handicappers} onOpenIdea={(i) => openIdea(i.id)} onNavigate={nav} />;
+        screen = <BoardScreen ideas={visibleIdeas} handicappers={fx.handicappers} onOpenIdea={(i) => openIdea(i.id)} onOpenGame={openGame} hasGame={hasGame} onNavigate={nav} />;
         break;
       case 'cappers':
         screen = (

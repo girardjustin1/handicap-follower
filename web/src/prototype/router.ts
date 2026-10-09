@@ -9,6 +9,7 @@ export type Route =
   | { name: 'idea'; id: string }
   | { name: 'capper'; id: string }
   | { name: 'thread'; kind: 'take' | 'moment'; id: string }
+  | { name: 'game'; id: string; live?: boolean }
   | { name: 'search' }
   | { name: 'auth'; step: AuthStep };
 
@@ -20,6 +21,7 @@ export function parse(hash: string): Route {
   if (a === 'idea' && b) return { name: 'idea', id: b };
   if (a === 'capper' && b) return { name: 'capper', id: b };
   if (a === 'thread' && (b === 'take' || b === 'moment') && c) return { name: 'thread', kind: b, id: c };
+  if (a === 'game' && b) return { name: 'game', id: b, live: c === 'live' };
   if (a === 'search') return { name: 'search' };
   if (STEPS.includes(a as AuthStep)) return { name: 'auth', step: a as AuthStep };
   if (TABS.includes(a as NavKey)) return { name: 'tab', tab: a as NavKey };
@@ -35,6 +37,8 @@ export function toHash(r: Route): string {
       return `#/${r.name}/${r.id}`;
     case 'thread':
       return `#/thread/${r.kind}/${r.id}`;
+    case 'game':
+      return `#/game/${r.id}${r.live ? '/live' : ''}`;
     case 'search':
       return '#/search';
     case 'auth':
