@@ -17,6 +17,8 @@ export interface Person {
   handle: string;
   /** Background for the initials avatar. */
   hue: string;
+  /** Profile photo or logo. Falls back to initials on `hue`. */
+  avatarUrl?: string;
   verified?: boolean;
   kind: 'handicapper' | 'user' | 'engine';
 }
@@ -31,6 +33,8 @@ export interface Handicapper extends Person {
   kind: 'handicapper';
   tagline: string;
   bio: string;
+  /** Wide header image for the profile page. Falls back to a `hue` gradient. */
+  bannerUrl?: string;
   followers: number;
   following: number;
   sources: Source[];
@@ -45,7 +49,8 @@ export interface Episode {
   videoUrl: string;
   /** When the broadcast started — segment times are offsets from here. */
   startedAt: string;
-  durationSec: number;
+  /** Null until the engine knows it (a live or just-ended broadcast). */
+  durationSec: number | null;
 }
 
 /** One moment of a show (or one X post) that the engine surfaced. */
@@ -84,6 +89,8 @@ export interface Leg {
   game: Game;
   selection: string;
   statedLine: number | null;
+  /** How this leg graded, when the engine has graded it (real data). Fixtures leave it out. */
+  result?: 'pending' | 'won' | 'lost' | 'push';
 }
 
 export interface Reason {
@@ -110,6 +117,11 @@ export interface BetIdea {
   /** What TheRundown matched it to. */
   match: { status: 'matched' | 'ambiguous' | 'unmatched'; market?: string };
   lines: Line[];
+  /**
+   * Multi-leg bets (teasers, parlays): the latest price per book for each leg, in leg
+   * order. Books store no combined price, so `lines` is often empty for these.
+   */
+  legLines?: Line[][];
   linesAreSample?: boolean;
   /** Social layer. */
   tails: number;

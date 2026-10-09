@@ -4,15 +4,18 @@ import ButtonBase from '@mui/material/ButtonBase';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import PlayCircleRounded from '@mui/icons-material/PlayCircleRounded';
-import type { BetIdea, Handicapper } from '../domain/types';
+import type { BetIdea, Game, Handicapper } from '../domain/types';
 import { type GameFeed, legSide, spreadFor, stateAt, trackIdea } from '../domain/game';
-import { BOOKS, fmtKickoff, fmtLine, fmtPrice } from '../domain/format';
+import { BOOKS, fmtKickoff, fmtLine, fmtPrice, shortName, teamShort } from '../domain/format';
 import { bestLine, ideaTitle } from '../domain/derive';
 import { ProfileTopBar, Screen } from '../components/chrome';
-import { BookButton } from '../components/bet';
+import { BetRow, BookButton, Matchup, SportTag } from '../components/bet';
+import { HeartButton } from '../components/save';
 import { PlayRow, QuarterTable, Scoreboard, SpreadChart, TrackedBet, type ChartPick } from '../components/game';
 
 interface Props {
+  /** The game page's id (route / fixture key), for the ♥. */
+  id?: string;
   feed: GameFeed;
   /** Bet ideas with a leg on this game. */
   ideas: BetIdea[];
@@ -28,19 +31,22 @@ interface Props {
   onWatchReplay?: () => void;
 }
 
-function SectionLabel({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
+function SectionLabel({ children, sub, right }: { children: React.ReactNode; sub?: string; right?: React.ReactNode }) {
   return (
-    <Stack direction="row" sx={{ alignItems: 'baseline', justifyContent: 'space-between', px: 2, pt: 3, pb: 1 }}>
-      <Typography variant="subtitle1">{children}</Typography>
-      {right}
-    </Stack>
+    <Box sx={{ px: 2, pt: 3, pb: 1 }}>
+      <Stack direction="row" sx={{ alignItems: 'baseline', justifyContent: 'space-between' }}>
+        <Typography variant="subtitle1">{children}</Typography>
+        {right}
+      </Stack>
+      {sub && <Typography variant="body2" color="text.secondary">{sub}</Typography>}
+    </Box>
   );
 }
 
 const SPREADISH = new Set(['spread', 'teaser']);
 
 /** One game: the score as it happens, every followed bet tracked against it, and how the line moved. */
-export function GameScreen({ feed, ideas, handicappers, pickedAt, atPlay, replay, onBack, onOpenIdea, onWatchReplay }: Props) {
+export function GameScreen({ id, feed, ideas, handicappers, pickedAt, atPlay, replay, onBack, onOpenIdea, onWatchReplay }: Props) {
   const [allPlays, setAllPlays] = useState(false);
   const g = stateAt(feed, atPlay);
   const capper = (i: BetIdea) => handicappers.find((h) => h.id === (i.guestId ?? i.handicapperId)) ?? handicappers.find((h) => h.id === i.handicapperId)!;
@@ -59,7 +65,7 @@ export function GameScreen({ feed, ideas, handicappers, pickedAt, atPlay, replay
     const at = pickedAt?.(idea);
     if (!at || seen.has(idea.momentId)) continue;
     seen.add(idea.momentId);
-    picks.push({ t: Date.parse(at), who: capper(idea).name.split(' ')[0], label: ideaTitle(idea) });
+    picks.push({ t: Date.parse(at), who: shortName(capper(idea).name), label: ideaTitle(idea) });
   }
   const close = spread.points.at(-1);
   const open = spread.points[0];
@@ -76,7 +82,13 @@ export function GameScreen({ feed, ideas, handicappers, pickedAt, atPlay, replay
 
   return (
     <Screen
-      top={<ProfileTopBar subtitle={`${feed.away.abbr} @ ${feed.home.abbr}`} onBack={onBack} />}
+      top={
+        <ProfileTopBar
+          subtitle={`${feed.away.abbr} @ ${feed.home.abbr}`}
+          onBack={onBack}
+          actions={id ? <HeartButton kind="game" id={id} label={`${feed.away.abbr} @ ${feed.home.abbr}`} variant="round" /> : undefined}
+        />
+      }
       nav={
         g.phase === 'pre' && lead && best ? (
           <Stack direction="row" spacing={1.5} sx={{ flexShrink: 0, alignItems: 'center', px: 2, pt: 1.25, pb: 3, borderTop: 1, borderColor: 'divider', bgcolor: 'background.default' }}>
@@ -85,14 +97,14 @@ export function GameScreen({ feed, ideas, handicappers, pickedAt, atPlay, replay
                 <>
                   <Typography variant="caption" color="text.secondary" component="div" noWrap>DraftKings now</Typography>
                   <Typography variant="subtitle2" noWrap>
-                    {team.name.split(' ').at(-1)} {fmtLine(realLine.line)}
+                    {teamShort(team.name)} {fmtLine(realLine.line)}
                     {realLine.price !== null && ` ${fmtPrice(realLine.price)}`}
                     <Box component="span" sx={{ fontWeight: 500, color: 'text.secondary' }}> · said {fmtLine(leadLeg.statedLine)}</Box>
                   </Typography>
                 </>
               ) : (
                 <>
-                  <Typography variant="caption" color="text.secondary" component="div">Best line · {BOOKS[best.book].name} (sample)</Typography>
+                  <Typography variant="caption" color="text.secondary" component="div">Best line · {BOOKS[best.book].name}{lead.linesAreSample ? ' (sample)' : ''}</Typography>
                   <Typography variant="subtitle2" noWrap>
                     {ideaTitle(lead)} <Box component="span" sx={{ fontWeight: 500, color: 'text.secondary' }}>{fmtPrice(best.price)}</Box>
                   </Typography>
@@ -113,8 +125,11 @@ export function GameScreen({ feed, ideas, handicappers, pickedAt, atPlay, replay
         </Box>
       )}
 
-      <SectionLabel right={<Typography variant="caption" color="text.secondary">{ideas.length} from the shows</Typography>}>
-        {g.phase === 'final' ? 'How the bets did' : g.phase === 'live' ? 'Bets, live' : 'Bets on this game'}
+      <SectionLabel
+        sub={g.phase === 'final' ? 'Here’s how the calls finished.' : undefined}
+        right={<Typography variant="caption" color="text.secondary">{ideas.length} from the shows</Typography>}
+      >
+        {g.phase === 'final' ? 'Final whistle.' : g.phase === 'live' ? 'Bets, live' : 'Bets on this game'}
       </SectionLabel>
       {ideas.length === 0 ? (
         <Typography variant="body2" color="text.secondary" sx={{ px: 2 }}>No one you follow has a bet on this game yet.</Typography>
@@ -141,7 +156,7 @@ export function GameScreen({ feed, ideas, handicappers, pickedAt, atPlay, replay
         </>
       )}
 
-      <SectionLabel>{team.name.split(' ').at(-1)} spread</SectionLabel>
+      <SectionLabel>{teamShort(team.name)} spread</SectionLabel>
       {close && open && (
         <Box sx={{ px: 2, pb: 0.5 }}>
           <Typography variant="mono" component="div" sx={{ fontSize: 28, lineHeight: 1.1 }}>
@@ -169,7 +184,7 @@ export function GameScreen({ feed, ideas, handicappers, pickedAt, atPlay, replay
         ))}
       </Stack>
       <Typography variant="caption" color="text.disabled" component="div" sx={{ px: 2, pt: 2, pb: 3 }}>
-        Score, plays and line history: {feed.source}. Book prices and tail counts are sample data.
+        Score, plays and line history: {feed.source}.{ideas.some((i) => i.linesAreSample) ? ' Book prices and tail counts are sample data.' : ' Book prices: TheRundown, as the engine last saved them.'}
       </Typography>
     </Screen>
   );
@@ -192,4 +207,53 @@ export function useReplay(total: number, start = 0, ms = 1500) {
 export function LiveGameScreen({ start = 0, ms, ...props }: Omit<Props, 'atPlay' | 'replay'> & { start?: number; ms?: number }) {
   const r = useReplay(props.feed.plays.length, start, ms);
   return <GameScreen {...props} atPlay={r.at} replay={{ playing: r.playing, onToggle: r.toggle }} />;
+}
+
+/**
+ * A real game we have no saved TheRundown feed for: who's playing, when, and every
+ * bet on it with its grade. No score, plays or line chart — we don't have them, so
+ * nothing is drawn (TheRundown is only called server-side).
+ */
+export function GameInfoScreen({ game, ideas, handicappers, now, onBack, onOpenIdea }: {
+  game: Game;
+  /** The clock, to tell pre-game from started. */
+  now: number;
+  ideas: BetIdea[];
+  handicappers: Handicapper[];
+  onBack?: () => void;
+  onOpenIdea?: (idea: BetIdea) => void;
+}) {
+  const started = Date.parse(game.startsAt) <= now;
+  const graded = ideas.filter((i) => i.result !== 'pending').length;
+  const who = (i: BetIdea) => (i.attribution === 'guest' ? i.guestName : handicappers.find((h) => h.id === i.handicapperId)?.name);
+  return (
+    <Screen top={<ProfileTopBar subtitle={`${game.awayAbbr} @ ${game.homeAbbr}`} onBack={onBack} />}>
+      <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', px: 2, pt: 1.5 }}>
+        <Matchup away={game.awayAbbr} home={game.homeAbbr} size={44} />
+        <Box sx={{ minWidth: 0 }}>
+          <Typography variant="subtitle1" sx={{ lineHeight: 1.25 }}>{game.away}</Typography>
+          <Typography variant="subtitle1" sx={{ lineHeight: 1.25 }}>@ {game.home}</Typography>
+          <Typography variant="caption" color="text.secondary" component="div"><SportTag sport={game.sport} /> · {fmtKickoff(game.startsAt)}</Typography>
+        </Box>
+      </Stack>
+      <Typography variant="body2" color="text.secondary" sx={{ px: 2, pt: 1.5 }}>
+        {started ? 'No live score for this game here yet.' : 'Pre-game.'} Scores and play-by-play show for games we track; the bets below are graded as results come in.
+      </Typography>
+
+      <SectionLabel sub={graded ? `${graded} of ${ideas.length} graded.` : undefined} right={<Typography variant="caption" color="text.secondary">{ideas.length} from the shows</Typography>}>
+        Bets on this game
+      </SectionLabel>
+      {ideas.length === 0 ? (
+        <Typography variant="body2" color="text.secondary" sx={{ px: 2 }}>No one you follow has a bet on this game yet.</Typography>
+      ) : (
+        ideas.map((i) => (
+          <Box key={i.id} sx={{ borderBottom: 1, borderColor: 'divider' }}>
+            <BetRow idea={i} onOpen={() => onOpenIdea?.(i)} />
+            {who(i) && <Typography variant="caption" color="text.secondary" component="div" sx={{ px: 2.5, mt: -1, pb: 1 }}>{who(i)}{i.attribution === 'lean' ? ' · lean' : ''}</Typography>}
+          </Box>
+        ))
+      )}
+      <Box sx={{ height: 24 }} />
+    </Screen>
+  );
 }

@@ -1,0 +1,80 @@
+{
+  "items": [
+    {
+      "idea": { "id": "b9363897-d227-4c27-a551-6a12287c2a6e", "fades": 0, "tails": 0, "result": "pending",
+        "bet_legs": [{ "id": "26ac57b0-03a8-4e4b-9b38-69281766a409", "away": "Indiana Hoosiers", "home": "Nebraska Cornhuskers", "sport": "NCAAF", "result": "pending", "position": 0, "away_abbr": "IND", "home_abbr": "NEB", "selection": "Nebraska +7.5", "starts_at": "2026-10-10T16:00:00+00:00", "stated_line": 7.5 }],
+        "bet_type": "spread", "comments": 0, "graded_at": null, "moment_id": "e72f9f8c-d709-4fda-8a3d-905e54140962", "created_at": "2026-10-09T17:13:51.28883+00:00", "guest_name": "Danny Kanell", "attribution": "lean",
+        "idea_reasons": [{ "text": "Dual-threat QB Anthony Grothe-style mobility troubles Indiana's disciplined defense", "position": 0, "t_seconds": 6844 }],
+        "market_label": "handicap", "match_status": "matched", "stated_price": null, "review_status": "needs_review", "teaser_points": null, "handicapper_id": "5b572f55-ce92-4757-b843-62a7d3cf01a8", "guest_handicapper_id": "24419eb8-ca05-455c-927c-2a73a92026e4", "extraction_confidence": 0.5 },
+      "lines": [
+        { "book": "betmgm", "line": 7.5, "price": -110, "leg_id": "26ac57b0-03a8-4e4b-9b38-69281766a409", "idea_id": "b9363897-d227-4c27-a551-6a12287c2a6e", "link_url": "https://sports.nj.betmgm.com/en/sports/events/19996460", "link_depth": "event", "captured_at": "2026-10-09T17:07:59+00:00" },
+        { "book": "caesars", "line": 7.5, "price": -113, "leg_id": "26ac57b0-03a8-4e4b-9b38-69281766a409", "idea_id": "b9363897-d227-4c27-a551-6a12287c2a6e", "link_url": "https://sportsbook.caesars.com/", "link_depth": "none", "captured_at": "2026-10-06T17:55:28+00:00" },
+        { "book": "draftkings", "line": 7.5, "price": -115, "leg_id": "26ac57b0-03a8-4e4b-9b38-69281766a409", "idea_id": "b9363897-d227-4c27-a551-6a12287c2a6e", "link_url": "https://sportsbook.draftkings.com/event/86543749?outcomes=0HC86517894P750_1", "link_depth": "slip", "captured_at": "2026-10-07T06:07:13+00:00" },
+        { "book": "fanduel", "line": 7.5, "price": -110, "leg_id": "26ac57b0-03a8-4e4b-9b38-69281766a409", "idea_id": "b9363897-d227-4c27-a551-6a12287c2a6e", "link_url": "https://sportsbook.fanduel.com/football/ncaa-football-games/indiana-@-nebraska-36137672", "link_depth": "event", "captured_at": "2026-10-08T19:10:43+00:00" }
+      ],
+      "moment": { "id": "e72f9f8c-d709-4fda-8a3d-905e54140962", "text": "I probably wouldn't play this one myself, but if you were going to take a side, I kind of do like the home dog, especially over a touchdown.", "post_url": null, "posted_at": "2026-10-08T14:49:53+00:00", "t_seconds": 6879, "episode_id": "a757f7d5-79cf-4df3-a9b7-1b15bb911b55", "source_kind": "youtube", "handicapper_id": "5b572f55-ce92-4757-b843-62a7d3cf01a8" },
+      "episode": { "id": "a757f7d5-79cf-4df3-a9b7-1b15bb911b55", "title": "You Better You Bet with Nick Kostos LIVE | October 8, 2026", "video_url": "https://www.youtube.com/watch?v=50fRfu9KmRE", "started_at": "2026-10-08T12:55:14+00:00", "external_id": "50fRfu9KmRE", "duration_sec": null, "handicapper_id": "5b572f55-ce92-4757-b843-62a7d3cf01a8" },
+      "handicapper": { "id": "5b572f55-ce92-4757-b843-62a7d3cf01a8", "name": "Nick Kostos", "slug": "kostos" },
+      "guest_handicapper": { "id": "24419eb8-ca05-455c-927c-2a73a92026e4", "name": "Danny Kanell", "slug": "kanell" }
+    },
+    {
+      "idea": { "id": "9924069f-a5f8-4f71-b757-4d302ca72b7f", "fades": 0, "tails": 0, "result": "pending",
+        "bet_legs": [{ "id": "decc77f7-bd5a-43f2-8f2b-b2f410aac9b2", "away": "Houston Texans", "home": "Tennessee Titans", "sport": "NFL", "result": "pending", "position": 0, "away_abbr": "HOU", "home_abbr": "TEN", "selection": "Will Anderson Jr. Over Sacks", "starts_at": "2026-10-11T17:00:00+00:00", "stated_line": null }],
+        "bet_type": "player_prop", "comments": 0, "graded_at": null, "moment_id": "001ba1ae-ae9c-46dd-8551-e74377b80c3f", "created_at": "2026-10-09T17:14:16.036469+00:00", "guest_name": null, "attribution": "own",
+        "idea_reasons": [{ "text": "One of the best pass-rushing edges in the game", "position": 0, "t_seconds": 2579 }, { "text": "Titans have a horrible O-line", "position": 1, "t_seconds": 2579 }],
+        "market_label": null, "match_status": "ambiguous", "stated_price": null, "review_status": "needs_review", "teaser_points": null, "handicapper_id": "c90c53ec-1e68-4b78-b5cd-5867e7d07d77", "guest_handicapper_id": null, "extraction_confidence": 0.5 },
+      "lines": [],
+      "moment": { "id": "001ba1ae-ae9c-46dd-8551-e74377b80c3f", "text": "I think Will Anderson is a good look on the sacks this week. I like Will Anderson sacks on the defensive side. I think it's a no-brainer, actually.", "post_url": null, "posted_at": "2026-10-08T11:43:00+00:00", "t_seconds": 2579, "episode_id": "288960d4-72e8-42c2-84c6-b9aaa09f3ce3", "source_kind": "youtube", "handicapper_id": "c90c53ec-1e68-4b78-b5cd-5867e7d07d77" },
+      "episode": { "id": "288960d4-72e8-42c2-84c6-b9aaa09f3ce3", "title": "NFL Week 5: Sharp Plays & Public Traps! ⚠️ CAUTION CUZZYS | All In Sports", "video_url": "https://www.youtube.com/watch?v=zQMEJVDKhhk", "started_at": "2026-10-08T11:00:01+00:00", "external_id": "zQMEJVDKhhk", "duration_sec": 3187, "handicapper_id": "c90c53ec-1e68-4b78-b5cd-5867e7d07d77" },
+      "handicapper": { "id": "c90c53ec-1e68-4b78-b5cd-5867e7d07d77", "name": "All In Sports", "slug": "allin" },
+      "guest_handicapper": null
+    },
+    {
+      "idea": { "id": "d35c2aeb-fdd6-45f6-a490-da00e669a558", "fades": 0, "tails": 0, "result": "lost",
+        "bet_legs": [{ "id": "fd1fc685-df58-49b4-ba0f-eae011be17dc", "away": "Tampa Bay Buccaneers", "home": "Dallas Cowboys", "sport": "NFL", "result": "lost", "position": 0, "away_abbr": "TB", "home_abbr": "DAL", "selection": "Buccaneers/Cowboys Over", "starts_at": "2026-10-09T00:15:00+00:00", "stated_line": null }],
+        "bet_type": "total", "comments": 0, "graded_at": "2026-10-09T20:07:35.198+00:00", "moment_id": "0946ee1a-388d-4434-971b-2f0ecad2ece9", "created_at": "2026-10-09T17:14:12.620892+00:00", "guest_name": "Jim Bowden", "attribution": "guest",
+        "idea_reasons": [{ "text": "Bucs can't stop Cowboys offense", "position": 0, "t_seconds": 6366 }],
+        "market_label": "totals", "match_status": "matched", "stated_price": null, "review_status": "needs_review", "teaser_points": null, "handicapper_id": "5b572f55-ce92-4757-b843-62a7d3cf01a8", "guest_handicapper_id": null, "extraction_confidence": 0.7 },
+      "lines": [
+        { "book": "betmgm", "line": 49, "price": -108, "leg_id": "fd1fc685-df58-49b4-ba0f-eae011be17dc", "idea_id": "d35c2aeb-fdd6-45f6-a490-da00e669a558", "link_url": "https://sports.nj.betmgm.com/en/sports/events/6:43557", "link_depth": "event", "captured_at": "2026-10-09T00:14:10+00:00" },
+        { "book": "caesars", "line": 49, "price": -107, "leg_id": "fd1fc685-df58-49b4-ba0f-eae011be17dc", "idea_id": "d35c2aeb-fdd6-45f6-a490-da00e669a558", "link_url": "https://sportsbook.caesars.com/", "link_depth": "none", "captured_at": "2026-10-09T00:14:27+00:00" },
+        { "book": "draftkings", "line": 49.5, "price": -110, "leg_id": "fd1fc685-df58-49b4-ba0f-eae011be17dc", "idea_id": "d35c2aeb-fdd6-45f6-a490-da00e669a558", "link_url": "https://sportsbook.draftkings.com/", "link_depth": "none", "captured_at": "2026-10-08T23:39:18+00:00" },
+        { "book": "fanduel", "line": 48.5, "price": -118, "leg_id": "fd1fc685-df58-49b4-ba0f-eae011be17dc", "idea_id": "d35c2aeb-fdd6-45f6-a490-da00e669a558", "link_url": "https://sportsbook.fanduel.com/football/nfl/tampa-bay-buccaneers-@-dallas-cowboys-36132640", "link_depth": "event", "captured_at": "2026-10-08T22:39:31+00:00" }
+      ],
+      "moment": { "id": "0946ee1a-388d-4434-971b-2f0ecad2ece9", "text": "Yeah, I love the Cowboys coming up on Thursday night. So, I think the defense is getting better. Uh, take the Cowboys, take the over. take the Cowboys, take the over.", "post_url": null, "posted_at": "2026-10-06T14:41:35+00:00", "t_seconds": 6398, "episode_id": "71544cc6-1d1b-4a3f-8648-d6771723a2b7", "source_kind": "youtube", "handicapper_id": "5b572f55-ce92-4757-b843-62a7d3cf01a8" },
+      "episode": { "id": "71544cc6-1d1b-4a3f-8648-d6771723a2b7", "title": "You Better You Bet with Nick Kostos LIVE | October 6, 2026", "video_url": "https://www.youtube.com/watch?v=pEKDT1T_cHU", "started_at": "2026-10-06T12:54:57+00:00", "external_id": "pEKDT1T_cHU", "duration_sec": 11091, "handicapper_id": "5b572f55-ce92-4757-b843-62a7d3cf01a8" },
+      "handicapper": { "id": "5b572f55-ce92-4757-b843-62a7d3cf01a8", "name": "Nick Kostos", "slug": "kostos" },
+      "guest_handicapper": null
+    },
+    {
+      "idea": { "id": "08e558f6-ac5a-4cda-b9a4-dc9287833835", "fades": 0, "tails": 0, "result": "lost",
+        "bet_legs": [{ "id": "bdf52c01-db6e-48d9-b2f4-3a9131b5aa66", "away": "New York Yankees", "home": "Tampa Bay Rays", "sport": "MLB", "result": "lost", "position": 0, "away_abbr": "NYY", "home_abbr": "TB", "selection": "Yankees ML", "starts_at": "2026-10-06T00:00:00+00:00", "stated_line": null }],
+        "bet_type": "moneyline", "comments": 0, "graded_at": "2026-10-09T20:07:35.198+00:00", "moment_id": "8b67d232-3f7a-46bc-95d2-a5524b87869d", "created_at": "2026-10-09T17:14:11.489913+00:00", "guest_name": null, "attribution": "own",
+        "idea_reasons": [{ "text": "Expects Cam Schlittler to shut down the Rays like Rasmussen did in Game 1", "position": 0, "t_seconds": 10548 }, { "text": "Must-win game for the Yankees to even the series", "position": 1, "t_seconds": 10548 }],
+        "market_label": "moneyline", "match_status": "matched", "stated_price": null, "review_status": "needs_review", "teaser_points": null, "handicapper_id": "5b572f55-ce92-4757-b843-62a7d3cf01a8", "guest_handicapper_id": null, "extraction_confidence": 0.7 },
+      "lines": [
+        { "book": "betmgm", "line": null, "price": -125, "leg_id": "bdf52c01-db6e-48d9-b2f4-3a9131b5aa66", "idea_id": "08e558f6-ac5a-4cda-b9a4-dc9287833835", "link_url": "https://sports.nj.betmgm.com/en/sports/events/19982227", "link_depth": "event", "captured_at": "2026-10-05T15:21:09+00:00" },
+        { "book": "caesars", "line": null, "price": -130, "leg_id": "bdf52c01-db6e-48d9-b2f4-3a9131b5aa66", "idea_id": "08e558f6-ac5a-4cda-b9a4-dc9287833835", "link_url": "https://sportsbook.caesars.com/", "link_depth": "none", "captured_at": "2026-10-05T22:13:25+00:00" },
+        { "book": "draftkings", "line": null, "price": -126, "leg_id": "bdf52c01-db6e-48d9-b2f4-3a9131b5aa66", "idea_id": "08e558f6-ac5a-4cda-b9a4-dc9287833835", "link_url": "https://sportsbook.draftkings.com/event/34770903", "link_depth": "event", "captured_at": "2026-10-05T23:58:17+00:00" },
+        { "book": "fanduel", "line": null, "price": -124, "leg_id": "bdf52c01-db6e-48d9-b2f4-3a9131b5aa66", "idea_id": "08e558f6-ac5a-4cda-b9a4-dc9287833835", "link_url": "https://sportsbook.fanduel.com/", "link_depth": "none", "captured_at": "2026-10-05T23:13:01+00:00" }
+      ],
+      "moment": { "id": "8b67d232-3f7a-46bc-95d2-a5524b87869d", "text": "against my better judgment, knock. Who's there? Kill a Cam. Killer Cam Schlitler. If the Yankees lose tonight, season's over.", "post_url": null, "posted_at": "2026-10-05T15:51:53+00:00", "t_seconds": 10548, "episode_id": "58352047-d7d6-4b05-9e2d-ffd08e4c9970", "source_kind": "youtube", "handicapper_id": "5b572f55-ce92-4757-b843-62a7d3cf01a8" },
+      "episode": { "id": "58352047-d7d6-4b05-9e2d-ffd08e4c9970", "title": "You Better You Bet with Nick Kostos LIVE | October 5, 2026", "video_url": "https://www.youtube.com/watch?v=UAbiEyhtMIk", "started_at": "2026-10-05T12:56:05+00:00", "external_id": "UAbiEyhtMIk", "duration_sec": 11029, "handicapper_id": "5b572f55-ce92-4757-b843-62a7d3cf01a8" },
+      "handicapper": { "id": "5b572f55-ce92-4757-b843-62a7d3cf01a8", "name": "Nick Kostos", "slug": "kostos" },
+      "guest_handicapper": null
+    },
+    {
+      "idea": { "id": "9c043a93-5cce-49fe-82c6-3ea8af68ae29", "fades": 0, "tails": 0, "result": "pending",
+        "bet_legs": [{ "id": "1ea392a7-9194-471a-97a6-eb4728589328", "away": "Chicago White Sox", "home": "Unknown", "sport": "MLB", "result": "pending", "position": 0, "away_abbr": "CWS", "home_abbr": "UNK", "selection": "White Sox ML (live)", "starts_at": "2026-09-29T17:00:00+00:00", "stated_line": null }],
+        "bet_type": "moneyline", "comments": 0, "graded_at": null, "moment_id": "1c78cb99-868e-482c-80da-83c716698927", "created_at": "2026-10-09T17:14:14.917035+00:00", "guest_name": null, "attribution": "own",
+        "idea_reasons": [],
+        "market_label": null, "match_status": "unmatched", "stated_price": null, "review_status": "needs_review", "teaser_points": null, "handicapper_id": "c90c53ec-1e68-4b78-b5cd-5867e7d07d77", "guest_handicapper_id": null, "extraction_confidence": 0.35 },
+      "lines": [],
+      "moment": { "id": "1c78cb99-868e-482c-80da-83c716698927", "text": "we got the White Socks for I got a White Socks for 100,000 right now.", "post_url": null, "posted_at": "2026-09-30T12:05:46+00:00", "t_seconds": 341, "episode_id": "1a4b7c33-a34e-4a66-92f4-e55481cef369", "source_kind": "youtube", "handicapper_id": "c90c53ec-1e68-4b78-b5cd-5867e7d07d77" },
+      "episode": { "id": "1a4b7c33-a34e-4a66-92f4-e55481cef369", "title": "NFL Week 4: Another week in the GREEN! Picks and Breakdowns | All In Sports", "video_url": "https://www.youtube.com/watch?v=dHYwUTBK6PI", "started_at": "2026-09-30T12:00:05+00:00", "external_id": "dHYwUTBK6PI", "duration_sec": 3424, "handicapper_id": "c90c53ec-1e68-4b78-b5cd-5867e7d07d77" },
+      "handicapper": { "id": "c90c53ec-1e68-4b78-b5cd-5867e7d07d77", "name": "All In Sports", "slug": "allin" },
+      "guest_handicapper": null
+    }
+  ],
+  "total": 109
+}

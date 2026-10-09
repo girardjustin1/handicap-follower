@@ -5,47 +5,74 @@ import Typography from '@mui/material/Typography';
 import { alpha } from '@mui/material/styles';
 import ChevronRightRounded from '@mui/icons-material/ChevronRightRounded';
 import type { BetIdea, Game, Handicapper } from '../domain/types';
-import { fmtKickoff } from '../domain/format';
-import { ideaTitle } from '../domain/derive';
-import { BottomNav, FeedTopBar, PillTabs, Screen, type NavKey } from '../components/chrome';
-import { Matchup, SportTag } from '../components/bet';
+import { fmtKickoff, shortName, teamShort } from '../domain/format';
+import { gameKey, gamesOf, ideaTitle } from '../domain/derive';
+import { BottomNav, FeedTopBar, PillTabs, Screen, Segmented, type NavKey } from '../components/chrome';
+import { MyBetsSection } from '../components/myBets';
+import { Matchup, ResultBadge, SportTag } from '../components/bet';
 import { useState } from 'react';
+
+export type BoardView = 'games' | 'mine';
 
 interface Props {
   ideas: BetIdea[];
+  /** Bets you tailed, for "My bets". */
+  tailed?: BetIdea[];
+  /** "All games" or "My bets". Uncontrolled (stories) when `onViewChange` is omitted. */
+  view?: BoardView;
+  onViewChange?: (v: BoardView) => void;
   handicappers: Handicapper[];
   onOpenIdea?: (i: BetIdea) => void;
   /** Open the game page. Games without one aren't tappable. */
   onOpenGame?: (g: Game) => void;
   hasGame?: (g: Game) => boolean;
   onNavigate?: (k: NavKey) => void;
+  /** Splits upcoming games (soonest first) from earlier ones (latest first). Omit: one list, soonest first. */
+  now?: number;
 }
 
-/** Every game that has a bet idea on it, soonest first. */
-export function BoardScreen({ ideas, handicappers, onOpenIdea, onOpenGame, hasGame = () => false, onNavigate }: Props) {
+/** A game that kicked off this long ago counts as earlier, not upcoming. */
+const GAME_WINDOW_MS = 4 * 60 * 60 * 1000;
+
+/** Every game that has a bet idea on it, soonest first — or, under "My bets", the bets you tailed. */
+export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onViewChange, handicappers, onOpenIdea, onOpenGame, hasGame = () => false, onNavigate, now }: Props) {
   const [sport, setSport] = useState('all');
-  const games = new Map<string, { game: Game; ideas: BetIdea[] }>();
-  for (const i of ideas) {
-    for (const leg of i.legs) {
-      const key = `${leg.game.awayAbbr}@${leg.game.homeAbbr}`;
-      const g = games.get(key) ?? { game: leg.game, ideas: [] };
-      if (!g.ideas.includes(i)) g.ideas.push(i);
-      games.set(key, g);
-    }
-  }
+  const [ownView, setOwnView] = useState<BoardView>(viewProp);
+  const view = onViewChange ? viewProp : ownView;
+  const setView = onViewChange ?? setOwnView;
+  const games = gamesOf(ideas);
   const sports = [...new Set([...games.values()].map((g) => g.game.sport))];
-  const list = [...games.values()]
-    .filter((g) => sport === 'all' || g.game.sport === sport)
-    .sort((a, b) => a.game.startsAt.localeCompare(b.game.startsAt));
+  const all = [...games.values()].filter((g) => sport === 'all' || g.game.sport === sport);
+  const t = (g: { game: Game }) => Date.parse(g.game.startsAt);
+  const upcoming = (now === undefined ? all : all.filter((g) => t(g) >= now - GAME_WINDOW_MS)).sort((a, b) => t(a) - t(b));
+  const earlier = now === undefined ? [] : all.filter((g) => t(g) < now - GAME_WINDOW_MS).sort((a, b) => t(b) - t(a));
+  const list = [...upcoming, ...earlier];
+  const firstEarlier = earlier[0];
   const capper = (id: string) => handicappers.find((h) => h.id === id)!;
 
   return (
     <Screen
-      top={<><FeedTopBar title="Board" /><PillTabs value={sport} onChange={setSport} tabs={[{ key: 'all', label: 'All games' }, ...sports.map((s) => ({ key: s, label: s }))]} /></>}
+      top={
+        <>
+          <FeedTopBar title="Board" />
+          <Segmented<BoardView> label="Board view" value={view} onChange={setView} options={[{ key: 'games', label: 'All games' }, { key: 'mine', label: 'My bets' }]} />
+          {view === 'games' && <PillTabs value={sport} onChange={setSport} tabs={[{ key: 'all', label: 'All sports' }, ...sports.map((s) => ({ key: s, label: s }))]} />}
+        </>
+      }
       nav={<BottomNav value="board" onChange={onNavigate} />}
     >
-      {list.map(({ game, ideas: gi }) => (
-        <Box key={`${game.awayAbbr}@${game.homeAbbr}`} sx={{ px: 2, py: 1.75, borderBottom: 1, borderColor: 'divider' }}>
+      {view === 'mine' && <MyBetsSection tailed={tailed} onOpenIdea={onOpenIdea} />}
+      {view === 'games' && list.length === 0 && (
+        <Typography variant="body2" color="text.secondary" sx={{ px: 2.5, py: 3 }}>No games with bet ideas yet.</Typography>
+      )}
+      {view === 'games' && list.map((entry) => {
+        const { game, ideas: gi } = entry;
+        return (
+        <Box key={gameKey(game)}>
+        {entry === firstEarlier && (
+          <Typography variant="overline" color="text.secondary" component="div" sx={{ px: 2, pt: 2.5, pb: 0.5 }}>Earlier games</Typography>
+        )}
+        <Box sx={{ px: 2, py: 1.75, borderBottom: 1, borderColor: 'divider' }}>
           <ButtonBase
             disabled={!onOpenGame || !hasGame(game)}
             onClick={() => onOpenGame?.(game)}
@@ -53,7 +80,7 @@ export function BoardScreen({ ideas, handicappers, onOpenIdea, onOpenGame, hasGa
           >
             <Matchup away={game.awayAbbr} home={game.homeAbbr} />
             <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Typography variant="subtitle2" noWrap>{game.away} @ {game.home}</Typography>
+              <Typography variant="subtitle2" noWrap>{teamShort(game.away, game.sport)} @ {teamShort(game.home, game.sport)}</Typography>
               <Typography variant="caption" color="text.secondary"><SportTag sport={game.sport} /> · {fmtKickoff(game.startsAt)}</Typography>
             </Box>
             <Typography variant="caption" sx={{ fontWeight: 700, color: 'primary.main' }}>{gi.length} idea{gi.length > 1 ? 's' : ''}</Typography>
@@ -68,7 +95,8 @@ export function BoardScreen({ ideas, handicappers, onOpenIdea, onOpenGame, hasGa
               >
                 <Typography variant="body2" sx={{ fontWeight: 700 }} noWrap>{ideaTitle(i)}</Typography>
                 <Typography variant="caption" color="text.secondary" noWrap sx={{ flexShrink: 0 }}>
-                  {i.attribution === 'guest' ? i.guestName : capper(i.handicapperId).name.split(' ')[0]}
+                  {i.result !== 'pending' && <><ResultBadge result={i.result} size="sm" />{' '}</>}
+                  {i.attribution === 'guest' ? i.guestName : shortName(capper(i.handicapperId)?.name ?? '')}
                   {i.attribution === 'lean' && ' · lean'}
                   {` · ${i.tails} tails`}
                 </Typography>
@@ -76,7 +104,9 @@ export function BoardScreen({ ideas, handicappers, onOpenIdea, onOpenGame, hasGa
             ))}
           </Stack>
         </Box>
-      ))}
+        </Box>
+        );
+      })}
     </Screen>
   );
 }

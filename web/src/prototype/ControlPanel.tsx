@@ -36,6 +36,7 @@ export function ControlPanel({ state, dispatch, go, signedIn, liveData = false, 
     <Box sx={{ width: 300, flexShrink: 0, display: { xs: 'none', md: 'block' }, bgcolor: '#fff', borderRadius: 4, p: 2.5, boxShadow: '0 10px 30px rgba(14,18,32,0.08)', alignSelf: 'center' }}>
       <Typography variant="overline" color="text.secondary">Prototype controls</Typography>
 
+      {!liveData && (<>
       <Typography variant="subtitle2" sx={{ mt: 1 }}>Live replay · Oct 8 show</Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
         Replays the episode's {REPLAY.length} betting moments as if they were airing now. Each named bet fires an alert.
@@ -78,6 +79,7 @@ export function ControlPanel({ state, dispatch, go, signedIn, liveData = false, 
       </ToggleButtonGroup>
 
       <Divider sx={{ my: 2.5 }} />
+      </>)}
       <Typography variant="subtitle2" sx={{ mb: 1 }}>Jump to</Typography>
       <Stack spacing={0.5}>
         {SCREENS.map((j) => (
@@ -95,12 +97,14 @@ export function ControlPanel({ state, dispatch, go, signedIn, liveData = false, 
       </Button>
 
       <Divider sx={{ my: 2.5 }} />
-      <Button size="small" color="inherit" startIcon={<RestartAltRounded />} onClick={() => { dispatch({ type: 'reset' }); go({ name: 'tab', tab: 'feed' }); }}>
-        {liveData ? 'Reset votes & comments' : 'Reset votes, follows & comments'}
-      </Button>
+      {!liveData && (
+        <Button size="small" color="inherit" startIcon={<RestartAltRounded />} onClick={() => { dispatch({ type: 'reset' }); go({ name: 'tab', tab: 'feed' }); }}>
+          Reset votes, follows & comments
+        </Button>
+      )}
       <Typography variant="caption" color="text.secondary" component="p" sx={{ mt: 2 }}>
         {liveData
-          ? "Real: your account, who you follow, follower counts, and Nick's quotes, timestamps and bets from the Oct 8 episode. Sample: prices, other users, votes, comments — those aren't saved."
+          ? 'Live data: every confirmed bet, its TheRundown prices and grade, and your votes, takes, comments and reactions are real Supabase rows. The live replay is demo-only.'
           : "Real: Nick's quotes, timestamps and bets from the Oct 8 episode. Sample: prices, other users, votes, comments. Nothing is saved."}
       </Typography>
     </Box>

@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
-import { GameScreen, LiveGameScreen } from './GameScreen';
+import { GameInfoScreen, GameScreen, LiveGameScreen } from './GameScreen';
+import { realConfirmed } from '../live/sampleData';
+import { gamesOf } from '../domain/derive';
 import { firstPlayOf, gameFeeds, handicappers, ideas, momentById } from '../fixtures';
 import { isOnGame } from '../domain/game';
 import { screenMeta } from './storyData';
@@ -30,3 +32,10 @@ export const GameHalftime: Story = {
   render: () => <GameScreen {...props(tbDal)} atPlay={firstPlayOf(tbDal, 3) - 1} />,
 };
 export const GameFinal: Story = { name: 'Final · TB @ DAL', render: () => <GameScreen {...props(tbDal)} onWatchReplay={fn()} /> };
+
+/** A real game with no saved TheRundown feed: who, when, and its bets with grades. No score, no chart. */
+const realGame = [...gamesOf(realConfirmed).values()].find((g) => g.game.awayAbbr === 'PHI' && g.game.homeAbbr === 'JAX')!;
+export const GameNoFeed: Story = {
+  name: 'Real game without a saved feed · PHI @ JAX',
+  render: () => <GameInfoScreen now={Date.parse('2026-10-09T16:00:00Z')} game={realGame.game} ideas={realGame.ideas} handicappers={handicappers} onBack={fn()} onOpenIdea={fn()} />,
+};

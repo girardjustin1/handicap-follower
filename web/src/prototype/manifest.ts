@@ -3,7 +3,7 @@
  * Storybook "Prototype" stories, and the sync test all read from here — add a
  * screen here and the test tells you what else needs updating.
  */
-import type { Route } from './router';
+import type { AuthStep, Route } from './router';
 import { ideaTitle } from '../domain/derive';
 import * as fx from '../fixtures';
 
@@ -14,9 +14,12 @@ export interface ScreenEntry {
   route: Route;
   /** The screen component file in src/screens. */
   file: string;
-  /** Export name of its story in src/screens/Screens.stories.tsx. */
+  /** Export name of its story in src/screens/<file>.stories.tsx. */
   story: string;
 }
+
+/** Storybook title of Prototype.stories.tsx (the sync test checks they match). */
+export const PROTOTYPE_TITLE = 'Prototype/Open on a screen';
 
 export const SCREENS: ScreenEntry[] = [
   { id: 'Feed', label: 'Feed', route: { name: 'tab', tab: 'feed' }, file: 'FeedScreen', story: 'FeedFollowing' },
@@ -28,19 +31,45 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'GameFinal', label: 'Game · TB @ DAL final', route: { name: 'game', id: 'tb-dal-2026-10-08' }, file: 'GameScreen', story: 'GameFinal' },
   { id: 'GamePregame', label: 'Game · BAL @ ATL pre-game', route: { name: 'game', id: 'bal-atl-2026-10-11' }, file: 'GameScreen', story: 'GamePregame' },
   { id: 'Cappers', label: 'Cappers', route: { name: 'tab', tab: 'cappers' }, file: 'CappersScreen', story: 'Cappers' },
-  { id: 'Inbox', label: 'Inbox', route: { name: 'tab', tab: 'inbox' }, file: 'InboxScreen', story: 'Inbox' },
-  { id: 'MyBets', label: 'My Bets', route: { name: 'tab', tab: 'bets' }, file: 'MyBetsScreen', story: 'MyBets' },
+  { id: 'Saved', label: 'Account · Saved', route: { name: 'saved' }, file: 'SavedScreen', story: 'Empty' },
+  { id: 'Inbox', label: 'Inbox (🔔)', route: { name: 'inbox' }, file: 'InboxScreen', story: 'Inbox' },
+  { id: 'MyBets', label: 'Board · My bets', route: { name: 'bets' }, file: 'BoardScreen', story: 'BoardMyBets' },
+  { id: 'Account', label: 'Account', route: { name: 'account' }, file: 'AccountScreen', story: 'Initials' },
+  { id: 'PersonalInfo', label: 'Account · Personal information', route: { name: 'account', page: 'personal' }, file: 'PersonalInfoScreen', story: 'BothContacts' },
+  { id: 'Security', label: 'Account · Security', route: { name: 'account', page: 'security' }, file: 'SecurityScreen', story: 'LockOn' },
+  { id: 'ChangePin', label: 'Account · Change PIN', route: { name: 'account', page: 'pin' }, file: 'SecurityScreen', story: 'PinCurrent' },
+  { id: 'Favorites', label: 'Account · Favorites', route: { name: 'account', page: 'favorites' }, file: 'FavoritesScreen', story: 'Empty' },
+  { id: 'Privacy', label: 'Account · Privacy', route: { name: 'account', page: 'privacy' }, file: 'PrivacyScreen', story: 'Defaults' },
+  { id: 'Review', label: 'Account · Review queue (owner)', route: { name: 'review' }, file: 'ReviewScreen', story: 'Idea' },
   { id: 'ThreadTake', label: 'Comments · Sam’s take', route: { name: 'thread', kind: 'take', id: 't-sam' }, file: 'ThreadScreen', story: 'ThreadTake' },
   { id: 'ThreadMoment', label: 'Comments · Nick’s props', route: { name: 'thread', kind: 'moment', id: 'm-props' }, file: 'ThreadScreen', story: 'ThreadMoment' },
   { id: 'Search', label: 'Search', route: { name: 'search' }, file: 'SearchScreen', story: 'Search' },
-  { id: 'Welcome', label: 'Login · Welcome', route: { name: 'auth', step: 'welcome' }, file: 'AuthScreens', story: 'AuthSplash' },
-  { id: 'Login', label: 'Login · Email', route: { name: 'auth', step: 'login' }, file: 'AuthScreens', story: 'AuthLogin' },
-  { id: 'Signup', label: 'Sign up · Name, email & password', route: { name: 'auth', step: 'signup' }, file: 'AuthScreens', story: 'AuthSignup' },
-  { id: 'Verify', label: 'Login · Code', route: { name: 'auth', step: 'verify' }, file: 'AuthScreens', story: 'AuthVerify' },
-  { id: 'Onboard', label: 'Sign up · Pick who to follow', route: { name: 'auth', step: 'onboard' }, file: 'AuthScreens', story: 'AuthOnboard' },
+  { id: 'Welcome', label: 'Login · Welcome', route: { name: 'auth', step: 'welcome' }, file: 'SplashScreen', story: 'Splash' },
+  { id: 'Start', label: 'Login · Phone or email', route: { name: 'auth', step: 'start' }, file: 'EnterInfoScreen', story: 'Phone' },
+  { id: 'Code', label: 'Login · Code', route: { name: 'auth', step: 'code' }, file: 'CodeScreen', story: 'Empty' },
+  { id: 'Name', label: 'Sign up · Name', route: { name: 'auth', step: 'name' }, file: 'NameScreen', story: 'Empty' },
+  { id: 'Birthday', label: 'Sign up · Birthday', route: { name: 'auth', step: 'birthday' }, file: 'BirthdayScreen', story: 'Empty' },
+  { id: 'Under21', label: 'Sign up · Under 21', route: { name: 'auth', step: 'under21' }, file: 'BirthdayScreen', story: 'UnderTwentyOne' },
+  { id: 'Handle', label: 'Sign up · @handle', route: { name: 'auth', step: 'handle' }, file: 'HandleScreen', story: 'Empty' },
+  { id: 'PinCreate', label: 'Sign up · Create PIN', route: { name: 'auth', step: 'pin' }, file: 'PinScreens', story: 'CreateEmpty' },
+  { id: 'Unlock', label: 'Unlock · Enter PIN', route: { name: 'auth', step: 'unlock' }, file: 'PinScreens', story: 'UnlockEmpty' },
+  { id: 'Onboard', label: 'Sign up · Pick who to follow', route: { name: 'auth', step: 'onboard' }, file: 'OnboardScreens', story: 'PickWhoToFollow' },
 ];
 
-const TAB_LABEL = { feed: 'Feed', board: 'Board', cappers: 'Cappers', inbox: 'Inbox', bets: 'My Bets' } as const;
+const TAB_LABEL = { feed: 'Feed', board: 'Board', cappers: 'Cappers' } as const;
+const ACCOUNT_LABEL = { home: 'Account', personal: 'Account · Personal information', security: 'Account · Security', pin: 'Account · Change PIN', favorites: 'Account · Favorites', privacy: 'Account · Privacy' } as const;
+const AUTH_LABEL: Record<AuthStep, string> = {
+  welcome: 'Login · Welcome',
+  start: 'Login · Phone or email',
+  code: 'Login · Code',
+  name: 'Sign up · Name',
+  birthday: 'Sign up · Birthday',
+  under21: 'Sign up · Under 21',
+  handle: 'Sign up · @handle',
+  pin: 'PIN · Create',
+  unlock: 'PIN · Unlock',
+  onboard: 'Sign up · Pick who to follow',
+};
 
 /** Human label for any route — used in feedback notes. */
 export function routeLabel(r: Route): string {
@@ -58,6 +87,11 @@ export function routeLabel(r: Route): string {
     const f = fx.gameFeeds[r.id];
     return f ? `Game · ${f.away.abbr} @ ${f.home.abbr}${r.live ? ' live' : ''}` : 'Game';
   }
+  if (r.name === 'account') return ACCOUNT_LABEL[r.page ?? 'home'];
   if (r.name === 'search') return 'Search';
-  return `Login · ${r.step}`;
+  if (r.name === 'review') return 'Review queue';
+  if (r.name === 'saved') return 'Saved';
+  if (r.name === 'bets') return 'Board · My bets';
+  if (r.name === 'inbox') return 'Inbox';
+  return AUTH_LABEL[r.step];
 }

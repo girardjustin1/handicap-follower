@@ -8,7 +8,8 @@ import ShowChartRounded from '@mui/icons-material/ShowChartRounded';
 import ChatBubbleRounded from '@mui/icons-material/ChatBubbleRounded';
 import type { Notice } from '../domain/types';
 import { fmtAgo } from '../domain/format';
-import { BottomNav, FeedTopBar, Screen, type NavKey } from '../components/chrome';
+import { Screen } from '../components/chrome';
+import { BackButton, BigTitle } from '../components/settings';
 
 const ICON = {
   bet: { icon: <BoltRounded />, color: 'primary' as const },
@@ -19,18 +20,34 @@ const ICON = {
 
 interface Props {
   notices: Notice[];
+  /** Under the empty state: why it's empty (real accounts: alerts aren't sent yet). */
+  emptyNote?: string;
   now: number;
   onOpen?: (n: Notice) => void;
-  onNavigate?: (k: NavKey) => void;
+  onBack?: () => void;
 }
 
-export function InboxScreen({ notices, now, onOpen, onNavigate }: Props) {
+/**
+ * Bet alerts, line moves and replies. Opened from the 🔔 in the top bar (it was
+ * a bottom-nav tab): a pushed screen with Back, so the tabs stay four.
+ */
+export function InboxScreen({ notices, emptyNote, now, onOpen, onBack }: Props) {
   return (
-    <Screen top={<FeedTopBar title="Inbox" />} nav={<BottomNav value="inbox" onChange={onNavigate} inbox={notices.filter((n) => !n.read).length} />}>
+    <Screen
+      top={
+        <>
+          <Box sx={{ px: 1.5, pt: 1, pb: 0.5 }}>
+            <BackButton onClick={onBack} />
+          </Box>
+          <BigTitle sx={{ px: 2.5, pt: 0.5, pb: 1.5 }}>Inbox</BigTitle>
+        </>
+      }
+    >
       {notices.length === 0 && (
         <Box sx={{ px: 3, py: 6, textAlign: 'center' }}>
           <Typography variant="subtitle1">You're all caught up</Typography>
           <Typography variant="body2" color="text.secondary">Bet alerts, line moves and replies show up here.</Typography>
+          {emptyNote && <Typography variant="caption" color="text.secondary" component="p" sx={{ mt: 1.5 }}>{emptyNote}</Typography>}
         </Box>
       )}
       {notices.map((n) => {

@@ -14,6 +14,14 @@ import type { BetIdea, Episode, FeedItem, Game, Handicapper, Line, Moment, Notic
 
 // ---- people -----------------------------------------------------------------
 
+// Brand assets supplied by the owner (originals in /following, resized for the web).
+import kostosAvatar from '../assets/cappers/kostos.jpg';
+import kostosBanner from '../assets/cappers/kostos-banner.jpg';
+import abebefeAvatar from '../assets/cappers/abebefe.jpg';
+import abebefeBanner from '../assets/cappers/abebefe-banner.jpg';
+import allinAvatar from '../assets/cappers/allin.jpg';
+import allinBanner from '../assets/cappers/allin-banner.jpg';
+
 export const handicappers: Handicapper[] = [
   {
     id: 'kostos',
@@ -21,6 +29,8 @@ export const handicappers: Handicapper[] = [
     name: 'Nick Kostos',
     handle: 'TheKostos',
     hue: '#2F4BFF',
+    avatarUrl: kostosAvatar,
+    bannerUrl: kostosBanner,
     verified: true,
     tagline: 'Host · You Better You Bet',
     bio: 'Daily sports betting show on Westwood One Sports. NFL, college football, MLB and props.',
@@ -37,12 +47,28 @@ export const handicappers: Handicapper[] = [
     name: 'Femi Abebefe',
     handle: 'FemiAbebefe',
     hue: '#7C3AED',
+    avatarUrl: abebefeAvatar,
+    bannerUrl: abebefeBanner,
     verified: true,
     tagline: 'Handicapper',
     bio: 'Picks followed from X.',
     followers: 386,
     following: 4,
     sources: [{ kind: 'x', label: '@FemiAbebefe', url: 'https://x.com/FemiAbebefe' }],
+  },
+  {
+    id: 'allin',
+    kind: 'handicapper',
+    name: 'All In Sports',
+    handle: 'Cousins_AllIn',
+    hue: '#DC2626',
+    avatarUrl: allinAvatar,
+    bannerUrl: allinBanner,
+    tagline: 'Million Dollar Marco & Tony Sharp',
+    bio: 'Weekly NFL picks and breakdowns on YouTube. New episodes every Wednesday.',
+    followers: 254,
+    following: 3,
+    sources: [{ kind: 'youtube', label: 'All In Sports', url: 'https://www.youtube.com/@Cousins_AllIn' }],
   },
   {
     id: 'pizzola',
@@ -440,7 +466,7 @@ export const LIVE_NOW = new Date('2026-10-08T12:47:00Z').getTime();
 // ---- inbox (sample) -------------------------------------------------------------------
 
 export const notices: Notice[] = [
-  { id: 'n1', kind: 'bet', title: 'Nick Kostos named 3 bets', body: 'White Sox ML, a 6-pt Cowboys/Texans teaser, and two Bucs–Cowboys props.', postedAt: '2026-10-08T14:00:00Z', handicapperId: 'kostos', ideaId: 'i-teaser' },
+  { id: 'n1', kind: 'bet', title: 'Kostos called 3 bets', body: 'White Sox ML, a 6-pt Cowboys/Texans teaser, and two Bucs–Cowboys props. See the reasoning and current lines.', postedAt: '2026-10-08T14:00:00Z', handicapperId: 'kostos', ideaId: 'i-teaser' },
   { id: 'n2', kind: 'reply', title: 'Sharp Side Sam replied', body: '“Got +3.5 at -110 before it dipped to 3 at a couple books.”', postedAt: '2026-10-08T13:02:00Z', ideaId: 'i-ravens', read: true },
   { id: 'n3', kind: 'line', title: 'Line moved on a bet you follow', body: 'Ravens +3.5 is +3 at BetMGM. DraftKings and FanDuel still have +3.5.', postedAt: '2026-10-08T13:30:00Z', ideaId: 'i-ravens', read: true },
   { id: 'n4', kind: 'live', title: 'You Better You Bet is live', body: 'Nick Kostos is on air. We’ll pull bets as he names them.', postedAt: '2026-10-08T11:00:00Z', read: true },

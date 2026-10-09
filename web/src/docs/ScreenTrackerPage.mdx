@@ -1,0 +1,15 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { ScreenTracker } from './ScreenTracker';
+import { StatusLegend } from './StatusLegend';
+
+<Meta title="Overview/Screen tracker" />
+
+# Screen tracker
+
+Every screen and every state the app has, one row per story. The table is generated from the screen
+story files, the prototype manifest and `src/docs/status.ts`, so it can't drift: add a story and it
+shows up here; change a status in `status.ts` and it changes here.
+
+<StatusLegend />
+
+<ScreenTracker />

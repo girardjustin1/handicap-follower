@@ -4,9 +4,10 @@
  *   pnpm load out/<video id>.bets.json      (reads out/<video id>.matched.json next to it)
  *
  * Writes episodes, moments, bet_ideas, bet_legs, idea_reasons, line_snapshots and one
- * ingest_jobs row, with the secret key through PostgREST. Idempotent: an episode that
- * is already loaded has its moments deleted (which cascades to ideas, legs, reasons and
- * line snapshots) and reinserted. Prints statuses and counts only — never keys.
+ * ingest_jobs row (or, with INGEST_JOB_ID set by ingest.ts, updates that row), with the
+ * secret key through PostgREST. Idempotent: an episode that is already loaded has its
+ * moments deleted (which cascades to ideas, legs, reasons and line snapshots) and
+ * reinserted. Prints statuses and counts only — never keys.
  */
 import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
@@ -177,6 +178,15 @@ if (!show) throw new Error(`handicapper ${channel.slug} is not seeded`);
 // A guest who is also a handicapper we follow (Pizzola, Kanell, Abebefe) is linked by exact name.
 const byName = new Map(handicappers.filter((h) => h.id !== show.id).map((h) => [h.name.toLowerCase(), h.id]));
 
+// Run by ingest.ts, the job row already exists (INGEST_JOB_ID): update it rather than adding
+// another. ingest.ts owns that row's cost (Whisper + extract), so it is not overwritten here.
+async function recordJob(job: Record<string, unknown>) {
+  const id = process.env.INGEST_JOB_ID;
+  if (!id) return insert('ingest_jobs', [job]);
+  const { stage, picks_found, needs_review, error } = job;
+  return rest('PATCH', `ingest_jobs?id=eq.${encodeURIComponent(id)}`, { stage, picks_found, needs_review, error, external_id: videoId });
+}
+
 let episodeId: string | null = null;
 const summary = { moments: 0, ideas: 0, legs: 0, reasons: 0, snapshots: 0, needs_review: 0 };
 try {
@@ -280,10 +290,10 @@ try {
   await insert('line_snapshots', snapshots);
   Object.assign(summary, { moments: moments.length, ideas: ideas.length, legs: legs.length, reasons: reasons.length, snapshots: snapshots.length });
 
-  await insert('ingest_jobs', [{
+  await recordJob({
     source_kind: 'youtube', handicapper_id: show.id, source_url: input.source.videoUrl, stage: 'done',
     picks_found: ideas.length, needs_review: summary.needs_review, cost_usd: input.usage?.cost_usd ?? null, error: null,
-  }]);
+  });
   console.log(
     `${videoId} → ${channel.slug} · ${summary.moments} moments · ${summary.ideas} ideas (${summary.needs_review} need review) · ` +
       `${summary.legs} legs · ${summary.reasons} reasons · ${summary.snapshots} line snapshots`,
@@ -293,9 +303,9 @@ try {
   console.error(`${videoId}: load failed — ${msg}`);
   // Leave no half-loaded episode behind; record the failure.
   if (episodeId) await rest('DELETE', `moments?episode_id=eq.${episodeId}`).catch(() => {});
-  await insert('ingest_jobs', [{
+  await recordJob({
     source_kind: 'youtube', handicapper_id: show.id, source_url: input.source.videoUrl, stage: 'failed',
     picks_found: 0, needs_review: 0, cost_usd: input.usage?.cost_usd ?? null, error: msg.slice(0, 2000),
-  }]).catch(() => {});
+  }).catch(() => {});
   process.exit(1);
 }
