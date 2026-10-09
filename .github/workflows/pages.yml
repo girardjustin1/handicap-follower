@@ -52,7 +52,10 @@ jobs:
       - name: Build prototype + Storybook
         run: pnpm build:pages
         env:
-          VITE_BASE: /${{ github.event.repository.name }}/
+          # Custom domain (roarbet.app) serves from the root: set repo variables SITE_BASE=/ and
+          # SITE_URL=https://www.roarbet.app. Without them it builds for github.io/<repo>/.
+          VITE_BASE: ${{ vars.SITE_BASE || format('/{0}/', github.event.repository.name) }}
+          VITE_SITE_URL: ${{ vars.SITE_URL || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
           # Public (publishable) values, set as repository Actions *variables*. When the
           # Clerk key is empty the prototype falls back to demo login; Storybook never uses them.
           VITE_CLERK_PUBLISHABLE_KEY: ${{ vars.VITE_CLERK_PUBLISHABLE_KEY }}
