@@ -21,6 +21,7 @@ import NotificationsRounded from '@mui/icons-material/NotificationsRounded';
 import DynamicFeedRounded from '@mui/icons-material/DynamicFeedRounded';
 import type { Person } from '../domain/types';
 import { PersonAvatar } from './social';
+import { InPhoneFrame } from './frame';
 
 /** A 390×844 phone viewport for screen stories. */
 export function PhoneFrame({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
@@ -43,7 +44,7 @@ export function PhoneFrame({ children, aside }: { children: ReactNode; aside?: R
           <Typography variant="body2" sx={{ fontWeight: 700 }}>9:41</Typography>
           <Typography variant="body2" sx={{ fontWeight: 700, letterSpacing: 2 }}>▪▪▪ ◒ ▭</Typography>
         </Stack>
-        {children}
+        <InPhoneFrame.Provider value>{children}</InPhoneFrame.Provider>
       </Box>
       {aside}
     </Box>
