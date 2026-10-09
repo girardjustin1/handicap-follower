@@ -38,14 +38,14 @@ export const SCREEN_STATUS: Record<string, ScreenStatus> = {
   BetIdeaScreen: { status: 'In prototype', real: 'mixed', data: SAMPLE_FEED },
   ThreadScreen: { status: 'In prototype', real: 'sample', data: 'Comments and reactions are sample data.' },
   SearchScreen: { status: 'In prototype', real: 'sample', data: 'Searches the fixture handicappers, bets and users.' },
-  BoardScreen: { status: 'In prototype', real: 'mixed', data: SAMPLE_FEED },
+  BoardScreen: { status: 'In prototype', real: 'mixed', data: `${SAMPLE_FEED} "My bets" (was the My Bets tab): your tails and graded results are sample data.` },
   ProfileScreen: { status: 'In prototype', real: 'mixed', data: 'Nick’s posts and bets are real (Oct 8 episode); Femi’s X post, records and follower counts are sample.' },
-  InboxScreen: { status: 'In prototype', real: 'sample', data: 'Alerts are sample data.' },
-  MyBetsScreen: { status: 'In prototype', real: 'sample', data: 'Your tails and graded results are sample data.' },
+  InboxScreen: { status: 'In prototype', real: 'sample', data: 'Alerts are sample data. Opened from the 🔔 in the top bar (no longer a tab).' },
+  SavedScreen: { status: 'Live data', real: 'mixed', data: 'Handicappers saved to Supabase (they are your Favorites); bets, moments and games saved on this device until real bets are live.' },
   AccountScreen: { status: 'Live data', real: 'real', data: 'Name, photo and @handle are your real Clerk + Supabase account in the hosted app; Storybook and the demo use a sample account.' },
   PersonalInfoScreen: { status: 'Live data', real: 'real', data: 'Name (Clerk), @handle (Supabase, availability-checked), 21+ flag (never the birthday), and real phone/email adds and removes with Clerk codes.' },
   SecurityScreen: { status: 'Live data', real: 'real', data: 'The app PIN (the same verify_pin / set_pin the unlock screen uses), the Security lock switch (saved; off skips the unlock screen), and real Clerk sessions with sign-out.' },
-  FavoritesScreen: { status: 'Live data', real: 'real', data: 'Saved in the Supabase favorites table, private to you. Nothing else in the app reads favorites yet.' },
+  FavoritesScreen: { status: 'Live data', real: 'real', data: 'Saved in the Supabase favorites table, private to you. Same list as the ♥ on a handicapper and Saved › Handicappers.' },
   PrivacyScreen: { status: 'Live data', real: 'mixed', data: 'Both switches are saved to your account (profile_settings). People search and fan profiles aren’t live yet, so nothing enforces them so far.' },
 };
 

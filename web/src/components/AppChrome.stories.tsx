@@ -4,7 +4,10 @@ import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { fn } from 'storybook/test';
-import { BottomNav, FeedTopBar, HeadlineTabs, PhoneFrame, PillTabs, ProfileTopBar, type NavKey } from './chrome';
+import { BottomNav, FeedTopBar, HeadlineTabs, PhoneFrame, PillTabs, ProfileTopBar, Segmented, type NavKey } from './chrome';
+import { Logo } from './Logo';
+import { HeartButton } from './save';
+import { DEMO_PHOTO } from '../account/fixtures';
 import { ToastBanner, HandoffSheet } from '../prototype/overlays';
 import { FeedbackButton, WelcomeSheet } from '../prototype/Welcome';
 import { handicappers, ideaById } from '../fixtures';
@@ -42,7 +45,8 @@ function Phone({ children }: { children: ReactNode }) {
 
 // ---- Global nav --------------------------------------------------------------
 
-const TABS: NavKey[] = ['feed', 'board', 'cappers', 'inbox', 'bets'];
+const TABS: NavKey[] = ['board', 'cappers', 'feed', 'account'];
+const JT = { photoUrl: null, initials: 'JT' };
 
 export const BottomNavAllTabs: Story = {
   name: 'Bottom nav · each tab selected',
@@ -50,19 +54,30 @@ export const BottomNavAllTabs: Story = {
     <Stack spacing={0}>
       {TABS.map((t) => (
         <Strip key={t} label={`${t} selected`}>
-          <BottomNav value={t} onChange={fn()} />
+          <BottomNav value={t} onChange={fn()} me={JT} />
         </Strip>
       ))}
     </Stack>
   ),
 };
 
-export const BottomNavUnread: Story = {
-  name: 'Bottom nav · unread alerts',
+export const BottomNavAccountIcon: Story = {
+  name: 'Bottom nav · Account tab: photo, initials, signed out',
   render: () => (
-    <Strip label="red dot on Inbox when there are unread alerts">
-      <BottomNav value="feed" inbox={3} onChange={fn()} />
-    </Strip>
+    <Stack spacing={0}>
+      <Strip label="with a photo (Clerk image)">
+        <BottomNav value="feed" onChange={fn()} me={{ photoUrl: DEMO_PHOTO, initials: 'JT' }} />
+      </Strip>
+      <Strip label="with a photo, Account selected">
+        <BottomNav value="account" onChange={fn()} me={{ photoUrl: DEMO_PHOTO, initials: 'JT' }} />
+      </Strip>
+      <Strip label="no photo: initials">
+        <BottomNav value="feed" onChange={fn()} me={JT} />
+      </Strip>
+      <Strip label="signed out / no name yet: a person icon">
+        <BottomNav value="feed" onChange={fn()} me={null} />
+      </Strip>
+    </Stack>
   ),
 };
 
@@ -72,7 +87,7 @@ export const BottomNavInteractive: Story = {
     const [tab, setTab] = useState<NavKey>('feed');
     return (
       <Strip label={`tap a tab — now: ${tab}`}>
-        <BottomNav value={tab} onChange={setTab} inbox={1} />
+        <BottomNav value={tab} onChange={setTab} me={JT} />
       </Strip>
     );
   },
@@ -84,16 +99,38 @@ export const TopBars: Story = {
   name: 'Top bars',
   render: () => (
     <Stack>
-      <Strip label="Tab screens (Feed, Board, Cappers, Inbox) — search opens Search">
-        <FeedTopBar onSearch={fn()} onEngine={fn()} />
+      <Strip label="Every tab (Board, Cappers, Feed, Account): logo · title · 🔔 Inbox · 🔍 Search — 1 unread alert">
+        <FeedTopBar title="Board" onInbox={fn()} onSearch={fn()} unread={1} />
       </Strip>
-      <Strip label="Pushed screens with a title (Bet idea, Comments)">
+      <Strip label="No unread alerts: no dot">
+        <FeedTopBar title="Feed" onInbox={fn()} onSearch={fn()} unread={0} />
+      </Strip>
+      <Strip label="Long title">
+        <FeedTopBar title="Cappers you follow" onInbox={fn()} onSearch={fn()} unread={3} />
+      </Strip>
+      <Strip label="Pushed screens with a title, and a ♥ to save it (Bet idea, Game)">
+        <ProfileTopBar subtitle="Bet idea" onBack={fn()} actions={<HeartButton kind="idea" id="i-ravens" label="Ravens +3.5" variant="round" />} />
+      </Strip>
+      <Strip label="Pushed screens with a title (Comments)">
         <ProfileTopBar subtitle="Comments" onBack={fn()} />
       </Strip>
       <Strip label="Profile after scrolling past the header">
-        <ProfileTopBar person={handicappers[0]} subtitle={handicappers[0].tagline} onBack={fn()} />
+        <ProfileTopBar person={handicappers[0]} subtitle={handicappers[0].tagline} onBack={fn()} actions={<HeartButton kind="capper" id="kostos" label="Nick Kostos" variant="round" initial />} />
       </Strip>
     </Stack>
+  ),
+};
+
+export const LogoMark: Story = {
+  name: 'Logo (placeholder)',
+  render: () => (
+    <Strip label="Placeholder mark; pass src to swap in the real logo">
+      <Stack direction="row" spacing={2} sx={{ p: 2, alignItems: 'center' }}>
+        <Logo />
+        <Logo size={40} />
+        <Logo size={64} />
+      </Stack>
+    </Strip>
   ),
 };
 
@@ -102,8 +139,14 @@ export const Tabs: Story = {
   render: function Render() {
     const [pill, setPill] = useState('following');
     const [head, setHead] = useState('bets');
+    const [seg, setSeg] = useState('games');
     return (
       <Stack>
+        <Strip label="Segmented (top of Board: All games | My bets)">
+          <Box sx={{ pt: 1.5 }}>
+            <Segmented label="Board view" value={seg} onChange={setSeg} options={[{ key: 'games', label: 'All games' }, { key: 'mine', label: 'My bets' }]} />
+          </Box>
+        </Strip>
         <Strip label="Pill tabs (Feed, Board filters, profile filters)">
           <Box sx={{ pt: 1.5 }}>
             <PillTabs
@@ -114,7 +157,6 @@ export const Tabs: Story = {
                 { key: 'following', label: 'Following' },
                 { key: 'ideas', label: 'Bet ideas' },
                 { key: 'trending', label: 'Trending' },
-                { key: 'saved', label: 'Saved' },
               ]}
             />
           </Box>

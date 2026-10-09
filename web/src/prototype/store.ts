@@ -2,8 +2,11 @@
  * Prototype state. Everything lives in memory and resets on reload — this is
  * for testing the experience, not a backend. Who's signed in lives in the auth
  * adapter (src/auth); with a real Clerk session, follows come from Supabase.
+ * The one exception is Saved: hearted bets, moments and games are kept in
+ * localStorage per signed-in user (usePersistedSaves) until real bets are live.
+ * Hearted handicappers are Favorites, which live with the account, not here.
  */
-import { useEffect, useReducer } from 'react';
+import { useEffect, useReducer, type Dispatch } from 'react';
 import type { BetIdea, FeedItem, Line, Notice, Reply, Take, ThreadRef } from '../domain/types';
 import { ideaTitle } from '../domain/derive';
 import * as fx from '../fixtures';
@@ -13,6 +16,14 @@ export interface Toast {
   title: string;
   body: string;
   ideaId?: string;
+}
+
+/** A bookmark on fixture content. Handicappers aren't here: they're account Favorites. */
+export interface SavedItem {
+  kind: 'idea' | 'moment' | 'game';
+  id: string;
+  /** Real time it was saved (ISO), for newest-first. */
+  savedAt: string;
 }
 
 export interface State {
@@ -28,6 +39,8 @@ export interface State {
   live: { index: number; playing: boolean; speedMs: number } | null;
   /** The prototype's clock. */
   now: number;
+  /** Saved bets, moments and games, newest first. `for`: whose saves were loaded (null: not persisted). */
+  saved: { for: string | null; items: SavedItem[] };
 }
 
 /** Moments in broadcast order — what a live replay reveals. */
@@ -46,6 +59,7 @@ export const initialState = (): State => ({
   handoff: null,
   live: null,
   now: fx.NOW,
+  saved: { for: null, items: [] },
 });
 
 export type Action =
@@ -66,6 +80,10 @@ export type Action =
   | { type: 'liveTick' }
   | { type: 'liveStop' }
   | { type: 'speed'; ms: number }
+  | { type: 'toggleSave'; kind: SavedItem['kind']; id: string; at: string }
+  /** Put back an item removed from Saved (Undo), keeping where it was. */
+  | { type: 'restoreSave'; item: SavedItem }
+  | { type: 'loadSaved'; for: string; items: SavedItem[] }
   | { type: 'reset' };
 
 const iso = (ms: number) => new Date(ms).toISOString();
@@ -184,8 +202,20 @@ export function reducer(s: State, a: Action): State {
     }
     case 'liveStop':
       return { ...s, live: null, now: fx.NOW };
+
+    case 'toggleSave': {
+      const has = s.saved.items.some((x) => x.kind === a.kind && x.id === a.id);
+      const items = has ? s.saved.items.filter((x) => !(x.kind === a.kind && x.id === a.id)) : [{ kind: a.kind, id: a.id, savedAt: a.at }, ...s.saved.items];
+      return { ...s, saved: { ...s.saved, items } };
+    }
+    case 'restoreSave':
+      if (s.saved.items.some((x) => x.kind === a.item.kind && x.id === a.item.id)) return s;
+      return { ...s, saved: { ...s.saved, items: [...s.saved.items, a.item].sort((x, y) => y.savedAt.localeCompare(x.savedAt)) } };
+    case 'loadSaved':
+      return { ...s, saved: { for: a.for, items: a.items } };
     case 'reset':
-      return initialState();
+      // Saves are the viewer's bookmarks, not demo state: a reset keeps them.
+      return { ...initialState(), saved: s.saved };
   }
 }
 
@@ -225,4 +255,38 @@ export function usePrototype() {
   }, [state.toast?.id]);
 
   return [state, dispatch] as const;
+}
+
+// ---- Saved, persisted per user ---------------------------------------------------------------
+
+const savedKey = (userId: string) => `hf-saved:${userId}`;
+
+function readSaved(userId: string): SavedItem[] {
+  try {
+    const v = JSON.parse(window.localStorage.getItem(savedKey(userId)) ?? '[]') as SavedItem[];
+    return Array.isArray(v) ? v.filter((x) => x && typeof x.id === 'string' && ['idea', 'moment', 'game'].includes(x.kind)) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeSaved(userId: string, items: SavedItem[]) {
+  try {
+    window.localStorage.setItem(savedKey(userId), JSON.stringify(items));
+  } catch {
+    /* private mode: saves just won't survive a reload */
+  }
+}
+
+/**
+ * Loads the signed-in user's saves from this device and writes them back on
+ * every change. `userId` null (signed out, or Storybook): memory only.
+ */
+export function usePersistedSaves(s: State, dispatch: Dispatch<Action>, userId: string | null) {
+  useEffect(() => {
+    if (userId && s.saved.for !== userId) dispatch({ type: 'loadSaved', for: userId, items: readSaved(userId) });
+  }, [userId, s.saved.for, dispatch]);
+  useEffect(() => {
+    if (userId && s.saved.for === userId) writeSaved(userId, s.saved.items);
+  }, [userId, s.saved.for, s.saved.items]);
 }

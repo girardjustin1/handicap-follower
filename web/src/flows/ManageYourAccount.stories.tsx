@@ -10,7 +10,7 @@ import { flowMeta } from './flowMeta';
 
 export default {
   title: 'Flows/Manage your account',
-  ...flowMeta('From the ☰ menu on any tab: open Account, add a phone and confirm it with a code, change the app PIN, pin favorite handicappers, and set privacy. Real Clerk + Supabase in the hosted app.', [
+  ...flowMeta('From the Account tab: add a phone and confirm it with a code, change the app PIN, pin favorite handicappers, and set privacy. Real Clerk + Supabase in the hosted app.', [
     'Account',
     'Personal information',
     'Add a phone',

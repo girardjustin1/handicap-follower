@@ -8,20 +8,28 @@ import type { NavKey } from '../components/chrome';
 export type AuthStep = 'welcome' | 'start' | 'code' | 'name' | 'birthday' | 'under21' | 'handle' | 'pin' | 'unlock' | 'onboard';
 
 /** Hash routes so every screen has a shareable URL and the browser back button works. */
+/** Bottom-nav tabs with their own route; the Account tab is `{ name: 'account' }`. */
+export type TabKey = Exclude<NavKey, 'account'>;
+
 export type Route =
-  | { name: 'tab'; tab: NavKey }
+  | { name: 'tab'; tab: TabKey }
+  /** Board with "My bets" selected (it was the My Bets tab). */
+  | { name: 'bets' }
   | { name: 'idea'; id: string }
   | { name: 'capper'; id: string }
   | { name: 'thread'; kind: 'take' | 'moment'; id: string }
   | { name: 'game'; id: string; live?: boolean }
   | { name: 'search' }
+  /** Pushed screens: Saved (from Account) and Inbox (the 🔔 in the top bar). Back returns. */
+  | { name: 'saved' }
+  | { name: 'inbox' }
   | { name: 'account'; page?: AccountPage }
   | { name: 'auth'; step: AuthStep };
 
-/** Account & settings pages under #/account (opened from the ☰ menu). */
+/** Account & settings pages under #/account (pushed from the Account tab). */
 export type AccountPage = 'personal' | 'security' | 'pin' | 'favorites' | 'privacy';
 
-const TABS: NavKey[] = ['feed', 'board', 'cappers', 'inbox', 'bets'];
+const TABS: TabKey[] = ['feed', 'board', 'cappers'];
 export const STEPS: AuthStep[] = ['welcome', 'start', 'code', 'name', 'birthday', 'under21', 'handle', 'pin', 'unlock', 'onboard'];
 /** Old links from the password era still land somewhere sensible. */
 const LEGACY: Record<string, AuthStep> = { login: 'start', signup: 'start', verify: 'code' };
@@ -34,9 +42,13 @@ export function parse(hash: string): Route {
   if (a === 'game' && b) return { name: 'game', id: b, live: c === 'live' };
   if (a === 'account') return { name: 'account', ...(b === 'security' && c === 'pin' ? { page: 'pin' as const } : ['personal', 'security', 'favorites', 'privacy'].includes(b) ? { page: b as AccountPage } : {}) };
   if (a === 'search') return { name: 'search' };
+  if (a === 'saved') return { name: 'saved' };
+  if (a === 'bets') return { name: 'bets' };
+  // #/inbox was a tab; it's now a pushed screen at the same URL.
+  if (a === 'inbox') return { name: 'inbox' };
   if (STEPS.includes(a as AuthStep)) return { name: 'auth', step: a as AuthStep };
   if (LEGACY[a]) return { name: 'auth', step: LEGACY[a] };
-  if (TABS.includes(a as NavKey)) return { name: 'tab', tab: a as NavKey };
+  if (TABS.includes(a as TabKey)) return { name: 'tab', tab: a as TabKey };
   return { name: 'tab', tab: 'feed' };
 }
 
@@ -52,7 +64,10 @@ export function toHash(r: Route): string {
     case 'game':
       return `#/game/${r.id}${r.live ? '/live' : ''}`;
     case 'search':
-      return '#/search';
+    case 'saved':
+    case 'inbox':
+    case 'bets':
+      return `#/${r.name}`;
     case 'account':
       return r.page === 'pin' ? '#/account/security/pin' : `#/account${r.page ? `/${r.page}` : ''}`;
     case 'auth':
