@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import ButtonBase from '@mui/material/ButtonBase';
@@ -75,19 +76,39 @@ export function SplashScreen({ onCreate, onLogin }: { onCreate?: () => void; onL
 
 // ---- log in / sign up ------------------------------------------------------------------
 
-export function CredentialsScreen({ mode = 'login', onBack, onSubmit, onSwitch }: {
+export interface Credentials {
+  name: string;
+  email: string;
+  password: string;
+}
+
+/** Clerk's minimum (set on the instance). */
+export const MIN_PASSWORD = 8;
+
+export function CredentialsScreen({ mode = 'login', initial, busy = false, error, onBack, onSubmit, onSwitch, onEdit }: {
   mode?: 'login' | 'signup';
+  /** Pre-filled values (used by the error-state stories). */
+  initial?: Partial<Credentials>;
+  /** A request is in flight: the button spins and the form is locked. */
+  busy?: boolean;
+  /** Why the last attempt failed (wrong password, email taken…). */
+  error?: string | null;
   onBack?: () => void;
-  onSubmit?: (email: string) => void;
+  onSubmit?: (c: Credentials) => void;
   onSwitch?: () => void;
+  /** The user changed a field (App clears a stale error). */
+  onEdit?: () => void;
 }) {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [name, setName] = useState(initial?.name ?? '');
+  const [email, setEmail] = useState(initial?.email ?? '');
+  const [password, setPassword] = useState(initial?.password ?? '');
   const [show, setShow] = useState(false);
   const fill = useAutofill();
   const signup = mode === 'signup';
-  const ready = /\S+@\S+\.\S+/.test(email) && password.length >= 6 && (!signup || name.trim().length > 0);
+  const ready = /\S+@\S+\.\S+/.test(email) && password.length >= (signup ? MIN_PASSWORD : 1) && (!signup || name.trim().length > 0);
+  const submit = () => {
+    if (ready && !busy) onSubmit?.({ name: name.trim(), email: email.trim(), password });
+  };
 
   return (
     <Screen>
@@ -95,18 +116,19 @@ export function CredentialsScreen({ mode = 'login', onBack, onSubmit, onSwitch }
         <Wordmark />
         <Typography variant="h4" sx={{ mt: 4, mb: 2.5 }}>{signup ? 'Create account' : 'Log in'}</Typography>
         <Stack spacing={2}>
-          {signup && <TextField label="Name" value={name} onChange={(e) => setName(e.target.value)} onFocus={fill(name, setName, SAMPLES.name)} autoComplete="name" fullWidth />}
-          <TextField label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} onFocus={fill(email, setEmail, SAMPLES.email)} autoComplete="email" fullWidth autoFocus={!signup} />
+          {signup && <TextField label="Name" value={name} disabled={busy} onChange={(e) => { setName(e.target.value); onEdit?.(); }} onFocus={fill(name, setName, SAMPLES.name)} autoComplete="given-name" fullWidth />}
+          <TextField label="Email" type="email" value={email} disabled={busy} onChange={(e) => { setEmail(e.target.value); onEdit?.(); }} onFocus={fill(email, setEmail, SAMPLES.email)} autoComplete="email" fullWidth autoFocus={!signup} />
           <TextField
             label="Password"
             type={show ? 'text' : 'password'}
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            disabled={busy}
+            onChange={(e) => { setPassword(e.target.value); onEdit?.(); }}
             onFocus={fill(password, setPassword, SAMPLES.password)}
             autoComplete={signup ? 'new-password' : 'current-password'}
-            helperText={signup ? 'At least 6 characters' : undefined}
+            helperText={signup ? `At least ${MIN_PASSWORD} characters` : undefined}
             fullWidth
-            onKeyDown={(e) => e.key === 'Enter' && ready && onSubmit?.(email)}
+            onKeyDown={(e) => e.key === 'Enter' && submit()}
             slotProps={{
               input: {
                 endAdornment: (
@@ -119,6 +141,7 @@ export function CredentialsScreen({ mode = 'login', onBack, onSubmit, onSwitch }
               },
             }}
           />
+          {error && <Alert severity="error" role="alert">{error}</Alert>}
         </Stack>
         <ButtonBase onClick={signup ? onSwitch : undefined} sx={{ alignSelf: 'flex-start', mt: 2, color: 'primary.main', fontWeight: 700, fontSize: 14 }}>
           {signup ? 'Already have an account? Log in' : 'Forgot password?'}
@@ -128,10 +151,12 @@ export function CredentialsScreen({ mode = 'login', onBack, onSubmit, onSwitch }
             New here? Create an account
           </ButtonBase>
         )}
+        {/* Clerk's bot protection mounts its challenge here when it needs one. */}
+        {signup && <Box id="clerk-captcha" sx={{ mt: 2 }} />}
         <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', mt: 'auto', pt: 6, pb: 'calc(28px + env(safe-area-inset-bottom))' }}>
-          <IconButton aria-label="Back" onClick={onBack} sx={{ width: 52, height: 52 }}><KeyboardArrowUpRounded /></IconButton>
-          <Button size="large" variant="contained" disabled={!ready} onClick={() => onSubmit?.(email)} sx={{ px: 3.5, py: 1.4 }}>
-            {signup ? 'Continue' : 'Log in'}
+          <IconButton aria-label="Back" onClick={onBack} disabled={busy} sx={{ width: 52, height: 52 }}><KeyboardArrowUpRounded /></IconButton>
+          <Button size="large" variant="contained" disabled={!ready || busy} onClick={submit} sx={{ px: 3.5, py: 1.4, minWidth: 128 }}>
+            {busy ? <CircularProgress size={22} color="inherit" aria-label="Working" /> : signup ? 'Continue' : 'Log in'}
           </Button>
         </Stack>
         <Typography variant="caption" color="text.disabled" sx={{ textAlign: 'center', pb: 2 }}>
@@ -144,16 +169,30 @@ export function CredentialsScreen({ mode = 'login', onBack, onSubmit, onSwitch }
 
 // ---- verification code ------------------------------------------------------------------
 
-export function VerifyScreen({ emailHint = 't•••••@handicapfollower.app', onClose, onVerified }: { emailHint?: string; onClose?: () => void; onVerified?: () => void }) {
+export function VerifyScreen({ emailHint = 't•••••@handicapfollower.app', mode = 'login', busy = false, error, notice, sampleCode, onClose, onSubmit, onResend, onEdit }: {
+  emailHint?: string;
+  /** Finishing a new account, or confirming a log-in from a new device. */
+  mode?: 'signup' | 'login';
+  busy?: boolean;
+  /** Why the code was refused. */
+  error?: string | null;
+  /** e.g. "We sent a new code." */
+  notice?: string | null;
+  /** Demo only: tapping the field fills this. Real codes are never filled in. */
+  sampleCode?: string;
+  onClose?: () => void;
+  onSubmit?: (code: string) => void;
+  onResend?: () => void;
+  /** The user changed the code (App clears a stale error). */
+  onEdit?: () => void;
+}) {
   const [code, setCode] = useState('');
-  const [busy, setBusy] = useState(false);
   const fill = useAutofill();
   const digits = code.replace(/\D/g, '').slice(0, 6);
   const shown = digits.length > 3 ? `${digits.slice(0, 3)} ${digits.slice(3)}` : digits;
   const submit = () => {
     if (digits.length !== 6 || busy) return;
-    setBusy(true);
-    setTimeout(() => onVerified?.(), 900);
+    onSubmit?.(digits);
   };
 
   return (
@@ -162,27 +201,31 @@ export function VerifyScreen({ emailHint = 't•••••@handicapfollower.ap
         <IconButton aria-label="Close" onClick={onClose} sx={{ alignSelf: 'flex-end' }}><CloseRounded fontSize="small" /></IconButton>
         <Typography variant="h5" sx={{ mt: 1 }}>Enter the code we emailed you</Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-          To securely log in, enter the 6-digit code we sent to {emailHint}.
+          {mode === 'signup' ? 'To finish creating your account' : 'To securely log in'}, enter the 6-digit code we sent to {emailHint}.
         </Typography>
         <TextField
           label="Code"
           placeholder="XXX XXX"
           value={shown}
-          onChange={(e) => setCode(e.target.value)}
-          onFocus={fill(code, setCode, SAMPLES.code)}
+          disabled={busy}
+          error={!!error}
+          onChange={(e) => { setCode(e.target.value); onEdit?.(); }}
+          onFocus={sampleCode ? fill(code, setCode, sampleCode) : undefined}
           onKeyDown={(e) => e.key === 'Enter' && submit()}
           autoFocus
           fullWidth
           sx={{ mt: 3 }}
           slotProps={{ htmlInput: { inputMode: 'numeric', autoComplete: 'one-time-code', 'aria-label': 'Verification code', style: { letterSpacing: '0.12em', fontSize: 18 } } }}
         />
-        <Typography variant="caption" color="text.disabled" sx={{ mt: 1 }}>Prototype: tap the field to fill a code.</Typography>
+        {error && <Alert severity="error" role="alert" sx={{ mt: 1.5 }}>{error}</Alert>}
+        {!error && notice && <Alert severity="success" sx={{ mt: 1.5 }}>{notice}</Alert>}
+        {sampleCode && <Typography variant="caption" color="text.disabled" sx={{ mt: 1 }}>Prototype: tap the field to fill a code.</Typography>}
         <Stack direction="row" spacing={1.5} sx={{ mt: 'auto', pt: 6, pb: 'calc(28px + env(safe-area-inset-bottom))' }}>
-          <Button size="large" fullWidth sx={(t) => ({ bgcolor: 'background.subtle', color: 'text.primary', '&:hover': { bgcolor: alpha(t.palette.text.primary, 0.08) } })}>
-            Need help
+          <Button size="large" fullWidth disabled={busy} onClick={onResend} sx={(t) => ({ bgcolor: 'background.subtle', color: 'text.primary', '&:hover': { bgcolor: alpha(t.palette.text.primary, 0.08) } })}>
+            Send a new code
           </Button>
           <Button size="large" fullWidth variant="contained" disabled={digits.length !== 6 || busy} onClick={submit}>
-            {busy ? <CircularProgress size={22} color="inherit" /> : 'Submit'}
+            {busy ? <CircularProgress size={22} color="inherit" aria-label="Checking" /> : 'Submit'}
           </Button>
         </Stack>
       </Box>

@@ -168,6 +168,15 @@ export const Welcome: Story = {
   ),
 };
 
+export const WelcomeLive: Story = {
+  name: 'Welcome sheet (signed in for real)',
+  render: () => (
+    <Phone>
+      <WelcomeSheet initialOpen live onStartLive={fn()} />
+    </Phone>
+  ),
+};
+
 export const FeedbackClosed: Story = {
   name: 'Feedback · button',
   render: () => (

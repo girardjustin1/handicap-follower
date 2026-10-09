@@ -44,5 +44,6 @@ export const ThreadMoment = at('ThreadMoment');
 export const Search = at('Search');
 export const Welcome = at('Welcome');
 export const Login = at('Login');
+export const Signup = at('Signup');
 export const Verify = at('Verify');
 export const Onboard = at('Onboard');

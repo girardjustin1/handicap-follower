@@ -1,6 +1,7 @@
 /**
- * Prototype state. Everything lives in memory (sign-in is remembered in the
- * browser) and resets on reload — this is for testing the experience, not a backend.
+ * Prototype state. Everything lives in memory and resets on reload — this is
+ * for testing the experience, not a backend. Who's signed in lives in the auth
+ * adapter (src/auth); with a real Clerk session, follows come from Supabase.
  */
 import { useEffect, useReducer } from 'react';
 import type { BetIdea, FeedItem, Line, Notice, Reply, Take, ThreadRef } from '../domain/types';
@@ -15,7 +16,6 @@ export interface Toast {
 }
 
 export interface State {
-  signedIn: boolean;
   ideas: BetIdea[];
   takes: Take[];
   replies: Reply[];
@@ -30,30 +30,12 @@ export interface State {
   now: number;
 }
 
-const SESSION_KEY = 'hf-prototype-session';
-const readSession = () => {
-  try {
-    return window.localStorage.getItem(SESSION_KEY) === '1';
-  } catch {
-    return false;
-  }
-};
-const writeSession = (on: boolean) => {
-  try {
-    if (on) window.localStorage.setItem(SESSION_KEY, '1');
-    else window.localStorage.removeItem(SESSION_KEY);
-  } catch {
-    /* private mode: sign-in just won't persist */
-  }
-};
-
 /** Moments in broadcast order — what a live replay reveals. */
 export const REPLAY = fx.moments
   .filter((m) => m.source.kind === 'youtube')
   .sort((a, b) => (a.source.kind === 'youtube' && b.source.kind === 'youtube' ? a.source.t - b.source.t : 0));
 
-export const initialState = (signedIn = readSession()): State => ({
-  signedIn,
+export const initialState = (): State => ({
   ideas: fx.ideas.map((i) => ({ ...i })),
   takes: fx.takes.map((t) => ({ ...t, reactions: { ...t.reactions } })),
   replies: fx.replies.map((r) => ({ ...r })),
@@ -87,7 +69,7 @@ export type Action =
   | { type: 'reset' };
 
 const iso = (ms: number) => new Date(ms).toISOString();
-const toast = (title: string, body: string, ideaId?: string): Toast => ({ id: `t-${Date.now()}-${Math.random()}`, title, body, ideaId });
+export const toast = (title: string, body: string, ideaId?: string): Toast => ({ id: `t-${Date.now()}-${Math.random()}`, title, body, ideaId });
 const bump = (r: Record<string, number>, e: string) => ({ ...r, [e]: (r[e] ?? 0) + 1 });
 
 /** The viewer's take on an idea, if any. */
@@ -100,12 +82,10 @@ export function replyCount(s: State, ref: ThreadRef) {
 export function reducer(s: State, a: Action): State {
   switch (a.type) {
     case 'signIn':
-      writeSession(true);
       // New accounts start empty and pick who to follow during onboarding.
-      return { ...s, signedIn: true, following: a.fresh ? [] : s.following };
+      return { ...s, following: a.fresh ? [] : s.following };
     case 'signOut':
-      writeSession(false);
-      return { ...initialState(false) };
+      return initialState();
 
     case 'vote': {
       const idea = s.ideas.find((i) => i.id === a.ideaId)!;
@@ -205,7 +185,7 @@ export function reducer(s: State, a: Action): State {
     case 'liveStop':
       return { ...s, live: null, now: fx.NOW };
     case 'reset':
-      return initialState(s.signedIn);
+      return initialState();
   }
 }
 
@@ -227,8 +207,8 @@ export function feedFor(s: State): FeedItem[] {
   return s.live ? [base[0], ...mine, ...base.slice(1)] : [...mine, ...base];
 }
 
-export function usePrototype(initialSignedIn?: boolean) {
-  const [state, dispatch] = useReducer(reducer, initialSignedIn, (v) => initialState(v ?? readSession()));
+export function usePrototype() {
+  const [state, dispatch] = useReducer(reducer, undefined, initialState);
 
   // live replay clock
   useEffect(() => {
