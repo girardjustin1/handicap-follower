@@ -354,10 +354,10 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
     if (id) go({ name: 'game', id });
   };
   /** A pushed screen for something that isn't there (or isn't visible to friends). */
-  const missing = (title: string, body: string) => (
+  const missing = (title: string, body: string, headline = `${title} not found`) => (
     <Screen top={<ProfileTopBar subtitle={title} onBack={back} />}>
       <Box sx={{ px: 3, py: 6, textAlign: 'center' }}>
-        <Typography variant="subtitle1">{title} not found</Typography>
+        <Typography variant="subtitle1">{headline}</Typography>
         <Typography variant="body2" color="text.secondary">{body}</Typography>
       </Box>
     </Screen>
@@ -823,7 +823,9 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
     if (!idea || !moment || !author) {
       screen = sync.waiting || ideaFallback.loading
         ? pending('Bet idea')
-        : missing('Bet idea', ideaFallback.hidden ? 'This bet is still being checked. It shows up once it’s confirmed.' : 'It may have been removed, or the link is wrong.');
+        : ideaFallback.hidden
+          ? missing('Bet idea', 'This bet is still being checked. It shows up here once it’s confirmed.', 'This bet isn’t available')
+          : missing('Bet idea', 'It may have been removed, or the link is wrong.');
     } else screen = (
       <BetIdeaScreen
         idea={idea}
