@@ -1,0 +1,113 @@
+/**
+ * Every icon the app uses (all MUI Rounded, plus the X and YouTube marks).
+ * The sync test fails if this list and the icons imported in src/ disagree.
+ */
+import AddRounded from '@mui/icons-material/AddRounded';
+import AutoAwesomeRounded from '@mui/icons-material/AutoAwesomeRounded';
+import BoltRounded from '@mui/icons-material/BoltRounded';
+import CancelRounded from '@mui/icons-material/CancelRounded';
+import ChatBubbleRounded from '@mui/icons-material/ChatBubbleRounded';
+import CheckCircleRounded from '@mui/icons-material/CheckCircleRounded';
+import CheckRounded from '@mui/icons-material/CheckRounded';
+import ChevronLeftRounded from '@mui/icons-material/ChevronLeftRounded';
+import ChevronRightRounded from '@mui/icons-material/ChevronRightRounded';
+import CloseRounded from '@mui/icons-material/CloseRounded';
+import DynamicFeedRounded from '@mui/icons-material/DynamicFeedRounded';
+import FavoriteBorderRounded from '@mui/icons-material/FavoriteBorderRounded';
+import FavoriteRounded from '@mui/icons-material/FavoriteRounded';
+import FormatQuoteRounded from '@mui/icons-material/FormatQuoteRounded';
+import HelpRounded from '@mui/icons-material/HelpRounded';
+import HourglassTopRounded from '@mui/icons-material/HourglassTopRounded';
+import IosShareRounded from '@mui/icons-material/IosShareRounded';
+import KeyboardArrowDownRounded from '@mui/icons-material/KeyboardArrowDownRounded';
+import KeyboardArrowUpRounded from '@mui/icons-material/KeyboardArrowUpRounded';
+import LinkOffRounded from '@mui/icons-material/LinkOffRounded';
+import LockRounded from '@mui/icons-material/LockRounded';
+import MenuRounded from '@mui/icons-material/MenuRounded';
+import MoreHorizRounded from '@mui/icons-material/MoreHorizRounded';
+import NotificationsActiveRounded from '@mui/icons-material/NotificationsActiveRounded';
+import NotificationsRounded from '@mui/icons-material/NotificationsRounded';
+import OpenInNewRounded from '@mui/icons-material/OpenInNewRounded';
+import PauseRounded from '@mui/icons-material/PauseRounded';
+import PeopleAltRounded from '@mui/icons-material/PeopleAltRounded';
+import PersonAddAlt1Rounded from '@mui/icons-material/PersonAddAlt1Rounded';
+import PlayArrowRounded from '@mui/icons-material/PlayArrowRounded';
+import PlayCircleRounded from '@mui/icons-material/PlayCircleRounded';
+import PushPinRounded from '@mui/icons-material/PushPinRounded';
+import RateReviewRounded from '@mui/icons-material/RateReviewRounded';
+import ReceiptLongRounded from '@mui/icons-material/ReceiptLongRounded';
+import RemoveCircleRounded from '@mui/icons-material/RemoveCircleRounded';
+import ReplyRounded from '@mui/icons-material/ReplyRounded';
+import RestartAltRounded from '@mui/icons-material/RestartAltRounded';
+import ScheduleRounded from '@mui/icons-material/ScheduleRounded';
+import ScoreboardRounded from '@mui/icons-material/ScoreboardRounded';
+import SearchRounded from '@mui/icons-material/SearchRounded';
+import SendRounded from '@mui/icons-material/SendRounded';
+import SensorsRounded from '@mui/icons-material/SensorsRounded';
+import ShowChartRounded from '@mui/icons-material/ShowChartRounded';
+import SportsFootballRounded from '@mui/icons-material/SportsFootballRounded';
+import StopRounded from '@mui/icons-material/StopRounded';
+import ThumbDownRounded from '@mui/icons-material/ThumbDownRounded';
+import ThumbUpRounded from '@mui/icons-material/ThumbUpRounded';
+import TrendingUpRounded from '@mui/icons-material/TrendingUpRounded';
+import VerifiedRounded from '@mui/icons-material/VerifiedRounded';
+import VisibilityOffRounded from '@mui/icons-material/VisibilityOffRounded';
+import VisibilityRounded from '@mui/icons-material/VisibilityRounded';
+import X from '@mui/icons-material/X';
+import YouTube from '@mui/icons-material/YouTube';
+
+export const ICONS = {
+  AddRounded,
+  AutoAwesomeRounded,
+  BoltRounded,
+  CancelRounded,
+  ChatBubbleRounded,
+  CheckCircleRounded,
+  CheckRounded,
+  ChevronLeftRounded,
+  ChevronRightRounded,
+  CloseRounded,
+  DynamicFeedRounded,
+  FavoriteBorderRounded,
+  FavoriteRounded,
+  FormatQuoteRounded,
+  HelpRounded,
+  HourglassTopRounded,
+  IosShareRounded,
+  KeyboardArrowDownRounded,
+  KeyboardArrowUpRounded,
+  LinkOffRounded,
+  LockRounded,
+  MenuRounded,
+  MoreHorizRounded,
+  NotificationsActiveRounded,
+  NotificationsRounded,
+  OpenInNewRounded,
+  PauseRounded,
+  PeopleAltRounded,
+  PersonAddAlt1Rounded,
+  PlayArrowRounded,
+  PlayCircleRounded,
+  PushPinRounded,
+  RateReviewRounded,
+  ReceiptLongRounded,
+  RemoveCircleRounded,
+  ReplyRounded,
+  RestartAltRounded,
+  ScheduleRounded,
+  ScoreboardRounded,
+  SearchRounded,
+  SendRounded,
+  SensorsRounded,
+  ShowChartRounded,
+  SportsFootballRounded,
+  StopRounded,
+  ThumbDownRounded,
+  ThumbUpRounded,
+  TrendingUpRounded,
+  VerifiedRounded,
+  VisibilityOffRounded,
+  VisibilityRounded,
+  X,
+  YouTube,
+};

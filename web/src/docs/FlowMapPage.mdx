@@ -1,0 +1,16 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { FlowEdgeTable, FlowMap } from './FlowMap';
+
+<Meta title="Overview/Flow map" />
+
+# Flow map
+
+How the screens connect. Every arrow is a navigation the prototype actually performs, read off
+`App.tsx`. The data lives in `src/docs/flowMapData.ts`, and the sync test checks that every screen is on the
+map and that every link still exists in `App.tsx`.
+
+<FlowMap />
+
+## Every link
+
+<FlowEdgeTable />

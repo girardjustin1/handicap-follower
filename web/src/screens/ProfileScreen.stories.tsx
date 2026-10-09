@@ -25,6 +25,7 @@ const profile = (h = nick, tab: 'bets' | 'posts' | 'insights' = 'bets', collapse
 );
 
 export const ProfileTop: Story = { name: 'Nick (top of profile)', render: profile(nick, 'bets', false, false) };
+export const ProfileFollowed: Story = { name: 'Nick (just followed)', render: profile(nick, 'bets', false, true) };
 export const ProfileBets: Story = { name: 'Nick · Bets', render: profile(nick, 'bets', true) };
 export const ProfilePosts: Story = { name: 'Nick · Posts', render: profile(nick, 'posts', true) };
 export const ProfileInsights: Story = { name: 'Nick · Insights', render: profile(nick, 'insights', true) };

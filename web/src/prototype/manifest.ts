@@ -14,9 +14,12 @@ export interface ScreenEntry {
   route: Route;
   /** The screen component file in src/screens. */
   file: string;
-  /** Export name of its story in src/screens/Screens.stories.tsx. */
+  /** Export name of its story in src/screens/<file>.stories.tsx. */
   story: string;
 }
+
+/** Storybook title of Prototype.stories.tsx (the sync test checks they match). */
+export const PROTOTYPE_TITLE = 'Prototype/Open on a screen';
 
 export const SCREENS: ScreenEntry[] = [
   { id: 'Feed', label: 'Feed', route: { name: 'tab', tab: 'feed' }, file: 'FeedScreen', story: 'FeedFollowing' },
