@@ -40,6 +40,8 @@ export interface AccountRows {
   privacy: PrivacySettings;
   /** Handicapper slugs, newest first. */
   favorites: string[];
+  /** slug → when it was favorited (favorites.created_at). */
+  favoritedAt: Record<string, string>;
 }
 
 const DEFAULT_SETTINGS = { app_lock: true, show_votes: false, findable_by_handle: true };
@@ -65,9 +67,9 @@ export async function loadAccountRows(sb: SupabaseClient, userId: string): Promi
     else pin = 'set';
   }
   const s = (st.data as typeof DEFAULT_SETTINGS | null) ?? DEFAULT_SETTINGS;
-  const favorites = ((fav.data ?? []) as unknown as { handicappers: { slug: string } | null }[])
-    .map((r) => r.handicappers?.slug)
-    .filter((x): x is string => !!x);
+  const favRows = ((fav.data ?? []) as unknown as { created_at: string; handicappers: { slug: string } | null }[]).filter((r) => !!r.handicappers?.slug);
+  const favorites = favRows.map((r) => r.handicappers!.slug);
+  const favoritedAt = Object.fromEntries(favRows.map((r) => [r.handicappers!.slug, r.created_at]));
   return {
     handle: (p.data?.handle as string | undefined) ?? null,
     displayName: (p.data?.display_name as string | undefined) ?? null,
@@ -76,6 +78,7 @@ export async function loadAccountRows(sb: SupabaseClient, userId: string): Promi
     lock: s.app_lock,
     privacy: { showVotes: s.show_votes, findableByHandle: s.findable_by_handle },
     favorites,
+    favoritedAt,
   };
 }
 

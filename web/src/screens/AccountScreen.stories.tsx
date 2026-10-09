@@ -15,7 +15,9 @@ function Demo({ seed, notice }: { seed?: DemoAccountSeed; notice?: string }) {
     <AccountScreen
       account={api.account}
       initialNotice={notice}
-      onClose={fn()}
+      savedCount={5}
+      onNavigate={fn()}
+      onOpenSaved={fn()}
       onShare={async () => 'Invite link copied. Paste it into a text or email.'}
       onPhoto={api.setPhoto}
       onEditHandle={fn()}
@@ -41,5 +43,5 @@ export const InviteCopied: Story = { name: 'Invite link copied', render: () => <
 export const Loading: Story = { name: 'Loading', render: () => <Demo seed={{ status: 'loading' }} /> };
 export const LoadError: Story = {
   name: 'Couldn’t load',
-  render: () => <AccountScreen account={{ ...DEMO_ACCOUNT, status: 'error', error: 'Couldn’t reach the server. Check your connection and try again.' }} onClose={fn()} />,
+  render: () => <AccountScreen account={{ ...DEMO_ACCOUNT, status: 'error', error: 'Couldn’t reach the server. Check your connection and try again.' }} onNavigate={fn()} />,
 };

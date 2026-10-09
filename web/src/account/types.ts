@@ -59,8 +59,10 @@ export interface AccountSnapshot {
   pin: PinStatus;
   /** Security lock: ask for the PIN when the app opens. */
   lock: boolean;
-  /** Handicapper ids (slugs) in your Favorites list, newest first. */
+  /** Handicapper ids (slugs) in your Favorites list, newest first. Hearting a handicapper anywhere adds them here. */
   favorites: string[];
+  /** When each favorite was added (ISO), so Saved can sort them with everything else. */
+  favoritedAt?: Record<string, string>;
   privacy: PrivacySettings;
   /** Link the share button and "Invite friends" hand out. */
   inviteUrl: string;

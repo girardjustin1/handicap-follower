@@ -7,14 +7,12 @@ import ButtonBase from '@mui/material/ButtonBase';
 import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import MenuRounded from '@mui/icons-material/MenuRounded';
+import type { Theme } from '@mui/material/styles';
 import SearchRounded from '@mui/icons-material/SearchRounded';
-import FavoriteRounded from '@mui/icons-material/FavoriteRounded';
-import AutoAwesomeRounded from '@mui/icons-material/AutoAwesomeRounded';
+import AccountCircleRounded from '@mui/icons-material/AccountCircleRounded';
 import ChevronLeftRounded from '@mui/icons-material/ChevronLeftRounded';
 import IosShareRounded from '@mui/icons-material/IosShareRounded';
 import MoreHorizRounded from '@mui/icons-material/MoreHorizRounded';
-import ReceiptLongRounded from '@mui/icons-material/ReceiptLongRounded';
 import ScoreboardRounded from '@mui/icons-material/ScoreboardRounded';
 import PeopleAltRounded from '@mui/icons-material/PeopleAltRounded';
 import NotificationsRounded from '@mui/icons-material/NotificationsRounded';
@@ -22,6 +20,7 @@ import DynamicFeedRounded from '@mui/icons-material/DynamicFeedRounded';
 import type { Person } from '../domain/types';
 import { PersonAvatar } from './social';
 import { InPhoneFrame } from './frame';
+import { Logo } from './Logo';
 
 /** A 390×844 phone viewport for screen stories. */
 export function PhoneFrame({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
@@ -64,29 +63,49 @@ export function Screen({ top, children, nav }: { top?: ReactNode; children: Reac
   );
 }
 
-/** What the ☰ button on every FeedTopBar does (App opens Account & settings). */
-export const MenuContext = createContext<(() => void) | undefined>(undefined);
+/**
+ * What the global chrome needs from App: the top bar's 🔔 Inbox (with the unread
+ * dot) and 🔍 Search, and who's signed in for the Account tab's avatar. Props on
+ * FeedTopBar / BottomNav win over it (stories pass `fn()`s).
+ */
+export interface ChromeActions {
+  onInbox?: () => void;
+  onSearch?: () => void;
+  /** Unread alerts in the Inbox (red dot on the bell). */
+  unread?: number;
+  /** The signed-in person, for the Account tab. null/omitted: a generic person icon. */
+  me?: Me | null;
+}
+export interface Me {
+  photoUrl: string | null;
+  /** "JT"; '' when there's no name yet. */
+  initials: string;
+}
+export const ChromeContext = createContext<ChromeActions>({});
 
-export function FeedTopBar({ title = 'Feed', onEngine, onSearch, onMenu }: { title?: string; onEngine?: () => void; onSearch?: () => void; onMenu?: () => void }) {
-  const menu = useContext(MenuContext);
+const defined = <T extends object>(o: T) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as Partial<T>;
+
+/** The bar on every tab: logo · Title · 🔔 Inbox · 🔍 Search. */
+export function FeedTopBar({ title = 'Feed', onInbox, onSearch, unread: unreadProp }: { title?: string } & Omit<ChromeActions, 'me'>) {
+  const a = { ...useContext(ChromeContext), ...defined({ onInbox, onSearch, unread: unreadProp }) };
+  const unread = a.unread ?? 0;
   return (
-    <Stack direction="row" spacing={1} sx={{ alignItems: 'center', px: 2, py: 1 }}>
-      <IconButton aria-label="Account and settings" size="medium" onClick={onMenu ?? menu}><MenuRounded /></IconButton>
-      <Typography variant="h6" sx={{ flex: 1, ml: 0.5 }}>{title}</Typography>
-      <IconButton aria-label="Saved" size="medium"><FavoriteRounded /></IconButton>
-      <IconButton
-        aria-label="Ask the engine"
-        onClick={onEngine}
-        sx={{ bgcolor: 'engine.main !important', color: 'engine.contrastText', width: 40, height: 40 }}
-      >
-        <AutoAwesomeRounded fontSize="small" />
+    <Stack direction="row" spacing={1} sx={{ alignItems: 'center', px: 2, py: 1, minHeight: 56 }}>
+      <Logo />
+      <Typography variant="h6" sx={{ flex: 1, ml: 0.75, minWidth: 0 }} noWrap>{title}</Typography>
+      <IconButton aria-label={unread > 0 ? `Inbox, ${unread} unread` : 'Inbox'} size="medium" onClick={a.onInbox} sx={{ position: 'relative' }}>
+        <NotificationsRounded />
+        {unread > 0 && (
+          <Box aria-hidden sx={{ position: 'absolute', top: 7, right: 8, width: 10, height: 10, borderRadius: 5, bgcolor: 'fade.main', border: 2, borderColor: 'background.subtle' }} />
+        )}
       </IconButton>
-      <IconButton aria-label="Search" size="medium" onClick={onSearch}><SearchRounded /></IconButton>
+      <IconButton aria-label="Search" size="medium" onClick={a.onSearch}><SearchRounded /></IconButton>
     </Stack>
   );
 }
 
-export function ProfileTopBar({ person, onBack, subtitle }: { person?: Person; onBack?: () => void; subtitle?: string }) {
+/** Pushed screens: Back · person or title · `actions` (a ♥, say) · Share/More for a person. */
+export function ProfileTopBar({ person, onBack, subtitle, actions }: { person?: Person; onBack?: () => void; subtitle?: string; actions?: ReactNode }) {
   return (
     <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center', px: 2, py: 1 }}>
       <IconButton aria-label="Back" size="medium" onClick={onBack}><ChevronLeftRounded /></IconButton>
@@ -101,8 +120,9 @@ export function ProfileTopBar({ person, onBack, subtitle }: { person?: Person; o
           </Box>
         </>
       ) : (
-        <Typography variant="subtitle1" sx={{ flex: 1, textAlign: 'center', mr: 5 }}>{subtitle}</Typography>
+        <Typography variant="subtitle1" sx={{ flex: 1, textAlign: 'center', mr: actions ? 0 : 5 }}>{subtitle}</Typography>
       )}
+      {actions}
       {person && (
         <>
           <IconButton aria-label="Share" size="medium"><IosShareRounded fontSize="small" /></IconButton>
@@ -113,9 +133,10 @@ export function ProfileTopBar({ person, onBack, subtitle }: { person?: Person; o
   );
 }
 
-export function PillTabs<T extends string>({ tabs, value, onChange }: { tabs: { key: T; label: string; badge?: number }[]; value: T; onChange?: (v: T) => void }) {
+/** `dense`: tighter pills, so five fit across a phone (Saved). */
+export function PillTabs<T extends string>({ tabs, value, onChange, dense = false }: { tabs: { key: T; label: string; badge?: number }[]; value: T; onChange?: (v: T) => void; dense?: boolean }) {
   return (
-    <Stack direction="row" spacing={0.75} sx={{ px: 2, pb: 1.25, overflowX: 'auto', '&::-webkit-scrollbar': { display: 'none' } }}>
+    <Stack direction="row" spacing={dense ? 0.5 : 0.75} sx={{ px: 2, pb: 1.25, overflowX: 'auto', '&::-webkit-scrollbar': { display: 'none' } }}>
       {tabs.map((t) => {
         const on = t.key === value;
         return (
@@ -123,7 +144,7 @@ export function PillTabs<T extends string>({ tabs, value, onChange }: { tabs: { 
             key={t.key}
             onClick={() => onChange?.(t.key)}
             sx={{
-              px: 1.5,
+              px: dense ? 1.1 : 1.5,
               py: 0.75,
               borderRadius: 2,
               flexShrink: 0,
@@ -162,9 +183,20 @@ export function HeadlineTabs<T extends string>({ tabs, value, onChange }: { tabs
   );
 }
 
-export type NavKey = 'bets' | 'board' | 'cappers' | 'inbox' | 'feed';
+export type NavKey = 'board' | 'cappers' | 'feed' | 'account';
 
-export function BottomNav({ value, onChange, inbox = 0 }: { value: NavKey; onChange?: (k: NavKey) => void; inbox?: number }) {
+/** The Account tab's icon: your photo, else your initials, else a person. Ringed when selected. */
+function AccountIcon({ me, selected }: { me?: Me | null; selected: boolean }) {
+  const ring = { boxShadow: (t: Theme) => (selected ? `0 0 0 2px ${t.palette.background.default}, 0 0 0 4px ${t.palette.primary.main}` : 'none') };
+  if (me?.photoUrl) return <Avatar src={me.photoUrl} alt="" sx={{ width: 26, height: 26, ...ring }} />;
+  if (me?.initials) return <Avatar aria-hidden sx={{ width: 26, height: 26, fontSize: 11, fontWeight: 800, bgcolor: selected ? 'primary.main' : 'text.secondary', color: 'background.default', ...ring }}>{me.initials}</Avatar>;
+  return <AccountCircleRounded />;
+}
+
+/** Four tabs: Board · Cappers · Feed · Account. (My bets is a view on Board; Inbox is the 🔔.) */
+export function BottomNav({ value, onChange, me: meProp }: { value: NavKey; onChange?: (k: NavKey) => void; me?: Me | null }) {
+  const ctx = useContext(ChromeContext);
+  const me = meProp !== undefined ? meProp : ctx.me;
   return (
     <BottomNavigation
       showLabels
@@ -172,21 +204,42 @@ export function BottomNav({ value, onChange, inbox = 0 }: { value: NavKey; onCha
       onChange={(_, v) => onChange?.(v)}
       sx={{ flexShrink: 0, height: 78, pb: 2, borderTop: 1, borderColor: 'divider', bgcolor: 'background.default' }}
     >
-      <BottomNavigationAction value="bets" label="My Bets" icon={<ReceiptLongRounded />} />
       <BottomNavigationAction value="board" label="Board" icon={<ScoreboardRounded />} />
       <BottomNavigationAction value="cappers" label="Cappers" icon={<PeopleAltRounded />} />
-      <BottomNavigationAction
-        value="inbox"
-        label="Inbox"
-        icon={
-          <Box sx={{ position: 'relative' }}>
-            <NotificationsRounded />
-            {inbox > 0 && <Box sx={{ position: 'absolute', top: -2, right: -2, width: 9, height: 9, borderRadius: 9, bgcolor: 'fade.main' }} />}
-          </Box>
-        }
-      />
       <BottomNavigationAction value="feed" label="Feed" icon={<DynamicFeedRounded />} />
+      <BottomNavigationAction value="account" label="Account" icon={<AccountIcon me={me} selected={value === 'account'} />} />
     </BottomNavigation>
+  );
+}
+
+/** Two equal halves, like "All games | My bets" at the top of Board. */
+export function Segmented<T extends string>({ options, value, onChange, label }: { options: { key: T; label: string }[]; value: T; onChange?: (v: T) => void; label: string }) {
+  return (
+    <Box role="tablist" aria-label={label} sx={{ display: 'flex', mx: 2, mb: 1.25, p: 0.5, borderRadius: 99, bgcolor: 'background.subtle' }}>
+      {options.map((o) => {
+        const on = o.key === value;
+        return (
+          <ButtonBase
+            key={o.key}
+            role="tab"
+            aria-selected={on}
+            onClick={() => onChange?.(o.key)}
+            sx={{
+              flex: 1,
+              py: 0.9,
+              borderRadius: 99,
+              fontSize: 14,
+              fontWeight: 700,
+              color: on ? 'text.primary' : 'text.secondary',
+              bgcolor: on ? 'background.default' : 'transparent',
+              boxShadow: on ? '0 1px 3px rgba(14,18,32,0.12)' : 'none',
+            }}
+          >
+            {o.label}
+          </ButtonBase>
+        );
+      })}
+    </Box>
   );
 }
 

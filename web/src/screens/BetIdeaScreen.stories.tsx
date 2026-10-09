@@ -3,6 +3,7 @@ import { fn } from 'storybook/test';
 import type { Take } from '../domain/types';
 import { BetIdeaScreen } from './BetIdeaScreen';
 import { HandoffSheet } from '../prototype/overlays';
+import { SaveContext } from '../components/save';
 import { ideaTitle } from '../domain/derive';
 import { LIVE_NOW, NOW, episode, feedIdFor, handicappers, ideaById, momentById, takes, videoAt } from '../fixtures';
 import { people, replyCount, screenMeta } from './storyData';
@@ -39,6 +40,18 @@ const ideaStory = (id: string, vote?: 'tail' | 'fade', opts: { mine?: Take; now?
   );
 };
 
+/** Hearted: the ♥ in the top bar is filled, and it's in Saved. */
+export const IdeaSaved: Story = {
+  name: 'Ravens +3.5 (saved ♥)',
+  render: () => {
+    const Idea = ideaStory('i-ravens');
+    return (
+      <SaveContext.Provider value={{ isSaved: (k, id) => k === 'idea' && id === 'i-ravens', toggle: fn() }}>
+        <Idea />
+      </SaveContext.Provider>
+    );
+  },
+};
 export const IdeaNotVoted: Story = { name: 'Ravens +3.5 (not voted)', render: ideaStory('i-ravens') };
 export const IdeaTailed: Story = { name: 'Ravens +3.5 (you tailed)', render: ideaStory('i-ravens', 'tail') };
 export const IdeaYourTake: Story = { name: 'Ravens +3.5 (your take posted)', render: ideaStory('i-ravens', 'tail', { mine: myRavensTake }) };

@@ -3,6 +3,7 @@
  * settings, and the X and YouTube marks).
  * The sync test fails if this list and the icons imported in src/ disagree.
  */
+import AccountCircleRounded from '@mui/icons-material/AccountCircleRounded';
 import AddRounded from '@mui/icons-material/AddRounded';
 import AlternateEmailRounded from '@mui/icons-material/AlternateEmailRounded';
 import ArrowBackRounded from '@mui/icons-material/ArrowBackRounded';
@@ -36,9 +37,7 @@ import LockOutlined from '@mui/icons-material/LockOutlined';
 import LockRounded from '@mui/icons-material/LockRounded';
 import LogoutRounded from '@mui/icons-material/LogoutRounded';
 import MailOutlineRounded from '@mui/icons-material/MailOutlineRounded';
-import MenuRounded from '@mui/icons-material/MenuRounded';
 import MoreHorizRounded from '@mui/icons-material/MoreHorizRounded';
-import NotificationsActiveRounded from '@mui/icons-material/NotificationsActiveRounded';
 import NotificationsRounded from '@mui/icons-material/NotificationsRounded';
 import OpenInNewRounded from '@mui/icons-material/OpenInNewRounded';
 import PauseRounded from '@mui/icons-material/PauseRounded';
@@ -52,10 +51,10 @@ import PinOutlined from '@mui/icons-material/PinOutlined';
 import PlayArrowRounded from '@mui/icons-material/PlayArrowRounded';
 import PlayCircleRounded from '@mui/icons-material/PlayCircleRounded';
 import PrivacyTipOutlined from '@mui/icons-material/PrivacyTipOutlined';
+import ReceiptLongRounded from '@mui/icons-material/ReceiptLongRounded';
 import PushPinRounded from '@mui/icons-material/PushPinRounded';
 import RateReviewOutlined from '@mui/icons-material/RateReviewOutlined';
 import RateReviewRounded from '@mui/icons-material/RateReviewRounded';
-import ReceiptLongRounded from '@mui/icons-material/ReceiptLongRounded';
 import RemoveCircleRounded from '@mui/icons-material/RemoveCircleRounded';
 import ReplyRounded from '@mui/icons-material/ReplyRounded';
 import RestartAltRounded from '@mui/icons-material/RestartAltRounded';
@@ -79,6 +78,7 @@ import X from '@mui/icons-material/X';
 import YouTube from '@mui/icons-material/YouTube';
 
 export const ICONS = {
+  AccountCircleRounded,
   AddRounded,
   AlternateEmailRounded,
   ArrowBackRounded,
@@ -112,9 +112,7 @@ export const ICONS = {
   LockRounded,
   LogoutRounded,
   MailOutlineRounded,
-  MenuRounded,
   MoreHorizRounded,
-  NotificationsActiveRounded,
   NotificationsRounded,
   OpenInNewRounded,
   PauseRounded,
@@ -129,9 +127,9 @@ export const ICONS = {
   PlayCircleRounded,
   PrivacyTipOutlined,
   PushPinRounded,
+  ReceiptLongRounded,
   RateReviewOutlined,
   RateReviewRounded,
-  ReceiptLongRounded,
   RemoveCircleRounded,
   ReplyRounded,
   RestartAltRounded,

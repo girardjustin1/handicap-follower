@@ -4,8 +4,8 @@ import { InboxScreen } from './InboxScreen';
 import { NOW, notices } from '../fixtures';
 import { screenMeta } from './storyData';
 
-export default { title: 'Screens/Inbox/Inbox', ...screenMeta } satisfies Meta;
+export default { title: 'Screens/Top bar/Inbox', ...screenMeta } satisfies Meta;
 type Story = StoryObj;
 
-export const Inbox: Story = { name: 'Alerts', render: () => <InboxScreen notices={notices} now={NOW} onOpen={fn()} /> };
-export const InboxEmpty: Story = { name: 'Empty', render: () => <InboxScreen notices={[]} now={NOW} /> };
+export const Inbox: Story = { name: 'Alerts', render: () => <InboxScreen notices={notices} now={NOW} onOpen={fn()} onBack={fn()} /> };
+export const InboxEmpty: Story = { name: 'Empty', render: () => <InboxScreen notices={[]} now={NOW} onBack={fn()} /> };

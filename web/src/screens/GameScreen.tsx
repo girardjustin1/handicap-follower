@@ -10,9 +10,12 @@ import { BOOKS, fmtKickoff, fmtLine, fmtPrice } from '../domain/format';
 import { bestLine, ideaTitle } from '../domain/derive';
 import { ProfileTopBar, Screen } from '../components/chrome';
 import { BookButton } from '../components/bet';
+import { HeartButton } from '../components/save';
 import { PlayRow, QuarterTable, Scoreboard, SpreadChart, TrackedBet, type ChartPick } from '../components/game';
 
 interface Props {
+  /** The game page's id (route / fixture key), for the ♥. */
+  id?: string;
   feed: GameFeed;
   /** Bet ideas with a leg on this game. */
   ideas: BetIdea[];
@@ -40,7 +43,7 @@ function SectionLabel({ children, right }: { children: React.ReactNode; right?: 
 const SPREADISH = new Set(['spread', 'teaser']);
 
 /** One game: the score as it happens, every followed bet tracked against it, and how the line moved. */
-export function GameScreen({ feed, ideas, handicappers, pickedAt, atPlay, replay, onBack, onOpenIdea, onWatchReplay }: Props) {
+export function GameScreen({ id, feed, ideas, handicappers, pickedAt, atPlay, replay, onBack, onOpenIdea, onWatchReplay }: Props) {
   const [allPlays, setAllPlays] = useState(false);
   const g = stateAt(feed, atPlay);
   const capper = (i: BetIdea) => handicappers.find((h) => h.id === (i.guestId ?? i.handicapperId)) ?? handicappers.find((h) => h.id === i.handicapperId)!;
@@ -76,7 +79,13 @@ export function GameScreen({ feed, ideas, handicappers, pickedAt, atPlay, replay
 
   return (
     <Screen
-      top={<ProfileTopBar subtitle={`${feed.away.abbr} @ ${feed.home.abbr}`} onBack={onBack} />}
+      top={
+        <ProfileTopBar
+          subtitle={`${feed.away.abbr} @ ${feed.home.abbr}`}
+          onBack={onBack}
+          actions={id ? <HeartButton kind="game" id={id} label={`${feed.away.abbr} @ ${feed.home.abbr}`} variant="round" /> : undefined}
+        />
+      }
       nav={
         g.phase === 'pre' && lead && best ? (
           <Stack direction="row" spacing={1.5} sx={{ flexShrink: 0, alignItems: 'center', px: 2, pt: 1.25, pb: 3, borderTop: 1, borderColor: 'divider', bgcolor: 'background.default' }}>

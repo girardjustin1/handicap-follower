@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import ButtonBase from '@mui/material/ButtonBase';
@@ -8,15 +8,16 @@ import Typography from '@mui/material/Typography';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import PlayArrowRounded from '@mui/icons-material/PlayArrowRounded';
 import StopRounded from '@mui/icons-material/StopRounded';
-import { MenuContext, PhoneFrame, type NavKey } from './components/chrome';
+import { ChromeContext, PhoneFrame, type ChromeActions, type NavKey } from './components/chrome';
+import { SaveContext, type SaveApi, type SaveKind } from './components/save';
 import { BookHandoffContext } from './components/bet';
 import { AutofillContext, SAMPLES } from './components/autofill';
 import { FeedScreen } from './screens/FeedScreen';
 import { BetIdeaScreen } from './screens/BetIdeaScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
-import { MyBetsScreen } from './screens/MyBetsScreen';
 import { CappersScreen } from './screens/CappersScreen';
 import { InboxScreen } from './screens/InboxScreen';
+import { SavedScreen, type SavedEntry } from './screens/SavedScreen';
 import { BoardScreen } from './screens/BoardScreen';
 import { ThreadScreen, type ThreadRoot } from './screens/ThreadScreen';
 import { SearchScreen } from './screens/SearchScreen';
@@ -32,7 +33,7 @@ import { OnboardFollowScreen, SuccessScreen } from './screens/OnboardScreens';
 import { isOnGame } from './domain/game';
 import type { Game, ThreadRef } from './domain/types';
 import * as fx from './fixtures';
-import { REPLAY, feedFor, replyCount, toast, usePrototype } from './prototype/store';
+import { REPLAY, feedFor, replyCount, toast, usePersistedSaves, usePrototype } from './prototype/store';
 import { useRoute, type AuthStep, type Route } from './prototype/router';
 import { ToastBanner, HandoffSheet } from './prototype/overlays';
 import { ControlPanel } from './prototype/ControlPanel';
@@ -49,7 +50,7 @@ import { PersonalInfoScreen } from './screens/PersonalInfoScreen';
 import { PinChangeScreen, SecurityScreen } from './screens/SecurityScreen';
 import { FavoritesScreen } from './screens/FavoritesScreen';
 import { PrivacyScreen } from './screens/PrivacyScreen';
-import { AccountSettingsContext, shareLink } from './account/types';
+import { AccountSettingsContext, initials, shareLink } from './account/types';
 import { useDemoAccountSettings } from './account/demo';
 import { withAppPin } from './account/withAppPin';
 import { useLiveAccount } from './live/account';
@@ -73,15 +74,16 @@ const EMPTY_DRAFT: Draft = { first: '', last: '', birth: null, handle: '' };
  */
 export default function App({ demo, initialUnlocked }: { demo?: DemoSeed; initialUnlocked?: boolean } = {}) {
   const provided = useContext(AuthContext);
-  if (provided) return <Prototype />;
+  if (provided) return <Prototype persist />;
+  // A seeded demo (Storybook) keeps saves in memory so stories stay the same every time.
   return (
     <DemoAuthProvider seed={demo}>
-      <Prototype initialUnlocked={initialUnlocked} />
+      <Prototype initialUnlocked={initialUnlocked} persist={!demo} />
     </DemoAuthProvider>
   );
 }
 
-function Prototype({ initialUnlocked = false }: { initialUnlocked?: boolean }) {
+function Prototype({ initialUnlocked = false, persist = false }: { initialUnlocked?: boolean; persist?: boolean }) {
   const auth = useAuthAdapter();
   const demoAccount = useContext(DemoAccountContext);
   const liveAccount = useLiveAccount(auth, !demoAccount);
@@ -103,12 +105,58 @@ function Prototype({ initialUnlocked = false }: { initialUnlocked?: boolean }) {
 
   // Account & settings (☰): real (Clerk + Supabase) when main.tsx provides it, demo fixtures otherwise.
   // The PIN pieces go through `account` (the same PIN the unlock screen checks).
-  const demoSettings = useDemoAccountSettings();
-  const settings = withAppPin(useContext(AccountSettingsContext) ?? demoSettings, account);
+  const realSettings = useContext(AccountSettingsContext);
+  /** Whose saves (and demo Favorites) this device keeps across reloads; null = memory only. */
+  const persistFor = persist && signedIn ? (auth.user?.id ?? null) : null;
+  const demoSettings = useDemoAccountSettings(undefined, realSettings ? null : persistFor);
+  const settings = withAppPin(realSettings ?? demoSettings, account);
   /** Security lock off (saved in profile_settings): no "Enter your PIN" on open. */
   const lockOff = settings.account.status === 'ready' && !settings.account.lock;
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const openMenu = useCallback(() => go({ name: 'account' }), [go]);
+
+  // ---- Saved (♥) ---------------------------------------------------------------------------
+  // Hearted handicappers ARE Favorites (Account & settings; Supabase in the real app), so the two
+  // stay in sync. Bets, moments and games are fixture data: saved in the prototype store, on this
+  // device per signed-in user, until real bets are live.
+  usePersistedSaves(s, dispatch, persistFor);
+  const favorites = settings.account.favorites;
+  /** Hearts flip at once; the Favorites write catches up (or flips back with a toast). */
+  const [favPending, setFavPending] = useState<Record<string, { on: boolean; at: string }>>({});
+  const isFavorite = (id: string) => favPending[id]?.on ?? favorites.includes(id);
+  const setFavorite = async (id: string, on: boolean) => {
+    setFavPending((p) => ({ ...p, [id]: { on, at: new Date().toISOString() } }));
+    const r = on ? await settings.addFavorite(id) : await settings.removeFavorite(id);
+    setFavPending((p) => {
+      const next = { ...p };
+      delete next[id];
+      return next;
+    });
+    if (!r.ok) say('Couldn’t update Saved', r.error);
+  };
+  const isSaved = (kind: SaveKind, id: string) => (kind === 'capper' ? isFavorite(id) : s.saved.items.some((x) => x.kind === kind && x.id === id));
+  const toggleSave = (kind: SaveKind, id: string) =>
+    kind === 'capper' ? void setFavorite(id, !isFavorite(id)) : dispatch({ type: 'toggleSave', kind, id, at: new Date().toISOString() });
+  const saveApi: SaveApi = { isSaved, toggle: toggleSave };
+  const favIds = [...new Set([...favorites, ...Object.keys(favPending)])].filter(isFavorite);
+  const savedEntries: SavedEntry[] = [
+    ...s.saved.items,
+    ...favIds.map((id) => ({ kind: 'capper' as const, id, savedAt: settings.account.favoritedAt?.[id] ?? favPending[id]?.at })),
+  ];
+  const unread = s.notices.filter((n) => !n.read).length;
+  // The top bar (🔔 Inbox, 🔍 Search) and the Account tab's avatar, on every tab.
+  const acc = settings.account;
+  const meReady = signedIn && acc.status === 'ready';
+  const mePhoto = meReady ? acc.photoUrl : null;
+  const meInitials = meReady ? initials(acc).replace('?', '') : '';
+  const chrome = useMemo<ChromeActions>(
+    () => ({
+      onInbox: () => go({ name: 'inbox' }),
+      onSearch: () => go({ name: 'search' }),
+      unread,
+      me: meReady ? { photoUrl: mePhoto, initials: meInitials } : null,
+    }),
+    [go, unread, meReady, mePhoto, meInitials],
+  );
 
   // ---- auth state (memory only) ----------------------------------------------------------
   /** Where to land after log-in: the link the visitor came in on. */
@@ -257,12 +305,26 @@ function Prototype({ initialUnlocked = false }: { initialUnlocked?: boolean }) {
   const openIdea = (id: string) => go({ name: 'idea', id });
   const openThread = (ref: ThreadRef) => go({ name: 'thread', kind: ref.kind, id: ref.id });
   const capperById = (id: string) => cappers.find((h) => h.id === id);
-  const nav = (tab: NavKey) => go({ name: 'tab', tab });
+  const nav = (tab: NavKey) => go(tab === 'account' ? { name: 'account' } : { name: 'tab', tab });
   const hasGame = (g: Game) => !!fx.feedIdFor(g);
   const openGame = (g: Game) => {
     const id = fx.feedIdFor(g);
     if (id) go({ name: 'game', id });
   };
+  /** Board: "All games", or "My bets" (#/bets — it was the My Bets tab). The toggle swaps the URL in place. */
+  const board = (view: 'games' | 'mine') => (
+    <BoardScreen
+      ideas={visibleIdeas}
+      tailed={s.ideas.filter((i) => i.myVote === 'tail')}
+      view={view}
+      onViewChange={(v) => replace(v === 'mine' ? { name: 'bets' } : { name: 'tab', tab: 'board' })}
+      handicappers={cappers}
+      onOpenIdea={(i) => openIdea(i.id)}
+      onOpenGame={openGame}
+      hasGame={hasGame}
+      onNavigate={nav}
+    />
+  );
   const startLive = () => {
     dispatch({ type: 'liveStart' });
     go({ name: 'tab', tab: 'feed' });
@@ -554,7 +616,9 @@ function Prototype({ initialUnlocked = false }: { initialUnlocked?: boolean }) {
         screen = (
           <AccountScreen
             account={a}
-            onClose={back}
+            savedCount={savedEntries.length}
+            onNavigate={nav}
+            onOpenSaved={() => go({ name: 'saved' })}
             onShare={() => shareLink(a.inviteUrl)}
             onPhoto={settings.setPhoto}
             onEditHandle={() => go({ name: 'account', page: 'personal' })}
@@ -579,9 +643,46 @@ function Prototype({ initialUnlocked = false }: { initialUnlocked?: boolean }) {
       onOpenIdea: (i: { id: string }) => openIdea(i.id),
     };
     screen = route.live ? (
-      <LiveGameScreen key={`${route.id}-live`} {...props} start={fx.firstPlayOf(feed, 3)} />
+      <LiveGameScreen key={`${route.id}-live`} id={route.id} {...props} start={fx.firstPlayOf(feed, 3)} />
     ) : (
-      <GameScreen key={route.id} {...props} onWatchReplay={() => go({ name: 'game', id: route.id, live: true })} />
+      <GameScreen key={route.id} id={route.id} {...props} onWatchReplay={() => go({ name: 'game', id: route.id, live: true })} />
+    );
+  } else if (route.name === 'bets') {
+    screen = board('mine');
+  } else if (route.name === 'saved') {
+    screen = (
+      <SavedScreen
+        items={savedEntries}
+        ideas={s.ideas}
+        moments={fx.moments}
+        handicappers={cappers}
+        games={fx.gameFeeds}
+        now={s.now}
+        onBack={back}
+        onOpen={(e) => {
+          if (e.kind === 'idea') openIdea(e.id);
+          else if (e.kind === 'moment') openThread({ kind: 'moment', id: e.id });
+          else if (e.kind === 'game') go({ name: 'game', id: e.id });
+          else go({ name: 'capper', id: e.id });
+        }}
+        onUnsave={(e) => toggleSave(e.kind, e.id)}
+        onRestore={(e) =>
+          e.kind === 'capper' ? void setFavorite(e.id, true) : dispatch({ type: 'restoreSave', item: { kind: e.kind, id: e.id, savedAt: e.savedAt ?? new Date().toISOString() } })
+        }
+      />
+    );
+  } else if (route.name === 'inbox') {
+    screen = (
+      <InboxScreen
+        notices={s.notices}
+        now={s.now}
+        onBack={back}
+        onOpen={(n) => {
+          dispatch({ type: 'readNotice', id: n.id });
+          if (n.ideaId) openIdea(n.ideaId);
+          else if (n.handicapperId) go({ name: 'capper', id: n.handicapperId });
+        }}
+      />
     );
   } else if (route.name === 'search') {
     screen = (
@@ -700,7 +801,7 @@ function Prototype({ initialUnlocked = false }: { initialUnlocked?: boolean }) {
         );
         break;
       case 'board':
-        screen = <BoardScreen ideas={visibleIdeas} handicappers={cappers} onOpenIdea={(i) => openIdea(i.id)} onOpenGame={openGame} hasGame={hasGame} onNavigate={nav} />;
+        screen = board('games');
         break;
       case 'cappers':
         screen = (
@@ -714,40 +815,15 @@ function Prototype({ initialUnlocked = false }: { initialUnlocked?: boolean }) {
           />
         );
         break;
-      case 'inbox':
-        screen = (
-          <InboxScreen
-            notices={s.notices}
-            now={s.now}
-            onNavigate={nav}
-            onOpen={(n) => {
-              dispatch({ type: 'readNotice', id: n.id });
-              if (n.ideaId) openIdea(n.ideaId);
-              else if (n.handicapperId) go({ name: 'capper', id: n.handicapperId });
-            }}
-          />
-        );
-        break;
-      case 'bets':
-        screen = (
-          <MyBetsScreen
-            tailed={s.ideas.filter((i) => i.myVote === 'tail')}
-            following={cappers.filter((h) => following.includes(h.id))}
-            onOpenIdea={(i) => openIdea(i.id)}
-            onOpenHandicapper={(h) => go({ name: 'capper', id: h.id })}
-            onNavigate={nav}
-            onSignOut={() => void signOut()}
-          />
-        );
-        break;
     }
   }
 
   const inApp = g.kind === 'in' && route.name !== 'auth' && !celebrate;
-  const showFeedback = inApp && (route.name === 'tab' || route.name === 'capper');
+  const showFeedback = inApp && (route.name === 'tab' || route.name === 'bets' || route.name === 'capper');
   const body = (
     <AutofillContext.Provider value={demo}>
-    <MenuContext.Provider value={openMenu}>
+    <ChromeContext.Provider value={chrome}>
+    <SaveContext.Provider value={saveApi}>
     <BookHandoffContext.Provider value={(line, selection) => dispatch({ type: 'handoff', line, selection })}>
       {screen}
       <ToastBanner
@@ -763,7 +839,8 @@ function Prototype({ initialUnlocked = false }: { initialUnlocked?: boolean }) {
       {inApp && <FeedbackSheet open={feedbackOpen} screenLabel={routeLabel(route)} onClose={() => setFeedbackOpen(false)} />}
       {inApp && <WelcomeSheet live={live.active} onStartLive={startLive} />}
     </BookHandoffContext.Provider>
-    </MenuContext.Provider>
+    </SaveContext.Provider>
+    </ChromeContext.Provider>
     </AutofillContext.Provider>
   );
 
@@ -771,7 +848,7 @@ function Prototype({ initialUnlocked = false }: { initialUnlocked?: boolean }) {
     return (
       <Box sx={{ height: '100dvh', display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'hidden', pt: 'env(safe-area-inset-top)' }}>
         {body}
-        {inApp && route.name === 'tab' && <MobileDemoButton live={!!s.live} onStart={startLive} onStop={() => dispatch({ type: 'liveStop' })} />}
+        {inApp && (route.name === 'tab' || route.name === 'bets') && <MobileDemoButton live={!!s.live} onStart={startLive} onStop={() => dispatch({ type: 'liveStop' })} />}
       </Box>
     );
   }
