@@ -9,7 +9,7 @@ export default { title: 'Screens/Account/Account', ...screenMeta } satisfies Met
 type Story = StoryObj;
 
 /** The screen on the demo account (no network): the camera badge really swaps the photo. */
-function Demo({ seed, notice }: { seed?: DemoAccountSeed; notice?: string }) {
+function Demo({ seed, notice, reviewCount }: { seed?: DemoAccountSeed; notice?: string; reviewCount?: number }) {
   const api = useDemoAccountSettings(seed);
   return (
     <AccountScreen
@@ -26,6 +26,8 @@ function Demo({ seed, notice }: { seed?: DemoAccountSeed; notice?: string }) {
       onOpenSecurity={fn()}
       onOpenPrivacy={fn()}
       onOpenFavorites={fn()}
+      onOpenReview={reviewCount !== undefined ? fn() : undefined}
+      reviewCount={reviewCount}
       onFeedback={fn()}
       onSignOut={fn()}
     />
@@ -38,6 +40,8 @@ export const LongName: Story = {
   name: 'Long name and handle',
   render: () => <Demo seed={{ firstName: 'Maximiliana-Josephine', lastName: 'Vanderbilt-Okonkwo', handle: 'maximiliana_vander' }} />,
 };
+/** Only an admin (public.admins, via `pnpm make-admin`) sees the Review queue row. */
+export const Admin: Story = { name: 'Admin · Review queue row', render: () => <Demo reviewCount={109} /> };
 export const NoHandle: Story = { name: 'No handle yet', render: () => <Demo seed={{ handle: null }} /> };
 export const InviteCopied: Story = { name: 'Invite link copied', render: () => <Demo notice="Invite link copied. Paste it into a text or email." /> };
 export const Loading: Story = { name: 'Loading', render: () => <Demo seed={{ status: 'loading' }} /> };
