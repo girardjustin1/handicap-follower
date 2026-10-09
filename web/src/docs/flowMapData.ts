@@ -28,14 +28,18 @@ export interface FlowEdge {
   tableOnly?: boolean;
 }
 
-const AUTH = 'Screens/Login & sign-up/Login & sign-up';
+const AUTH = 'Screens/Login & sign-up';
 
 export const NODES: FlowNode[] = [
-  { id: 'welcome', label: 'Welcome', file: 'AuthScreens', story: [AUTH, 'AuthSplash'], x: 90, y: 70 },
-  { id: 'login', label: 'Log in', file: 'AuthScreens', story: [AUTH, 'AuthLogin'], x: 290, y: 30 },
-  { id: 'signup', label: 'Sign up', file: 'AuthScreens', story: [AUTH, 'AuthSignup'], x: 290, y: 110 },
-  { id: 'verify', label: 'Code', file: 'AuthScreens', story: [AUTH, 'AuthVerify'], x: 490, y: 70 },
-  { id: 'onboard', label: 'Pick who to follow', file: 'AuthScreens', story: [AUTH, 'AuthOnboard'], x: 700, y: 110 },
+  { id: 'welcome', label: 'Welcome', file: 'SplashScreen', story: [`${AUTH}/Splash`, 'Splash'], x: 90, y: 30 },
+  { id: 'start', label: 'Email or phone', file: 'EnterInfoScreen', story: [`${AUTH}/Enter info`, 'Phone'], x: 270, y: 30 },
+  { id: 'name', label: 'Name', file: 'NameScreen', story: [`${AUTH}/Name`, 'Empty'], x: 270, y: 160 },
+  { id: 'birthday', label: 'Birthday (21+)', file: 'BirthdayScreen', story: [`${AUTH}/Birthday`, 'Empty'], x: 445, y: 160 },
+  { id: 'handle', label: '@handle', file: 'HandleScreen', story: [`${AUTH}/Handle`, 'Empty'], x: 620, y: 160 },
+  { id: 'code', label: 'Code', file: 'CodeScreen', story: [`${AUTH}/Code`, 'Empty'], x: 620, y: 30 },
+  { id: 'pin', label: 'Create PIN', file: 'PinScreens', story: [`${AUTH}/PIN`, 'CreateEmpty'], x: 790, y: 95 },
+  { id: 'onboard', label: 'Pick who to follow', file: 'OnboardScreens', story: [`${AUTH}/Onboard`, 'PickWhoToFollow'], x: 900, y: 160 },
+  { id: 'unlock', label: 'PIN unlock', file: 'PinScreens', story: [`${AUTH}/PIN`, 'UnlockEmpty'], x: 900, y: 30 },
 
   { id: 'feed', label: 'Feed', file: 'FeedScreen', story: ['Screens/Feed/Feed', 'FeedFollowing'], x: 110, y: 270 },
   { id: 'board', label: 'Board', file: 'BoardScreen', story: ['Screens/Board/Board', 'Board'], x: 310, y: 270 },
@@ -53,14 +57,18 @@ export const NODES: FlowNode[] = [
 ];
 
 export const EDGES: FlowEdge[] = [
-  { from: 'welcome', to: 'login', via: 'onLogin', main: true },
-  { from: 'welcome', to: 'signup', via: 'onCreate', main: true },
-  { from: 'login', to: 'signup', via: 'onSwitch', note: 'switch between log in and sign up' },
-  { from: 'login', to: 'verify', via: 'onSubmit', main: true },
-  { from: 'signup', to: 'verify', via: 'onSubmit', main: true },
-  { from: 'verify', to: 'onboard', via: 'onSubmit', note: 'new accounts', main: true },
-  { from: 'verify', to: 'feed', via: 'onSubmit', note: 'log in: back where the link pointed (Feed by default)', main: true },
+  { from: 'welcome', to: 'start', via: 'onStart', main: true },
+  { from: 'start', to: 'code', via: 'onNext', note: 'an account exists: log in', main: true },
+  { from: 'start', to: 'name', via: 'onNext', note: 'no account yet: sign up', main: true },
+  { from: 'name', to: 'birthday', via: 'onNext', main: true },
+  { from: 'birthday', to: 'handle', via: 'onNext', note: 'under 21 stops here; nothing is created', main: true },
+  { from: 'handle', to: 'code', via: 'onNext', note: 'creates the Clerk sign-up and sends the code', main: true },
+  { from: 'code', to: 'pin', via: 'onSubmit', note: 'new accounts (or no PIN yet)', main: true },
+  { from: 'code', to: 'feed', via: 'onSubmit', note: 'log in: back where the link pointed', tableOnly: true },
+  { from: 'pin', to: 'onboard', via: 'onSubmit', main: true },
   { from: 'onboard', to: 'feed', via: 'onDone', main: true },
+  { from: 'unlock', to: 'feed', via: 'onSubmit', note: 'app reopened with a session: PIN, then back in', tableOnly: true },
+  { from: 'unlock', to: 'start', via: 'onForgot', note: 'Forgot PIN? sign in with a code again', tableOnly: true },
 
   { from: 'feed', to: 'idea', via: 'onOpenIdea', main: true },
   { from: 'feed', to: 'thread', via: 'onOpenThread', note: 'a take or a moment' },

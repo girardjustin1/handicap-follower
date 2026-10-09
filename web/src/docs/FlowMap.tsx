@@ -63,8 +63,8 @@ function Diagram() {
       </defs>
 
       {/* Lanes */}
-      <rect x={10} y={4} width={790} height={142} rx={16} fill={p.background.subtle} />
-      <text x={22} y={140} fontSize={12} fontWeight={700} fill={p.text.secondary}>SIGNED OUT · log in & sign up</text>
+      <rect x={10} y={4} width={980} height={200} rx={16} fill={p.background.subtle} />
+      <text x={22} y={198} fontSize={12} fontWeight={700} fill={p.text.secondary}>SIGNED OUT · log in & sign up</text>
       <rect x={20} y={230} width={970} height={84} rx={16} fill="none" stroke={p.primary.main} strokeOpacity={0.35} strokeDasharray="6 4" />
       <text x={985} y={226} textAnchor="end" fontSize={12} fontWeight={700} fill={p.primary.main}>BOTTOM NAV · any tab to any tab</text>
       <text x={30} y={604} fontSize={12} fontWeight={700} fill={p.text.secondary}>PUSHED SCREENS · opened from a tab, Back returns</text>
