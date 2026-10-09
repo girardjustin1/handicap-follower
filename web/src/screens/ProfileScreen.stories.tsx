@@ -1,8 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import { ProfileScreen } from './ProfileScreen';
-import { NOW, episode, ideas, moments, videoAt } from '../fixtures';
+import { NOW, episode, handicappers, ideas, moments, videoAt } from '../fixtures';
 import { femi, nick, screenMeta } from './storyData';
+
+const allIn = handicappers.find((h) => h.id === 'allin')!;
 
 export default { title: 'Screens/Cappers/Profile', ...screenMeta } satisfies Meta;
 type Story = StoryObj;
@@ -30,3 +32,4 @@ export const ProfileBets: Story = { name: 'Nick · Bets', render: profile(nick, 
 export const ProfilePosts: Story = { name: 'Nick · Posts', render: profile(nick, 'posts', true) };
 export const ProfileInsights: Story = { name: 'Nick · Insights', render: profile(nick, 'insights', true) };
 export const ProfileFemi: Story = { name: 'Femi (X only, sample)', render: profile(femi, 'bets', false) };
+export const ProfileAllIn: Story = { name: 'All In Sports (YouTube, no sample bets yet)', render: profile(allIn, 'bets', false) };

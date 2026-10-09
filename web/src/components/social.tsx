@@ -30,6 +30,8 @@ export function PersonAvatar({ person, size = 44, followable = false }: { person
   return (
     <Box sx={{ position: 'relative', width: size, height: size, flexShrink: 0 }}>
       <Avatar
+        src={person.avatarUrl}
+        alt={person.avatarUrl ? person.name : undefined}
         sx={{
           width: size,
           height: size,
