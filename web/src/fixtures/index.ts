@@ -445,3 +445,5 @@ export const notices: Notice[] = [
   { id: 'n3', kind: 'line', title: 'Line moved on a bet you follow', body: 'Ravens +3.5 is +3 at BetMGM. DraftKings and FanDuel still have +3.5.', postedAt: '2026-10-08T13:30:00Z', ideaId: 'i-ravens', read: true },
   { id: 'n4', kind: 'live', title: 'You Better You Bet is live', body: 'Nick Kostos is on air. We’ll pull bets as he names them.', postedAt: '2026-10-08T11:00:00Z', read: true },
 ];
+
+export { gameFeeds, feedIdFor, firstPlayOf } from './games';

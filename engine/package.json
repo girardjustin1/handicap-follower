@@ -4,7 +4,12 @@
   "type": "module",
   "packageManager": "pnpm@9.1.0",
   "scripts": {
-    "check-keys": "node src/check-keys.ts"
+    "check-keys": "node src/check-keys.ts",
+    "extract": "node src/extract.ts",
+    "e2e-auth": "node src/e2e-auth.ts",
+    "load": "node src/load.ts",
+    "match": "node src/match.ts",
+    "game": "node src/game.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.133.0"

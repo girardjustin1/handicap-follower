@@ -72,7 +72,44 @@ async function anthropic(): Promise<Result> {
   }
 }
 
-for (const check of [theRundown, x, anthropic]) {
+async function supabase(): Promise<Result> {
+  const url = env('SUPABASE_URL').replace(/\/+$/, '').replace(/\/rest\/v1$/, '');
+  const key = env('SUPABASE_SERVICE_ROLE_KEY');
+  if (!url || !key) return { name: 'Supabase', ok: false, notes: [`${!url ? 'SUPABASE_URL' : 'SUPABASE_SERVICE_ROLE_KEY'} is empty`] };
+  const ref = new URL(url).hostname.split('.')[0];
+  const kind = key.startsWith('sb_secret_') ? 'secret key (sb_secret_…)' : key.startsWith('sb_publishable_') ? 'PUBLISHABLE key — wrong one, need the secret key' : key.startsWith('eyJ') ? 'legacy JWT key' : 'unrecognised key format';
+  // New-style keys go on the `apikey` header only; legacy JWTs also need Authorization.
+  const headers: Record<string, string> = { apikey: key };
+  if (key.startsWith('eyJ')) headers.Authorization = `Bearer ${key}`;
+  const auth = await fetch(`${url}/auth/v1/settings`, { headers });
+  // The Data API root lists exposed tables only for an elevated key — proves it's the secret one.
+  const rest = await fetch(`${url}/rest/v1/`, { headers });
+  return {
+    name: 'Supabase',
+    ok: auth.ok && rest.ok,
+    notes: [`project ref: ${ref}`, `key type: ${kind}`, `auth settings: HTTP ${auth.status}`, `data API: HTTP ${rest.status}`],
+  };
+}
+
+async function clerk(): Promise<Result> {
+  const key = env('CLERK_SECRET_KEY');
+  if (!key) return { name: 'Clerk', ok: false, notes: ['CLERK_SECRET_KEY is empty'] };
+  const kind = key.startsWith('sk_test_') ? 'development secret key' : key.startsWith('sk_live_') ? 'PRODUCTION secret key' : key.startsWith('pk_') ? 'PUBLISHABLE key — wrong one, need sk_…' : 'unrecognised format';
+  const res = await fetch('https://api.clerk.com/v1/users/count', { headers: { Authorization: `Bearer ${key}` } });
+  const body = res.ok ? ((await res.json()) as { total_count?: number }) : null;
+  return { name: 'Clerk', ok: res.ok, notes: [`key type: ${kind}`, `HTTP ${res.status}${body ? ` · ${body.total_count} users` : ''}`] };
+}
+
+async function openai(): Promise<Result> {
+  const key = env('OPENAI_API_KEY');
+  if (!key) return { name: 'OpenAI (Whisper)', ok: false, notes: ['OPENAI_API_KEY is empty'] };
+  // Listing models is free; a restricted key may be denied this but still allowed audio.
+  const res = await fetch('https://api.openai.com/v1/models/whisper-1', { headers: { Authorization: `Bearer ${key}` } });
+  const note = res.ok ? 'whisper-1 visible' : res.status === 401 ? 'key rejected' : res.status === 403 ? 'restricted key: model listing denied (audio may still be allowed)' : `HTTP ${res.status}`;
+  return { name: 'OpenAI (Whisper)', ok: res.ok || res.status === 403, notes: [note] };
+}
+
+for (const check of [theRundown, x, anthropic, supabase, clerk, openai]) {
   try {
     results.push(await check());
   } catch (e) {

@@ -1,0 +1,58 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { fn } from 'storybook/test';
+import { ThreadScreen } from './ThreadScreen';
+import { NOW, episode, ideaById, momentById, takeById, videoAt } from '../fixtures';
+import { nick, people, repliesTo, screenMeta } from './storyData';
+
+export default { title: 'Screens/Feed/Comments', ...screenMeta } satisfies Meta;
+type Story = StoryObj;
+
+export const ThreadTake: Story = {
+  name: 'On a take',
+  render: () => {
+    const take = takeById('t-sam');
+    return (
+      <ThreadScreen
+        root={{ kind: 'take', take, idea: ideaById(take.ideaId), author: people.find((p) => p.id === take.authorId)! }}
+        replies={repliesTo({ kind: 'take', id: take.id })}
+        reactions={take.reactions}
+        people={people}
+        now={NOW}
+        onBack={fn()}
+        onReply={fn()}
+        onReact={fn()}
+        onOpenIdea={fn()}
+      />
+    );
+  },
+};
+export const ThreadMoment: Story = {
+  name: 'On Nick’s transcript post',
+  render: () => {
+    const m = momentById('m-props');
+    return (
+      <ThreadScreen
+        root={{ kind: 'moment', moment: m, author: nick, ideas: m.ideaIds.map(ideaById), episode, videoAt }}
+        replies={repliesTo({ kind: 'moment', id: m.id })}
+        reactions={{ '🔥': 9, '💰': 4 }}
+        people={people}
+        now={NOW}
+        onBack={fn()}
+        onReply={fn()}
+        onReact={fn()}
+      />
+    );
+  },
+};
+export const ThreadEmpty: Story = {
+  name: 'Empty',
+  render: () => (
+    <ThreadScreen
+      root={{ kind: 'take', take: takeById('t-pete'), idea: ideaById('i-ferguson'), author: people.find((p) => p.id === 'pete')! }}
+      replies={[]}
+      reactions={{}}
+      people={people}
+      now={NOW}
+    />
+  ),
+};
