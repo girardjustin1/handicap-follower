@@ -5,6 +5,7 @@ import { defineConfig } from 'vite';
 // https://vite.dev/config/
 import path from 'node:path';
 import { readdirSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { playwright } from '@vitest/browser-playwright';
 const dirname = import.meta.dirname;
@@ -19,11 +20,22 @@ function muiImports(): string[] {
   return [...found];
 }
 
+/** The commit this build is from (feedback notes carry it): CI's GITHUB_SHA, else git, else 'dev'. */
+function commit(): string {
+  if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA.slice(0, 7);
+  try {
+    return execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: dirname, encoding: 'utf8' }).trim() || 'dev';
+  } catch {
+    return 'dev';
+  }
+}
+
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
   // GitHub Pages serves the site under /<repo>/ — the workflow sets VITE_BASE.
   base: process.env.VITE_BASE || '/',
   plugins: [react()],
+  define: { 'import.meta.env.VITE_APP_COMMIT': JSON.stringify(commit()) },
   // Pre-bundle MUI's deep imports up front. Without this, a cold run (like CI)
   // discovers them mid-test, re-optimizes, and the first story file fails to load.
   optimizeDeps: { include: [...muiImports(), '@emotion/react', '@emotion/styled', '@supabase/supabase-js'] },

@@ -93,3 +93,11 @@ export function gamesOf(ideas: BetIdea[]): Map<string, { game: Game; ideas: BetI
   }
   return out;
 }
+
+/**
+ * Tail / fade close at kickoff: once any leg's game has started, or the bet is graded.
+ * The database enforces the same rule (private.takes_lock_votes); this is what the
+ * buttons show. `now` is ms since the epoch.
+ */
+export const votingClosed = (i: Pick<BetIdea, 'result' | 'legs'>, now: number) =>
+  i.result !== 'pending' || i.legs.some((l) => Date.parse(l.game.startsAt) <= now);

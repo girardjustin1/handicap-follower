@@ -7,7 +7,8 @@
  *     (optimistic); App sends each one to Supabase and then re-syncs from what
  *     the server returns, so counts are the database's, not ours.
  * Who's signed in lives in the auth adapter (src/auth). Saved bets, moments and
- * games are kept in localStorage per signed-in user (usePersistedSaves).
+ * games: on the account for a real signed-in friend (live/saves.ts), in this
+ * device's localStorage per demo user (usePersistedSaves), in memory in Storybook.
  * Hearted handicappers are Favorites, which live with the account, not here.
  */
 import { useEffect, useReducer, type Dispatch } from 'react';
@@ -382,9 +383,10 @@ export function usePrototype() {
 
 // ---- Saved, persisted per user ---------------------------------------------------------------
 
-const savedKey = (userId: string) => `hf-saved:${userId}`;
+/** Where this device kept a user's saves before they moved to the account (live/saves.ts imports them once). */
+export const savedKey = (userId: string) => `hf-saved:${userId}`;
 
-function readSaved(userId: string): SavedItem[] {
+export function readSaved(userId: string): SavedItem[] {
   try {
     const v = JSON.parse(window.localStorage.getItem(savedKey(userId)) ?? '[]') as SavedItem[];
     return Array.isArray(v) ? v.filter((x) => x && typeof x.id === 'string' && ['idea', 'moment', 'game'].includes(x.kind)) : [];

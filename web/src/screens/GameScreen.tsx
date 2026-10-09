@@ -214,7 +214,9 @@ export function LiveGameScreen({ start = 0, ms, ...props }: Omit<Props, 'atPlay'
  * bet on it with its grade. No score, plays or line chart — we don't have them, so
  * nothing is drawn (TheRundown is only called server-side).
  */
-export function GameInfoScreen({ game, ideas, handicappers, now, onBack, onOpenIdea }: {
+export function GameInfoScreen({ id, game, ideas, handicappers, now, onBack, onOpenIdea }: {
+  /** The game's key (domain/derive gameKey): what the ♥ saves. No heart without it. */
+  id?: string;
   game: Game;
   /** The clock, to tell pre-game from started. */
   now: number;
@@ -227,7 +229,15 @@ export function GameInfoScreen({ game, ideas, handicappers, now, onBack, onOpenI
   const graded = ideas.filter((i) => i.result !== 'pending').length;
   const who = (i: BetIdea) => (i.attribution === 'guest' ? i.guestName : handicappers.find((h) => h.id === i.handicapperId)?.name);
   return (
-    <Screen top={<ProfileTopBar subtitle={`${game.awayAbbr} @ ${game.homeAbbr}`} onBack={onBack} />}>
+    <Screen
+      top={
+        <ProfileTopBar
+          subtitle={`${game.awayAbbr} @ ${game.homeAbbr}`}
+          onBack={onBack}
+          actions={id ? <HeartButton kind="game" id={id} label={`${game.awayAbbr} @ ${game.homeAbbr}`} variant="round" /> : undefined}
+        />
+      }
+    >
       <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', px: 2, pt: 1.5 }}>
         <Matchup away={game.awayAbbr} home={game.homeAbbr} size={44} />
         <Box sx={{ minWidth: 0 }}>

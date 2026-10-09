@@ -9,11 +9,11 @@
  * re-sync from what the server says (the idea's trigger-kept counters and the
  * reloaded thread), so what's on screen ends up being the database's.
  */
-import { useCallback, useEffect, useMemo, useRef, type Dispatch } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch } from 'react';
 import type { Moment, ThreadRef } from '../domain/types';
 import { useBets, useIdea, type BetsState, type IdeaState } from '../live/hooks';
 import { LiveDataError } from '../live/bets';
-import { liveSource, type DataSource, type SocialApi } from '../live/source';
+import { liveSource, type DataSource, type IdeaDetail, type SocialApi } from '../live/source';
 import { supabase } from '../live/supabase';
 import { loadNotifications, markNoticeRead } from '../live/notifications';
 import type { Action, State } from './store';
@@ -261,4 +261,66 @@ export function useLiveIdeaFallback(sync: LiveSync, id: string | null, have: boo
     }
   }, [detail, confirmed, dispatch]);
   return { ...st, hidden: !!detail && !confirmed };
+}
+
+/**
+ * A shared link to a take (#/thread/take/<id>) opened cold: the take isn't in the store
+ * until its bet's conversation loads. Fetch the take (RLS: a private vote only for its
+ * author), then its bet idea, then the conversation. A bet that's still needs_review
+ * stays "not available" unless the viewer is an admin (`admin` true).
+ */
+export function useLiveTakeFallback(sync: LiveSync, takeId: string | null, have: boolean, admin: boolean | null, ideasInStore: string[], dispatch: Dispatch<Action>) {
+  const social = sync.source?.social ?? null;
+  const source = sync.source;
+  const want = social && source && takeId && !have && !sync.waiting ? takeId : null;
+  const [st, setSt] = useState<{ for: string; phase: 'missing' | 'review' | 'loaded'; ideaId?: string; detail?: IdeaDetail } | null>(null);
+  const known = useRef(ideasInStore);
+  useEffect(() => {
+    known.current = ideasInStore;
+  });
+  const { loadIdeaThread } = sync;
+
+  useEffect(() => {
+    if (!want || !social || !source) return;
+    let live = true;
+    void (async () => {
+      const r = await social.take(want);
+      if (!live) return;
+      if (!r.take) return setSt({ for: want, phase: 'missing' });
+      const ideaId = r.take.ideaId;
+      if (!known.current.includes(ideaId)) {
+        const detail = await source.getIdea(ideaId).catch(() => null);
+        if (!live) return;
+        if (!detail) return setSt({ for: want, phase: 'missing' });
+        if ((detail.idea as { reviewStatus?: string }).reviewStatus !== 'confirmed') return setSt({ for: want, phase: 'review', ideaId, detail });
+        addDetail(detail, dispatch);
+      }
+      await loadIdeaThread(ideaId);
+      if (live) setSt({ for: want, phase: 'loaded', ideaId });
+    })();
+    return () => {
+      live = false;
+    };
+  }, [want, social, source, loadIdeaThread, dispatch]);
+
+  const mine = st && st.for === want ? st : null;
+  // An admin may open a take on a bet that's still being checked.
+  useEffect(() => {
+    if (!mine || mine.phase !== 'review' || admin !== true || !mine.detail || !mine.ideaId) return;
+    const { ideaId, for: at } = mine;
+    addDetail(mine.detail, dispatch, ideaId);
+    void loadIdeaThread(ideaId).then(() => setSt((x) => (x && x.for === at ? { ...x, phase: 'loaded' } : x)));
+  }, [mine, admin, dispatch, loadIdeaThread]);
+
+  return {
+    // Loaded but still not in the store (the thread didn't bring it): reads as missing.
+    loading: !!want && (!mine || (mine.phase === 'review' && admin === true)),
+    hidden: !!mine && mine.phase === 'review' && admin !== true,
+  };
+}
+
+/** Add a directly-loaded idea (and its confirmed siblings, plus `alsoId`) to the store. */
+function addDetail(detail: IdeaDetail, dispatch: Dispatch<Action>, alsoId?: string) {
+  const ok = detail.siblings.filter((i) => (i as { reviewStatus?: string }).reviewStatus === 'confirmed' || i.id === alsoId);
+  dispatch({ type: 'addDetail', episode: detail.episode, moment: { ...detail.moment, ideaIds: ok.map((i) => i.id) }, ideas: ok });
 }
