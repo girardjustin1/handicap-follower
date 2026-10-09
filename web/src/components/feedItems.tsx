@@ -1,0 +1,143 @@
+import { useState } from 'react';
+import Box from '@mui/material/Box';
+import ButtonBase from '@mui/material/ButtonBase';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import { alpha, keyframes } from '@mui/material/styles';
+import YouTube from '@mui/icons-material/YouTube';
+import XIcon from '@mui/icons-material/X';
+import PushPinRounded from '@mui/icons-material/PushPinRounded';
+import type { BetIdea, Episode, Handicapper, Moment, Person } from '../domain/types';
+import { fmtCount } from '../domain/format';
+import { BetIdeaCard, TimestampLink } from './bet';
+import { Byline, EngagementBar, PersonAvatar, Thread } from './social';
+
+const pulse = keyframes`0%{box-shadow:0 0 0 0 rgba(224,54,79,.5)}70%{box-shadow:0 0 0 8px rgba(224,54,79,0)}100%{box-shadow:0 0 0 0 rgba(224,54,79,0)}`;
+
+export function LiveDot() {
+  return <Box component="span" sx={{ width: 8, height: 8, borderRadius: 4, bgcolor: 'fade.main', display: 'inline-block', animation: `${pulse} 1.6s infinite` }} />;
+}
+
+/** A transcript moment (or X post) with the bet ideas the engine attached to it. */
+export function MomentPost({ moment, author, ideas, episode, videoAt, now, pinned, replies, onOpenIdea, onOpenAuthor, onOpenComments }: {
+  moment: Moment;
+  author: Handicapper;
+  ideas: BetIdea[];
+  episode?: Episode;
+  videoAt?: (t: number) => string;
+  now: number;
+  pinned?: boolean;
+  /** Comments in this moment's own thread. */
+  replies?: number;
+  onOpenIdea?: (i: BetIdea) => void;
+  onOpenAuthor?: () => void;
+  onOpenComments?: () => void;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const long = moment.text.length > 180;
+  const lead = ideas.find((i) => i.attribution !== 'lean') ?? ideas[0];
+  const totals = ideas.reduce((a, i) => ({ comments: a.comments + i.comments, tails: a.tails + i.tails, fades: a.fades + i.fades }), { comments: 0, tails: 0, fades: 0 });
+
+  return (
+    <Box sx={{ pt: 2, borderBottom: 1, borderColor: 'divider' }}>
+      {pinned && (
+        <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center', color: 'text.secondary', pl: 9, mb: 0.5 }}>
+          <PushPinRounded sx={{ fontSize: 13 }} />
+          <Typography variant="caption">Latest from the show</Typography>
+        </Stack>
+      )}
+      <Thread avatar={<ButtonBase onClick={onOpenAuthor} sx={{ borderRadius: 99 }}><PersonAvatar person={author} followable /></ButtonBase>}>
+        <Byline person={author} postedAt={moment.postedAt} now={now} />
+        <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', mt: 0.25, mb: 0.75 }}>
+          {moment.source.kind === 'youtube' ? (
+            <>
+              <YouTube sx={{ fontSize: 16, color: '#FF0033' }} />
+              <Typography variant="caption" color="text.secondary" noWrap>{episode?.title}</Typography>
+              {videoAt && <TimestampLink t={moment.source.t} href={videoAt(moment.source.t)} />}
+            </>
+          ) : (
+            <>
+              <XIcon sx={{ fontSize: 13 }} />
+              <Typography variant="caption" color="text.secondary">Posted on X</Typography>
+            </>
+          )}
+        </Stack>
+        <Typography variant="body1" sx={!expanded && long ? { display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical', overflow: 'hidden' } : undefined}>
+          {moment.text}
+        </Typography>
+        {long && !expanded && (
+          <ButtonBase onClick={() => setExpanded(true)} sx={{ color: 'primary.main', fontWeight: 700, fontSize: 14, mt: 0.25 }}>read more</ButtonBase>
+        )}
+        {moment.ideaIds.length === 0 && (
+          <Typography variant="caption" color="text.secondary" component="div" sx={{ mt: 1 }}>
+            Betting context · no bet named
+          </Typography>
+        )}
+        {ideas.map((i) => <BetIdeaCard key={i.id} idea={i} onOpen={() => onOpenIdea?.(i)} />)}
+        {(lead || onOpenComments) && (
+          <EngagementBar
+            idea={{ ...totals, comments: replies ?? totals.comments }}
+            onComments={onOpenComments ?? (lead ? () => onOpenIdea?.(lead) : undefined)}
+          />
+        )}
+      </Thread>
+    </Box>
+  );
+}
+
+export function EngineNote({ engine, text, postedAt, now, onOpen }: { engine: Person; text: string; postedAt: string; now: number; onOpen?: () => void }) {
+  return (
+    <Box sx={{ pt: 2, borderBottom: 1, borderColor: 'divider' }}>
+      <Thread avatar={<PersonAvatar person={engine} />}>
+        <Byline person={engine} postedAt={postedAt} now={now} />
+        <ButtonBase onClick={onOpen} sx={{ display: 'block', textAlign: 'left', mt: 0.25 }}>
+          <Typography variant="body1">{text}</Typography>
+        </ButtonBase>
+        <Typography variant="caption" color="text.secondary" component="div" sx={{ mt: 0.75 }}>Line watch · from TheRundown prices</Typography>
+      </Thread>
+    </Box>
+  );
+}
+
+export function LiveBanner({ author, episode, listeners, latest, onOpen }: { author: Handicapper; episode: Episode; listeners: number; latest?: string; onOpen?: () => void }) {
+  return (
+    <ButtonBase
+      onClick={onOpen}
+      sx={(t) => ({ display: 'block', textAlign: 'left', mx: 2, mt: 1, mb: 1, p: 2, width: 'calc(100% - 32px)', borderRadius: 3, bgcolor: alpha(t.palette.fade.main, 0.06), border: 1, borderColor: alpha(t.palette.fade.main, 0.2) })}
+    >
+      <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+        <PersonAvatar person={author} size={40} />
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center' }}>
+            <LiveDot />
+            <Typography variant="caption" sx={{ fontWeight: 800, color: 'fade.main', letterSpacing: '0.06em' }}>LIVE</Typography>
+            <Typography variant="caption" color="text.secondary">· {fmtCount(listeners)} following along</Typography>
+          </Stack>
+          <Typography variant="subtitle2" noWrap>{episode.title}</Typography>
+        </Box>
+      </Stack>
+      {latest && (
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 1.25, fontStyle: 'italic', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+          “{latest}”
+        </Typography>
+      )}
+      <Typography variant="caption" color="text.secondary" component="div" sx={{ mt: 1 }}>
+        Transcribing as it airs · bet ideas appear below as he names them
+      </Typography>
+    </ButtonBase>
+  );
+}
+
+export function PersonalizeCard({ onStart }: { onStart?: () => void }) {
+  return (
+    <Box sx={{ mx: 2, my: 1, p: 2, borderRadius: 3, bgcolor: 'background.subtle' }}>
+      <Typography variant="subtitle1">Build your personalized feed</Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+        Follow handicappers, sports and teams. We'll show you every bet they name, with the lines to match.
+      </Typography>
+      <ButtonBase onClick={onStart} sx={{ mt: 1.5, px: 1.75, py: 0.9, borderRadius: 99, bgcolor: 'background.default', color: 'primary.main', fontWeight: 700, fontSize: 14 }}>
+        Get started ›
+      </ButtonBase>
+    </Box>
+  );
+}

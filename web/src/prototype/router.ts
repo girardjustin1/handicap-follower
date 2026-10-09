@@ -1,0 +1,65 @@
+import { useCallback, useEffect, useState } from 'react';
+import type { NavKey } from '../components/chrome';
+
+export type AuthStep = 'welcome' | 'login' | 'signup' | 'verify' | 'onboard';
+
+/** Hash routes so every screen has a shareable URL and the browser back button works. */
+export type Route =
+  | { name: 'tab'; tab: NavKey }
+  | { name: 'idea'; id: string }
+  | { name: 'capper'; id: string }
+  | { name: 'thread'; kind: 'take' | 'moment'; id: string }
+  | { name: 'search' }
+  | { name: 'auth'; step: AuthStep };
+
+const TABS: NavKey[] = ['feed', 'board', 'cappers', 'inbox', 'bets'];
+const STEPS: AuthStep[] = ['welcome', 'login', 'signup', 'verify', 'onboard'];
+
+export function parse(hash: string): Route {
+  const [, a, b, c] = hash.replace(/^#/, '').split('/');
+  if (a === 'idea' && b) return { name: 'idea', id: b };
+  if (a === 'capper' && b) return { name: 'capper', id: b };
+  if (a === 'thread' && (b === 'take' || b === 'moment') && c) return { name: 'thread', kind: b, id: c };
+  if (a === 'search') return { name: 'search' };
+  if (STEPS.includes(a as AuthStep)) return { name: 'auth', step: a as AuthStep };
+  if (TABS.includes(a as NavKey)) return { name: 'tab', tab: a as NavKey };
+  return { name: 'tab', tab: 'feed' };
+}
+
+export function toHash(r: Route): string {
+  switch (r.name) {
+    case 'tab':
+      return `#/${r.tab}`;
+    case 'idea':
+    case 'capper':
+      return `#/${r.name}/${r.id}`;
+    case 'thread':
+      return `#/thread/${r.kind}/${r.id}`;
+    case 'search':
+      return '#/search';
+    case 'auth':
+      return `#/${r.step}`;
+  }
+}
+
+export function useRoute() {
+  const [route, setRoute] = useState<Route>(() => parse(window.location.hash));
+  useEffect(() => {
+    const on = () => setRoute(parse(window.location.hash));
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+  const go = useCallback((r: Route) => {
+    window.location.hash = toHash(r);
+  }, []);
+  /** Navigate without leaving a history entry (auth redirects). */
+  const replace = useCallback((r: Route) => {
+    window.history.replaceState(null, '', toHash(r));
+    setRoute(r);
+  }, []);
+  const back = useCallback(() => {
+    if (window.history.length > 1) window.history.back();
+    else window.location.hash = '#/feed';
+  }, []);
+  return { route, go, replace, back };
+}

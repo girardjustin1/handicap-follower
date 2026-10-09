@@ -1,0 +1,345 @@
+import { useState, type ReactNode } from 'react';
+import Avatar from '@mui/material/Avatar';
+import Box from '@mui/material/Box';
+import ButtonBase from '@mui/material/ButtonBase';
+import InputBase from '@mui/material/InputBase';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import { alpha, type Theme } from '@mui/material/styles';
+import VerifiedRounded from '@mui/icons-material/VerifiedRounded';
+import AutoAwesomeRounded from '@mui/icons-material/AutoAwesomeRounded';
+import AddRounded from '@mui/icons-material/AddRounded';
+import ChatBubbleRounded from '@mui/icons-material/ChatBubbleRounded';
+import ReplyRounded from '@mui/icons-material/ReplyRounded';
+import FavoriteBorderRounded from '@mui/icons-material/FavoriteBorderRounded';
+import LockRounded from '@mui/icons-material/LockRounded';
+import SendRounded from '@mui/icons-material/SendRounded';
+import BoltRounded from '@mui/icons-material/BoltRounded';
+import ThumbUpRounded from '@mui/icons-material/ThumbUpRounded';
+import ThumbDownRounded from '@mui/icons-material/ThumbDownRounded';
+import TrendingUpRounded from '@mui/icons-material/TrendingUpRounded';
+import type { BetIdea, Person, Reply, Take } from '../domain/types';
+import { fmtAgo, fmtCount } from '../domain/format';
+import { ideaTitle, tailShare } from '../domain/derive';
+
+// ---- avatars & headers --------------------------------------------------------
+
+export function PersonAvatar({ person, size = 44, followable = false }: { person: Person; size?: number; followable?: boolean }) {
+  const initials = person.name.split(' ').map((w) => w[0]).slice(0, 2).join('');
+  return (
+    <Box sx={{ position: 'relative', width: size, height: size, flexShrink: 0 }}>
+      <Avatar
+        sx={{
+          width: size,
+          height: size,
+          bgcolor: person.hue,
+          color: person.kind === 'engine' ? '#1A1F00' : '#fff',
+          fontWeight: 800,
+          fontSize: size * 0.36,
+        }}
+      >
+        {person.kind === 'engine' ? <AutoAwesomeRounded sx={{ fontSize: size * 0.5 }} /> : initials}
+      </Avatar>
+      {followable && (
+        <Box
+          sx={{
+            position: 'absolute', right: -2, bottom: -2, width: 18, height: 18, borderRadius: 9,
+            bgcolor: 'primary.main', color: '#fff', display: 'grid', placeItems: 'center',
+            border: 2, borderColor: 'background.default',
+          }}
+        >
+          <AddRounded sx={{ fontSize: 13 }} />
+        </Box>
+      )}
+    </Box>
+  );
+}
+
+export function Byline({ person, postedAt, now, extra }: { person: Person; postedAt?: string; now: number; extra?: ReactNode }) {
+  return (
+    <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center', minWidth: 0, flexWrap: 'wrap' }}>
+      <Typography variant="body2" sx={{ fontWeight: 700 }}>{person.name}</Typography>
+      {person.verified && <VerifiedRounded sx={{ fontSize: 16, color: 'primary.main' }} />}
+      <Typography variant="body2" color="text.secondary" noWrap>
+        @{person.handle}
+        {postedAt && ` · ${fmtAgo(postedAt, now)}`}
+      </Typography>
+      {extra}
+    </Stack>
+  );
+}
+
+/** Avatar column with a thread line running down to replies. */
+export function Thread({ avatar, children, line = false, sx }: { avatar: ReactNode; children: ReactNode; line?: boolean; sx?: object }) {
+  return (
+    <Stack direction="row" spacing={1.5} sx={{ px: 2, ...sx }}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        {avatar}
+        {line && <Box sx={{ width: 2, flex: 1, bgcolor: 'divider', mt: 1, borderRadius: 1 }} />}
+      </Box>
+      <Box sx={{ flex: 1, minWidth: 0, pb: 2 }}>{children}</Box>
+    </Stack>
+  );
+}
+
+// ---- engagement --------------------------------------------------------------------
+
+export function EngagementBar({ idea, onComments }: { idea: Pick<BetIdea, 'comments' | 'tails' | 'fades'>; onComments?: () => void }) {
+  return (
+    <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mt: 1.25, color: 'text.secondary' }}>
+      <ButtonBase onClick={onComments} sx={{ gap: 0.75, borderRadius: 1, px: 0.5 }}>
+        <ChatBubbleRounded sx={{ fontSize: 18, color: 'text.disabled' }} />
+        <Typography variant="caption" sx={{ fontWeight: 600 }}>{idea.comments}</Typography>
+      </ButtonBase>
+      <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
+        <ThumbUpRounded sx={{ fontSize: 16, color: 'tail.main' }} />
+        <Typography variant="caption" sx={{ fontWeight: 600 }}>{fmtCount(idea.tails)} tailed</Typography>
+      </Stack>
+      <ReplyRounded sx={{ fontSize: 22, transform: 'scaleX(-1)', color: 'text.secondary' }} />
+    </Stack>
+  );
+}
+
+/**
+ * The poll. Before you vote: two buttons. After: the split, like Yes 56% / No 44%.
+ */
+export function TailFadeVote({ idea, onVote, closesLabel }: { idea: BetIdea; onVote?: (v: 'tail' | 'fade') => void; closesLabel?: string }) {
+  const total = idea.tails + idea.fades;
+  const share = tailShare(idea);
+  const rows = [
+    { key: 'tail' as const, label: 'Tail', pct: share, color: 'tail.main', icon: <ThumbUpRounded sx={{ fontSize: 16 }} /> },
+    { key: 'fade' as const, label: 'Fade', pct: 1 - share, color: 'fade.main', icon: <ThumbDownRounded sx={{ fontSize: 16 }} /> },
+  ];
+
+  if (!idea.myVote) {
+    return (
+      <Box sx={{ mt: 1.5 }}>
+        <Stack direction="row" spacing={1}>
+          {rows.map((r) => (
+            <ButtonBase
+              key={r.key}
+              onClick={() => onVote?.(r.key)}
+              sx={(t) => ({
+                flex: 1, py: 1.1, borderRadius: 2, gap: 0.75, fontWeight: 700, fontSize: 14,
+                bgcolor: alpha(r.key === 'tail' ? t.palette.tail.main : t.palette.fade.main, 0.1),
+                color: r.color,
+              })}
+            >
+              {r.icon}
+              {r.label}
+            </ButtonBase>
+          ))}
+        </Stack>
+        <Typography variant="caption" color="text.secondary" component="div" sx={{ mt: 0.75 }}>
+          {fmtCount(total)} votes{closesLabel && ` · ${closesLabel}`} · vote to see the split
+        </Typography>
+      </Box>
+    );
+  }
+
+  return (
+    <Box sx={{ mt: 1.5 }}>
+      <Stack spacing={0.75}>
+        {rows.map((r) => {
+          const mine = idea.myVote === r.key;
+          return (
+            <Stack key={r.key} direction="row" sx={{ alignItems: 'center', gap: 1.5 }}>
+              <Box sx={{ position: 'relative', flex: 1, height: 40, borderRadius: 2, overflow: 'hidden' }}>
+                <Box
+                  sx={(t) => ({
+                    position: 'absolute', inset: 0, width: `${Math.max(r.pct * 100, 8)}%`,
+                    bgcolor: alpha(r.key === 'tail' ? t.palette.tail.main : t.palette.fade.main, mine ? 0.22 : 0.08),
+                    borderRadius: 2,
+                  })}
+                />
+                <Stack direction="row" spacing={0.75} sx={{ position: 'relative', alignItems: 'center', height: '100%', px: 1.5 }}>
+                  <Typography variant="body2" sx={{ fontWeight: 700 }}>{r.label}</Typography>
+                  {mine && <Typography variant="caption" sx={{ color: r.color, fontWeight: 700 }}>· You</Typography>}
+                </Stack>
+              </Box>
+              <Typography variant="body2" sx={{ fontWeight: 700, width: 40, textAlign: 'right' }}>
+                {Math.round(r.pct * 100)}%
+              </Typography>
+            </Stack>
+          );
+        })}
+      </Stack>
+      <Typography variant="caption" color="text.secondary" component="div" sx={{ mt: 0.75 }}>
+        {fmtCount(total)} votes{closesLabel && ` · ${closesLabel}`}
+      </Typography>
+    </Box>
+  );
+}
+
+// ---- takes & replies ----------------------------------------------------------------
+
+/** "🔥💰 9" — the stacked emoji summary under a post. */
+export function ReactionSummary({ reactions }: { reactions: Record<string, number> }) {
+  const entries = Object.entries(reactions).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+  const total = entries.reduce((a, [, n]) => a + n, 0);
+  if (!total) return null;
+  return (
+    <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center' }}>
+      <Stack direction="row" sx={{ '& > * + *': { ml: '-6px' } }}>
+        {entries.slice(0, 3).map(([e]) => (
+          <Box key={e} sx={{ width: 22, height: 22, borderRadius: 11, bgcolor: 'background.subtle', border: 2, borderColor: 'background.default', display: 'grid', placeItems: 'center', fontSize: 12 }}>{e}</Box>
+        ))}
+      </Stack>
+      <Typography variant="caption" sx={{ fontWeight: 700 }}>{total}</Typography>
+    </Stack>
+  );
+}
+
+/** The "Tailed Ravens +3.5 ↗" chip — like "Invested in …" on the reference. */
+export function TakeChip({ action, idea, onClick }: { action?: 'tail' | 'fade'; idea: BetIdea; onClick?: () => void }) {
+  const fade = action === 'fade';
+  return (
+    <ButtonBase
+      onClick={onClick}
+      sx={(t) => ({
+        width: '100%', justifyContent: 'space-between', px: 1.75, py: 1.25, mt: 0.5, borderRadius: 2.5, gap: 1,
+        bgcolor: alpha(fade ? t.palette.fade.main : t.palette.primary.main, 0.08),
+        color: fade ? 'fade.main' : 'primary.main',
+      })}
+    >
+      <Typography variant="body2" sx={{ fontWeight: 600, textAlign: 'left' }} noWrap>
+        {action === 'tail' ? 'Tailed ' : action === 'fade' ? 'Faded ' : 'On '}<b>{ideaTitle(idea)}</b>
+      </Typography>
+      <TrendingUpRounded fontSize="small" />
+    </ButtonBase>
+  );
+}
+
+/** Comment · reactions · share, under any post. */
+export function PostActions({ replies, reactions, onComments }: { replies: number; reactions?: Record<string, number>; onComments?: () => void }) {
+  return (
+    <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mt: 1.25, color: 'text.secondary' }}>
+      <ButtonBase onClick={onComments} aria-label="Comments" sx={{ gap: 0.75, borderRadius: 1, px: 0.5, py: 0.25 }}>
+        <ChatBubbleRounded sx={{ fontSize: 18, color: 'text.disabled' }} />
+        <Typography variant="caption" sx={{ fontWeight: 600 }}>{replies}</Typography>
+      </ButtonBase>
+      {reactions && Object.keys(reactions).length ? <ReactionSummary reactions={reactions} /> : <FavoriteBorderRounded sx={{ fontSize: 18, color: 'text.disabled' }} />}
+      <ReplyRounded sx={{ fontSize: 22, transform: 'scaleX(-1)', color: 'text.secondary' }} />
+    </Stack>
+  );
+}
+
+/** A user's take on a bet, as a post in the feed or under "What people are saying". */
+export function TakeCard({ take, author, idea, replies, now, onOpenThread, onOpenIdea }: {
+  take: Take; author: Person; idea: BetIdea; replies: number; now: number; onOpenThread?: () => void; onOpenIdea?: () => void;
+}) {
+  return (
+    <Thread avatar={<PersonAvatar person={author} size={40} />}>
+      <Byline person={author} postedAt={take.postedAt} now={now} />
+      {take.private && (
+        <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center', color: 'text.secondary', mb: 0.25 }}>
+          <LockRounded sx={{ fontSize: 13 }} />
+          <Typography variant="caption">Only you can see this</Typography>
+        </Stack>
+      )}
+      <TakeChip action={take.action} idea={idea} onClick={onOpenIdea} />
+      {take.text && (
+        <ButtonBase onClick={onOpenThread} sx={{ display: 'block', textAlign: 'left', mt: 1, width: '100%' }}>
+          <Typography variant="body1">{take.text}</Typography>
+        </ButtonBase>
+      )}
+      <PostActions replies={replies} reactions={take.reactions} onComments={onOpenThread} />
+    </Thread>
+  );
+}
+
+export function ReplyRow({ reply, author, now, line, onReply }: { reply: Reply; author: Person; now: number; line?: boolean; onReply?: () => void }) {
+  return (
+    <Thread avatar={<PersonAvatar person={author} size={40} />} line={line}>
+      <Byline person={author} postedAt={reply.postedAt} now={now} />
+      <Typography variant="body1" sx={{ mt: 0.25 }}>{reply.text}</Typography>
+      <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mt: 1 }}>
+        <ButtonBase onClick={onReply} sx={{ color: 'text.secondary', fontWeight: 700, fontSize: 13, px: 0.25 }}>Reply</ButtonBase>
+        <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+          <ReactionSummary reactions={reply.reactions} />
+          <ReplyRounded sx={{ fontSize: 20, transform: 'scaleX(-1)', color: 'text.secondary' }} />
+        </Stack>
+      </Stack>
+    </Thread>
+  );
+}
+
+export function ViewAll({ label, onClick }: { label: string; onClick?: () => void }) {
+  return (
+    <Thread avatar={<Box sx={{ width: 36, height: 36, borderRadius: 2, bgcolor: (t) => alpha(t.palette.primary.main, 0.1), display: 'grid', placeItems: 'center', color: 'primary.main' }}><ChatBubbleRounded sx={{ fontSize: 18 }} /></Box>}>
+      <ButtonBase onClick={onClick} sx={{ height: 36, color: 'primary.main', fontWeight: 700, fontSize: 15 }}>{label}</ButtonBase>
+    </Thread>
+  );
+}
+
+const REACTIONS = ['🔥', '🔒', '💰', '🧠', '😬', '🫡', '👎', '🤡'];
+
+export function ReactionBar({ onReact }: { onReact?: (r: string) => void }) {
+  return (
+    <Stack direction="row" sx={{ justifyContent: 'space-between', px: 2, py: 1, borderTop: 1, borderColor: 'divider' }}>
+      {REACTIONS.map((r) => (
+        <ButtonBase key={r} onClick={() => onReact?.(r)} sx={{ fontSize: 24, borderRadius: 2, p: 0.25 }}>{r}</ButtonBase>
+      ))}
+    </Stack>
+  );
+}
+
+/**
+ * The comment box. Empty: $ (tag a bet) and @ (mention) shortcuts. Typing:
+ * the send button turns blue. Enter sends.
+ */
+export function Composer({ placeholder = 'Add a comment…', onSubmit, autoFocus, prefill }: {
+  placeholder?: string; onSubmit?: (text: string) => void; autoFocus?: boolean; prefill?: string;
+}) {
+  const [text, setText] = useState(prefill ?? '');
+  const has = !!text.trim();
+  const send = () => {
+    if (!has) return;
+    onSubmit?.(text.trim());
+    setText('');
+  };
+  const round = (t: Theme) => ({ width: 36, height: 36, borderRadius: 18, flexShrink: 0, display: 'grid', placeItems: 'center', bgcolor: alpha(t.palette.primary.main, 0.1), color: 'primary.main', fontWeight: 800, fontSize: 16 });
+  return (
+    <Stack direction="row" spacing={1} sx={{ alignItems: 'center', px: 2, pb: 'calc(20px + env(safe-area-inset-bottom))', pt: 0.5, flexShrink: 0 }}>
+      {has ? (
+        <ButtonBase aria-label="Attach" sx={round}><AddRounded /></ButtonBase>
+      ) : (
+        <>
+          <ButtonBase aria-label="Tag a bet" onClick={() => setText((v) => `${v}$`)} sx={round}>$</ButtonBase>
+          <ButtonBase aria-label="Mention someone" onClick={() => setText((v) => `${v}@`)} sx={round}>@</ButtonBase>
+        </>
+      )}
+      <InputBase
+        placeholder={placeholder}
+        value={text}
+        autoFocus={autoFocus}
+        onChange={(e) => setText(e.target.value)}
+        onKeyDown={(e) => e.key === 'Enter' && send()}
+        inputProps={{ 'aria-label': placeholder }}
+        sx={{ flex: 1, px: 2, py: 0.75, borderRadius: 99, border: 1, borderColor: 'divider', fontSize: 15 }}
+      />
+      <ButtonBase
+        aria-label="Send"
+        onClick={send}
+        disabled={!has}
+        sx={{ width: 36, height: 36, borderRadius: 18, flexShrink: 0, bgcolor: has ? 'primary.main' : 'transparent', color: has ? '#fff' : 'text.disabled', transition: 'background-color .15s' }}
+      >
+        <SendRounded sx={{ fontSize: 18 }} />
+      </ButtonBase>
+    </Stack>
+  );
+}
+
+export function ViewAllButton({ label, onClick }: { label: string; onClick?: () => void }) {
+  return (
+    <ButtonBase
+      onClick={onClick}
+      sx={(t) => ({ mx: 2, my: 2, width: 'calc(100% - 32px)', justifyContent: 'flex-start', gap: 1.5, p: 1.25, borderRadius: 3, bgcolor: alpha(t.palette.primary.main, 0.08), color: 'primary.main', fontWeight: 700, fontSize: 15 })}
+    >
+      <Box sx={(t) => ({ width: 36, height: 36, borderRadius: 18, display: 'grid', placeItems: 'center', bgcolor: alpha(t.palette.primary.main, 0.14) })}>
+        <BoltRounded />
+      </Box>
+      {label}
+    </ButtonBase>
+  );
+}
