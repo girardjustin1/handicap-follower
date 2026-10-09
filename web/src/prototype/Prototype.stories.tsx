@@ -8,7 +8,7 @@ import { toHash } from './router';
  * localhost:5317 and the hosted link. Each story opens it on a screen.
  */
 const meta: Meta = {
-  title: 'Prototype',
+  title: 'Prototype/Open on a screen',
   parameters: { layout: 'fullscreen' },
 };
 export default meta;
