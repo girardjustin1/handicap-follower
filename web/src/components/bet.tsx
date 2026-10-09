@@ -15,6 +15,7 @@ import PlayArrowRounded from '@mui/icons-material/PlayArrowRounded';
 import type { BetIdea, Line, Sport } from '../domain/types';
 import { BET_TYPE_LABEL, BOOKS, fmtKickoff, fmtLine, fmtPrice, fmtTimestamp } from '../domain/format';
 import { bestLine, ideaTitle, movement } from '../domain/derive';
+import { HeartButton } from './save';
 
 /**
  * When provided (the prototype), book buttons call this instead of following the link,
@@ -53,7 +54,9 @@ export function MatchStatus({ idea }: { idea: BetIdea }) {
   const s = idea.match.status;
   const icon = s === 'matched' ? <CheckCircleRounded sx={{ fontSize: 14 }} /> : s === 'ambiguous' ? <HelpRounded sx={{ fontSize: 14 }} /> : <LinkOffRounded sx={{ fontSize: 14 }} />;
   const color = s === 'matched' ? 'tail.main' : s === 'ambiguous' ? 'pending.main' : 'text.disabled';
-  const text = s === 'matched' ? `TheRundown · ${idea.match.market}` : s === 'ambiguous' ? `Check market · ${idea.match.market}` : 'Not on the board yet';
+  const market = idea.match.market;
+  // The engine doesn't always know which market it was (ambiguous ideas often carry none).
+  const text = s === 'matched' ? (market ? `TheRundown · ${market}` : 'TheRundown') : s === 'ambiguous' ? (market ? `Check the market · ${market}` : 'Check the market') : 'Not on the board yet';
   return (
     <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center', color }}>
       {icon}
@@ -89,6 +92,25 @@ export function BookButton({ line, compact = false, selection = '' }: { line: Li
   );
 }
 
+const RESULT_COLOR = { won: 'tail.main', lost: 'fade.main', push: 'text.secondary', pending: 'text.secondary' } as const;
+
+/** WON / LOST / PUSH, once the bet is graded. Nothing while it's pending. */
+export function ResultBadge({ result, size = 'md' }: { result: BetIdea['result']; size?: 'sm' | 'md' }) {
+  if (result === 'pending') return null;
+  return (
+    <Box
+      component="span"
+      sx={(t) => ({
+        display: 'inline-block', px: size === 'sm' ? 0.75 : 1, py: size === 'sm' ? 0 : 0.25, borderRadius: 99, fontWeight: 800, letterSpacing: '0.04em',
+        fontSize: size === 'sm' ? 11 : 12, textTransform: 'uppercase', color: RESULT_COLOR[result],
+        bgcolor: result === 'won' ? alpha(t.palette.tail.main, 0.12) : result === 'lost' ? alpha(t.palette.fade.main, 0.12) : 'background.subtle',
+      })}
+    >
+      {result}
+    </Box>
+  );
+}
+
 /** The card attached under a transcript moment. */
 export function BetIdeaCard({ idea, onOpen }: { idea: BetIdea; onOpen?: () => void }) {
   const leg = idea.legs[0];
@@ -98,15 +120,16 @@ export function BetIdeaCard({ idea, onOpen }: { idea: BetIdea; onOpen?: () => vo
 
   return (
     <Box
+      data-idea={idea.id}
       sx={(t) => ({
-        mt: 1.25, borderRadius: 3, border: 1, overflow: 'hidden',
+        mt: 1.25, borderRadius: 3, border: 1, overflow: 'hidden', position: 'relative',
         borderColor: isLean ? 'divider' : alpha(t.palette.primary.main, 0.25),
         bgcolor: isLean ? 'transparent' : alpha(t.palette.primary.main, 0.035),
         borderStyle: isLean ? 'dashed' : 'solid',
       })}
     >
       <ButtonBase onClick={onOpen} sx={{ display: 'block', width: '100%', textAlign: 'left', p: 1.5 }}>
-        <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mb: 0.5 }}>
+        <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mb: 0.5, pr: 3.5 }}>
           <SportTag sport={leg.game.sport} label={BET_TYPE_LABEL[idea.betType]} />
           <Typography variant="caption" sx={{ fontWeight: 700, color: isLean ? 'text.secondary' : idea.attribution === 'guest' ? 'secondary.main' : 'primary.main' }}>
             {isLean ? 'LEAN' : idea.attribution === 'guest' ? `GUEST · ${idea.guestName?.toUpperCase()}` : 'BET IDEA'}
@@ -120,7 +143,9 @@ export function BetIdeaCard({ idea, onOpen }: { idea: BetIdea; onOpen?: () => vo
               {idea.legs.map((l) => `${l.game.awayAbbr} @ ${l.game.homeAbbr}`).join(' · ')} · {fmtKickoff(leg.game.startsAt)}
             </Typography>
           </Box>
-          {best && (
+          {idea.result !== 'pending' ? (
+            <ResultBadge result={idea.result} />
+          ) : best && (
             <Box sx={{ textAlign: 'right' }}>
               <Typography variant="mono" component="div" sx={{ fontSize: 16 }}>
                 {best.line !== null && idea.legs.length === 1 ? fmtLine(best.line, idea.betType) : fmtPrice(best.price)}
@@ -142,6 +167,7 @@ export function BetIdeaCard({ idea, onOpen }: { idea: BetIdea; onOpen?: () => vo
         )}
         <Box sx={{ mt: 1 }}><MatchStatus idea={idea} /></Box>
       </ButtonBase>
+      <HeartButton kind="idea" id={idea.id} label={ideaTitle(idea)} sx={{ position: 'absolute', top: 4, right: 4 }} />
       {slips.length > 0 && (
         <Stack direction="row" spacing={1} sx={{ px: 1.5, pb: 1.5 }}>
           {slips.map((l) => <BookButton key={l.book} line={l} selection={ideaTitle(idea)} />)}
@@ -151,11 +177,71 @@ export function BetIdeaCard({ idea, onOpen }: { idea: BetIdea; onOpen?: () => vo
   );
 }
 
+/** One book's row: badge, name, a caption, the line and price, and its button. */
+function BookRow({ l, caption, captionColor = 'text.secondary', best = false, lineText, selection }: { l: Line; caption: string; captionColor?: string; best?: boolean; lineText: string | null; selection: string }) {
+  return (
+    <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', px: 2, py: 1.25, borderBottom: 1, borderColor: 'divider' }}>
+      <Box sx={{ width: 36, height: 36, borderRadius: 18, bgcolor: BOOKS[l.book].color, color: '#fff', display: 'grid', placeItems: 'center', fontSize: 11, fontWeight: 800, flexShrink: 0 }}>
+        {BOOKS[l.book].short}
+      </Box>
+      <Box sx={{ flex: 1, minWidth: 0 }}>
+        <Typography variant="body2" sx={{ fontWeight: 700 }}>
+          {BOOKS[l.book].name}
+          {best && <Box component="span" sx={{ ml: 0.75, color: 'tail.main', fontSize: 12 }}>★ Best</Box>}
+        </Typography>
+        <Typography variant="caption" sx={{ color: captionColor }}>{caption}</Typography>
+      </Box>
+      <Box sx={{ textAlign: 'right', mr: 0.5 }}>
+        {lineText && <Typography variant="mono" component="div" sx={{ fontSize: 15 }}>{lineText}</Typography>}
+        <Typography variant="mono" component="div" sx={{ fontSize: lineText ? 12 : 15, color: lineText ? 'text.secondary' : 'text.primary' }}>
+          {fmtPrice(l.price)}
+        </Typography>
+      </Box>
+      <BookButton line={l} compact selection={selection} />
+    </Stack>
+  );
+}
+
+/** A leg's line in its own terms: a total has no sign, a moneyline has no line. */
+const legLineText = (selection: string, line: number | null) => (line === null ? null : fmtLine(line, /\b(over|under)\b/i.test(selection) ? 'total' : 'spread'));
+
+/**
+ * A teaser or parlay with no combined price: each leg's own price at each book,
+ * and a plain note that the bet has to be built in the book.
+ */
+function LegLines({ idea }: { idea: BetIdea }) {
+  const legLines = idea.legLines ?? [];
+  return (
+    <Box>
+      <Typography variant="caption" color="text.secondary" component="div" sx={{ px: 2, pb: 1 }}>
+        No combined price — add the legs in your book{idea.betType === 'teaser' ? ', then switch your slip to Teaser' : ''}. Each leg's price on its own:
+      </Typography>
+      {idea.legs.map((leg, k) => {
+        const lines = legLines[k] ?? [];
+        return (
+          <Box key={`${k}-${leg.selection}`}>
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'center', px: 2, pt: 1.5, pb: 0.5 }}>
+              <Typography variant="subtitle2" sx={{ flex: 1, minWidth: 0 }} noWrap>Leg {k + 1} · {leg.selection}</Typography>
+              {leg.result && <ResultBadge result={leg.result} size="sm" />}
+            </Stack>
+            {lines.length === 0 ? (
+              <Typography variant="caption" color="text.secondary" component="div" sx={{ px: 2, pb: 1 }}>No price for this leg yet.</Typography>
+            ) : (
+              lines.map((l) => <BookRow key={l.book} l={l} caption={`${leg.game.awayAbbr} @ ${leg.game.homeAbbr}`} lineText={legLineText(leg.selection, l.line)} selection={leg.selection} />)
+            )}
+          </Box>
+        );
+      })}
+    </Box>
+  );
+}
+
 /** Every book's line for a bet, best first — the "where is it now" list. */
 export function LinesList({ idea }: { idea: BetIdea }) {
   const leg = idea.legs[0];
   const best = bestLine(idea);
   const multi = idea.legs.length > 1;
+  if (!idea.lines.length && multi && idea.legLines?.some((l) => l.length)) return <LegLines idea={idea} />;
   if (!idea.lines.length) {
     return <Typography variant="body2" color="text.secondary" sx={{ px: 2, py: 2 }}>Not on the board yet. We'll match it when books post the line.</Typography>;
   }
@@ -164,27 +250,15 @@ export function LinesList({ idea }: { idea: BetIdea }) {
       {idea.lines.map((l) => {
         const mv = multi ? null : movement(leg, idea.betType, l.line);
         return (
-          <Stack key={l.book} direction="row" spacing={1.5} sx={{ alignItems: 'center', px: 2, py: 1.25, borderBottom: 1, borderColor: 'divider' }}>
-            <Box sx={{ width: 36, height: 36, borderRadius: 18, bgcolor: BOOKS[l.book].color, color: '#fff', display: 'grid', placeItems: 'center', fontSize: 11, fontWeight: 800, flexShrink: 0 }}>
-              {BOOKS[l.book].short}
-            </Box>
-            <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Typography variant="body2" sx={{ fontWeight: 700 }}>
-                {BOOKS[l.book].name}
-                {best?.book === l.book && <Box component="span" sx={{ ml: 0.75, color: 'tail.main', fontSize: 12 }}>★ Best</Box>}
-              </Typography>
-              <Typography variant="caption" sx={{ color: mv === 'better' ? 'tail.main' : mv === 'worse' ? 'fade.main' : 'text.secondary' }}>
-                {multi ? 'Teaser price' : mv === 'better' ? 'Better than on air' : mv === 'worse' ? 'Worse than on air' : mv === 'same' ? 'Same as on air' : 'Price'}
-              </Typography>
-            </Box>
-            <Box sx={{ textAlign: 'right', mr: 0.5 }}>
-              {!multi && l.line !== null && <Typography variant="mono" component="div" sx={{ fontSize: 15 }}>{fmtLine(l.line, idea.betType)}</Typography>}
-              <Typography variant="mono" component="div" sx={{ fontSize: !multi && l.line !== null ? 12 : 15, color: !multi && l.line !== null ? 'text.secondary' : 'text.primary' }}>
-                {fmtPrice(l.price)}
-              </Typography>
-            </Box>
-            <BookButton line={l} compact selection={ideaTitle(idea)} />
-          </Stack>
+          <BookRow
+            key={l.book}
+            l={l}
+            best={best?.book === l.book}
+            caption={multi ? (idea.betType === 'teaser' ? 'Teaser price' : 'Parlay price') : mv === 'better' ? 'Better than on air' : mv === 'worse' ? 'Worse than on air' : mv === 'same' ? 'Same as on air' : 'Price'}
+            captionColor={mv === 'better' ? 'tail.main' : mv === 'worse' ? 'fade.main' : 'text.secondary'}
+            lineText={!multi && l.line !== null ? fmtLine(l.line, idea.betType) : null}
+            selection={ideaTitle(idea)}
+          />
         );
       })}
     </Box>
@@ -196,7 +270,7 @@ export function BetRow({ idea, onOpen }: { idea: BetIdea; onOpen?: () => void })
   const leg = idea.legs[0];
   const best = bestLine(idea);
   const mv = best && idea.legs.length === 1 ? movement(leg, idea.betType, best.line) : null;
-  const resultColor = { won: 'tail.main', lost: 'fade.main', push: 'text.secondary', pending: 'text.secondary' }[idea.result];
+  const resultColor = RESULT_COLOR[idea.result];
   return (
     <ButtonBase onClick={onOpen} sx={{ width: '100%', textAlign: 'left', px: 2.5, py: 1.5, gap: 1.5 }}>
       {idea.legs.length === 1 ? <Matchup away={leg.game.awayAbbr} home={leg.game.homeAbbr} /> : (

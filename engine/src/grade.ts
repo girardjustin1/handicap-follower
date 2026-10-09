@@ -1,0 +1,316 @@
+/**
+ * Grade bet ideas whose games are over: won / lost / push / void.
+ *
+ *   pnpm grade --dry-run     print what would be written
+ *   pnpm grade               write bet_legs.result, bet_ideas.result and graded_at
+ *
+ * Scores and play-by-play come from TheRundown (events/{id}, events/{id}/plays).
+ * The rules mirror the app's live tracker in web/src/domain/game.ts (`trackLeg`,
+ * `playerYards`, `scoredTd`) so the app and the grade always agree; grade.test.ts
+ * checks both against the same real game.
+ *
+ * Legs
+ *   spread / teaser leg   margin + line > 0 won, < 0 lost, = 0 push. The line is the
+ *                         one said on air (a teaser leg's stated line is the teased
+ *                         line). With no stated line, the leg is graded at every
+ *                         book's stored line and only if they all give the same answer.
+ *   moneyline             won / lost; a tie is a push.
+ *   total                 game points vs the line (same line rule as spreads).
+ *   rec / rush / pass yds yards on counted plays for the player's role (no-play
+ *                         penalties don't count) vs the line.
+ *   anytime TD            the player is `scorer` on a touchdown play.
+ *   cancelled game        void.
+ * Ideas
+ *   single leg            the leg's result.
+ *   teaser / parlay       any lost leg → lost. Otherwise a pushed or void leg drops
+ *                         out: if every remaining leg won → won; if every leg pushed
+ *                         or was void → push (void if all void). Any leg still
+ *                         pending → pending.
+ * Anything not covered (first-half bets, team totals, passing TDs, receptions, a
+ * player who never appears in the play-by-play, a game that isn't final…) stays
+ * pending and the reason is printed. Nothing is guessed.
+ *
+ * Idempotent: only rows whose result actually changes are written, and graded_at
+ * is set when an idea first gets a result.
+ */
+import { datapointsUsed, get, legKind, norm, selectedTeam, type RundownEvent, type Team } from './match.ts';
+import { rest, selectAll } from './supabase.ts';
+
+export type Result = 'pending' | 'won' | 'lost' | 'push' | 'void';
+export interface Graded { result: Result; why: string }
+
+// ---- the play-by-play, in the app's shape (see engine/src/game.ts) --------------
+
+export interface Play { seq: number; type: string; yards: number | null; players: { name: string; role: string }[] }
+
+interface RawPlay { sequence: number; type: string; participants?: { name: string; role: string }[]; football?: { stat_yardage?: number } }
+export const toPlay = (p: RawPlay): Play => ({
+  seq: p.sequence,
+  type: p.type,
+  yards: p.football?.stat_yardage ?? null,
+  players: (p.participants ?? []).map((x) => ({ name: x.name, role: x.role })),
+});
+
+// Same table and rules as web/src/domain/game.ts.
+export const STAT: Record<string, { unit: string; role: string; types: string[] }> = {
+  'rec yds': { unit: 'rec yds', role: 'receiver', types: ['pass_reception', 'passing_touchdown'] },
+  'rush yds': { unit: 'rush yds', role: 'rusher', types: ['rush', 'rushing_touchdown'] },
+  'pass yds': { unit: 'pass yds', role: 'passer', types: ['pass_reception', 'passing_touchdown'] },
+};
+
+/** Yards a player has gained on plays that counted (no-play penalties don't). */
+export function playerYards(plays: Play[], player: string, stat: keyof typeof STAT) {
+  const s = STAT[stat];
+  return plays
+    .filter((p) => s.types.includes(p.type) && p.players.some((x) => x.name === player && x.role === s.role))
+    .reduce((n, p) => n + (p.yards ?? 0), 0);
+}
+
+export const scoredTd = (plays: Play[], player: string) =>
+  plays.some((p) => /touchdown/.test(p.type) && p.players.some((x) => x.name === player && x.role === 'scorer'));
+
+const appears = (plays: Play[], player: string) => plays.some((p) => p.players.some((x) => x.name === player));
+
+// ---- one leg ---------------------------------------------------------------------
+
+export interface GameResult {
+  status: string | null;
+  teams: Team[];
+  score: { away: number; home: number } | null;
+  /** NFL play-by-play, when a leg needs it. */
+  plays: Play[] | null;
+}
+
+export interface LegInput {
+  selection: string;
+  stated_line: number | null;
+  rundown_market_id: number | null;
+  rundown_participant_id: string | null;
+  /** Lines the books were stored at for this leg (used only when no line was said). */
+  book_lines: number[];
+}
+
+const settle = (diff: number): Result => (diff > 0 ? 'won' : diff < 0 ? 'lost' : 'push');
+const signed = (n: number) => `${n > 0 ? '+' : ''}${n}`;
+
+// Market ids → kind (TheRundown /markets). 52 passing TDs is not graded.
+const KIND_BY_MARKET: Record<number, string> = { 1: 'moneyline', 2: 'spread', 3: 'total', 55: 'anytime_td', 57: 'rec yds', 53: 'rush yds', 51: 'pass yds', 52: 'passing tds' };
+
+/** The kind of a leg: its matched market, else what the selection says. */
+export function kindOf(leg: LegInput, betType: string) {
+  if (leg.rundown_market_id !== null && KIND_BY_MARKET[leg.rundown_market_id]) return KIND_BY_MARKET[leg.rundown_market_id];
+  const k = legKind({ bet_type: betType }, leg);
+  if (k === 'teaser') return 'spread';
+  if (k === 'player_prop') {
+    const s = statOf(leg.selection);
+    return s ?? 'unsupported prop';
+  }
+  return k;
+}
+
+const statOf = (sel: string) =>
+  /\brec(eiving)?\s*(yds|yards)\b/i.test(sel) ? 'rec yds'
+    : /\brush(ing)?\s*(yds|yards)\b/i.test(sel) ? 'rush yds'
+      : /\bpass(ing)?\s*(yds|yards)\b/i.test(sel) ? 'pass yds' : null;
+
+const PERIOD = /\b(1h|2h|1st half|first half|2nd half|second half|1q|2q|3q|4q|q[1-4]|1st quarter|first quarter|f5|first (5|five)|1p|first period)\b/i;
+
+/**
+ * Grade a line-based leg (spread or total) at the stated line, or — with none said
+ * — at every stored book line, only when they all agree.
+ */
+function atLine(leg: LegInput, diffAt: (line: number) => number, label: (line: number) => string): Graded {
+  if (leg.stated_line !== null) {
+    const line = Number(leg.stated_line);
+    return { result: settle(diffAt(line)), why: label(line) };
+  }
+  const lines = [...new Set(leg.book_lines)];
+  if (!lines.length) return { result: 'pending', why: 'no stated line and no stored book line' };
+  const results = new Set(lines.map((l) => settle(diffAt(l))));
+  if (results.size === 1) return { result: [...results][0], why: `${lines.map(label).join(' / ')} (no stated line; every book's line agrees)` };
+  return { result: 'pending', why: `no stated line and the books' lines (${lines.map(signed).join(', ')}) give different results` };
+}
+
+export function gradeLeg(leg: LegInput, betType: string, g: GameResult): Graded {
+  if (g.status === 'STATUS_CANCELED') return { result: 'void', why: 'game cancelled' };
+  if (!g.status || !/^STATUS_FINAL/.test(g.status)) return { result: 'pending', why: `game not final (${g.status ?? 'no status'})` };
+  if (!g.score) return { result: 'pending', why: 'final but no score' };
+  const sel = leg.selection;
+  if (PERIOD.test(sel)) return { result: 'pending', why: 'period bet (half/quarter) — not graded' };
+  const kind = kindOf(leg, betType);
+  const { away, home } = g.score;
+
+  if (kind === 'spread' || kind === 'moneyline') {
+    const byText = selectedTeam(sel, g.teams);
+    const byId = leg.rundown_participant_id ? g.teams.find((t) => String(t.team_id) === leg.rundown_participant_id) ?? null : null;
+    if (byText && byId && byText !== byId) return { result: 'pending', why: `selection names ${byText.mascot} but the matched participant is ${byId.mascot}` };
+    const team = byText ?? byId;
+    if (!team) return { result: 'pending', why: 'cannot tell which team the selection is on' };
+    const margin = team.is_home ? home - away : away - home;
+    const a = g.teams.find((t) => t.is_away);
+    const h = g.teams.find((t) => t.is_home);
+    const final = `${a?.abbreviation ?? 'away'} ${away}–${home} ${h?.abbreviation ?? 'home'}`;
+    const tag = margin === 0 ? `tied (${final})` : `${team.mascot} ${margin > 0 ? 'won' : 'lost'} by ${Math.abs(margin)} (${final})`;
+    if (kind === 'moneyline') return { result: settle(margin), why: tag };
+    return atLine(leg, (line) => margin + line, (line) => `${tag} at ${signed(line)}`);
+  }
+
+  if (kind === 'total') {
+    const ou = /\bunder\b/i.test(sel) ? 'under' : /\bover\b/i.test(sel) ? 'over' : null;
+    if (!ou) return { result: 'pending', why: 'total without Over/Under' };
+    const named = g.teams.filter((t) => ` ${norm(sel)} `.includes(` ${norm(t.mascot)} `) || ` ${norm(sel)} `.includes(` ${norm(t.name)} `));
+    if (named.length === 1) return { result: 'pending', why: `team total (${named[0].mascot}) — not graded` };
+    const pts = away + home;
+    const fromText = /\b(?:over|under)\s+(\d+(?:\.\d+)?)/i.exec(sel);
+    const withLine = leg.stated_line === null && fromText ? { ...leg, stated_line: Number(fromText[1]) } : leg;
+    return atLine(withLine, (line) => (ou === 'over' ? pts - line : line - pts), (line) => `${pts} points vs ${ou} ${line}`);
+  }
+
+  if (kind === 'rec yds' || kind === 'rush yds' || kind === 'pass yds' || kind === 'anytime_td') {
+    if (!g.plays) return { result: 'pending', why: 'no play-by-play for this game' };
+    if (kind === 'anytime_td') {
+      const m = /^(.+?)\s+anytime\s+(td|touchdown)/i.exec(sel);
+      if (!m) return { result: 'pending', why: 'cannot read the player from the selection' };
+      const player = m[1].trim();
+      if (scoredTd(g.plays, player)) return { result: 'won', why: `${player} scored a TD` };
+      if (!appears(g.plays, player)) return { result: 'pending', why: `${player} is not in the play-by-play (inactive or a different name?)` };
+      return { result: 'lost', why: `${player} did not score` };
+    }
+    const m = /^(.+?)\s+(over|under)\s+(\d+(?:\.\d+)?)/i.exec(sel);
+    if (!m) return { result: 'pending', why: 'cannot read player / over-under / line from the selection' };
+    const [, rawPlayer, ou, lineStr] = m;
+    const player = rawPlayer.trim();
+    const line = leg.stated_line !== null ? Number(leg.stated_line) : Number(lineStr);
+    if (!appears(g.plays, player)) return { result: 'pending', why: `${player} is not in the play-by-play (inactive or a different name?)` };
+    const yds = playerYards(g.plays, player, kind);
+    const over = ou.toLowerCase() === 'over';
+    return { result: settle(over ? yds - line : line - yds), why: `${player} ${yds} ${STAT[kind].unit} vs ${ou.toLowerCase()} ${line}` };
+  }
+
+  return { result: 'pending', why: `market not graded (${kind})` };
+}
+
+// ---- one idea --------------------------------------------------------------------
+
+/** Combine leg results (teaser / parlay rules in the header). */
+export function combine(results: Result[]): Result {
+  if (results.length === 1) return results[0];
+  if (results.includes('lost')) return 'lost';
+  if (results.includes('pending')) return 'pending';
+  const live = results.filter((r) => r !== 'push' && r !== 'void');
+  if (!live.length) return results.every((r) => r === 'void') ? 'void' : 'push';
+  return 'won';
+}
+
+// ---- run -------------------------------------------------------------------------
+
+interface DbLeg {
+  id: string;
+  idea_id: string;
+  position: number;
+  sport: string;
+  selection: string;
+  stated_line: number | null;
+  starts_at: string;
+  rundown_event_id: string | null;
+  rundown_market_id: number | null;
+  rundown_participant_id: string | null;
+  result: Result;
+  line_snapshots: { line: number | null }[];
+}
+interface DbIdea { id: string; bet_type: string; result: Result; graded_at: string | null; bet_legs: DbLeg[] }
+
+/** A pending reason without the leg-specific detail, for the summary. */
+const reasonKey = (why: string) =>
+  / is not in the play-by-play/.test(why) ? 'player not in the play-by-play'
+    : /^no stated line and the books/.test(why) ? 'no stated line and the books disagree'
+      : why.replace(/\s*\(.*\)$/, '');
+
+const isFinal = (body: { events?: RundownEvent[] }) => /^STATUS_FINAL|^STATUS_CANCELED/.test(body.events?.[0]?.score?.event_status ?? '');
+
+async function fetchGame(eventId: string, needPlays: boolean): Promise<GameResult> {
+  const ev = (await get(`events/${eventId}?affiliate_ids=0`, { persist: isFinal })).events?.[0];
+  const status = ev?.score?.event_status ?? null;
+  const s = ev?.score;
+  const score = s && typeof s.score_away === 'number' && typeof s.score_home === 'number' ? { away: s.score_away, home: s.score_home } : null;
+  let plays: Play[] | null = null;
+  if (needPlays && status && /^STATUS_FINAL/.test(status)) {
+    // Walk back through the play-by-play 500 at a time (as engine/src/game.ts does).
+    const raw: RawPlay[] = [];
+    let before: number | null = null;
+    for (;;) {
+      const page = await get<{ plays?: RawPlay[] }>(`events/${eventId}/plays?limit=500${before ? `&before_sequence=${before}` : ''}`, { persist: true });
+      const batch = page.plays ?? [];
+      raw.unshift(...batch);
+      if (batch.length < 500) break;
+      before = Math.min(...batch.map((p) => p.sequence));
+    }
+    plays = raw.sort((a, b) => a.sequence - b.sequence).map(toPlay);
+  }
+  return { status, teams: ev?.teams ?? [], score, plays };
+}
+
+async function main() {
+  const dry = process.argv.includes('--dry-run');
+  // A game is at least ~2.5 hours; don't ask TheRundown about ones that can't be over.
+  const cutoff = Date.now() - 2.5 * 3600 * 1000;
+  const ideas = await selectAll<DbIdea>(
+    'bet_ideas?select=id,bet_type,result,graded_at,bet_legs(id,idea_id,position,sport,selection,stated_line,starts_at,rundown_event_id,' +
+      'rundown_market_id,rundown_participant_id,result,line_snapshots(line))&order=created_at',
+  );
+  const open = ideas.filter((i) => i.result === 'pending' || i.bet_legs.some((l) => l.result === 'pending'));
+
+  // Which events to fetch, and whether each needs play-by-play.
+  const events = new Map<string, boolean>();
+  for (const i of open) {
+    for (const l of i.bet_legs) {
+      if (!l.rundown_event_id || Date.parse(l.starts_at) > cutoff) continue;
+      const kind = kindOf({ ...l, book_lines: [] }, i.bet_type);
+      const needs = l.sport === 'NFL' && ['rec yds', 'rush yds', 'pass yds', 'anytime_td'].includes(kind);
+      events.set(l.rundown_event_id, (events.get(l.rundown_event_id) ?? false) || needs);
+    }
+  }
+  const games = new Map<string, GameResult>();
+  for (const [id, needPlays] of events) games.set(id, await fetchGame(id, needPlays));
+
+  const legWrites: { id: string; result: Result }[] = [];
+  const ideaWrites: { id: string; result: Result; graded_at: string | null }[] = [];
+  const counts: Record<string, number> = {};
+  const pendingWhy: Record<string, number> = {};
+  const now = new Date().toISOString();
+
+  for (const i of open) {
+    const legs = [...i.bet_legs].sort((a, b) => a.position - b.position);
+    const graded = legs.map((l) => {
+      if (l.result !== 'pending') return { result: l.result, why: 'already graded' };
+      if (!l.rundown_event_id) return { result: 'pending' as Result, why: 'no TheRundown event (unmatched)' };
+      if (Date.parse(l.starts_at) > cutoff) return { result: 'pending' as Result, why: 'game not over yet' };
+      const lines = l.line_snapshots.map((s) => s.line).filter((n): n is number => n !== null).map(Number);
+      return gradeLeg({ ...l, stated_line: l.stated_line === null ? null : Number(l.stated_line), book_lines: lines }, i.bet_type, games.get(l.rundown_event_id)!);
+    });
+    legs.forEach((l, k) => {
+      if (graded[k].result !== l.result) legWrites.push({ id: l.id, result: graded[k].result });
+    });
+    const result = i.result === 'pending' ? combine(graded.map((g) => g.result)) : i.result;
+    if (result !== i.result) ideaWrites.push({ id: i.id, result, graded_at: i.graded_at ?? now });
+    counts[result] = (counts[result] ?? 0) + 1;
+    const line = legs.map((l, k) => `${l.selection} → ${graded[k].result} (${graded[k].why})`).join(' | ');
+    if (result === 'pending') for (const g of graded) if (g.result === 'pending') pendingWhy[reasonKey(g.why)] = (pendingWhy[reasonKey(g.why)] ?? 0) + 1;
+    if (result !== 'pending' || legs.some((l) => l.rundown_event_id && Date.parse(l.starts_at) <= cutoff)) {
+      console.log(`${result.padEnd(7)} ${i.bet_type.padEnd(11)} ${i.id.slice(0, 8)}  ${line}`);
+    }
+  }
+
+  console.log(`\n${open.length} open ideas · ${games.size} games fetched · results: ${Object.entries(counts).map(([k, v]) => `${k} ${v}`).join(', ')}`);
+  console.log(`pending legs by reason: ${Object.entries(pendingWhy).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${v}× ${k}`).join('; ') || 'none'}`);
+  console.log(`${dry ? 'would write' : 'writing'}: ${legWrites.length} leg results, ${ideaWrites.length} idea results`);
+
+  if (!dry) {
+    for (const w of legWrites) await rest('PATCH', `bet_legs?id=eq.${w.id}&result=neq.${w.result}`, { result: w.result });
+    for (const w of ideaWrites) await rest('PATCH', `bet_ideas?id=eq.${w.id}&result=neq.${w.result}`, { result: w.result, graded_at: w.result === 'pending' ? null : w.graded_at });
+    console.log('written');
+  }
+  console.log(`TheRundown data points: ${datapointsUsed()}`);
+}
+
+if (import.meta.main) await main();

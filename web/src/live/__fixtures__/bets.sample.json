@@ -1,0 +1,1032 @@
+{
+ "handicappers": [
+  {
+   "id": "e8f3691b-8ea1-4a5f-873b-cca13a9e80cb",
+   "slug": "abebefe",
+   "name": "Femi Abebefe"
+  },
+  {
+   "id": "c90c53ec-1e68-4b78-b5cd-5867e7d07d77",
+   "slug": "allin",
+   "name": "All In Sports"
+  },
+  {
+   "id": "24419eb8-ca05-455c-927c-2a73a92026e4",
+   "slug": "kanell",
+   "name": "Danny Kanell"
+  },
+  {
+   "id": "5b572f55-ce92-4757-b843-62a7d3cf01a8",
+   "slug": "kostos",
+   "name": "Nick Kostos"
+  },
+  {
+   "id": "04bb0d2c-374c-4212-ae43-2dd61e215956",
+   "slug": "pizzola",
+   "name": "Rob Pizzola"
+  }
+ ],
+ "moments": [
+  {
+   "id": "b6950061-982a-432a-a432-daa88033595b",
+   "handicapper_id": "5b572f55-ce92-4757-b843-62a7d3cf01a8",
+   "source_kind": "youtube",
+   "episode_id": "a757f7d5-79cf-4df3-a9b7-1b15bb911b55",
+   "t_seconds": 10658,
+   "post_url": null,
+   "posted_at": "2026-10-08T15:52:52+00:00",
+   "text": "And then how about I do like the Cowboys. I would lay it with Dallas. How about a Texas teaser with Dallas and the Houston Texans? Dallas minus 2 and a half, Houston minus one and a half.",
+   "bet_ideas": [
+    {
+     "id": "46f27051-1918-473d-90f1-773b13436010",
+     "handicapper_id": "5b572f55-ce92-4757-b843-62a7d3cf01a8",
+     "moment_id": "b6950061-982a-432a-a432-daa88033595b",
+     "attribution": "own",
+     "guest_name": null,
+     "guest_handicapper_id": null,
+     "bet_type": "spread",
+     "teaser_points": null,
+     "stated_price": null,
+     "match_status": "matched",
+     "market_label": "handicap",
+     "review_status": "needs_review",
+     "extraction_confidence": 0.45,
+     "result": "pending",
+     "graded_at": null,
+     "tails": 0,
+     "fades": 0,
+     "comments": 0,
+     "created_at": "2026-10-09T17:13:51.28883+00:00",
+     "bet_legs": [
+      {
+       "id": "edb65d92-a24f-4de6-922c-dd5ec46634f4",
+       "position": 0,
+       "sport": "NFL",
+       "away": "Tampa Bay Buccaneers",
+       "home": "Dallas Cowboys",
+       "away_abbr": "TB",
+       "home_abbr": "DAL",
+       "starts_at": "2026-10-09T00:15:00+00:00",
+       "selection": "Cowboys -8.5",
+       "stated_line": -8.5,
+       "result": "pending"
+      }
+     ],
+     "idea_reasons": [
+      {
+       "position": 0,
+       "text": "Likes the Cowboys tonight",
+       "t_seconds": 10658
+      }
+     ]
+    },
+    {
+     "id": "6c4ad2f2-bfed-4e39-afbf-bee927c7e327",
+     "handicapper_id": "5b572f55-ce92-4757-b843-62a7d3cf01a8",
+     "moment_id": "b6950061-982a-432a-a432-daa88033595b",
+     "attribution": "own",
+     "guest_name": null,
+     "guest_handicapper_id": null,
+     "bet_type": "teaser",
+     "teaser_points": 6,
+     "stated_price": null,
+     "match_status": "matched",
+     "market_label": "handicap",
+     "review_status": "confirmed",
+     "extraction_confidence": 0.85,
+     "result": "pending",
+     "graded_at": null,
+     "tails": 0,
+     "fades": 0,
+     "comments": 0,
+     "created_at": "2026-10-09T17:13:51.28883+00:00",
+     "bet_legs": [
+      {
+       "id": "96b875ee-8841-4316-9a5c-9cdc99ef7987",
+       "position": 0,
+       "sport": "NFL",
+       "away": "Tampa Bay Buccaneers",
+       "home": "Dallas Cowboys",
+       "away_abbr": "TB",
+       "home_abbr": "DAL",
+       "starts_at": "2026-10-09T00:15:00+00:00",
+       "selection": "Cowboys -2.5",
+       "stated_line": -2.5,
+       "result": "pending"
+      },
+      {
+       "id": "a05cc275-7410-4bfd-a659-2dac5e5c1eab",
+       "position": 1,
+       "sport": "NFL",
+       "away": "Houston Texans",
+       "home": "Tennessee Titans",
+       "away_abbr": "HOU",
+       "home_abbr": "TEN",
+       "starts_at": "2026-10-11T17:00:00+00:00",
+       "selection": "Texans -1.5",
+       "stated_line": -1.5,
+       "result": "pending"
+      }
+     ],
+     "idea_reasons": [
+      {
+       "position": 0,
+       "text": "Likes Dallas but prefers teasing the line down",
+       "t_seconds": 10658
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "f7f63eb2-0fb7-4639-a9bb-ccab84b768bb",
+   "handicapper_id": "5b572f55-ce92-4757-b843-62a7d3cf01a8",
+   "source_kind": "youtube",
+   "episode_id": "a757f7d5-79cf-4df3-a9b7-1b15bb911b55",
+   "t_seconds": 5721,
+   "post_url": null,
+   "posted_at": "2026-10-08T14:30:35+00:00",
+   "text": "So, we're getting to the point now Sunday Night Football where it's like uh don't want to have to do this, but uh the price dictates everything. And I I think Baltimore in this range is a buy.",
+   "bet_ideas": [
+    {
+     "id": "172c18d5-2f8d-410e-ad23-5138ad4dde53",
+     "handicapper_id": "5b572f55-ce92-4757-b843-62a7d3cf01a8",
+     "moment_id": "f7f63eb2-0fb7-4639-a9bb-ccab84b768bb",
+     "attribution": "guest",
+     "guest_name": "Rob Pizzola",
+     "guest_handicapper_id": "04bb0d2c-374c-4212-ae43-2dd61e215956",
+     "bet_type": "spread",
+     "teaser_points": null,
+     "stated_price": null,
+     "match_status": "matched",
+     "market_label": "handicap",
+     "review_status": "needs_review",
+     "extraction_confidence": 0.7,
+     "result": "pending",
+     "graded_at": null,
+     "tails": 0,
+     "fades": 0,
+     "comments": 0,
+     "created_at": "2026-10-09T17:13:51.28883+00:00",
+     "bet_legs": [
+      {
+       "id": "34a994a3-f0a5-49dc-9493-b7e757b820d3",
+       "position": 0,
+       "sport": "NFL",
+       "away": "Baltimore Ravens",
+       "home": "Atlanta Falcons",
+       "away_abbr": "BAL",
+       "home_abbr": "ATL",
+       "starts_at": "2026-10-12T00:20:00+00:00",
+       "selection": "Ravens +3.5",
+       "stated_line": 3.5,
+       "result": "pending"
+      }
+     ],
+     "idea_reasons": [
+      {
+       "position": 0,
+       "text": "3.5 is a big number with Tyler Huntley as a capable backup",
+       "t_seconds": 5678
+      },
+      {
+       "position": 1,
+       "text": "Baltimore's front seven can contain the run",
+       "t_seconds": 5703
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "3f492af0-5759-4174-8aae-8027cddf0524",
+   "handicapper_id": "5b572f55-ce92-4757-b843-62a7d3cf01a8",
+   "source_kind": "youtube",
+   "episode_id": "a757f7d5-79cf-4df3-a9b7-1b15bb911b55",
+   "t_seconds": 5549,
+   "post_url": null,
+   "posted_at": "2026-10-08T14:27:43+00:00",
+   "text": "I lean very strongly to the Broncos.",
+   "bet_ideas": [
+    {
+     "id": "359ef3ce-96e0-49fe-93cd-b99b37500234",
+     "handicapper_id": "5b572f55-ce92-4757-b843-62a7d3cf01a8",
+     "moment_id": "3f492af0-5759-4174-8aae-8027cddf0524",
+     "attribution": "lean",
+     "guest_name": "Rob Pizzola",
+     "guest_handicapper_id": "04bb0d2c-374c-4212-ae43-2dd61e215956",
+     "bet_type": "spread",
+     "teaser_points": null,
+     "stated_price": null,
+     "match_status": "matched",
+     "market_label": "handicap",
+     "review_status": "needs_review",
+     "extraction_confidence": 0.6,
+     "result": "pending",
+     "graded_at": null,
+     "tails": 0,
+     "fades": 0,
+     "comments": 0,
+     "created_at": "2026-10-09T17:13:51.28883+00:00",
+     "bet_legs": [
+      {
+       "id": "d8ea0999-8390-412c-88a5-0ca6b8b6cb35",
+       "position": 0,
+       "sport": "NFL",
+       "away": "Denver Broncos",
+       "home": "Los Angeles Chargers",
+       "away_abbr": "DEN",
+       "home_abbr": "LAC",
+       "starts_at": "2026-10-11T20:05:00+00:00",
+       "selection": "Broncos -3.5",
+       "stated_line": -3.5,
+       "result": "pending"
+      }
+     ],
+     "idea_reasons": [
+      {
+       "position": 0,
+       "text": "The Chargers are missing their whole projected offensive line",
+       "t_seconds": 5530
+      },
+      {
+       "position": 1,
+       "text": "Payton calling plays might get him over the hump",
+       "t_seconds": 5549
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "3f58b016-bfb5-4064-b54a-567a7b6315ef",
+   "handicapper_id": "5b572f55-ce92-4757-b843-62a7d3cf01a8",
+   "source_kind": "youtube",
+   "episode_id": "25464dbd-3d36-4650-8f68-1b5c7a16c18a",
+   "t_seconds": 10739,
+   "post_url": null,
+   "posted_at": "2026-09-29T15:53:43+00:00",
+   "text": "I am placing just to have some action a small two team parlay with the New York Rangers. That's the team I root for on the road",
+   "bet_ideas": [
+    {
+     "id": "ec26289a-58b9-426b-871c-cfcebd07a1b8",
+     "handicapper_id": "5b572f55-ce92-4757-b843-62a7d3cf01a8",
+     "moment_id": "3f58b016-bfb5-4064-b54a-567a7b6315ef",
+     "attribution": "own",
+     "guest_name": null,
+     "guest_handicapper_id": null,
+     "bet_type": "parlay",
+     "teaser_points": null,
+     "stated_price": null,
+     "match_status": "matched",
+     "market_label": "moneyline",
+     "review_status": "confirmed",
+     "extraction_confidence": 0.8,
+     "result": "pending",
+     "graded_at": null,
+     "tails": 0,
+     "fades": 0,
+     "comments": 0,
+     "created_at": "2026-10-09T17:14:06.844277+00:00",
+     "bet_legs": [
+      {
+       "id": "5dd1a153-1234-40ed-a304-5bae712657b1",
+       "position": 0,
+       "sport": "NHL",
+       "away": "New York Rangers",
+       "home": "Boston Bruins",
+       "away_abbr": "NYR",
+       "home_abbr": "BOS",
+       "starts_at": "2026-09-30T00:00:00+00:00",
+       "selection": "Rangers ML",
+       "stated_line": null,
+       "result": "pending"
+      },
+      {
+       "id": "79269d37-c207-43e9-8b00-0210207ae738",
+       "position": 1,
+       "sport": "NHL",
+       "away": "Vancouver Canucks",
+       "home": "Edmonton Oilers",
+       "away_abbr": "VAN",
+       "home_abbr": "EDM",
+       "starts_at": "2026-09-30T02:00:00+00:00",
+       "selection": "Canucks ML",
+       "stated_line": null,
+       "result": "pending"
+      }
+     ],
+     "idea_reasons": [
+      {
+       "position": 0,
+       "text": "Rangers are his favorite team",
+       "t_seconds": 10739
+      },
+      {
+       "position": 1,
+       "text": "Questions Oilers hiring Mike Babcock; Canucks at big dog price",
+       "t_seconds": 10739
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "1c78cb99-868e-482c-80da-83c716698927",
+   "handicapper_id": "c90c53ec-1e68-4b78-b5cd-5867e7d07d77",
+   "source_kind": "youtube",
+   "episode_id": "1a4b7c33-a34e-4a66-92f4-e55481cef369",
+   "t_seconds": 341,
+   "post_url": null,
+   "posted_at": "2026-09-30T12:05:46+00:00",
+   "text": "we got the White Socks for I got a White Socks for 100,000 right now.",
+   "bet_ideas": [
+    {
+     "id": "9c043a93-5cce-49fe-82c6-3ea8af68ae29",
+     "handicapper_id": "c90c53ec-1e68-4b78-b5cd-5867e7d07d77",
+     "moment_id": "1c78cb99-868e-482c-80da-83c716698927",
+     "attribution": "own",
+     "guest_name": null,
+     "guest_handicapper_id": null,
+     "bet_type": "moneyline",
+     "teaser_points": null,
+     "stated_price": null,
+     "match_status": "unmatched",
+     "market_label": null,
+     "review_status": "needs_review",
+     "extraction_confidence": 0.35,
+     "result": "pending",
+     "graded_at": null,
+     "tails": 0,
+     "fades": 0,
+     "comments": 0,
+     "created_at": "2026-10-09T17:14:14.917035+00:00",
+     "bet_legs": [
+      {
+       "id": "1ea392a7-9194-471a-97a6-eb4728589328",
+       "position": 0,
+       "sport": "MLB",
+       "away": "Chicago White Sox",
+       "home": "Unknown",
+       "away_abbr": "CWS",
+       "home_abbr": "UNK",
+       "starts_at": "2026-09-29T17:00:00+00:00",
+       "selection": "White Sox ML (live)",
+       "stated_line": null,
+       "result": "pending"
+      }
+     ],
+     "idea_reasons": []
+    }
+   ]
+  },
+  {
+   "id": "ae486c2b-969a-407e-a7af-fbde44ca59eb",
+   "handicapper_id": "c90c53ec-1e68-4b78-b5cd-5867e7d07d77",
+   "source_kind": "youtube",
+   "episode_id": "288960d4-72e8-42c2-84c6-b9aaa09f3ce3",
+   "t_seconds": 2301,
+   "post_url": null,
+   "posted_at": "2026-10-08T11:38:22+00:00",
+   "text": "But this week I'm rolling with Georgia plus one and a half. If I can catch it and so here's where I'm torn and you can document me at the plus one and a half, that's fine.",
+   "bet_ideas": [
+    {
+     "id": "fbe0fa51-6a3c-4327-b883-da883cb7e11f",
+     "handicapper_id": "c90c53ec-1e68-4b78-b5cd-5867e7d07d77",
+     "moment_id": "ae486c2b-969a-407e-a7af-fbde44ca59eb",
+     "attribution": "own",
+     "guest_name": null,
+     "guest_handicapper_id": null,
+     "bet_type": "spread",
+     "teaser_points": null,
+     "stated_price": null,
+     "match_status": "matched",
+     "market_label": "handicap",
+     "review_status": "confirmed",
+     "extraction_confidence": 0.9,
+     "result": "pending",
+     "graded_at": null,
+     "tails": 0,
+     "fades": 0,
+     "comments": 0,
+     "created_at": "2026-10-09T17:14:16.036469+00:00",
+     "bet_legs": [
+      {
+       "id": "c8470cbc-06bb-417b-94c0-158a170d609a",
+       "position": 0,
+       "sport": "NCAAF",
+       "away": "Georgia Bulldogs",
+       "home": "Alabama Crimson Tide",
+       "away_abbr": "UGA",
+       "home_abbr": "BAMA",
+       "starts_at": "2026-10-10T23:30:00+00:00",
+       "selection": "Georgia +1.5",
+       "stated_line": 1.5,
+       "result": "pending"
+      }
+     ],
+     "idea_reasons": [
+      {
+       "position": 0,
+       "text": "Impressed by Bama last week but still backing Georgia; may add live at bigger number if Bama scores first",
+       "t_seconds": 2301
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "2f2b3d68-3eb8-44a4-bb77-64d9d338a5d7",
+   "handicapper_id": "c90c53ec-1e68-4b78-b5cd-5867e7d07d77",
+   "source_kind": "youtube",
+   "episode_id": "288960d4-72e8-42c2-84c6-b9aaa09f3ce3",
+   "t_seconds": 2393,
+   "post_url": null,
+   "posted_at": "2026-10-08T11:39:54+00:00",
+   "text": "I'm going to take Tampa plus 10. >> There you >> There's my first pick. Second pick. >> I don't mind that. >> Tampa plus 10. I'm buying it. It's why It's why I'm minus 130.",
+   "bet_ideas": [
+    {
+     "id": "fc6458ab-7956-49c0-9c71-ba0dfc644669",
+     "handicapper_id": "c90c53ec-1e68-4b78-b5cd-5867e7d07d77",
+     "moment_id": "2f2b3d68-3eb8-44a4-bb77-64d9d338a5d7",
+     "attribution": "own",
+     "guest_name": null,
+     "guest_handicapper_id": null,
+     "bet_type": "spread",
+     "teaser_points": null,
+     "stated_price": -130,
+     "match_status": "matched",
+     "market_label": "handicap",
+     "review_status": "confirmed",
+     "extraction_confidence": 0.85,
+     "result": "pending",
+     "graded_at": null,
+     "tails": 0,
+     "fades": 0,
+     "comments": 0,
+     "created_at": "2026-10-09T17:14:16.036469+00:00",
+     "bet_legs": [
+      {
+       "id": "82e29483-2dea-4554-a878-2976d644db51",
+       "position": 0,
+       "sport": "NFL",
+       "away": "Tampa Bay Buccaneers",
+       "home": "Dallas Cowboys",
+       "away_abbr": "TB",
+       "home_abbr": "DAL",
+       "starts_at": "2026-10-09T00:15:00+00:00",
+       "selection": "Buccaneers +10",
+       "stated_line": 10,
+       "result": "pending"
+      }
+     ],
+     "idea_reasons": [
+      {
+       "position": 0,
+       "text": "Bought points off the posted Dallas -8.5 line to get Tampa +10",
+       "t_seconds": 2393
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a932104c-ae73-4573-ba58-47476a488e68",
+   "handicapper_id": "c90c53ec-1e68-4b78-b5cd-5867e7d07d77",
+   "source_kind": "youtube",
+   "episode_id": "288960d4-72e8-42c2-84c6-b9aaa09f3ce3",
+   "t_seconds": 2423,
+   "post_url": null,
+   "posted_at": "2026-10-08T11:40:24+00:00",
+   "text": "All right, Eagles. >> Every year. >> I'm on you plus six and a half. I have to do it.",
+   "bet_ideas": [
+    {
+     "id": "9feff9e2-37fb-4933-ae9e-a356d07741be",
+     "handicapper_id": "c90c53ec-1e68-4b78-b5cd-5867e7d07d77",
+     "moment_id": "a932104c-ae73-4573-ba58-47476a488e68",
+     "attribution": "own",
+     "guest_name": null,
+     "guest_handicapper_id": null,
+     "bet_type": "spread",
+     "teaser_points": null,
+     "stated_price": null,
+     "match_status": "matched",
+     "market_label": "handicap",
+     "review_status": "confirmed",
+     "extraction_confidence": 0.85,
+     "result": "pending",
+     "graded_at": null,
+     "tails": 0,
+     "fades": 0,
+     "comments": 0,
+     "created_at": "2026-10-09T17:14:16.036469+00:00",
+     "bet_legs": [
+      {
+       "id": "2dad60e6-4422-4d06-b54c-9f0f1e0d7824",
+       "position": 0,
+       "sport": "NFL",
+       "away": "Philadelphia Eagles",
+       "home": "Jacksonville Jaguars",
+       "away_abbr": "PHI",
+       "home_abbr": "JAX",
+       "starts_at": "2026-10-11T13:30:00+00:00",
+       "selection": "Eagles +6.5",
+       "stated_line": 6.5,
+       "result": "pending"
+      }
+     ],
+     "idea_reasons": [
+      {
+       "position": 0,
+       "text": "Follows his rule of taking any +6.5 dog; Jags have to fly to London every year",
+       "t_seconds": 2423
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "001ba1ae-ae9c-46dd-8551-e74377b80c3f",
+   "handicapper_id": "c90c53ec-1e68-4b78-b5cd-5867e7d07d77",
+   "source_kind": "youtube",
+   "episode_id": "288960d4-72e8-42c2-84c6-b9aaa09f3ce3",
+   "t_seconds": 2579,
+   "post_url": null,
+   "posted_at": "2026-10-08T11:43:00+00:00",
+   "text": "I think Will Anderson is a good look on the sacks this week. I like Will Anderson sacks on the defensive side. I think it's a no-brainer, actually.",
+   "bet_ideas": [
+    {
+     "id": "9924069f-a5f8-4f71-b757-4d302ca72b7f",
+     "handicapper_id": "c90c53ec-1e68-4b78-b5cd-5867e7d07d77",
+     "moment_id": "001ba1ae-ae9c-46dd-8551-e74377b80c3f",
+     "attribution": "own",
+     "guest_name": null,
+     "guest_handicapper_id": null,
+     "bet_type": "player_prop",
+     "teaser_points": null,
+     "stated_price": null,
+     "match_status": "ambiguous",
+     "market_label": null,
+     "review_status": "needs_review",
+     "extraction_confidence": 0.5,
+     "result": "pending",
+     "graded_at": null,
+     "tails": 0,
+     "fades": 0,
+     "comments": 0,
+     "created_at": "2026-10-09T17:14:16.036469+00:00",
+     "bet_legs": [
+      {
+       "id": "decc77f7-bd5a-43f2-8f2b-b2f410aac9b2",
+       "position": 0,
+       "sport": "NFL",
+       "away": "Houston Texans",
+       "home": "Tennessee Titans",
+       "away_abbr": "HOU",
+       "home_abbr": "TEN",
+       "starts_at": "2026-10-11T17:00:00+00:00",
+       "selection": "Will Anderson Jr. Over Sacks",
+       "stated_line": null,
+       "result": "pending"
+      }
+     ],
+     "idea_reasons": [
+      {
+       "position": 0,
+       "text": "One of the best pass-rushing edges in the game",
+       "t_seconds": 2579
+      },
+      {
+       "position": 1,
+       "text": "Titans have a horrible O-line",
+       "t_seconds": 2579
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "episodes": [
+  {
+   "id": "288960d4-72e8-42c2-84c6-b9aaa09f3ce3",
+   "handicapper_id": "c90c53ec-1e68-4b78-b5cd-5867e7d07d77",
+   "external_id": "zQMEJVDKhhk",
+   "title": "NFL Week 5: Sharp Plays & Public Traps! ⚠️ CAUTION CUZZYS | All In Sports",
+   "video_url": "https://www.youtube.com/watch?v=zQMEJVDKhhk",
+   "started_at": "2026-10-08T11:00:01+00:00",
+   "duration_sec": 3187
+  },
+  {
+   "id": "25464dbd-3d36-4650-8f68-1b5c7a16c18a",
+   "handicapper_id": "5b572f55-ce92-4757-b843-62a7d3cf01a8",
+   "external_id": "kf48OwuEbMs",
+   "title": "You Better You Bet with Nick Kostos LIVE | September 29, 2026",
+   "video_url": "https://www.youtube.com/watch?v=kf48OwuEbMs",
+   "started_at": "2026-09-29T12:54:44+00:00",
+   "duration_sec": 11090
+  },
+  {
+   "id": "1a4b7c33-a34e-4a66-92f4-e55481cef369",
+   "handicapper_id": "c90c53ec-1e68-4b78-b5cd-5867e7d07d77",
+   "external_id": "dHYwUTBK6PI",
+   "title": "NFL Week 4: Another week in the GREEN! Picks and Breakdowns | All In Sports",
+   "video_url": "https://www.youtube.com/watch?v=dHYwUTBK6PI",
+   "started_at": "2026-09-30T12:00:05+00:00",
+   "duration_sec": 3424
+  },
+  {
+   "id": "a757f7d5-79cf-4df3-a9b7-1b15bb911b55",
+   "handicapper_id": "5b572f55-ce92-4757-b843-62a7d3cf01a8",
+   "external_id": "50fRfu9KmRE",
+   "title": "You Better You Bet with Nick Kostos LIVE | October 8, 2026",
+   "video_url": "https://www.youtube.com/watch?v=50fRfu9KmRE",
+   "started_at": "2026-10-08T12:55:14+00:00",
+   "duration_sec": null
+  }
+ ],
+ "currentLines": [
+  {
+   "idea_id": "172c18d5-2f8d-410e-ad23-5138ad4dde53",
+   "leg_id": "34a994a3-f0a5-49dc-9493-b7e757b820d3",
+   "book": "betmgm",
+   "line": 3,
+   "price": -102,
+   "link_depth": "event",
+   "link_url": "https://sports.nj.betmgm.com/en/sports/events/6:43595",
+   "captured_at": "2026-10-08T15:46:18+00:00"
+  },
+  {
+   "idea_id": "172c18d5-2f8d-410e-ad23-5138ad4dde53",
+   "leg_id": "34a994a3-f0a5-49dc-9493-b7e757b820d3",
+   "book": "caesars",
+   "line": 3.5,
+   "price": -121,
+   "link_depth": "none",
+   "link_url": "https://sportsbook.caesars.com/",
+   "captured_at": "2026-10-08T17:37:23+00:00"
+  },
+  {
+   "idea_id": "172c18d5-2f8d-410e-ad23-5138ad4dde53",
+   "leg_id": "34a994a3-f0a5-49dc-9493-b7e757b820d3",
+   "book": "draftkings",
+   "line": 3,
+   "price": 100,
+   "link_depth": "slip",
+   "link_url": "https://sportsbook.draftkings.com/event/34118099?outcomes=0HC84695532P300_3",
+   "captured_at": "2026-10-09T13:19:14+00:00"
+  },
+  {
+   "idea_id": "172c18d5-2f8d-410e-ad23-5138ad4dde53",
+   "leg_id": "34a994a3-f0a5-49dc-9493-b7e757b820d3",
+   "book": "fanduel",
+   "line": 3.5,
+   "price": -122,
+   "link_depth": "event",
+   "link_url": "https://sportsbook.fanduel.com/football/nfl/baltimore-ravens-@-atlanta-falcons-36132648",
+   "captured_at": "2026-10-08T19:04:54+00:00"
+  },
+  {
+   "idea_id": "359ef3ce-96e0-49fe-93cd-b99b37500234",
+   "leg_id": "d8ea0999-8390-412c-88a5-0ca6b8b6cb35",
+   "book": "betmgm",
+   "line": -3.5,
+   "price": -105,
+   "link_depth": "event",
+   "link_url": "https://sports.nj.betmgm.com/en/sports/events/6:43591",
+   "captured_at": "2026-10-09T16:20:28+00:00"
+  },
+  {
+   "idea_id": "359ef3ce-96e0-49fe-93cd-b99b37500234",
+   "leg_id": "d8ea0999-8390-412c-88a5-0ca6b8b6cb35",
+   "book": "caesars",
+   "line": -3.5,
+   "price": -107,
+   "link_depth": "none",
+   "link_url": "https://sportsbook.caesars.com/",
+   "captured_at": "2026-10-09T05:48:07+00:00"
+  },
+  {
+   "idea_id": "359ef3ce-96e0-49fe-93cd-b99b37500234",
+   "leg_id": "d8ea0999-8390-412c-88a5-0ca6b8b6cb35",
+   "book": "draftkings",
+   "line": -3.5,
+   "price": -102,
+   "link_depth": "slip",
+   "link_url": "https://sportsbook.draftkings.com/event/34118147?outcomes=0HC84695580N350_3",
+   "captured_at": "2026-10-09T03:58:08+00:00"
+  },
+  {
+   "idea_id": "359ef3ce-96e0-49fe-93cd-b99b37500234",
+   "leg_id": "d8ea0999-8390-412c-88a5-0ca6b8b6cb35",
+   "book": "fanduel",
+   "line": -3.5,
+   "price": -104,
+   "link_depth": "event",
+   "link_url": "https://sportsbook.fanduel.com/football/nfl/denver-broncos-@-los-angeles-chargers-36132645",
+   "captured_at": "2026-10-07T10:11:40+00:00"
+  },
+  {
+   "idea_id": "46f27051-1918-473d-90f1-773b13436010",
+   "leg_id": "edb65d92-a24f-4de6-922c-dd5ec46634f4",
+   "book": "betmgm",
+   "line": -8.5,
+   "price": -112,
+   "link_depth": "event",
+   "link_url": "https://sports.nj.betmgm.com/en/sports/events/6:43557",
+   "captured_at": "2026-10-09T00:14:10+00:00"
+  },
+  {
+   "idea_id": "46f27051-1918-473d-90f1-773b13436010",
+   "leg_id": "edb65d92-a24f-4de6-922c-dd5ec46634f4",
+   "book": "caesars",
+   "line": -8.5,
+   "price": -135,
+   "link_depth": "none",
+   "link_url": "https://sportsbook.caesars.com/",
+   "captured_at": "2026-10-08T23:35:17+00:00"
+  },
+  {
+   "idea_id": "46f27051-1918-473d-90f1-773b13436010",
+   "leg_id": "edb65d92-a24f-4de6-922c-dd5ec46634f4",
+   "book": "draftkings",
+   "line": -8.5,
+   "price": -118,
+   "link_depth": "none",
+   "link_url": "https://sportsbook.draftkings.com/",
+   "captured_at": "2026-10-09T00:14:26+00:00"
+  },
+  {
+   "idea_id": "46f27051-1918-473d-90f1-773b13436010",
+   "leg_id": "edb65d92-a24f-4de6-922c-dd5ec46634f4",
+   "book": "fanduel",
+   "line": -8.5,
+   "price": -118,
+   "link_depth": "event",
+   "link_url": "https://sportsbook.fanduel.com/football/nfl/tampa-bay-buccaneers-@-dallas-cowboys-36132640",
+   "captured_at": "2026-10-09T00:14:22+00:00"
+  },
+  {
+   "idea_id": "9feff9e2-37fb-4933-ae9e-a356d07741be",
+   "leg_id": "2dad60e6-4422-4d06-b54c-9f0f1e0d7824",
+   "book": "betmgm",
+   "line": 7.5,
+   "price": -108,
+   "link_depth": "event",
+   "link_url": "https://sports.nj.betmgm.com/en/sports/events/6:43582",
+   "captured_at": "2026-10-09T00:07:31+00:00"
+  },
+  {
+   "idea_id": "9feff9e2-37fb-4933-ae9e-a356d07741be",
+   "leg_id": "2dad60e6-4422-4d06-b54c-9f0f1e0d7824",
+   "book": "draftkings",
+   "line": 7.5,
+   "price": -112,
+   "link_depth": "slip",
+   "link_url": "https://sportsbook.draftkings.com/event/34118254?outcomes=0HC84695697P750_3",
+   "captured_at": "2026-10-08T20:52:42+00:00"
+  },
+  {
+   "idea_id": "9feff9e2-37fb-4933-ae9e-a356d07741be",
+   "leg_id": "2dad60e6-4422-4d06-b54c-9f0f1e0d7824",
+   "book": "fanduel",
+   "line": 7.5,
+   "price": -110,
+   "link_depth": "event",
+   "link_url": "https://sportsbook.fanduel.com/football/nfl/philadelphia-eagles-@-jacksonville-jaguars-35605983",
+   "captured_at": "2026-10-08T21:17:48+00:00"
+  },
+  {
+   "idea_id": "fbe0fa51-6a3c-4327-b883-da883cb7e11f",
+   "leg_id": "c8470cbc-06bb-417b-94c0-158a170d609a",
+   "book": "caesars",
+   "line": 1.5,
+   "price": -114,
+   "link_depth": "none",
+   "link_url": "https://sportsbook.caesars.com/",
+   "captured_at": "2026-10-06T17:30:54+00:00"
+  },
+  {
+   "idea_id": "fbe0fa51-6a3c-4327-b883-da883cb7e11f",
+   "leg_id": "c8470cbc-06bb-417b-94c0-158a170d609a",
+   "book": "draftkings",
+   "line": 1.5,
+   "price": -108,
+   "link_depth": "slip",
+   "link_url": "https://sportsbook.draftkings.com/event/86541692?outcomes=0HC84998403P150_3",
+   "captured_at": "2026-10-05T22:13:29+00:00"
+  },
+  {
+   "idea_id": "fbe0fa51-6a3c-4327-b883-da883cb7e11f",
+   "leg_id": "c8470cbc-06bb-417b-94c0-158a170d609a",
+   "book": "fanduel",
+   "line": 1.5,
+   "price": -106,
+   "link_depth": "event",
+   "link_url": "https://sportsbook.fanduel.com/football/ncaa-football-games/georgia-@-alabama-35632859",
+   "captured_at": "2026-10-09T04:38:10+00:00"
+  },
+  {
+   "idea_id": "fc6458ab-7956-49c0-9c71-ba0dfc644669",
+   "leg_id": "82e29483-2dea-4554-a878-2976d644db51",
+   "book": "betmgm",
+   "line": 10,
+   "price": -125,
+   "link_depth": "event",
+   "link_url": "https://sports.nj.betmgm.com/en/sports/events/6:43557",
+   "captured_at": "2026-10-09T00:14:10+00:00"
+  },
+  {
+   "idea_id": "fc6458ab-7956-49c0-9c71-ba0dfc644669",
+   "leg_id": "82e29483-2dea-4554-a878-2976d644db51",
+   "book": "caesars",
+   "line": 10,
+   "price": -117,
+   "link_depth": "none",
+   "link_url": "https://sportsbook.caesars.com/",
+   "captured_at": "2026-10-05T21:33:58+00:00"
+  },
+  {
+   "idea_id": "fc6458ab-7956-49c0-9c71-ba0dfc644669",
+   "leg_id": "82e29483-2dea-4554-a878-2976d644db51",
+   "book": "draftkings",
+   "line": 10,
+   "price": -115,
+   "link_depth": "none",
+   "link_url": "https://sportsbook.draftkings.com/",
+   "captured_at": "2026-10-05T21:33:54+00:00"
+  },
+  {
+   "idea_id": "fc6458ab-7956-49c0-9c71-ba0dfc644669",
+   "leg_id": "82e29483-2dea-4554-a878-2976d644db51",
+   "book": "fanduel",
+   "line": 9.5,
+   "price": -110,
+   "link_depth": "event",
+   "link_url": "https://sportsbook.fanduel.com/football/nfl/tampa-bay-buccaneers-@-dallas-cowboys-36132640",
+   "captured_at": "2026-10-08T23:35:21+00:00"
+  }
+ ],
+ "legSnapshots": [
+  {
+   "idea_id": "6c4ad2f2-bfed-4e39-afbf-bee927c7e327",
+   "leg_id": "96b875ee-8841-4316-9a5c-9cdc99ef7987",
+   "book": "draftkings",
+   "line": -8.5,
+   "price": -118,
+   "link_depth": "none",
+   "link_url": "https://sportsbook.draftkings.com/",
+   "captured_at": "2026-10-09T00:14:26+00:00"
+  },
+  {
+   "idea_id": "6c4ad2f2-bfed-4e39-afbf-bee927c7e327",
+   "leg_id": "96b875ee-8841-4316-9a5c-9cdc99ef7987",
+   "book": "betmgm",
+   "line": -9.5,
+   "price": -105,
+   "link_depth": "event",
+   "link_url": "https://sports.nj.betmgm.com/en/sports/events/6:43557",
+   "captured_at": "2026-10-09T00:14:10+00:00"
+  },
+  {
+   "idea_id": "6c4ad2f2-bfed-4e39-afbf-bee927c7e327",
+   "leg_id": "96b875ee-8841-4316-9a5c-9cdc99ef7987",
+   "book": "fanduel",
+   "line": -9.5,
+   "price": -110,
+   "link_depth": "event",
+   "link_url": "https://sportsbook.fanduel.com/football/nfl/tampa-bay-buccaneers-@-dallas-cowboys-36132640",
+   "captured_at": "2026-10-08T23:35:21+00:00"
+  },
+  {
+   "idea_id": "6c4ad2f2-bfed-4e39-afbf-bee927c7e327",
+   "leg_id": "96b875ee-8841-4316-9a5c-9cdc99ef7987",
+   "book": "caesars",
+   "line": -9,
+   "price": -108,
+   "link_depth": "none",
+   "link_url": "https://sportsbook.caesars.com/",
+   "captured_at": "2026-10-08T23:35:08+00:00"
+  },
+  {
+   "idea_id": "6c4ad2f2-bfed-4e39-afbf-bee927c7e327",
+   "leg_id": "a05cc275-7410-4bfd-a659-2dac5e5c1eab",
+   "book": "fanduel",
+   "line": -7.5,
+   "price": -105,
+   "link_depth": "event",
+   "link_url": "https://sportsbook.fanduel.com/football/nfl/houston-texans-@-tennessee-titans-36132644",
+   "captured_at": "2026-10-08T19:04:53+00:00"
+  },
+  {
+   "idea_id": "6c4ad2f2-bfed-4e39-afbf-bee927c7e327",
+   "leg_id": "a05cc275-7410-4bfd-a659-2dac5e5c1eab",
+   "book": "betmgm",
+   "line": -7.5,
+   "price": -108,
+   "link_depth": "event",
+   "link_url": "https://sports.nj.betmgm.com/en/sports/events/6:43585",
+   "captured_at": "2026-10-08T18:59:55+00:00"
+  },
+  {
+   "idea_id": "6c4ad2f2-bfed-4e39-afbf-bee927c7e327",
+   "leg_id": "a05cc275-7410-4bfd-a659-2dac5e5c1eab",
+   "book": "draftkings",
+   "line": -7.5,
+   "price": -105,
+   "link_depth": "slip",
+   "link_url": "https://sportsbook.draftkings.com/event/34118229?outcomes=0HC84695672N750_3",
+   "captured_at": "2026-10-08T09:58:10+00:00"
+  },
+  {
+   "idea_id": "6c4ad2f2-bfed-4e39-afbf-bee927c7e327",
+   "leg_id": "a05cc275-7410-4bfd-a659-2dac5e5c1eab",
+   "book": "caesars",
+   "line": -7.5,
+   "price": -107,
+   "link_depth": "none",
+   "link_url": "https://sportsbook.caesars.com/",
+   "captured_at": "2026-10-07T16:11:33+00:00"
+  },
+  {
+   "idea_id": "ec26289a-58b9-426b-871c-cfcebd07a1b8",
+   "leg_id": "79269d37-c207-43e9-8b00-0210207ae738",
+   "book": "caesars",
+   "line": null,
+   "price": 245,
+   "link_depth": "none",
+   "link_url": "https://sportsbook.caesars.com/",
+   "captured_at": "2026-09-30T01:07:38+00:00"
+  },
+  {
+   "idea_id": "ec26289a-58b9-426b-871c-cfcebd07a1b8",
+   "leg_id": "79269d37-c207-43e9-8b00-0210207ae738",
+   "book": "fanduel",
+   "line": null,
+   "price": 245,
+   "link_depth": "none",
+   "link_url": "https://sportsbook.fanduel.com/",
+   "captured_at": "2026-09-29T23:43:50+00:00"
+  },
+  {
+   "idea_id": "ec26289a-58b9-426b-871c-cfcebd07a1b8",
+   "leg_id": "5dd1a153-1234-40ed-a304-5bae712657b1",
+   "book": "fanduel",
+   "line": null,
+   "price": -110,
+   "link_depth": "none",
+   "link_url": "https://sportsbook.fanduel.com/",
+   "captured_at": "2026-09-29T23:27:34+00:00"
+  },
+  {
+   "idea_id": "ec26289a-58b9-426b-871c-cfcebd07a1b8",
+   "leg_id": "5dd1a153-1234-40ed-a304-5bae712657b1",
+   "book": "caesars",
+   "line": null,
+   "price": -108,
+   "link_depth": "none",
+   "link_url": "https://sportsbook.caesars.com/",
+   "captured_at": "2026-09-29T22:01:02+00:00"
+  },
+  {
+   "idea_id": "ec26289a-58b9-426b-871c-cfcebd07a1b8",
+   "leg_id": "5dd1a153-1234-40ed-a304-5bae712657b1",
+   "book": "draftkings",
+   "line": null,
+   "price": -110,
+   "link_depth": "event",
+   "link_url": "https://sportsbook.draftkings.com/event/86518807",
+   "captured_at": "2026-09-29T16:29:05+00:00"
+  },
+  {
+   "idea_id": "ec26289a-58b9-426b-871c-cfcebd07a1b8",
+   "leg_id": "79269d37-c207-43e9-8b00-0210207ae738",
+   "book": "draftkings",
+   "line": null,
+   "price": 245,
+   "link_depth": "event",
+   "link_url": "https://sportsbook.draftkings.com/event/86518832",
+   "captured_at": "2026-09-29T12:40:13+00:00"
+  },
+  {
+   "idea_id": "ec26289a-58b9-426b-871c-cfcebd07a1b8",
+   "leg_id": "5dd1a153-1234-40ed-a304-5bae712657b1",
+   "book": "betmgm",
+   "line": null,
+   "price": -110,
+   "link_depth": "none",
+   "link_url": "https://mediaserver.betmgmpartners.com/renderBanner.do?zoneId=1721362",
+   "captured_at": "2026-09-29T12:24:07+00:00"
+  },
+  {
+   "idea_id": "ec26289a-58b9-426b-871c-cfcebd07a1b8",
+   "leg_id": "79269d37-c207-43e9-8b00-0210207ae738",
+   "book": "betmgm",
+   "line": null,
+   "price": 240,
+   "link_depth": "none",
+   "link_url": "https://mediaserver.betmgmpartners.com/renderBanner.do?zoneId=1721362",
+   "captured_at": "2026-09-29T12:05:30+00:00"
+  }
+ ],
+ "myTakes": []
+}

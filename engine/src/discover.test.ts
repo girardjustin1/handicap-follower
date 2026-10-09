@@ -1,0 +1,119 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import {
+  MAX_ATTEMPTS, airedOn, captionStatus, latestJobs, parseInfo, parseSince, skipReason, upsertTsv, videoIdFromUrl,
+  type JobRow, type Known, type VideoInfo,
+} from './discover.ts';
+import { channelHandle, youtubeSource } from './sources.ts';
+
+const NOW = new Date('2026-10-09T20:00:00Z');
+const day = 86400;
+const at = (iso: string) => Date.parse(iso) / 1000;
+
+const job = (p: Partial<JobRow>): JobRow => ({
+  id: 'j', external_id: null, source_url: '', stage: 'queued', attempts: 0, permanent_failure: false,
+  failed_step: null, error: null, created_at: '2026-10-09T00:00:00Z', ...p,
+});
+const known = (loaded: Record<string, string> = {}, jobs: JobRow[] = []): Known => ({ loaded: new Map(Object.entries(loaded)), jobs: latestJobs(jobs) });
+const info = (p: Partial<VideoInfo>): VideoInfo => ({
+  id: 'abc', title: 't', channel: 'c', uploaderId: null, liveStatus: 'was_live', releaseTimestamp: at('2026-10-08T12:55:00Z'),
+  timestamp: null, uploadDate: '20261008', duration: 11000, hasCaptions: false, ...p,
+});
+
+test('parseSince understands hours, days, weeks and dates', () => {
+  assert.equal(parseSince('14d', NOW).toISOString(), '2026-09-25T20:00:00.000Z');
+  assert.equal(parseSince('48h', NOW).toISOString(), '2026-10-07T20:00:00.000Z');
+  assert.equal(parseSince('1w', NOW).toISOString(), '2026-10-02T20:00:00.000Z');
+  assert.equal(parseSince('2026-10-01', NOW).toISOString(), '2026-10-01T00:00:00.000Z');
+  assert.throws(() => parseSince('yesterday', NOW));
+});
+
+test('airedOn uses the US-Eastern date, matching how the shows title themselves', () => {
+  // Kostos goes live at 8:55am ET = 12:55 UTC; a late-night stream after 8pm ET is still "that day".
+  assert.equal(airedOn(at('2026-10-07T12:55:06Z')), '2026-10-07');
+  assert.equal(airedOn(at('2026-10-08T02:30:00Z')), '2026-10-07');
+});
+
+test('videoIdFromUrl reads the id from a watch URL', () => {
+  assert.equal(videoIdFromUrl('https://www.youtube.com/watch?v=50fRfu9KmRE'), '50fRfu9KmRE');
+  assert.equal(videoIdFromUrl('https://youtu.be/x'), null);
+});
+
+test('latestJobs keeps the newest row per video, including rows with only a source_url', () => {
+  const m = latestJobs([
+    job({ id: 'old', source_url: 'https://www.youtube.com/watch?v=50fRfu9KmRE', stage: 'failed', created_at: '2026-10-09T17:00:00Z' }),
+    job({ id: 'new', external_id: '50fRfu9KmRE', source_url: 'x', stage: 'done', created_at: '2026-10-09T18:00:00Z' }),
+  ]);
+  assert.equal(m.get('50fRfu9KmRE')?.id, 'new');
+});
+
+test('skipReason: already-loaded episodes are skipped, or dropped if before the window', () => {
+  const since = parseSince('14d', NOW);
+  const k = known({ inWindow: '2026-10-08T12:55:14Z', outside: '2026-09-20T12:00:00Z' });
+  assert.equal(skipReason({ id: 'inWindow', title: '' }, since, k), 'loaded');
+  assert.equal(skipReason({ id: 'outside', title: '' }, since, k), 'too old');
+});
+
+test('skipReason: done and permanently failed jobs are skipped; retryable failures and waiting ones are not', () => {
+  const since = parseSince('14d', NOW);
+  const k = known({}, [
+    job({ external_id: 'done1', stage: 'done' }),
+    job({ external_id: 'dead', stage: 'failed', attempts: MAX_ATTEMPTS, permanent_failure: true }),
+    job({ external_id: 'retry', stage: 'failed', attempts: 1 }),
+    job({ external_id: 'wait', stage: 'waiting_for_captions' }),
+  ]);
+  assert.equal(skipReason({ id: 'done1', title: '' }, since, k), 'done');
+  assert.equal(skipReason({ id: 'dead', title: '' }, since, k), 'failed permanently');
+  assert.equal(skipReason({ id: 'retry', title: '' }, since, k), null);
+  assert.equal(skipReason({ id: 'wait', title: '' }, since, k), null);
+});
+
+test('skipReason: approximate flat-list dates get slack before a video is dropped as too old', () => {
+  const since = parseSince('14d', NOW); // 2026-09-25T20:00Z
+  const k = known();
+  // yt-dlp says "2 weeks ago" → Sep 27 for everything from Sep 21–25; those still get a precise look.
+  assert.equal(skipReason({ id: 'a', title: '', timestamp: at('2026-09-27T00:00:00Z') }, since, k), null);
+  assert.equal(skipReason({ id: 'b', title: '', timestamp: at('2026-09-20T00:00:00Z') }, since, k), null);
+  assert.equal(skipReason({ id: 'c', title: '', timestamp: at('2026-09-10T00:00:00Z') }, since, k), 'too old');
+  assert.equal(skipReason({ id: 'd', title: '' }, since, k), null); // no date at all → look it up
+});
+
+test('captionStatus: live or still-processing streams wait; finished ones without captions need Whisper', () => {
+  assert.equal(captionStatus(info({ hasCaptions: true }), false, NOW), 'available');
+  assert.equal(captionStatus(info({}), true, NOW), 'local');
+  assert.equal(captionStatus(info({ liveStatus: 'is_live' }), false, NOW), 'waiting_for_captions');
+  assert.equal(captionStatus(info({ liveStatus: 'is_upcoming' }), false, NOW), 'waiting_for_captions');
+  assert.equal(captionStatus(info({ liveStatus: 'post_live' }), false, NOW), 'waiting_for_captions');
+  assert.equal(captionStatus(info({ liveStatus: 'was_live' }), false, NOW), 'needs_whisper');
+  // Uploaded an hour ago (after its run time): give YouTube time to caption it.
+  const fresh = info({ liveStatus: 'not_live', releaseTimestamp: null, timestamp: NOW.getTime() / 1000 - 3600, duration: 600 });
+  assert.equal(captionStatus(fresh, false, NOW), 'waiting_for_captions');
+  assert.equal(captionStatus({ ...fresh, timestamp: NOW.getTime() / 1000 - 2 * day }, false, NOW), 'needs_whisper');
+});
+
+test('parseInfo finds English json3 captions (auto or uploaded) and nothing else', () => {
+  const base = { id: 'x', title: 'T', channel: 'C', uploader_id: '@TheKostos', live_status: 'was_live', release_timestamp: 1, duration: 5 };
+  assert.equal(parseInfo({ ...base, automatic_captions: { 'en-orig': [{ ext: 'json3' }] } }).hasCaptions, true);
+  assert.equal(parseInfo({ ...base, subtitles: { en: [{ ext: 'json3' }] } }).hasCaptions, true);
+  assert.equal(parseInfo({ ...base, automatic_captions: { fr: [{ ext: 'json3' }] } }).hasCaptions, false);
+  assert.equal(parseInfo({ ...base, automatic_captions: {} }).hasCaptions, false);
+  assert.equal(parseInfo(base).uploaderId, '@thekostos');
+  assert.equal(parseInfo(base).timestamp, null);
+});
+
+test('upsertTsv replaces the row for an id in place, or appends, keeping one trailing newline', () => {
+  const t = 'a\t1\nb\t2\n';
+  assert.equal(upsertTsv(t, ['b', '3']), 'a\t1\nb\t3\n');
+  assert.equal(upsertTsv(t, ['c', '4']), 'a\t1\nb\t2\nc\t4\n');
+  assert.equal(upsertTsv('', ['c', '4']), 'c\t4\n');
+  assert.equal(upsertTsv(upsertTsv(t, ['c', '4']), ['c', '4']), 'a\t1\nb\t2\nc\t4\n'); // idempotent
+});
+
+test('youtubeSource points each show at the tab that has its full episodes', () => {
+  const s = { slug: 'kostos', name: 'Nick Kostos', handicapperId: 'h', kind: 'youtube' as const, label: '', url: 'https://www.youtube.com/@TheKostos' };
+  assert.equal(youtubeSource(s).listUrl, 'https://www.youtube.com/@TheKostos/streams');
+  assert.equal(youtubeSource({ ...s, slug: 'allin', url: 'https://www.youtube.com/@Cousins_AllIn/' }).listUrl, 'https://www.youtube.com/@Cousins_AllIn/videos');
+  assert.deepEqual(youtubeSource({ ...s, slug: 'allin' }).hosts, ['Million Dollar Marco', 'Tony Sharp']);
+  assert.equal(youtubeSource({ ...s, slug: 'new' }).listUrl, 'https://www.youtube.com/@TheKostos/videos');
+  assert.equal(channelHandle('https://www.youtube.com/@Cousins_AllIn'), '@cousins_allin');
+});

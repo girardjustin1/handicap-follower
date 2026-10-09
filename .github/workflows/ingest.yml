@@ -1,0 +1,128 @@
+# Finds new episodes on the followed channels and pushes them through
+# captions → extract → match → load (engine/src/ingest.ts).
+#
+# Safe by default: it runs as a DRY RUN — lists what is new and what it would cost, spends
+# nothing, writes nothing to Supabase — unless the repository variable
+# INGEST_ALLOW_SPEND is exactly 'true'. Then it runs for real, capped at max_usd per run.
+#
+# Turning it on (see engine/README.md → Automation):
+#   1. add the secrets below (gh secret set …)
+#   2. try it: Actions → Ingest episodes → Run workflow (dry run)
+#   3. allow spending: gh variable set INGEST_ALLOW_SPEND --body true
+#   4. uncomment `schedule`
+name: Ingest episodes
+
+on:
+  workflow_dispatch:
+    inputs:
+      since:
+        description: How far back to look (14d, 48h, 2w or YYYY-MM-DD)
+        default: 14d
+      max_usd:
+        description: Spending cap for this run, in USD (only used when INGEST_ALLOW_SPEND is 'true')
+        default: '2.00'
+      only:
+        description: Just this YouTube video id (optional)
+        default: ''
+  # Twice a day: after the morning shows (11:00 UTC ≈ 7am ET) and in the evening (23:00 UTC ≈ 7pm ET).
+  # schedule:
+  #   - cron: '0 11 * * *'
+  #   - cron: '0 23 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ingest
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      SPEND: ${{ vars.INGEST_ALLOW_SPEND == 'true' }}
+      SINCE: ${{ inputs.since || '14d' }}
+      MAX_USD: ${{ inputs.max_usd || '2.00' }}
+      ONLY: ${{ inputs.only || '' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: engine/package.json
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 25
+          cache: pnpm
+          cache-dependency-path: engine/pnpm-lock.yaml
+
+      - run: pnpm --dir engine install --frozen-lockfile
+
+      - name: Install yt-dlp (and ffmpeg when Whisper may run)
+        run: |
+          pipx install yt-dlp
+          yt-dlp --version
+          if [ "$SPEND" = "true" ]; then sudo apt-get update -q && sudo apt-get install -y -q ffmpeg; fi
+
+      # Captions and extracted bets are git-ignored, so keep them between runs: a run that
+      # extracted (paid) but failed to load can then finish next time without paying again.
+      - name: Restore captions and extraction outputs
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            engine/out
+            episodes/captions/*.json3
+          key: ingest-${{ github.run_id }}
+          restore-keys: ingest-
+
+      - name: Engine tests
+        run: pnpm --dir engine test
+
+      - name: Ingest
+        env:
+          THERUNDOWN_API_KEY: ${{ secrets.THERUNDOWN_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          YTDLP_COOKIES: ${{ secrets.YTDLP_COOKIES }}
+        run: |
+          # The engine scripts read ../.env; here the keys are already in the environment.
+          touch .env
+          if [ -n "$YTDLP_COOKIES" ]; then
+            printf '%s\n' "$YTDLP_COOKIES" > "$RUNNER_TEMP/cookies.txt"
+            export YTDLP_COOKIES_FILE="$RUNNER_TEMP/cookies.txt"
+          fi
+          unset YTDLP_COOKIES
+          if [ "$SPEND" = "true" ]; then
+            set -- --spend --max-usd "$MAX_USD"
+          else
+            echo "INGEST_ALLOW_SPEND is not 'true' — dry run, nothing will be spent."
+            set -- --dry-run
+          fi
+          if [ -n "$ONLY" ]; then set -- "$@" --only "$ONLY"; fi
+          pnpm --dir engine ingest "$@" --since "$SINCE"
+
+      - name: Save captions and extraction outputs
+        if: always()
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            engine/out
+            episodes/captions/*.json3
+          key: ingest-${{ github.run_id }}
+
+      # index.tsv / starts.tsv rows added on the runner are not committed back; keep them
+      # (and the run's outputs) as an artifact for two weeks.
+      - name: Keep this run's outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ingest-${{ github.run_id }}
+          path: |
+            engine/out
+            episodes/captions/*.tsv
+          retention-days: 14
+          if-no-files-found: ignore

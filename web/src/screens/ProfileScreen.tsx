@@ -20,6 +20,7 @@ import { BottomNav, HeadlineTabs, PillTabs, ProfileTopBar, Screen, type NavKey }
 import { BetRow } from '../components/bet';
 import { MomentPost } from '../components/feedItems';
 import { PersonAvatar } from '../components/social';
+import { HeartButton } from '../components/save';
 
 export type ProfileTab = 'bets' | 'posts' | 'insights';
 
@@ -27,8 +28,9 @@ interface Props {
   handicapper: Handicapper;
   ideas: BetIdea[];
   moments: Moment[];
-  episode?: Episode;
-  videoAt?: (t: number) => string;
+  /** Episodes the moments come from (each moment names its own). */
+  episodes?: Episode[];
+  videoAt?: (episode: Episode, t: number) => string;
   now: number;
   isFollowing?: boolean;
   initialTab?: ProfileTab;
@@ -54,7 +56,7 @@ function Bar({ label, count, pct }: { label: string; count: number; pct: number 
   );
 }
 
-export function ProfileScreen({ handicapper: h, ideas, moments, episode, videoAt, now, isFollowing = false, initialTab = 'bets', collapsed = false, onBack, onFollow, onOpenIdea, onNavigate }: Props) {
+export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], videoAt, now, isFollowing = false, initialTab = 'bets', collapsed = false, onBack, onFollow, onOpenIdea, onNavigate }: Props) {
   const [tab, setTab] = useState<ProfileTab>(initialTab);
   const [filter, setFilter] = useState<string>('all');
   const mine = ideas.filter((i) => i.handicapperId === h.id || i.guestId === h.id);
@@ -67,10 +69,19 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episode, videoAt
 
   const header = (
     <>
-      <Box sx={{ position: 'relative', height: 150, background: `linear-gradient(135deg, ${h.hue} 0%, ${alpha(h.hue, 0.55)} 55%, #0E1220 100%)` }}>
+      <Box
+        sx={{
+          position: 'relative',
+          height: 150,
+          background: h.bannerUrl
+            ? `linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 45%), center / cover no-repeat url("${h.bannerUrl}")`
+            : `linear-gradient(135deg, ${h.hue} 0%, ${alpha(h.hue, 0.55)} 55%, #0E1220 100%)`,
+        }}
+      >
         <Stack direction="row" sx={{ position: 'absolute', inset: 0, p: 2, justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <IconButton aria-label="Back" onClick={onBack} sx={{ color: '#fff', bgcolor: 'rgba(0,0,0,0.25) !important' }}><ChevronLeftRounded /></IconButton>
           <Stack direction="row" spacing={1}>
+            <HeartButton kind="capper" id={h.id} label={h.name} variant="image" />
             <IconButton aria-label="Share" sx={{ color: '#fff', bgcolor: 'rgba(0,0,0,0.25) !important' }}><IosShareRounded fontSize="small" /></IconButton>
             <IconButton aria-label="More" sx={{ color: '#fff', bgcolor: 'rgba(0,0,0,0.25) !important' }}><MoreHorizRounded /></IconButton>
           </Stack>
@@ -81,7 +92,7 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episode, videoAt
       </Box>
       <Box sx={{ px: 2.5, pt: 1.5 }}>
         <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600 }}>
-          {fmtCount(h.followers)} Followers · {h.following} Following
+          {fmtCount(h.followers)} Followers{h.following > 0 ? ` · ${h.following} Following` : ''}
         </Typography>
         <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', mt: 1 }}>
           <Typography variant="h4">{h.name}</Typography>
@@ -119,7 +130,7 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episode, videoAt
 
   return (
     <Screen
-      top={collapsed ? <ProfileTopBar person={h} subtitle={h.tagline} onBack={onBack} /> : undefined}
+      top={collapsed ? <ProfileTopBar person={h} subtitle={h.tagline} onBack={onBack} actions={<HeartButton kind="capper" id={h.id} label={h.name} variant="round" />} /> : undefined}
       nav={<BottomNav value="cappers" onChange={onNavigate} />}
     >
       {!collapsed && header}
@@ -143,21 +154,35 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episode, videoAt
       )}
 
       {tab === 'posts' &&
-        myMoments.map((m) => (
-          <MomentPost key={m.id} moment={m} author={h} ideas={m.ideaIds.map((id) => ideas.find((i) => i.id === id)!)} episode={episode} videoAt={videoAt} now={now} onOpenIdea={onOpenIdea} />
-        ))}
+        myMoments.map((m) => {
+          const ep = m.source.kind === 'youtube' ? episodes.find((e) => e.id === (m.source as { episodeId: string }).episodeId) : undefined;
+          return (
+            <MomentPost
+              key={m.id}
+              moment={m}
+              author={h}
+              ideas={m.ideaIds.map((id) => ideas.find((i) => i.id === id)).filter((i): i is BetIdea => !!i)}
+              episode={ep}
+              videoAt={ep && videoAt ? (t) => videoAt(ep, t) : undefined}
+              now={now}
+              onOpenIdea={onOpenIdea}
+            />
+          );
+        })}
 
       {tab === 'insights' && (
         <Box sx={{ px: 2.5, pb: 3 }}>
+          <Typography variant="subtitle1" component="h2">The record</Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>Every pick. On record.{stats.push ? ' Won-lost-push.' : ''}</Typography>
           <Stack direction="row" spacing={1} sx={{ mb: 3 }}>
             {[
               { k: 'Bets named', v: String(stats.total) },
-              { k: 'Record', v: `${stats.won}-${stats.lost}` },
+              { k: 'Record', v: `${stats.won}-${stats.lost}${stats.push ? `-${stats.push}` : ''}` },
               { k: 'Pending', v: String(stats.pending) },
             ].map((s) => (
               <Box key={s.k} sx={{ flex: 1, p: 1.5, borderRadius: 3, bgcolor: 'background.subtle' }}>
                 <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>{s.k}</Typography>
-                <Typography variant="mono" component="div" sx={{ fontSize: 22 }}>{s.v}</Typography>
+                <Typography variant="mono" component="div" noWrap sx={{ fontSize: s.v.length > 5 ? 18 : 22, lineHeight: '30px' }}>{s.v}</Typography>
               </Box>
             ))}
           </Stack>
