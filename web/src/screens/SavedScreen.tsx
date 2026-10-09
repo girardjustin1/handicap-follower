@@ -7,7 +7,7 @@ import Typography from '@mui/material/Typography';
 import FavoriteRounded from '@mui/icons-material/FavoriteRounded';
 import YouTube from '@mui/icons-material/YouTube';
 import XIcon from '@mui/icons-material/X';
-import type { BetIdea, Handicapper, Moment } from '../domain/types';
+import type { BetIdea, Game, Handicapper, Moment } from '../domain/types';
 import { stateAt, type GameFeed } from '../domain/game';
 import { fmtKickoff, fmtTimestamp, teamShort } from '../domain/format';
 import { ideaTitle } from '../domain/derive';
@@ -48,6 +48,10 @@ interface Props {
   handicappers: Handicapper[];
   /** Game pages by id. */
   games: Record<string, GameFeed>;
+  /** Real games without a score page, by game key (live data): teams and kickoff only. */
+  realGames?: Record<string, Game>;
+  /** One grey line under the title: where these saves live ("Saved to your account…"). */
+  note?: string;
   now: number;
   initialFilter?: SavedFilter;
   /** Show the "Removed" bar for this item, as if it was just unhearted. */
@@ -64,7 +68,7 @@ interface Props {
  * Saved: everything you've hearted — bets, show moments, games and
  * handicappers — newest first, one tap back to it.
  */
-export function SavedScreen({ items, ideas, moments, handicappers, games, now, initialFilter = 'all', initialRemoved, onBack, onOpen, onUnsave, onRestore }: Props) {
+export function SavedScreen({ items, ideas, moments, handicappers, games, realGames = {}, note, now, initialFilter = 'all', initialRemoved, onBack, onOpen, onUnsave, onRestore }: Props) {
   const [filter, setFilter] = useState<SavedFilter>(initialFilter);
   const [removed, setRemoved] = useState<{ entry: SavedEntry; title: string } | null>(null);
   const capper = (id: string) => handicappers.find((h) => h.id === id);
@@ -99,6 +103,19 @@ export function SavedScreen({ items, ideas, moments, handicappers, games, now, i
       }
       case 'game': {
         const g = games[e.id];
+        const rg = !g ? realGames[e.id] : undefined;
+        if (rg) {
+          const started = Date.parse(rg.startsAt) <= now;
+          return {
+            title: `${rg.awayAbbr} @ ${rg.homeAbbr}`,
+            node: (
+              <Row onOpen={() => onOpen?.(e)} icon={<Matchup away={rg.awayAbbr} home={rg.homeAbbr} />}>
+                <Typography variant="body2" sx={{ fontWeight: 700 }} noWrap>{teamShort(rg.away, rg.sport)} @ {teamShort(rg.home, rg.sport)}</Typography>
+                <Typography variant="caption" color="text.secondary" noWrap component="div">{rg.sport} · {started ? 'Started ' : ''}{fmtKickoff(rg.startsAt)}</Typography>
+              </Row>
+            ),
+          };
+        }
         if (!g) return null;
         const st = stateAt(g);
         const score = st.phase === 'final' ? `Final ${st.score.away}–${st.score.home}` : st.phase === 'live' ? `Live ${st.score.away}–${st.score.home}` : fmtKickoff(g.starts_at);
@@ -145,7 +162,8 @@ export function SavedScreen({ items, ideas, moments, handicappers, games, now, i
           <Box sx={{ px: 1.5, pt: 1, pb: 0.5 }}>
             <BackButton onClick={onBack} />
           </Box>
-          <BigTitle sx={{ px: 2.5, pt: 0.5, pb: 1.5 }}>Saved</BigTitle>
+          <BigTitle sx={{ px: 2.5, pt: 0.5, pb: note ? 0.5 : 1.5 }}>Saved</BigTitle>
+          {note && <Typography variant="caption" color="text.secondary" component="p" sx={{ px: 2.5, pb: 1.5, m: 0 }}>{note}</Typography>}
           {all.length > 0 && <PillTabs<SavedFilter> dense value={filter} onChange={setFilter} tabs={FILTERS} />}
         </>
       }

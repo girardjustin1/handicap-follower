@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import { GameInfoScreen, GameScreen, LiveGameScreen } from './GameScreen';
+import { SaveContext } from '../components/save';
 import { realConfirmed } from '../live/sampleData';
-import { gamesOf } from '../domain/derive';
+import { gameKey, gamesOf } from '../domain/derive';
 import { firstPlayOf, gameFeeds, handicappers, ideas, momentById } from '../fixtures';
 import { isOnGame } from '../domain/game';
 import { screenMeta } from './storyData';
@@ -37,5 +38,13 @@ export const GameFinal: Story = { name: 'Final · TB @ DAL', render: () => <Game
 const realGame = [...gamesOf(realConfirmed).values()].find((g) => g.game.awayAbbr === 'PHI' && g.game.homeAbbr === 'JAX')!;
 export const GameNoFeed: Story = {
   name: 'Real game without a saved feed · PHI @ JAX',
-  render: () => <GameInfoScreen now={Date.parse('2026-10-09T16:00:00Z')} game={realGame.game} ideas={realGame.ideas} handicappers={handicappers} onBack={fn()} onOpenIdea={fn()} />,
+  render: () => <GameInfoScreen id={gameKey(realGame.game)} now={Date.parse('2026-10-09T16:00:00Z')} game={realGame.game} ideas={realGame.ideas} handicappers={handicappers} onBack={fn()} onOpenIdea={fn()} />,
+};
+export const GameNoFeedSaved: Story = {
+  name: 'Real game without a saved feed · hearted',
+  render: () => (
+    <SaveContext.Provider value={{ isSaved: (k, id) => k === 'game' && id === gameKey(realGame.game), toggle: fn() }}>
+      <GameInfoScreen id={gameKey(realGame.game)} now={Date.parse('2026-10-09T16:00:00Z')} game={realGame.game} ideas={realGame.ideas} handicappers={handicappers} onBack={fn()} onOpenIdea={fn()} />
+    </SaveContext.Provider>
+  ),
 };

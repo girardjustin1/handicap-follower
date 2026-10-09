@@ -60,6 +60,10 @@ export const IdeaTailed: Story = { name: 'Ravens +3.5 (you tailed)', render: ide
 export const IdeaYourTake: Story = { name: 'Ravens +3.5 (your take posted)', render: ideaStory('i-ravens', 'tail', { mine: myRavensTake }) };
 export const IdeaHandoff: Story = { name: 'Ravens +3.5 (handing off to DraftKings)', render: ideaStory('i-ravens', 'tail', { mine: myRavensTake, handoff: true }) };
 export const IdeaLive: Story = { name: 'Alabama -1.5 (named mid-show)', render: ideaStory('i-bama', undefined, { now: LIVE_NOW }) };
+/** Ravens @ Falcons kicked off at 00:20 UTC on Oct 12: an hour in. */
+const AFTER_KICKOFF = Date.parse('2026-10-12T01:20:00Z');
+export const IdeaVotingClosed: Story = { name: 'Ravens +3.5 (kicked off · voting closed)', render: ideaStory('i-ravens', undefined, { now: AFTER_KICKOFF }) };
+export const IdeaVotingClosedTailed: Story = { name: 'Ravens +3.5 (kicked off · you tailed)', render: ideaStory('i-ravens', 'tail', { mine: myRavensTake, now: AFTER_KICKOFF }) };
 export const IdeaProp: Story = { name: 'Player prop', render: ideaStory('i-ferguson') };
 export const IdeaTeaser: Story = { name: 'Teaser', render: ideaStory('i-teaser') };
 export const IdeaAmbiguous: Story = { name: 'Ambiguous market', render: ideaStory('i-tucker') };

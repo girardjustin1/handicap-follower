@@ -24,6 +24,10 @@ export const Vote: Story = {
       <TailFadeVote idea={{ ...ideaById('i-ravens'), myVote: 'tail' }} closesLabel="closes at kickoff" />
       <Typography variant="overline" color="text.secondary" component="div" sx={{ mt: 3 }}>Faded</Typography>
       <TailFadeVote idea={{ ...ideaById('i-bama'), myVote: 'fade' }} />
+      <Typography variant="overline" color="text.secondary" component="div" sx={{ mt: 3 }}>Kicked off · didn’t vote</Typography>
+      <TailFadeVote idea={ideaById('i-ravens')} closed onVote={fn()} />
+      <Typography variant="overline" color="text.secondary" component="div" sx={{ mt: 3 }}>Kicked off · tailed</Typography>
+      <TailFadeVote idea={{ ...ideaById('i-ravens'), myVote: 'tail' }} closed />
     </>,
   ),
 };
