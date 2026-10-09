@@ -91,7 +91,25 @@ async function supabase(): Promise<Result> {
   };
 }
 
-for (const check of [theRundown, x, anthropic, supabase]) {
+async function clerk(): Promise<Result> {
+  const key = env('CLERK_SECRET_KEY');
+  if (!key) return { name: 'Clerk', ok: false, notes: ['CLERK_SECRET_KEY is empty'] };
+  const kind = key.startsWith('sk_test_') ? 'development secret key' : key.startsWith('sk_live_') ? 'PRODUCTION secret key' : key.startsWith('pk_') ? 'PUBLISHABLE key — wrong one, need sk_…' : 'unrecognised format';
+  const res = await fetch('https://api.clerk.com/v1/users/count', { headers: { Authorization: `Bearer ${key}` } });
+  const body = res.ok ? ((await res.json()) as { total_count?: number }) : null;
+  return { name: 'Clerk', ok: res.ok, notes: [`key type: ${kind}`, `HTTP ${res.status}${body ? ` · ${body.total_count} users` : ''}`] };
+}
+
+async function openai(): Promise<Result> {
+  const key = env('OPENAI_API_KEY');
+  if (!key) return { name: 'OpenAI (Whisper)', ok: false, notes: ['OPENAI_API_KEY is empty'] };
+  // Listing models is free; a restricted key may be denied this but still allowed audio.
+  const res = await fetch('https://api.openai.com/v1/models/whisper-1', { headers: { Authorization: `Bearer ${key}` } });
+  const note = res.ok ? 'whisper-1 visible' : res.status === 401 ? 'key rejected' : res.status === 403 ? 'restricted key: model listing denied (audio may still be allowed)' : `HTTP ${res.status}`;
+  return { name: 'OpenAI (Whisper)', ok: res.ok || res.status === 403, notes: [note] };
+}
+
+for (const check of [theRundown, x, anthropic, supabase, clerk, openai]) {
   try {
     results.push(await check());
   } catch (e) {
