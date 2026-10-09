@@ -1,4 +1,4 @@
-import type { BetIdea, BetType, Leg, Line, Sport } from './types';
+import type { BetIdea, BetType, Game, Leg, Line, Sport } from './types';
 import { implied } from './format';
 
 export type Movement = 'better' | 'same' | 'worse' | null;
@@ -67,6 +67,29 @@ export function insights(ideas: BetIdea[], handicapperId?: string) {
     betTypes: shares<BetType>(own.map((i) => i.betType)),
     won: own.filter((i) => i.result === 'won').length,
     lost: own.filter((i) => i.result === 'lost').length,
+    push: own.filter((i) => i.result === 'push').length,
     pending: own.filter((i) => i.result === 'pending').length,
   };
+}
+
+/**
+ * One id per real game: sport, teams and kickoff (the same two teams meet on
+ * several days in a baseball series, and "PHI" is an NFL and an MLB team).
+ * Safe in a URL: `nfl-tb-dal-202610090015`.
+ */
+export const gameKey = (g: Game) =>
+  `${g.sport}-${g.awayAbbr}-${g.homeAbbr}-${new Date(g.startsAt).toISOString().slice(0, 16).replace(/\D/g, '')}`.toLowerCase();
+
+/** Every game a list of ideas has a leg on, by gameKey, with the ideas on it. */
+export function gamesOf(ideas: BetIdea[]): Map<string, { game: Game; ideas: BetIdea[] }> {
+  const out = new Map<string, { game: Game; ideas: BetIdea[] }>();
+  for (const i of ideas) {
+    for (const leg of i.legs) {
+      const key = gameKey(leg.game);
+      const g = out.get(key) ?? { game: leg.game, ideas: [] };
+      if (!g.ideas.includes(i)) g.ideas.push(i);
+      out.set(key, g);
+    }
+  }
+  return out;
 }

@@ -87,6 +87,7 @@ describe('rowToIdea', () => {
         game: { sport: 'NFL', away: 'Baltimore Ravens', home: 'Atlanta Falcons', awayAbbr: 'BAL', homeAbbr: 'ATL', startsAt: '2026-10-12T00:20:00+00:00' },
         selection: 'Ravens +3.5',
         statedLine: 3.5,
+        result: 'pending',
       },
     ]);
     // Books in display order; a `none` link carries no URL.
@@ -164,6 +165,14 @@ describe('rowToIdea', () => {
     const withVote = assemble({ ...raw, myTakes: [{ idea_id: RAVENS, action: 'fade' }, { idea_id: BUCS, action: null }] });
     expect(withVote.ideas.find((i) => i.id === RAVENS)!.myVote).toBe('fade');
     expect('myVote' in withVote.ideas.find((i) => i.id === BUCS)!).toBe(false);
+  });
+
+  it('legs carry their own grade; a void leg shows as push', () => {
+    const m = raw.moments.find((x) => (x.bet_ideas ?? []).some((i) => (i.bet_legs?.length ?? 0) > 1))!;
+    const legs = m.bet_ideas!.find((i) => (i.bet_legs?.length ?? 0) > 1)!.bet_legs!;
+    const graded = assemble({ ...raw, moments: [{ ...m, bet_ideas: m.bet_ideas!.map((i) => ({ ...i, bet_legs: (i.bet_legs ?? []).map((l, k) => ({ ...l, result: k === 0 ? ('won' as const) : ('void' as const) })) })) }] });
+    const idea = graded.ideas.find((i) => i.legs.length === legs.length)!;
+    expect(idea.legs.map((l) => l.result)).toEqual(legs.map((_, k) => (k === 0 ? 'won' : 'push')));
   });
 
   it('void results show as push and are flagged', () => {

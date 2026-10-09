@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import { ProfileScreen } from './ProfileScreen';
-import { NOW, episode, handicappers, ideas, moments, videoAt } from '../fixtures';
-import { femi, nick, screenMeta } from './storyData';
+import { NOW, handicappers, ideas, moments } from '../fixtures';
+import { episodes, femi, nick, screenMeta, videoAtEp } from './storyData';
 
 const allIn = handicappers.find((h) => h.id === 'allin')!;
 
@@ -14,8 +14,8 @@ const profile = (h = nick, tab: 'bets' | 'posts' | 'insights' = 'bets', collapse
     handicapper={h}
     ideas={[...ideas]}
     moments={moments}
-    episode={episode}
-    videoAt={videoAt}
+    episodes={episodes}
+    videoAt={videoAtEp}
     now={NOW}
     initialTab={tab}
     collapsed={collapsed}

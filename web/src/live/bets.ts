@@ -1,7 +1,7 @@
 /**
  * Real bets from Supabase, as the app's domain types (Episode, Moment, BetIdea,
- * Leg, Game, Line). Pure mappers first, then the queries. Not wired to any
- * screen yet — live/source.ts wraps this behind the DataSource interface.
+ * Leg, Game, Line). Pure mappers first, then the queries. live/source.ts wraps
+ * this behind the DataSource interface; App reads it through prototype/liveSync.ts.
  *
  * Rules the mappers follow:
  *   * Missing data stays missing: null / empty / `match.status`, never a guess.
@@ -83,7 +83,7 @@ export function rowToGame(r: LegRow): Game {
 }
 
 export function rowToLeg(r: LegRow): Leg {
-  return { game: rowToGame(r), selection: r.selection, statedLine: num(r.stated_line) };
+  return { game: rowToGame(r), selection: r.selection, statedLine: num(r.stated_line), result: r.result === 'void' ? 'push' : (r.result ?? 'pending') };
 }
 
 /** One stored price → a Line. Unknown books → null. A `none` link carries no URL (the stored one is a homepage). */
@@ -365,9 +365,11 @@ export async function fetchRawBets(sb: SupabaseClient, q: BetsQuery = {}): Promi
   const handicappers = await fetchHandicappers(sb);
   const empty: RawBets = { handicappers, moments: [], episodes: [], currentLines: [], legSnapshots: [], myTakes: [] };
 
+  // confirmedOnly: an inner join, so moments whose ideas are all unconfirmed drop out of
+  // the page entirely (and paging counts only moments that have something to show).
   let query = sb
     .from('moments')
-    .select(`${MOMENT_COLS}, bet_ideas(${IDEA_COLS})`)
+    .select(`${MOMENT_COLS}, bet_ideas${q.confirmedOnly ? '!inner' : ''}(${IDEA_COLS})`)
     .order('posted_at', { ascending: false })
     .order('id', { ascending: false })
     .limit(limit);

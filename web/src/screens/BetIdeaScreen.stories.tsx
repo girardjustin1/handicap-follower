@@ -7,6 +7,9 @@ import { SaveContext } from '../components/save';
 import { ideaTitle } from '../domain/derive';
 import { LIVE_NOW, NOW, episode, feedIdFor, handicappers, ideaById, momentById, takes, videoAt } from '../fixtures';
 import { people, replyCount, screenMeta } from './storyData';
+import { realEpisodeOf, realIdea, realMomentOf, withGrades } from '../live/sampleData';
+import { videoAt as liveVideoAt } from '../live/bets';
+import type { BetIdea } from '../domain/types';
 
 export default { title: 'Screens/Feed/Bet idea', ...screenMeta } satisfies Meta;
 type Story = StoryObj;
@@ -62,3 +65,35 @@ export const IdeaTeaser: Story = { name: 'Teaser', render: ideaStory('i-teaser')
 export const IdeaAmbiguous: Story = { name: 'Ambiguous market', render: ideaStory('i-tucker') };
 export const IdeaGuest: Story = { name: 'Guest pick', render: ideaStory('i-sea', 'fade') };
 export const IdeaUnmatched: Story = { name: 'Not on the board', render: ideaStory('i-oregon-lean') };
+
+/** A real idea from the recorded snapshot (real names, prices and grades), with no conversation yet. */
+const realStory = (idea: BetIdea) => () => {
+  const moment = realMomentOf(idea);
+  const ep = realEpisodeOf(moment);
+  return (
+    <BetIdeaScreen
+      idea={idea}
+      moment={moment}
+      author={handicappers.find((h) => h.id === idea.handicapperId)!}
+      episode={ep}
+      videoAt={ep ? (t) => liveVideoAt(ep, t) : undefined}
+      takes={[]}
+      people={people}
+      now={NOW}
+      onBack={fn()}
+      onVote={fn()}
+      onPostTake={fn()}
+      onOpenGame={fn()}
+      hasGame={() => true}
+      onOpenTake={fn()}
+    />
+  );
+};
+
+export const IdeaRealSpread: Story = { name: 'Real · Eagles +6.5 (full team names, real prices)', render: realStory(realIdea('9feff9e2')) };
+export const IdeaRealTeaser: Story = { name: 'Real · teaser, no combined price (graded lost)', render: realStory(withGrades(realIdea('6c4ad2f2'))) };
+export const IdeaRealGraded: Story = { name: 'Real · Buccaneers +10 (won)', render: realStory(withGrades(realIdea('fc6458ab'))) };
+export const IdeaAmbiguousNoMarket: Story = {
+  name: 'Ambiguous, no market named',
+  render: realStory({ ...realIdea('9924069f'), reasons: realIdea('9924069f').reasons }),
+};

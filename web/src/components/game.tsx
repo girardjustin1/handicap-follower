@@ -15,7 +15,7 @@ import PlayArrowRounded from '@mui/icons-material/PlayArrowRounded';
 import type { BetIdea, Handicapper, Leg } from '../domain/types';
 import type { GameFeed, GameState, Play, Track, TrackStatus } from '../domain/game';
 import { lineAt, quarterLabel } from '../domain/game';
-import { BET_TYPE_LABEL, fmtKickoff, fmtLine, fmtPrice } from '../domain/format';
+import { BET_TYPE_LABEL, fmtKickoff, fmtLine, fmtPrice, shortName, teamShort } from '../domain/format';
 import { ideaTitle } from '../domain/derive';
 import { LiveDot } from './feedItems';
 import { PersonAvatar } from './social';
@@ -48,7 +48,7 @@ export function Scoreboard({ feed, g, replay }: { feed: GameFeed; g: GameState; 
       <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
         <Stack sx={{ alignItems: 'center', width: 64 }} spacing={0.5}>
           <TeamMark abbr={feed.away.abbr} dark />
-          <Typography variant="caption" color="text.secondary" noWrap>{feed.away.name.split(' ').at(-1)}</Typography>
+          <Typography variant="caption" color="text.secondary" noWrap>{teamShort(feed.away.name)}</Typography>
         </Stack>
         {!pre && score('away')}
         <Stack sx={{ alignItems: 'center', flex: 1, minWidth: 0 }} spacing={0.25}>
@@ -68,7 +68,7 @@ export function Scoreboard({ feed, g, replay }: { feed: GameFeed; g: GameState; 
         {!pre && score('home')}
         <Stack sx={{ alignItems: 'center', width: 64 }} spacing={0.5}>
           <TeamMark abbr={feed.home.abbr} dark={false} />
-          <Typography variant="caption" color="text.secondary" noWrap>{feed.home.name.split(' ').at(-1)}</Typography>
+          <Typography variant="caption" color="text.secondary" noWrap>{teamShort(feed.home.name)}</Typography>
         </Stack>
       </Stack>
       {g.phase === 'live' && g.last && (
@@ -279,7 +279,7 @@ export function TrackedBet({ idea, author, legs, mine, onOpen }: {
                 {track && <StatusBadge status={track.status} />}
               </Stack>
               <Typography variant="caption" color="text.secondary" component="div" noWrap>
-                {author.name.split(' ')[0]}
+                {shortName(author.name)}
                 {idea.attribution === 'lean' ? ' · lean' : idea.attribution === 'guest' ? ` · guest pick` : ''}
                 {multi ? ` · ${idea.teaserPoints ? `${idea.teaserPoints}-pt ` : ''}${BET_TYPE_LABEL[idea.betType].toLowerCase()} leg` : ` · ${BET_TYPE_LABEL[idea.betType]}`}
                 {mine && <Box component="span" sx={{ color: 'primary.main', fontWeight: 700 }}> · You tailed</Box>}

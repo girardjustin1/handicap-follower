@@ -9,7 +9,7 @@ import YouTube from '@mui/icons-material/YouTube';
 import XIcon from '@mui/icons-material/X';
 import type { BetIdea, Handicapper, Moment } from '../domain/types';
 import { stateAt, type GameFeed } from '../domain/game';
-import { fmtKickoff, fmtTimestamp } from '../domain/format';
+import { fmtKickoff, fmtTimestamp, teamShort } from '../domain/format';
 import { ideaTitle } from '../domain/derive';
 import { PillTabs, Screen } from '../components/chrome';
 import { BetRow, Matchup } from '../components/bet';
@@ -106,7 +106,7 @@ export function SavedScreen({ items, ideas, moments, handicappers, games, now, i
           title: `${g.away.abbr} @ ${g.home.abbr}`,
           node: (
             <Row onOpen={() => onOpen?.(e)} icon={<Matchup away={g.away.abbr} home={g.home.abbr} />}>
-              <Typography variant="body2" sx={{ fontWeight: 700 }} noWrap>{g.away.name.split(' ').at(-1)} @ {g.home.name.split(' ').at(-1)}</Typography>
+              <Typography variant="body2" sx={{ fontWeight: 700 }} noWrap>{teamShort(g.away.name)} @ {teamShort(g.home.name)}</Typography>
               <Typography variant="caption" color="text.secondary" noWrap component="div">{g.sport.toUpperCase()} · {score}</Typography>
             </Row>
           ),

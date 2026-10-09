@@ -10,7 +10,7 @@ import type { BetIdea, Episode, Game, Handicapper, Moment, Person, Take } from '
 import { BET_TYPE_LABEL, fmtKickoff, fmtPrice } from '../domain/format';
 import { ideaTitle } from '../domain/derive';
 import { ProfileTopBar, Screen } from '../components/chrome';
-import { LinesList, MatchStatus, SportTag, TimestampLink } from '../components/bet';
+import { LinesList, MatchStatus, ResultBadge, SportTag, TimestampLink } from '../components/bet';
 import { SAMPLES } from '../components/autofill';
 import { HeartButton } from '../components/save';
 import { Byline, Composer, EngagementBar, PersonAvatar, TailFadeVote, TakeCard } from '../components/social';
@@ -91,11 +91,17 @@ export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, r
           )}
         </Stack>
         <Typography variant="h5" sx={{ mt: 0.5 }}>{ideaTitle(idea)}</Typography>
+        {idea.result !== 'pending' && (
+          <Stack direction="row" spacing={1} sx={{ alignItems: 'center', my: 0.5 }}>
+            <ResultBadge result={idea.result} />
+            <Typography variant="caption" color="text.secondary">Graded{idea.legs.length > 1 ? ` · ${idea.legs.filter((l) => l.result === 'won').length} of ${idea.legs.length} legs won` : ''}</Typography>
+          </Stack>
+        )}
         {idea.legs.map((l) =>
           onOpenGame && hasGame(l.game) ? (
-            <ButtonBase key={l.selection} onClick={() => onOpenGame(l.game)} sx={{ display: 'flex', fontSize: 14, color: 'primary.main', fontWeight: 700 }}>
-              {l.game.away} @ {l.game.home} · {fmtKickoff(l.game.startsAt)}
-              <ChevronRightRounded sx={{ fontSize: 18 }} />
+            <ButtonBase key={l.selection} onClick={() => onOpenGame(l.game)} sx={{ display: 'flex', width: '100%', justifyContent: 'space-between', textAlign: 'left', gap: 0.5, fontSize: 14, color: 'primary.main', fontWeight: 700 }}>
+              <span>{l.game.away} @ {l.game.home} · {fmtKickoff(l.game.startsAt)}</span>
+              <ChevronRightRounded sx={{ fontSize: 18, flexShrink: 0 }} />
             </ButtonBase>
           ) : (
             <Typography key={l.selection} variant="body2" color="text.secondary">
@@ -109,7 +115,7 @@ export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, r
         </Typography>
         <Box sx={{ mt: 1 }}><MatchStatus idea={idea} /></Box>
 
-        <TailFadeVote idea={idea} onVote={onVote} closesLabel={`closes at kickoff`} />
+        <TailFadeVote idea={idea} onVote={onVote} closesLabel={idea.result !== 'pending' ? 'graded' : 'closes at kickoff'} />
         <EngagementBar idea={idea} onComments={jumpToConversation} />
       </Box>
 
@@ -136,7 +142,7 @@ export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, r
       </Box>
 
       <SectionLabel>The line</SectionLabel>
-      {idea.betType === 'teaser' && (
+      {idea.betType === 'teaser' && idea.lines.length > 0 && (
         <Typography variant="caption" color="text.secondary" component="div" sx={{ px: 2, pb: 1 }}>
           Books can't pre-load a teaser. Open the game, add both legs, then switch your slip to Teaser.
         </Typography>
