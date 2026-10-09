@@ -266,7 +266,8 @@ export function LinesList({ idea }: { idea: BetIdea }) {
 }
 
 /** A portfolio-style row: the bet on the left, where it stands now on the right. */
-export function BetRow({ idea, onOpen }: { idea: BetIdea; onOpen?: () => void }) {
+/** `status` replaces the line-movement caption (e.g. "in play", "needs a ruling"). */
+export function BetRow({ idea, onOpen, status }: { idea: BetIdea; onOpen?: () => void; status?: string }) {
   const leg = idea.legs[0];
   const best = bestLine(idea);
   const mv = best && idea.legs.length === 1 ? movement(leg, idea.betType, best.line) : null;
@@ -291,7 +292,7 @@ export function BetRow({ idea, onOpen }: { idea: BetIdea; onOpen?: () => void })
               {best.line !== null && idea.legs.length === 1 ? fmtLine(best.line, idea.betType) : fmtPrice(best.price)}
             </Typography>
             <Typography variant="caption" sx={{ color: mv === 'better' ? 'tail.main' : mv === 'worse' ? 'fade.main' : 'text.secondary' }}>
-              {mv === 'better' ? 'better now' : mv === 'worse' ? 'line moved' : 'available'}
+              {status ?? (mv === 'better' ? 'better now' : mv === 'worse' ? 'line moved' : 'available')}
             </Typography>
           </>
         ) : (
