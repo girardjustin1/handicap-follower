@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import AddRounded from '@mui/icons-material/AddRounded';
+import FavoriteRounded from '@mui/icons-material/FavoriteRounded';
 import BadgeOutlined from '@mui/icons-material/BadgeOutlined';
-import IosShareRounded from '@mui/icons-material/IosShareRounded';
 import KeyboardArrowDownRounded from '@mui/icons-material/KeyboardArrowDownRounded';
 import LogoutRounded from '@mui/icons-material/LogoutRounded';
 import PrivacyTipOutlined from '@mui/icons-material/PrivacyTipOutlined';
@@ -13,26 +13,28 @@ import ShieldOutlined from '@mui/icons-material/ShieldOutlined';
 import StarOutlineRounded from '@mui/icons-material/StarOutlineRounded';
 import {
   BigAvatar,
-  CloseButton,
   PageState,
   Pill,
-  RoundButton,
   SectionDivider,
   SettingsPage,
   SettingsRow,
   StatusLine,
 } from '../components/settings';
 import { fullName, initials, type AccountSnapshot, type Result } from '../account/types';
+import { BottomNav, FeedTopBar, type NavKey } from '../components/chrome';
 
 /**
- * Account (opened from the ☰ menu): who you are, Invite friends, and the
- * Account & settings list. Everything here is real in the hosted app (Clerk +
- * Supabase); Storybook and the demo use fixtures.
+ * The Account tab: who you are, Saved, Invite friends, and the Account &
+ * settings list (each pushed from here). Everything here is real in the hosted
+ * app (Clerk + Supabase); Storybook and the demo use fixtures.
  */
-export function AccountScreen({ account, initialNotice = null, onClose, onShare, onPhoto, onEditHandle, onEditProfile, onOpenPersonal, onOpenSecurity, onOpenPrivacy, onOpenFavorites, onFeedback, onSignOut }: {
+export function AccountScreen({ account, initialNotice = null, savedCount, onNavigate, onOpenSaved, onShare, onPhoto, onEditHandle, onEditProfile, onOpenPersonal, onOpenSecurity, onOpenPrivacy, onOpenFavorites, onFeedback, onSignOut }: {
   account: AccountSnapshot;
   initialNotice?: string | null;
-  onClose?: () => void;
+  /** How many things are saved (bets, moments, games, handicappers). */
+  savedCount?: number;
+  onNavigate?: (k: NavKey) => void;
+  onOpenSaved?: () => void;
   /** Share the invite link (share sheet, or copy on a laptop). Resolves with what happened. */
   onShare?: () => Promise<string | null>;
   onPhoto?: (file: File) => Promise<Result>;
@@ -60,25 +62,19 @@ export function AccountScreen({ account, initialNotice = null, onClose, onShare,
     setNotice(r.ok ? { tone: 'ok', text: 'Photo updated.' } : { tone: 'error', text: r.error });
   };
 
-  const header = {
-    left: <CloseButton onClick={onClose} />,
-    right: (
-      <RoundButton label="Share invite link" onClick={() => void share()}>
-        <IosShareRounded sx={{ fontSize: 20 }} />
-      </RoundButton>
-    ),
-  };
-  if (account.status !== 'ready') {
-    return (
-      <SettingsPage {...header}>
-        <PageState status={account.status} error={account.error} />
-      </SettingsPage>
-    );
-  }
+  // A tab: the shared top bar and bottom nav around the page.
+  const tab = (body: ReactNode) => (
+    <>
+      <FeedTopBar title="Account" />
+      <SettingsPage>{body}</SettingsPage>
+      <BottomNav value="account" onChange={onNavigate} />
+    </>
+  );
+  if (account.status !== 'ready') return tab(<PageState status={account.status} error={account.error} />);
 
   const name = fullName(account) || 'Your name';
-  return (
-    <SettingsPage {...header}>
+  return tab(
+    <>
       <Box sx={{ textAlign: 'center', pt: 1 }}>
         <BigAvatar photoUrl={account.photoUrl} initials={initials(account)} busy={uploading} onPick={onPhoto ? (f) => void photo(f) : undefined} />
         <Typography component="h1" sx={{ mt: 2, fontSize: 34, fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1.08, overflowWrap: 'anywhere' }}>
@@ -95,6 +91,18 @@ export function AccountScreen({ account, initialNotice = null, onClose, onShare,
 
       <SettingsRow
         sx={{ mt: 3 }}
+        icon={
+          <Box sx={{ width: 40, height: 40, borderRadius: 20, bgcolor: 'fade.main', color: '#fff', display: 'grid', placeItems: 'center' }}>
+            <FavoriteRounded sx={{ fontSize: '22px !important' }} />
+          </Box>
+        }
+        label="Saved"
+        sub="Bets, moments, games and handicappers you ♥"
+        value={savedCount || undefined}
+        chevron
+        onClick={onOpenSaved}
+      />
+      <SettingsRow
         icon={
           <Box sx={{ width: 40, height: 40, borderRadius: 20, bgcolor: 'tail.main', color: '#fff', display: 'grid', placeItems: 'center' }}>
             <AddRounded sx={{ fontSize: '24px !important' }} />
@@ -115,6 +123,6 @@ export function AccountScreen({ account, initialNotice = null, onClose, onShare,
       <SettingsRow icon={<StarOutlineRounded />} label="Favorites" value={account.favorites.length || undefined} chevron onClick={onOpenFavorites} />
       <SettingsRow icon={<RateReviewOutlined />} label="Feedback" sub="Tell us what’s confusing, missing or great" chevron onClick={onFeedback} />
       <SettingsRow icon={<LogoutRounded />} label="Sign out" tone="danger" onClick={onSignOut} sx={{ mt: 1 }} />
-    </SettingsPage>
+    </>,
   );
 }

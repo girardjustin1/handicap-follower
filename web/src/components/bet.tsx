@@ -15,6 +15,7 @@ import PlayArrowRounded from '@mui/icons-material/PlayArrowRounded';
 import type { BetIdea, Line, Sport } from '../domain/types';
 import { BET_TYPE_LABEL, BOOKS, fmtKickoff, fmtLine, fmtPrice, fmtTimestamp } from '../domain/format';
 import { bestLine, ideaTitle, movement } from '../domain/derive';
+import { HeartButton } from './save';
 
 /**
  * When provided (the prototype), book buttons call this instead of following the link,
@@ -99,14 +100,14 @@ export function BetIdeaCard({ idea, onOpen }: { idea: BetIdea; onOpen?: () => vo
   return (
     <Box
       sx={(t) => ({
-        mt: 1.25, borderRadius: 3, border: 1, overflow: 'hidden',
+        mt: 1.25, borderRadius: 3, border: 1, overflow: 'hidden', position: 'relative',
         borderColor: isLean ? 'divider' : alpha(t.palette.primary.main, 0.25),
         bgcolor: isLean ? 'transparent' : alpha(t.palette.primary.main, 0.035),
         borderStyle: isLean ? 'dashed' : 'solid',
       })}
     >
       <ButtonBase onClick={onOpen} sx={{ display: 'block', width: '100%', textAlign: 'left', p: 1.5 }}>
-        <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mb: 0.5 }}>
+        <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mb: 0.5, pr: 3.5 }}>
           <SportTag sport={leg.game.sport} label={BET_TYPE_LABEL[idea.betType]} />
           <Typography variant="caption" sx={{ fontWeight: 700, color: isLean ? 'text.secondary' : idea.attribution === 'guest' ? 'secondary.main' : 'primary.main' }}>
             {isLean ? 'LEAN' : idea.attribution === 'guest' ? `GUEST · ${idea.guestName?.toUpperCase()}` : 'BET IDEA'}
@@ -142,6 +143,7 @@ export function BetIdeaCard({ idea, onOpen }: { idea: BetIdea; onOpen?: () => vo
         )}
         <Box sx={{ mt: 1 }}><MatchStatus idea={idea} /></Box>
       </ButtonBase>
+      <HeartButton kind="idea" id={idea.id} label={ideaTitle(idea)} sx={{ position: 'absolute', top: 4, right: 4 }} />
       {slips.length > 0 && (
         <Stack direction="row" spacing={1} sx={{ px: 1.5, pb: 1.5 }}>
           {slips.map((l) => <BookButton key={l.book} line={l} selection={ideaTitle(idea)} />)}
