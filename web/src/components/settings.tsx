@@ -36,7 +36,7 @@ export const srOnly = {
 
 // ---- page --------------------------------------------------------------------------------------
 
-/** Header (round buttons, optional centered title) + scrolling body + optional pinned footer. */
+/** Header (round buttons, optional centered title; none when all three are empty) + scrolling body + optional pinned footer. */
 export function SettingsPage({ left, right, title, children, footer }: {
   left?: ReactNode;
   right?: ReactNode;
@@ -47,13 +47,15 @@ export function SettingsPage({ left, right, title, children, footer }: {
 }) {
   return (
     <Box sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', bgcolor: 'background.default', position: 'relative' }}>
-      <Box sx={{ display: 'grid', gridTemplateColumns: '48px 1fr 48px', alignItems: 'center', px: 1.5, minHeight: 60, flexShrink: 0 }}>
-        <Box>{left}</Box>
-        <Typography component="h1" noWrap sx={{ textAlign: 'center', fontSize: 17, fontWeight: 700, letterSpacing: '-0.01em' }}>
-          {title}
-        </Typography>
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>{right}</Box>
-      </Box>
+      {(left || right || title) && (
+        <Box sx={{ display: 'grid', gridTemplateColumns: '48px 1fr 48px', alignItems: 'center', px: 1.5, minHeight: 60, flexShrink: 0 }}>
+          <Box>{left}</Box>
+          <Typography component="h1" noWrap sx={{ textAlign: 'center', fontSize: 17, fontWeight: 700, letterSpacing: '-0.01em' }}>
+            {title}
+          </Typography>
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>{right}</Box>
+        </Box>
+      )}
       <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', px: 2.5, pb: 3, '&::-webkit-scrollbar': { display: 'none' } }}>
         {children}
       </Box>
