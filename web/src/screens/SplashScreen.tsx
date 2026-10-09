@@ -83,8 +83,9 @@ export function SplashScreen({ onStart, onLogin }: {
       </Box>
 
       <Box sx={{ flexShrink: 0, position: 'relative', px: 3, pt: 1 }}>
-        <Typography component="h1" sx={{ fontSize: 48, fontWeight: 800, lineHeight: 0.98, letterSpacing: '-0.045em', '@container roar-welcome (max-height: 700px)': { fontSize: 44 } }}>
-          The call <br />is in.
+        {/* Three beats, one per line: the call → the line → the conversation. */}
+        <Typography component="h1" sx={{ fontSize: 42, fontWeight: 800, lineHeight: 1.02, letterSpacing: '-0.04em', '@container roar-welcome (max-height: 700px)': { fontSize: 38 } }}>
+          Hear the call. <br />Check the line. <br />Tail or fade.
         </Typography>
         <Typography sx={{ mt: 1.75, fontSize: 17, lineHeight: 1.4, fontWeight: 500, color: 'rgba(255,255,255,0.75)', maxWidth: 330 }}>
           Find the picks, compare the lines, and follow every result.

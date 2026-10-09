@@ -22,7 +22,7 @@ const conceptModules = import.meta.glob<StoryModule>('../concepts/**/*.stories.t
 
 /** Same order as the sidebar (.storybook/preview.tsx). */
 const TAB_ORDER = ['Login & sign-up', 'Board', 'Cappers', 'Feed', 'Account', 'Top bar'];
-const SCREEN_ORDER = ['Login & sign-up', 'Board', 'Game', 'Cappers', 'Profile', 'Feed', 'Bet idea', 'Comments', 'Search', 'Account', 'Saved', 'Personal information', 'Security', 'Favorites', 'Privacy', 'Inbox'];
+const SCREEN_ORDER = ['Login & sign-up', 'Board', 'Game', 'Cappers', 'Profile', 'Feed', 'Bet idea', 'Comments', 'Search', 'Account', 'Saved', 'Personal information', 'Security', 'Favorites', 'Privacy', 'Review queue', 'Inbox'];
 const rank = (list: string[], v: string) => (list.includes(v) ? list.indexOf(v) : list.length);
 
 export interface TrackerRow {

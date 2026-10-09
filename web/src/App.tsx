@@ -59,6 +59,8 @@ import { AccountSettingsContext, fullName, initials, shareLink } from './account
 import { useDemoAccountSettings } from './account/demo';
 import { withAppPin } from './account/withAppPin';
 import { useLiveAccount } from './live/account';
+import { ReviewScreen } from './screens/ReviewScreen';
+import { useReview } from './live/review';
 
 /** Someone whose profile hasn't loaded (or was deleted): a neutral stand-in, never a crash. */
 const unknownPerson = (id: string): Person => ({ id, kind: 'user', name: 'ROAR member', handle: 'member', hue: '#5B6478' });
@@ -108,6 +110,8 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
   const cappers = live.handicappers ?? fx.handicappers;
   const following = live.active ? (live.following ?? []) : s.following;
   const toggleFollow = (id: string) => (live.active ? void live.toggleFollow(id) : dispatch({ type: 'toggleFollow', id }));
+  // Review queue (owner only): demo fixtures on demo auth, the admin-checked RPCs for a real session.
+  const review = useReview(auth);
 
   // ---- bets: real (Supabase) for the same sessions as the cappers above; fixtures otherwise ----
   const viewerId = live.active ? (auth.user?.id ?? null) : null;
@@ -687,11 +691,15 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
             onOpenSecurity={() => go({ name: 'account', page: 'security' })}
             onOpenPrivacy={() => go({ name: 'account', page: 'privacy' })}
             onOpenFavorites={() => go({ name: 'account', page: 'favorites' })}
+            onOpenReview={review.admin ? () => go({ name: 'review' }) : undefined}
+            reviewCount={review.count}
             onFeedback={() => setFeedbackOpen(true)}
             onSignOut={() => void signOut()}
           />
         );
     }
+  } else if (route.name === 'review') {
+    screen = <ReviewScreen api={review.api} handicappers={cappers} onBack={back} />;
   } else if (route.name === 'game') {
     const saved = fx.gameFeeds[route.id];
     const real = liveBets && !saved ? gamesOf(visibleIdeas).get(route.id) : undefined;
