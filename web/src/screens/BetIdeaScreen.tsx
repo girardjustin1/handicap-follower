@@ -1,0 +1,150 @@
+import { useState } from 'react';
+import Box from '@mui/material/Box';
+import ButtonBase from '@mui/material/ButtonBase';
+import KeyboardArrowDownRounded from '@mui/icons-material/KeyboardArrowDownRounded';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import { alpha } from '@mui/material/styles';
+import type { BetIdea, Episode, Handicapper, Moment, Person, Take } from '../domain/types';
+import { BET_TYPE_LABEL, fmtKickoff, fmtPrice } from '../domain/format';
+import { ideaTitle } from '../domain/derive';
+import { ProfileTopBar, Screen } from '../components/chrome';
+import { LinesList, MatchStatus, SportTag, TimestampLink } from '../components/bet';
+import { SAMPLES } from '../components/autofill';
+import { Byline, Composer, EngagementBar, PersonAvatar, TailFadeVote, TakeCard } from '../components/social';
+
+interface Props {
+  idea: BetIdea;
+  moment: Moment;
+  author: Handicapper;
+  episode?: Episode;
+  videoAt?: (t: number) => string;
+  /** Everyone's takes on this bet ("What people are saying"). */
+  takes: Take[];
+  /** Reply count for a take's thread. */
+  replyCount?: (takeId: string) => number;
+  people: Person[];
+  now: number;
+  onBack?: () => void;
+  onVote?: (v: 'tail' | 'fade') => void;
+  /** Post your take (with your current vote) from the composer. */
+  onPostTake?: (text: string) => void;
+  onOpenTake?: (take: Take) => void;
+  onOpenAuthor?: () => void;
+}
+
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return <Typography variant="overline" color="text.secondary" component="div" sx={{ px: 2, pt: 2.5, pb: 0.5 }}>{children}</Typography>;
+}
+
+export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, replyCount = () => 0, people, now, onBack, onVote, onPostTake, onOpenTake, onOpenAuthor }: Props) {
+  const [sort, setSort] = useState<'trending' | 'newest'>('trending');
+  const leg = idea.legs[0];
+  const person = (id: string) => people.find((p) => p.id === id)!;
+  const t = moment.source.kind === 'youtube' ? moment.source.t : null;
+  const heat = (tk: Take) => Object.values(tk.reactions).reduce((a, n) => a + n, 0) + replyCount(tk.id) * 2;
+  const visible = [...takes].sort((a, b) => (sort === 'newest' ? b.postedAt.localeCompare(a.postedAt) : heat(b) - heat(a)));
+
+  return (
+    <Screen
+      top={<ProfileTopBar subtitle="Bet idea" onBack={onBack} />}
+      nav={
+        <Box sx={{ flexShrink: 0, bgcolor: 'background.default', borderTop: 1, borderColor: 'divider', pt: 1 }}>
+          <Composer
+            placeholder={idea.myVote ? `Why are you ${idea.myVote === 'tail' ? 'tailing' : 'fading'}?` : 'Tailing or fading? Say why…'}
+            onSubmit={onPostTake}
+            sample={SAMPLES.take}
+          />
+        </Box>
+      }
+    >
+      <Box sx={{ px: 2, pt: 1 }}>
+        <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center' }}>
+          <Box component="button" onClick={onOpenAuthor} sx={{ p: 0, border: 0, bgcolor: 'transparent', cursor: 'pointer', borderRadius: 99 }}>
+            <PersonAvatar person={author} />
+          </Box>
+          <Box>
+            <Byline person={author} now={now} />
+            <Typography variant="caption" color="text.secondary">{author.tagline}</Typography>
+          </Box>
+        </Stack>
+
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mt: 2 }}>
+          <SportTag sport={leg.game.sport} label={BET_TYPE_LABEL[idea.betType]} />
+          {idea.attribution !== 'own' && (
+            <Typography variant="caption" sx={{ fontWeight: 700, color: 'secondary.main' }}>
+              · {idea.attribution === 'guest' ? `Guest pick · ${idea.guestName}` : 'Lean, not a bet'}
+            </Typography>
+          )}
+        </Stack>
+        <Typography variant="h5" sx={{ mt: 0.5 }}>{ideaTitle(idea)}</Typography>
+        {idea.legs.map((l) => (
+          <Typography key={l.selection} variant="body2" color="text.secondary">
+            {l.game.away} @ {l.game.home} · {fmtKickoff(l.game.startsAt)}
+          </Typography>
+        ))}
+        <Typography variant="body2" color="text.secondary">
+          Said on air: <b>{idea.legs.map((l) => l.selection).join(' + ')}</b>
+          {idea.statedPrice !== null && ` at ${fmtPrice(idea.statedPrice)}`}
+        </Typography>
+        <Box sx={{ mt: 1 }}><MatchStatus idea={idea} /></Box>
+
+        <TailFadeVote idea={idea} onVote={onVote} closesLabel={`closes at kickoff`} />
+        <EngagementBar idea={idea} />
+      </Box>
+
+      <SectionLabel>The case, from the show</SectionLabel>
+      <Box sx={{ mx: 2, p: 1.75, borderRadius: 3, bgcolor: 'background.subtle' }}>
+        <Typography variant="body2" sx={{ fontStyle: 'italic' }}>“{moment.text}”</Typography>
+        {t !== null && videoAt && (
+          <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', mt: 1 }}>
+            <TimestampLink t={t} href={videoAt(t)} />
+            <Typography variant="caption" color="text.secondary" noWrap>{episode?.title}</Typography>
+          </Stack>
+        )}
+        <Stack spacing={1} sx={{ mt: 1.5 }}>
+          {idea.reasons.map((r) => (
+            <Stack key={r.text} direction="row" spacing={1} sx={{ alignItems: 'flex-start' }}>
+              <Box sx={(th) => ({ width: 6, height: 6, borderRadius: 3, mt: '7px', flexShrink: 0, bgcolor: alpha(th.palette.primary.main, 0.6) })} />
+              <Typography variant="body2" sx={{ flex: 1 }}>
+                {r.text}
+                {r.t !== undefined && videoAt && <> <TimestampLink t={r.t} href={videoAt(r.t)} /></>}
+              </Typography>
+            </Stack>
+          ))}
+        </Stack>
+      </Box>
+
+      <SectionLabel>Where it is now</SectionLabel>
+      {idea.betType === 'teaser' && (
+        <Typography variant="caption" color="text.secondary" component="div" sx={{ px: 2, pb: 1 }}>
+          Books can't pre-load a teaser. Open the game, add both legs, then switch your slip to Teaser.
+        </Typography>
+      )}
+      <LinesList idea={idea} />
+      {idea.linesAreSample && (
+        <Typography variant="caption" color="text.disabled" component="div" sx={{ px: 2, pt: 0.75 }}>Sample prices until TheRundown is connected.</Typography>
+      )}
+
+      <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', px: 2, pt: 3, pb: 1 }}>
+        <Typography variant="subtitle1" color="text.secondary">What people are saying</Typography>
+        <ButtonBase onClick={() => setSort(sort === 'trending' ? 'newest' : 'trending')} sx={{ color: 'primary.main', fontWeight: 700, fontSize: 13, gap: 0.25 }}>
+          <KeyboardArrowDownRounded sx={{ fontSize: 18 }} />
+          {sort === 'trending' ? 'Trending' : 'Newest'}
+        </ButtonBase>
+      </Stack>
+      {visible.length === 0 ? (
+        <Typography variant="body2" color="text.secondary" sx={{ px: 2, pb: 3 }}>
+          No takes yet. Tail or fade, then say why — you'll be first.
+        </Typography>
+      ) : (
+        visible.map((tk) => (
+          <Box key={tk.id} sx={{ pt: 1.5, borderBottom: 1, borderColor: 'divider' }}>
+            <TakeCard take={tk} author={person(tk.authorId)} idea={idea} replies={replyCount(tk.id)} now={now} onOpenThread={() => onOpenTake?.(tk)} />
+          </Box>
+        ))
+      )}
+      <Box sx={{ height: 16 }} />
+    </Screen>
+  );
+}

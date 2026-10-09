@@ -1,0 +1,71 @@
+# Publishes the clickable prototype and Storybook together, from the same commit:
+#   https://<owner>.github.io/<repo>/            → prototype
+#   https://<owner>.github.io/<repo>/storybook/  → Storybook
+# Nothing ships unless the Storybook ⇄ prototype sync test and every story render pass.
+name: Publish prototype + Storybook
+
+on:
+  push:
+    # prototype-* branches publish too, so a PR can be tried on a phone before merging.
+    # There is one site: the most recent push wins.
+    branches: [main, 'prototype-*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: web/package.json
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Sync test — every screen has a story and a prototype route
+        run: pnpm test:sync
+
+      - name: Render every story
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm exec vitest run --project=storybook
+
+      - name: Build prototype + Storybook
+        run: pnpm build:pages
+        env:
+          VITE_BASE: /${{ github.event.repository.name }}/
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
