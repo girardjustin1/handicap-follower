@@ -7,6 +7,7 @@ import PlayArrowRounded from '@mui/icons-material/PlayArrowRounded';
 import StopRounded from '@mui/icons-material/StopRounded';
 import { PhoneFrame, type NavKey } from './components/chrome';
 import { BookHandoffContext } from './components/bet';
+import { AutofillContext } from './components/autofill';
 import { FeedScreen } from './screens/FeedScreen';
 import { BetIdeaScreen } from './screens/BetIdeaScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
@@ -274,6 +275,7 @@ export default function App({ initialSignedIn }: { initialSignedIn?: boolean } =
   const inApp = s.signedIn && route.name !== 'auth';
   const showFeedback = inApp && (route.name === 'tab' || route.name === 'capper');
   const body = (
+    <AutofillContext.Provider value>
     <BookHandoffContext.Provider value={(line, selection) => dispatch({ type: 'handoff', line, selection })}>
       {screen}
       <ToastBanner
@@ -288,6 +290,7 @@ export default function App({ initialSignedIn }: { initialSignedIn?: boolean } =
       {showFeedback && <FeedbackButton screenLabel={routeLabel(route)} />}
       {inApp && <WelcomeSheet onStartLive={startLive} />}
     </BookHandoffContext.Provider>
+    </AutofillContext.Provider>
   );
 
   if (phone) {

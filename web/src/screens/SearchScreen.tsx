@@ -14,6 +14,7 @@ import { fmtKickoff } from '../domain/format';
 import { Matchup, SportTag } from '../components/bet';
 import { PersonAvatar } from '../components/social';
 import { Screen } from '../components/chrome';
+import { SAMPLES, useAutofill } from '../components/autofill';
 
 export type SearchTab = 'cappers' | 'bets' | 'people';
 
@@ -56,6 +57,7 @@ function FollowPill({ on, onClick }: { on: boolean; onClick?: () => void }) {
 export function SearchScreen({ handicappers, ideas, users, following, initialQuery = '', initialTab = 'cappers', onCancel, onToggleFollow, onOpenHandicapper, onOpenIdea }: Props) {
   const [q, setQ] = useState(initialQuery);
   const [tab, setTab] = useState<SearchTab>(initialTab);
+  const fill = useAutofill();
 
   const cappers = handicappers.filter((h) => matches(q, h.name, h.handle, h.tagline));
   const bets = ideas.filter((i) => matches(q, ideaTitle(i), ...i.legs.flatMap((l) => [l.game.away, l.game.home, l.game.awayAbbr, l.game.homeAbbr, l.game.sport]), i.guestName));
@@ -80,6 +82,7 @@ export function SearchScreen({ handicappers, ideas, users, following, initialQue
                 autoFocus
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
+                onFocus={fill(q, setQ, SAMPLES.search)}
                 placeholder="Handicappers, bets, people"
                 inputProps={{ 'aria-label': 'Search' }}
                 sx={{ flex: 1, fontSize: 15 }}
