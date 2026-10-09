@@ -116,13 +116,6 @@ export function playerYards(plays: Play[], player: string, stat: keyof typeof ST
 export const scoredTd = (plays: Play[], player: string) =>
   plays.some((p) => /touchdown/.test(p.type) && p.players.some((x) => x.name === player && x.role === 'scorer'));
 
-/** Which team a leg is on, from its selection text ("Cowboys -8.5" → home). */
-export function legSide(leg: Leg): 'away' | 'home' | null {
-  if (leg.selection.includes(leg.game.home)) return 'home';
-  if (leg.selection.includes(leg.game.away)) return 'away';
-  return null;
-}
-
 /** Does this leg belong to this feed's game? */
 export const isOnGame = (leg: Leg, feed: GameFeed) =>
   leg.game.awayAbbr === feed.away.abbr && leg.game.homeAbbr === feed.home.abbr && Date.parse(leg.game.startsAt) === Date.parse(feed.starts_at);
@@ -130,63 +123,181 @@ export const isOnGame = (leg: Leg, feed: GameFeed) =>
 const settle = (diff: number, final: boolean): TrackStatus =>
   final ? (diff > 0 ? 'won' : diff < 0 ? 'lost' : 'push') : diff > 0 ? 'ahead' : 'behind';
 
-/** Where one leg stands right now, from the plays so far. */
-export function trackLeg(leg: Leg, betType: BetType, g: GameState): Track | null {
+// ---- reading a selection -------------------------------------------------------------
+//
+// Same rules as engine/src/grade.ts (`kindOf`, `gradeLeg`) and engine/src/match.ts
+// (`legKind`, `selectedTeam`), so the live tracker and the grade agree. Team names
+// may be bare mascots ("Cowboys", the fixtures) or full names ("Dallas Cowboys",
+// the database).
+
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+const hasPhrase = (text: string, phrase: string) => !!phrase && ` ${text} `.includes(` ${phrase} `);
+
+/** Ways a team can be named, longest first: the full name, its endings ("Red Sox", "Cowboys"), its beginnings ("Tampa Bay", "Ohio State"), then the abbreviation. */
+function teamPhrases(name: string, abbr: string): { phrase: string; weight: number }[] {
+  const words = norm(name).split(' ').filter(Boolean);
+  const out: { phrase: string; weight: number }[] = [];
+  for (let k = words.length; k >= 1; k--) {
+    out.push({ phrase: words.slice(words.length - k).join(' '), weight: k });
+    if (k < words.length) out.push({ phrase: words.slice(0, k).join(' '), weight: k });
+  }
+  out.push({ phrase: norm(abbr), weight: 0 });
+  return out;
+}
+
+/**
+ * Which team a leg is on, from its selection text ("Cowboys -8.5" → home, "Ohio State -14" → away).
+ * The most specific match wins; if both teams match equally ("Los Angeles -3" in a Rams–Chargers
+ * game, "Phillies to win series vs Braves"), it's unknown rather than a guess.
+ */
+export function legSide(leg: Leg): 'away' | 'home' | null {
+  const text = norm(leg.selection);
+  const sides = [
+    { side: 'away' as const, phrases: teamPhrases(leg.game.away, leg.game.awayAbbr) },
+    { side: 'home' as const, phrases: teamPhrases(leg.game.home, leg.game.homeAbbr) },
+  ];
+  const best = sides.map((s) => Math.max(-1, ...s.phrases.filter((p) => hasPhrase(text, p.phrase)).map((p) => p.weight)));
+  if (best[0] < 0 && best[1] < 0) return null;
+  if (best[0] === best[1]) return null;
+  return best[0] > best[1] ? 'away' : 'home';
+}
+
+/** Teams a selection names (for telling a game total from a team total). Longer names are consumed first, so "White Sox" doesn't also count as "Red Sox". */
+function teamsNamed(leg: Leg): number {
+  let text = norm(leg.selection);
+  const all = [
+    ...teamPhrases(leg.game.away, leg.game.awayAbbr).map((p) => ({ ...p, side: 'away' })),
+    ...teamPhrases(leg.game.home, leg.game.homeAbbr).map((p) => ({ ...p, side: 'home' })),
+  ]
+    .filter((p) => p.weight > 0)
+    .sort((a, b) => b.weight - a.weight);
+  const named = new Set<string>();
+  for (const p of all) {
+    if (hasPhrase(text, p.phrase)) {
+      named.add(p.side);
+      text = ` ${text} `.replace(` ${p.phrase} `, ' ').trim();
+    }
+  }
+  return named.size;
+}
+
+/** Half / quarter / first-five bets: not tracked (and not graded). */
+const PERIOD = /\b(1h|2h|1st half|first half|2nd half|second half|1q|2q|3q|4q|q[1-4]|1st quarter|first quarter|f5|first (5|five)|1p|first period)\b/i;
+
+const statOf = (sel: string): 'rec yds' | 'rush yds' | 'pass yds' | null =>
+  /\brec(eiving)?\s*(yds|yards)\b/i.test(sel) ? 'rec yds'
+    : /\brush(ing)?\s*(yds|yards)\b/i.test(sel) ? 'rush yds'
+      : /\bpass(ing)?\s*(yds|yards)\b/i.test(sel) ? 'pass yds' : null;
+
+export type LegKind = 'spread' | 'moneyline' | 'total' | 'rec yds' | 'rush yds' | 'pass yds' | 'anytime_td' | 'unsupported';
+
+/** What kind of bet one leg is. A parlay leg says so in its own text ("Commanders ML", "Under 51"). */
+export function legKind(betType: BetType, selection: string): LegKind {
+  let kind: string = betType;
+  if (betType === 'parlay') {
+    kind = /receiving yards|rec yds|rushing yards|rush yds|passing yards|pass yds|passing touchdowns|passing tds/i.test(selection) ? 'player_prop'
+      : /\banytime\b/i.test(selection) ? 'anytime_td'
+        : /\b(over|under)\b/i.test(selection) ? 'total'
+          : /\b(ml|moneyline)\b/i.test(selection) ? 'moneyline'
+            : /[+-]\s?\d|\bpk\b|pick'?em/i.test(selection) ? 'spread' : 'unsupported';
+  }
+  if (kind === 'teaser' || kind === 'spread') return 'spread';
+  if (kind === 'player_prop') return statOf(selection) ?? 'unsupported';
+  if (kind === 'moneyline' || kind === 'total' || kind === 'anytime_td') return kind;
+  return 'unsupported';
+}
+
+const signed = (n: number) => `${n > 0 ? '+' : ''}${n}`;
+
+/** The line(s) to judge at: the one said on air, else every book's line (only trusted when they all agree). */
+const linesFor = (stated: number | null, bookLines: number[]) => (stated !== null ? [stated] : [...new Set(bookLines)]);
+
+/**
+ * Where one leg stands right now, from the plays so far. `bookLines` are the
+ * books' stored lines for this leg, used only when no line was said on air.
+ * Null when the leg can't be tracked (unknown team, period bet, unsupported prop…).
+ */
+export function trackLeg(leg: Leg, betType: BetType, g: GameState, bookLines: number[] = []): Track | null {
   const final = g.phase === 'final';
-  if (g.phase === 'pre') return { status: 'pending', label: 'Not started' };
   const sel = leg.selection;
-  const side = legSide(leg);
-  const team = side === 'home' ? leg.game.home : leg.game.away;
-  const margin = side === 'home' ? g.score.home - g.score.away : g.score.away - g.score.home;
+  if (PERIOD.test(sel)) return null;
+  const kind = legKind(betType, sel);
+  if (kind === 'unsupported') return null;
+  if (g.phase === 'pre') return { status: 'pending', label: 'Not started' };
 
-  if ((betType === 'spread' || betType === 'teaser' || betType === 'parlay') && side && leg.statedLine !== null) {
-    const diff = margin + leg.statedLine;
+  if (kind === 'spread' || kind === 'moneyline') {
+    const side = legSide(leg);
+    if (!side) return null;
+    const team = side === 'home' ? leg.game.home : leg.game.away;
+    const margin = side === 'home' ? g.score.home - g.score.away : g.score.away - g.score.home;
+    if (kind === 'moneyline') {
+      const status = settle(margin, final);
+      return { status, label: margin === 0 ? `${team} tied` : `${team} ${margin > 0 ? (final ? 'won' : 'lead') : final ? 'lost' : 'trail'} by ${Math.abs(margin)}` };
+    }
+    const lines = linesFor(leg.statedLine, bookLines);
+    if (!lines.length) return null;
     const lead = margin === 0 ? `${team} tied` : margin > 0 ? `${team} lead by ${margin}` : `${team} trail by ${-margin}`;
-    const status = settle(diff, final);
+    const shown = final ? lead.replace('lead', 'won').replace('trail', 'lost') : lead;
+    const statuses = new Set(lines.map((l) => settle(margin + l, final)));
+    if (statuses.size > 1) return { status: 'pending', label: `${shown} · depends on the line (${lines.map(signed).join(' / ')})` };
+    const status = [...statuses][0];
+    const diff = margin + lines[0];
     const verdict = final ? (status === 'won' ? 'covered' : status === 'push' ? 'push' : 'did not cover') : diff > 0 ? 'covering' : diff === 0 ? 'on the number' : 'not covering';
-    return { status, label: `${final ? lead.replace('lead', 'won').replace('trail', 'lost') : lead} · ${verdict}` };
+    return { status, label: `${shown} · ${verdict}${leg.statedLine === null ? ` at ${lines.map(signed).join(' / ')}` : ''}` };
   }
 
-  if (betType === 'moneyline' && side) {
-    const status = settle(margin, final);
-    return { status, label: margin === 0 ? `${team} tied` : `${team} ${margin > 0 ? (final ? 'won' : 'lead') : final ? 'lost' : 'trail'} by ${Math.abs(margin)}` };
-  }
-
-  const total = /^(Over|Under) ([\d.]+)$/.exec(sel);
-  if (total) {
-    const line = Number(total[2]);
+  if (kind === 'total') {
+    const ou = /\bunder\b/i.test(sel) ? 'under' : /\bover\b/i.test(sel) ? 'over' : null;
+    if (!ou || teamsNamed(leg) === 1) return null; // no side said, or a team total
+    const fromText = /\b(?:over|under)\s+(\d+(?:\.\d+)?)/i.exec(sel);
+    const lines = linesFor(leg.statedLine ?? (fromText ? Number(fromText[1]) : null), bookLines);
+    if (!lines.length) return null;
     const pts = g.score.away + g.score.home;
-    const over = total[1] === 'Over';
+    const over = ou === 'over';
     // An over can hit early; an under can only lose early.
-    const diff = over ? pts - line : line - pts;
-    const status: TrackStatus = final ? settle(diff, true) : over ? (diff > 0 ? 'won' : 'behind') : diff < 0 ? 'lost' : 'ahead';
-    return { status, label: `${pts} total points`, meter: { value: pts, target: line, unit: 'pts' } };
+    const at = (line: number): TrackStatus => {
+      const diff = over ? pts - line : line - pts;
+      return final ? settle(diff, true) : over ? (diff > 0 ? 'won' : 'behind') : diff < 0 ? 'lost' : 'ahead';
+    };
+    const statuses = new Set(lines.map(at));
+    if (statuses.size > 1) return { status: 'pending', label: `${pts} total points · depends on the line (${lines.join(' / ')})` };
+    return { status: [...statuses][0], label: `${pts} total points`, ...(lines.length === 1 ? { meter: { value: pts, target: lines[0], unit: 'pts' } } : {}) };
   }
 
-  const prop = /^(.+?) (Over|Under) ([\d.]+) (Rec Yds|Rush Yds|Pass Yds)$/i.exec(sel);
-  if (prop) {
-    const [, player, ou, lineStr, statName] = prop;
-    const stat = statName.toLowerCase() as keyof typeof STAT;
-    const line = Number(lineStr);
-    const yds = playerYards(g.plays, player, stat);
-    const over = ou.toLowerCase() === 'over';
-    const diff = over ? yds - line : line - yds;
-    const status: TrackStatus = final ? settle(diff, true) : over ? (diff > 0 ? 'won' : 'behind') : diff < 0 ? 'lost' : 'ahead';
-    const label = over && !final && diff <= 0 ? `${Math.ceil(line - yds)} to go` : `${yds} ${STAT[stat].unit}`;
-    return { status, label, meter: { value: yds, target: line, unit: STAT[stat].unit } };
-  }
-
-  const td = /^(.+?) Anytime TD$/i.exec(sel);
-  if (td) {
-    const hit = scoredTd(g.plays, td[1]);
+  if (kind === 'anytime_td') {
+    const td = /^(.+?)\s+anytime\s+(td|touchdown)/i.exec(sel);
+    if (!td) return null;
+    const hit = scoredTd(g.plays, td[1].trim());
     return { status: hit ? 'won' : final ? 'lost' : 'behind', label: hit ? 'Scored a TD' : final ? 'No touchdown' : 'No TD yet' };
   }
-  return null;
+
+  // Yardage props: "Jake Ferguson Over 27.5 Receiving Yards" / "… Rec Yds".
+  const prop = /^(.+?)\s+(over|under)\s+(\d+(?:\.\d+)?)/i.exec(sel);
+  if (!prop) return null;
+  const [, rawPlayer, ou, lineStr] = prop;
+  const player = rawPlayer.trim();
+  const line = leg.statedLine ?? Number(lineStr);
+  const yds = playerYards(g.plays, player, kind);
+  const over = ou.toLowerCase() === 'over';
+  const diff = over ? yds - line : line - yds;
+  const status: TrackStatus = final ? settle(diff, true) : over ? (diff > 0 ? 'won' : 'behind') : diff < 0 ? 'lost' : 'ahead';
+  const label = over && !final && diff <= 0 ? `${Math.ceil(line - yds)} to go` : `${yds} ${STAT[kind].unit}`;
+  return { status, label, meter: { value: yds, target: line, unit: STAT[kind].unit } };
+}
+
+/** The books' lines for each leg of an idea: `legLines` (live multi-leg ideas) or `lines` (single leg). */
+function bookLinesFor(idea: BetIdea, legIndex: number): number[] {
+  const perLeg = (idea as BetIdea & { legLines?: { line: number | null }[][] }).legLines;
+  const lines = perLeg ? (perLeg[legIndex] ?? []) : idea.legs.length === 1 ? idea.lines : [];
+  return lines.map((l) => l.line).filter((x): x is number => x !== null);
 }
 
 /** The legs of an idea that are on this game, each with its live track. */
 export function trackIdea(idea: BetIdea, feed: GameFeed, g: GameState) {
-  return idea.legs.filter((l) => isOnGame(l, feed)).map((leg) => ({ leg, track: trackLeg(leg, idea.betType, g) }));
+  return idea.legs
+    .map((leg, i) => ({ leg, i }))
+    .filter(({ leg }) => isOnGame(leg, feed))
+    .map(({ leg, i }) => ({ leg, track: trackLeg(leg, idea.betType, g, bookLinesFor(idea, i)) }));
 }
 
 // ---- line history -----------------------------------------------------------------

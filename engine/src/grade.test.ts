@@ -117,6 +117,40 @@ describe('same answers as the app (web/src/domain/game.ts)', () => {
   });
 });
 
+describe('same answers as the app on database rows (full team names, parlay legs, no stated line)', () => {
+  const g = web.stateAt(feed);
+  // bet_legs stores full names; the app's tracker must read them like the grader does.
+  const game = { sport: 'NFL' as const, away: 'Tampa Bay Buccaneers', home: 'Dallas Cowboys', awayAbbr: 'TB', homeAbbr: 'DAL', startsAt: feed.starts_at };
+  it('final trackLeg status matches the grade (null = pending)', () => {
+    const cases: [string, number | null, BetType, number | null, number[]][] = [
+      ['Cowboys -8.5', -8.5, 'spread', 2, []],
+      ['Buccaneers +10', 10, 'parlay', 2, []],
+      ['Cowboys ML', null, 'parlay', 1, []],
+      ['Buccaneers ML', null, 'parlay', 1, []],
+      ['Cowboys -2.5', -2.5, 'teaser', 2, []],
+      ['Jake Ferguson Over 27.5 Receiving Yards', 27.5, 'player_prop', 57, []],
+      ['Sean Tucker Over 12.5 Rushing Yards', 12.5, 'player_prop', 53, []],
+      ['Dak Prescott Over 230.5 Passing Yards', 230.5, 'player_prop', 51, []],
+      ['George Pickens Anytime Touchdown', null, 'anytime_td', 55, []],
+      ['Buccaneers/Cowboys Over 40', null, 'total', 3, []],
+      ['Under 41.5', 41.5, 'parlay', 3, []],
+      ['Buccaneers/Cowboys Over', null, 'total', 3, [47.5, 48]],
+      ['Buccaneers/Cowboys Over', null, 'total', 3, [39.5, 40.5]],
+      ['Cowboys', null, 'spread', 2, [-8.5, -9]],
+      ['Buccaneers (spread)', null, 'spread', 2, [8.5, 9]],
+      ['Cowboys', null, 'spread', 2, [-7.5, -8.5]],
+      ['Cowboys Over 20.5', 20.5, 'total', 3, []],
+      ['Cowboys 1H -3.5', -3.5, 'spread', 2, []],
+      ['Dak Prescott Over 1.5 Passing TDs', 1.5, 'player_prop', 52, []],
+    ];
+    for (const [selection, statedLine, betType, market, books] of cases) {
+      const track = web.trackLeg({ game, selection, statedLine }, betType, g, books);
+      const mine = gradeLeg(leg(selection, statedLine, market, { book_lines: books }), betType, final);
+      assert.equal(mine.result, track?.status ?? 'pending', `${selection}: grade ${mine.result} (${mine.why}), app ${track?.status ?? 'untracked'}`);
+    }
+  });
+});
+
 describe('teasers and parlays', () => {
   it('all legs must win; a lost leg loses it even with legs still pending', () => {
     assert.equal(combine(['won', 'won']), 'won');
