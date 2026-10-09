@@ -1,16 +1,22 @@
 /**
- * Re-price stored spread legs that `match.ts` priced on the wrong side of the
- * number (the old absolute-value fallback: "Eagles -3" stored at the Eagles +3),
- * using the fixed pricing in match.ts. Only the affected legs are touched.
+ * Re-price stored line snapshots that the old `match.ts` got wrong, using the
+ * fixed pricing in match.ts. Only the affected books on the affected legs are
+ * rewritten; everything else is left as it is.
  *
- *   pnpm rematch --dry-run     list the wrong-sided legs and what they would become
- *   pnpm rematch               re-price them: replace their line_snapshots, fix the
- *                              leg's participant and the idea's match_status if needed
+ *   pnpm rematch --dry-run     list the bad snapshots and what they would become
+ *   pnpm rematch               re-price them (replace those line_snapshots rows; fix
+ *                              the leg's participant / idea's match_status if needed)
  *
- * A leg is wrong-sided when a book's stored line is exactly the stated line with
- * the sign flipped, or — when no line was said — the opposite sign of every other
- * book's line for the same leg. Re-running is safe: legs whose new prices equal
- * the stored ones are left alone, and closing lines come from the on-disk cache.
+ * Two kinds of bad snapshot (spreads and totals):
+ *   wrong side  the stored line is exactly the stated line with the sign flipped (the
+ *               old absolute-value fallback), or — when no line was said — the
+ *               opposite sign of every other book's line for the same leg.
+ *   off market  the old "newest line" fallback picked an alternate: the line is more
+ *               than 3 points from most of the other books' lines, or a spread
+ *               is priced beyond ±200. A book priced at the stated line is never
+ *               flagged — that line is the bet, even when it is an alternate.
+ * Re-running is safe: rows whose new price equals the stored one are left alone,
+ * and closing lines come from the on-disk cache.
  */
 import { BOOKS, datapointsUsed, get, legKind, pickLine, priceBooks, type BookLine } from './match.ts';
 import { rest, selectAll } from './supabase.ts';
@@ -50,6 +56,45 @@ export function wrongSided(leg: Pick<StoredLeg, 'stated_line' | 'line_snapshots'
   return out;
 }
 
+export const OFF_MARKET_POINTS = 3;
+export const OFF_MARKET_PRICE = 200;
+
+const median = (xs: number[]) => {
+  const v = [...xs].sort((x, y) => x - y);
+  return v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2;
+};
+
+/** Books whose stored line is an alternate far from the market (see header). */
+export function offMarket(leg: Pick<StoredLeg, 'stated_line' | 'rundown_market_id' | 'line_snapshots'>) {
+  const out: { book: string; line: number; why: string }[] = [];
+  const stated = leg.stated_line === null ? null : Number(leg.stated_line);
+  for (const s of leg.line_snapshots) {
+    if (s.line === null) continue;
+    const line = Number(s.line);
+    // The line said on air is what the bet is, even when it's an alternate.
+    if (line === stated) continue;
+    const others = leg.line_snapshots.filter((o) => o !== s && o.line !== null).map((o) => Number(o.line));
+    // Far from most of the other books (a majority, so one bad book can't drag a good one in).
+    const far = others.filter((o) => Math.abs(line - o) > OFF_MARKET_POINTS).length;
+    if (others.length >= 2 && far > others.length / 2) {
+      out.push({ book: s.book, line, why: `stored ${line} (${s.price > 0 ? '+' : ''}${s.price}), other books' median ${median(others)}` });
+      continue;
+    }
+    if (leg.rundown_market_id === 2 && Math.abs(s.price) > OFF_MARKET_PRICE) {
+      out.push({ book: s.book, line, why: `spread priced ${s.price > 0 ? '+' : ''}${s.price} at ${line}, not the stated line` });
+    }
+  }
+  return out;
+}
+
+/** Every bad snapshot on a leg, one entry per book. */
+export function badBooks(leg: Pick<StoredLeg, 'stated_line' | 'rundown_market_id' | 'line_snapshots'>) {
+  const bad = new Map<string, { book: string; line: number; why: string; kind: 'wrong side' | 'off market' }>();
+  if (leg.rundown_market_id === 2) for (const b of wrongSided(leg)) bad.set(b.book, { ...b, kind: 'wrong side' });
+  for (const b of offMarket(leg)) if (!bad.has(b.book)) bad.set(b.book, { ...b, kind: 'off market' });
+  return [...bad.values()];
+}
+
 /** The new snapshot row for one book, keeping the stored link (a slip link pointed at the old outcome). */
 function snapshotFor(book: string, b: BookLine, old: Snapshot | undefined, leg: StoredLeg) {
   const keepSlip = old?.link_depth === 'slip' && old.line === b.line;
@@ -71,18 +116,24 @@ const fmt = (rows: { book: string; line: number | null; price: number }[]) =>
 
 async function main() {
   const dry = process.argv.includes('--dry-run');
-  const legs = await selectAll<StoredLeg>(
+  const select =
     'bet_legs?select=id,idea_id,selection,stated_line,starts_at,rundown_event_id,rundown_market_id,rundown_participant_id,' +
-      'bet_ideas(bet_type,match_status),line_snapshots(id,book,line,price,link_depth,link_url,captured_at)&rundown_market_id=eq.2&order=starts_at',
-  );
-  const affected = legs.map((l) => ({ leg: l, bad: wrongSided(l) })).filter((x) => x.bad.length);
-  console.log(`${legs.length} stored spread legs · ${affected.length} wrong-sided (${affected.reduce((n, x) => n + x.bad.length, 0)} book lines)`);
+    'bet_ideas(bet_type,match_status),line_snapshots(id,book,line,price,link_depth,link_url,captured_at)&rundown_market_id=in.(2,3)&order=starts_at';
+  const legs = await selectAll<StoredLeg>(select);
+  const affected = legs.map((l) => ({ leg: l, bad: badBooks(l) })).filter((x) => x.bad.length);
+  const tally = (xs: typeof affected) => {
+    const rows = xs.flatMap((x) => x.bad);
+    return `${xs.length} legs, ${rows.length} book lines (${rows.filter((r) => r.kind === 'wrong side').length} wrong side, ${rows.filter((r) => r.kind === 'off market').length} off market)`;
+  };
+  console.log(`${legs.length} stored spread/total legs · bad: ${tally(affected)}`);
 
   const ids = Object.values(BOOKS).join(',');
-  let fixed = 0;
+  let written = 0;
+  let unchanged = 0;
   for (const { leg, bad } of affected) {
+    const marketId = leg.rundown_market_id!;
     console.log(`\n${leg.selection} (${leg.bet_ideas.bet_type}, leg ${leg.id}, idea ${leg.idea_id})`);
-    console.log(`  wrong: ${bad.map((b) => `${b.book}: ${b.why}`).join('; ')}`);
+    for (const b of bad) console.log(`  ${b.kind}: ${b.book} — ${b.why}`);
     console.log(`  before: ${fmt(leg.line_snapshots)}`);
     if (!leg.rundown_event_id) {
       console.log('  skipped: no TheRundown event');
@@ -90,57 +141,66 @@ async function main() {
     }
     const finished = Date.parse(leg.starts_at) < Date.now();
     const path = finished
-      ? `events/${leg.rundown_event_id}/closing?market_ids=2&affiliate_ids=${ids}`
-      : `events/${leg.rundown_event_id}?market_ids=2&affiliate_ids=${ids}&main_line=true`;
+      ? `events/${leg.rundown_event_id}/closing?market_ids=${marketId}&affiliate_ids=${ids}`
+      : `events/${leg.rundown_event_id}?market_ids=${marketId}&affiliate_ids=${ids}&main_line=true`;
     const ev = (await get(path, { persist: finished })).events?.[0];
-    const market = ev?.markets?.find((m) => m.market_id === 2);
-    const kind = legKind(leg.bet_ideas, leg);
+    const market = ev?.markets?.find((m) => m.market_id === marketId);
+    const kind = marketId === 3 ? 'total' : legKind(leg.bet_ideas, leg);
     const who = market && ev ? pickLine(market, kind, leg, ev) : null;
     if (!who) {
-      console.log('  skipped: could not find the selected team in the market');
+      console.log('  skipped: could not find the selection in the market');
       continue;
     }
-    if (leg.rundown_participant_id !== null && String(who.id) !== leg.rundown_participant_id) {
+    if (marketId === 2 && leg.rundown_participant_id !== null && String(who.id) !== leg.rundown_participant_id) {
       console.log(`  participant: ${leg.rundown_participant_id} → ${who.id} (${who.name})`);
     }
     const books = priceBooks(who, { selection: leg.selection, stated_line: leg.stated_line === null ? null : Number(leg.stated_line) }, leg.bet_ideas.bet_type, {});
-    const rows = Object.entries(books)
-      .filter((e): e is [string, BookLine] => !!e[1])
-      .map(([book, b]) => ({ ...snapshotFor(book, b, leg.line_snapshots.find((s) => s.book === book), leg), source: b.line_source }));
-    console.log(`  after:  ${rows.map((r) => `${fmt([r])}${r.source === 'main' && leg.stated_line !== null ? ' (main)' : ''}`).join(' · ')}`);
 
-    const same =
-      rows.length === leg.line_snapshots.length &&
-      rows.every((r) => leg.line_snapshots.some((s) => s.book === r.book && Number(s.line) === r.line && s.price === r.price));
-    if (same) {
+    // Only the bad books are rewritten.
+    const changes = bad.map(({ book }) => {
+      const old = leg.line_snapshots.find((s) => s.book === book)!;
+      const b = books[book];
+      const row = b ? { ...snapshotFor(book, b, old, leg), source: b.line_source } : null;
+      const same = !!row && Number(old.line) === row.line && old.price === row.price;
+      return { book, old, row, same };
+    });
+    console.log(`  after:  ${changes.map((c) => (c.row ? `${fmt([c.row])}${c.row.source === 'main' && leg.stated_line !== null ? ' (main)' : ''}` : `${c.book.slice(0, 3)} not offered → removed`)).join(' · ')}`);
+    const todo = changes.filter((c) => !c.same);
+    if (!todo.length) {
+      unchanged++;
       console.log('  unchanged');
       continue;
     }
     if (dry) continue;
 
-    // Replace this leg's snapshots; put the old ones back if the insert fails.
-    const insertRows = rows.map(({ source: _s, ...r }) => r);
-    await rest('DELETE', `line_snapshots?leg_id=eq.${leg.id}`);
-    try {
-      if (insertRows.length) await rest('POST', 'line_snapshots', insertRows);
-    } catch (e) {
-      await rest('POST', 'line_snapshots', leg.line_snapshots.map(({ id: _id, ...s }) => ({ ...s, idea_id: leg.idea_id, leg_id: leg.id })));
-      throw e;
+    for (const c of todo) {
+      // Replace this book's snapshot; put the old one back if the insert fails.
+      await rest('DELETE', `line_snapshots?id=eq.${c.old.id}`);
+      if (!c.row) continue;
+      const { source: _s, ...row } = c.row;
+      try {
+        await rest('POST', 'line_snapshots', [row]);
+      } catch (e) {
+        const { id: _id, ...old } = c.old;
+        await rest('POST', 'line_snapshots', [{ ...old, idea_id: leg.idea_id, leg_id: leg.id }]);
+        throw e;
+      }
     }
-    if (String(who.id) !== leg.rundown_participant_id) {
+    if (marketId === 2 && String(who.id) !== leg.rundown_participant_id) {
       await rest('PATCH', `bet_legs?id=eq.${leg.id}`, { rundown_participant_id: String(who.id) });
     }
-    if (!insertRows.length && leg.bet_ideas.match_status === 'matched') {
+    const left = leg.line_snapshots.length - todo.filter((c) => !c.row).length;
+    if (!left && leg.bet_ideas.match_status === 'matched') {
       await rest('PATCH', `bet_ideas?id=eq.${leg.idea_id}`, { match_status: 'ambiguous' });
     }
-    fixed++;
+    written++;
     console.log('  written');
   }
 
-  console.log(`\n${dry ? 'dry run: would re-price' : 're-priced'} ${dry ? affected.length : fixed} legs · TheRundown data points: ${datapointsUsed()}`);
+  console.log(`\n${dry ? 'dry run: would re-price' : 're-priced'} ${dry ? affected.length - unchanged : written} legs (${unchanged} already right) · TheRundown data points: ${datapointsUsed()}`);
   if (!dry) {
-    const after = await selectAll<StoredLeg>('bet_legs?select=stated_line,line_snapshots(book,line,price)&rundown_market_id=eq.2');
-    console.log(`after: ${after.filter((l) => wrongSided(l as StoredLeg).length).length} wrong-sided legs`);
+    const after = await selectAll<StoredLeg>(select);
+    console.log(`after: bad ${tally(after.map((l) => ({ leg: l, bad: badBooks(l) })).filter((x) => x.bad.length))}`);
   }
 }
 
