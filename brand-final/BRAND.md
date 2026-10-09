@@ -27,7 +27,7 @@ It should feel like an informed sports community: confident, expressive, curious
 
 | Where | Line |
 | --- | --- |
-| Welcome | "The call is in." / "Find the picks, compare the lines, and follow every result." |
+| Welcome | "Hear the call. Check the line. Tail or fade." / "Find the picks, compare the lines, and follow every result." |
 | Daily roundup | "The Daily ROAR" |
 | New-pick notification | "Kostos called Ravens +3.5. See the reasoning and current line." |
 | Community prompt | "Tail or fade? Make your case." |
