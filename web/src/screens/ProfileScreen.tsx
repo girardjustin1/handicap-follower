@@ -159,6 +159,8 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episode, videoAt
 
       {tab === 'insights' && (
         <Box sx={{ px: 2.5, pb: 3 }}>
+          <Typography variant="subtitle1" component="h2">The record</Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>Every pick. On record.</Typography>
           <Stack direction="row" spacing={1} sx={{ mb: 3 }}>
             {[
               { k: 'Bets named', v: String(stats.total) },

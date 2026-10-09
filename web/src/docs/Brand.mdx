@@ -1,0 +1,76 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { BrandArt, BrandClearSpace, BrandColors, BrandDoDont, BrandLines, BrandLogos, BrandSizes, BrandStories } from './Brand';
+
+<Meta title="Foundations/Brand" />
+
+# ROAR
+
+**The voices of sports betting, with every call captured and followed through.**
+
+ROAR should feel like an informed sports community: confident, expressive, curious. **The call** is the
+central term: the handicapper's prediction, the follower's tail or fade, and the outcome.
+
+- **Main tagline:** Follow the call.
+- **Brand promise:** Every pick. On record.
+- **Product description:** Expert picks. Live odds. Community takes.
+
+The source of truth is `brand-final/BRAND.md` in the repo; the files the owner approved are next to it.
+
+## Logo
+
+The brush wordmark, `<Logo>` in `src/components/Logo.tsx` (path data in `src/assets/brand/`). It's drawn in
+`currentColor`: blue in the light theme, white in the dark theme, and you can force either with `color`. Its
+accessible name is "ROAR". Where a square fits better, `<AppMark>` is the brush R on a blue rounded square, the
+same art as the favicon.
+
+<BrandLogos />
+
+### Sizes
+
+The top bar uses 24px. Never draw the wordmark under 16px tall (the component won't).
+
+<BrandSizes />
+
+### Clear space
+
+<BrandClearSpace />
+
+## Colors
+
+Three brand colors. In the app, use theme tokens (`primary.main` is ROAR Blue in light mode); the hex values are
+for the brand surfaces: the Welcome screen, the logo, the favicon.
+
+<BrandColors />
+
+## The art
+
+"Brush Rush": blue brush strokes, a tilted white pick card, TAIL / FADE lettering and book chips. It's where the
+excitement lives, so the interface around it can stay calm.
+
+<BrandArt />
+
+## Four stories
+
+Every screen tells one or more of these. Use their names as section labels where they read naturally.
+
+<BrandStories />
+
+## Example lines
+
+<BrandLines />
+
+## Voice
+
+**A sharp friend watching the game: short, conversational, specific.** Let the brush lettering and graphics bring
+the excitement. The words earn confidence through sources, prices, timestamps and results.
+
+- Name the person, the bet and the number: "Kostos called Ravens +3.5", not "A new pick is available".
+- Say where a number comes from and when: the book, the time, "sample" when it's sample data.
+- Short sentences. No exclamation marks, no all caps, no fire emoji.
+- Never promise a result. ROAR reports the call and how it finished.
+
+<BrandDoDont kind="copy" />
+
+## Do and don't
+
+<BrandDoDont kind="rules" />

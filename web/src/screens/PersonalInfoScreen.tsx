@@ -258,7 +258,7 @@ export function PersonalInfoScreen({
   return (
     <SettingsPage {...header}>
       <StatusLine tone="ok" sx={{ mt: 0, mb: 1 }}>{notice}</StatusLine>
-      <SectionHeader title="Personal" sub="How you show up to other people on Handicap Follower." />
+      <SectionHeader title="Personal" sub="How you show up to other people on ROAR." />
       <SettingsRow icon={<PersonOutlineRounded />} label="Name" value={`${account.firstName} ${account.lastName}`.trim() || 'Add'} chevron onClick={() => go({ k: 'name' })} />
       <SettingsRow icon={<AlternateEmailRounded />} label="Handle" value={account.handle ? `@${account.handle}` : 'Pick one'} chevron onClick={() => go({ k: 'handle' })} />
       <SettingsRow
