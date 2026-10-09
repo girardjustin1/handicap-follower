@@ -3,9 +3,11 @@
  * The sync test fails if this list and the icons imported in src/ disagree.
  */
 import AddRounded from '@mui/icons-material/AddRounded';
+import ArrowBackRounded from '@mui/icons-material/ArrowBackRounded';
 import AutoAwesomeRounded from '@mui/icons-material/AutoAwesomeRounded';
 import BoltRounded from '@mui/icons-material/BoltRounded';
 import CancelRounded from '@mui/icons-material/CancelRounded';
+import ChatBubbleOutlineRounded from '@mui/icons-material/ChatBubbleOutlineRounded';
 import ChatBubbleRounded from '@mui/icons-material/ChatBubbleRounded';
 import CheckCircleRounded from '@mui/icons-material/CheckCircleRounded';
 import CheckRounded from '@mui/icons-material/CheckRounded';
@@ -16,6 +18,7 @@ import DynamicFeedRounded from '@mui/icons-material/DynamicFeedRounded';
 import FavoriteBorderRounded from '@mui/icons-material/FavoriteBorderRounded';
 import FavoriteRounded from '@mui/icons-material/FavoriteRounded';
 import FormatQuoteRounded from '@mui/icons-material/FormatQuoteRounded';
+import HelpOutlineRounded from '@mui/icons-material/HelpOutlineRounded';
 import HelpRounded from '@mui/icons-material/HelpRounded';
 import HourglassTopRounded from '@mui/icons-material/HourglassTopRounded';
 import IosShareRounded from '@mui/icons-material/IosShareRounded';
@@ -23,6 +26,7 @@ import KeyboardArrowDownRounded from '@mui/icons-material/KeyboardArrowDownRound
 import KeyboardArrowUpRounded from '@mui/icons-material/KeyboardArrowUpRounded';
 import LinkOffRounded from '@mui/icons-material/LinkOffRounded';
 import LockRounded from '@mui/icons-material/LockRounded';
+import MailOutlineRounded from '@mui/icons-material/MailOutlineRounded';
 import MenuRounded from '@mui/icons-material/MenuRounded';
 import MoreHorizRounded from '@mui/icons-material/MoreHorizRounded';
 import NotificationsActiveRounded from '@mui/icons-material/NotificationsActiveRounded';
@@ -58,9 +62,11 @@ import YouTube from '@mui/icons-material/YouTube';
 
 export const ICONS = {
   AddRounded,
+  ArrowBackRounded,
   AutoAwesomeRounded,
   BoltRounded,
   CancelRounded,
+  ChatBubbleOutlineRounded,
   ChatBubbleRounded,
   CheckCircleRounded,
   CheckRounded,
@@ -71,6 +77,7 @@ export const ICONS = {
   FavoriteBorderRounded,
   FavoriteRounded,
   FormatQuoteRounded,
+  HelpOutlineRounded,
   HelpRounded,
   HourglassTopRounded,
   IosShareRounded,
@@ -78,6 +85,7 @@ export const ICONS = {
   KeyboardArrowUpRounded,
   LinkOffRounded,
   LockRounded,
+  MailOutlineRounded,
   MenuRounded,
   MoreHorizRounded,
   NotificationsActiveRounded,
