@@ -14,7 +14,19 @@ const preview: Preview = {
       },
     },
     options: {
-      storySort: { order: ['App chrome', 'Screens', ['Feed', 'Board', 'Cappers', 'Inbox', 'My Bets', 'Login & sign-up'], 'Components', 'Prototype'] },
+      // The sidebar, top to bottom. Keep in step with src/docs/Welcome.mdx.
+      storySort: {
+        order: [
+          'Overview', ['Welcome', 'Screen tracker', 'Flow map'],
+          'Foundations', ['Colors', 'Typography', 'Icons & spacing'],
+          'Flows', ['Log in', 'Sign up', 'Tail a bet', 'Comment on a bet', 'Follow a handicapper', 'Watch a game', 'Live show'],
+          'Screens', ['Login & sign-up', 'Feed', ['Feed', 'Bet idea', 'Comments', 'Search'], 'Board', ['Board', 'Game'], 'Cappers', ['Cappers', 'Profile'], 'Inbox', 'My Bets'],
+          'Concepts', ['About', '*'],
+          'App chrome',
+          'Components', ['Bets', 'Social', 'Feed items', 'Game', 'Inputs'],
+          'Prototype',
+        ],
+      },
     },
     a11y: { test: 'todo' },
   },

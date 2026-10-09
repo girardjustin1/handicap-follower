@@ -1,0 +1,57 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import { fn } from 'storybook/test';
+import { EngineNote, LiveBanner, LiveDot, MomentPost, PersonalizeCard } from './feedItems';
+import { NOW, engine, episode, handicappers, ideaById, momentById, videoAt } from '../fixtures';
+import { componentMeta, pad } from './componentMeta';
+
+/** Feed items from `feedItems.tsx`: transcript moments, engine notes, the live banner. */
+export default { title: 'Components/Feed items', ...componentMeta } satisfies Meta;
+type Story = StoryObj;
+
+const nick = handicappers[0];
+
+export const TranscriptMoment: Story = {
+  name: 'Transcript moment + bets',
+  render: () => {
+    const m = momentById('m-props');
+    return <MomentPost moment={m} author={nick} ideas={m.ideaIds.map(ideaById)} episode={episode} videoAt={videoAt} now={NOW} pinned />;
+  },
+};
+
+export const ContextOnlyMoment: Story = {
+  name: 'Transcript moment (context, no bet)',
+  render: () => <MomentPost moment={momentById('m-broncos')} author={nick} ideas={[]} episode={episode} videoAt={videoAt} now={NOW} />,
+};
+
+export const XPost: Story = {
+  name: 'Post from X',
+  render: () => {
+    const m = momentById('m-femi');
+    return <MomentPost moment={m} author={handicappers.find((h) => h.id === m.handicapperId)!} ideas={m.ideaIds.map(ideaById)} now={NOW} />;
+  },
+};
+
+export const Engine: Story = {
+  render: () => <EngineNote engine={engine} text="Ravens +3.5 is gone at BetMGM (now +3). DraftKings, FanDuel and Caesars still have the hook." postedAt="2026-10-08T13:30:00Z" now={NOW} />,
+};
+
+export const Live: Story = {
+  render: () => <LiveBanner author={nick} episode={episode} listeners={2318} latest={momentById('m-bama').text} />,
+};
+
+export const LiveIndicator: Story = {
+  name: 'Live dot',
+  render: () => pad(
+    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+      <LiveDot />
+      <Typography variant="body2" sx={{ fontWeight: 700 }}>Live</Typography>
+    </Stack>,
+  ),
+};
+
+export const Personalize: Story = {
+  name: 'Personalize card (following nobody)',
+  render: () => <PersonalizeCard onStart={fn()} />,
+};
