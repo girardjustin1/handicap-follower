@@ -229,7 +229,7 @@ export function PostActions({ replies, reactions, onComments }: { replies: numbe
   );
 }
 
-/** A user's take on a bet, as a post in the feed or under "What people are saying". */
+/** A user's take on a bet, as a post in the feed or in "The conversation". */
 export function TakeCard({ take, author, idea, replies, now, onOpenThread, onOpenIdea }: {
   take: Take; author: Person; idea: BetIdea; replies: number; now: number; onOpenThread?: () => void; onOpenIdea?: () => void;
 }) {
@@ -310,7 +310,7 @@ export function Composer({ placeholder = 'Add a comment…', onSubmit, autoFocus
   };
   const round = (t: Theme) => ({ width: 36, height: 36, borderRadius: 18, flexShrink: 0, display: 'grid', placeItems: 'center', bgcolor: alpha(t.palette.primary.main, 0.1), color: 'primary.main', fontWeight: 800, fontSize: 16 });
   return (
-    <Stack direction="row" spacing={1} sx={{ alignItems: 'center', px: 2, pb: 'calc(20px + env(safe-area-inset-bottom))', pt: 0.5, flexShrink: 0 }}>
+    <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', px: 2, pb: 'calc(20px + env(safe-area-inset-bottom))', pt: 0.5, flexShrink: 0 }}>
       {has ? (
         <ButtonBase aria-label="Attach" sx={round}><AddRounded /></ButtonBase>
       ) : (
@@ -328,7 +328,7 @@ export function Composer({ placeholder = 'Add a comment…', onSubmit, autoFocus
         onFocus={fill(text, setText, sample)}
         onKeyDown={(e) => e.key === 'Enter' && send()}
         inputProps={{ 'aria-label': placeholder }}
-        sx={{ flex: 1, px: 2, py: 0.75, borderRadius: 99, border: 1, borderColor: 'divider', fontSize: 15 }}
+        sx={{ flex: 1, minWidth: 0, px: 1.75, py: 0.75, borderRadius: 99, border: 1, borderColor: 'divider', fontSize: 15, '& input': { textOverflow: 'ellipsis' }, '& input::placeholder': { fontSize: 14 } }}
       />
       <ButtonBase
         aria-label="Send"

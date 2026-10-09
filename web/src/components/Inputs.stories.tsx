@@ -22,7 +22,7 @@ export const ComposerStates: Story = {
       <Label>Typed: send turns blue, Enter sends</Label>
       <Composer prefill="Hook won’t matter if Atlanta wins by a touchdown." onSubmit={fn()} />
       <Label>On a bet idea (asks for your take)</Label>
-      <Composer placeholder="Tailing or fading? Say why…" sample={SAMPLES.take} onSubmit={fn()} />
+      <Composer placeholder="Tail or fade? Make your case." sample={SAMPLES.take} onSubmit={fn()} />
     </>
   ),
 };

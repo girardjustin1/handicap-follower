@@ -61,7 +61,7 @@ export function EnterInfoScreen({ initialMode = 'phone', initialValue = '', init
       footer={
         <>
           <Typography variant="caption" component="p" sx={{ color: 'text.secondary', mb: 2, lineHeight: 1.5 }}>
-            By tapping Next, you agree to the Handicap Follower{' '}
+            By tapping Next, you agree to the ROAR{' '}
             <Link component="button" type="button" onClick={onTerms} sx={{ fontSize: 'inherit', verticalAlign: 'baseline', color: 'text.primary', textDecorationColor: 'currentColor' }}>Terms</Link> and{' '}
             <Link component="button" type="button" onClick={onTerms} sx={{ fontSize: 'inherit', verticalAlign: 'baseline', color: 'text.primary', textDecorationColor: 'currentColor' }}>Privacy Policy</Link>
             .{phone && ' We’ll text you a one-time code. Message and data rates may apply.'}

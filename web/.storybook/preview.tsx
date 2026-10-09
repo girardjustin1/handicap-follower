@@ -18,7 +18,7 @@ const preview: Preview = {
       storySort: {
         order: [
           'Overview', ['Welcome', 'Screen tracker', 'Flow map'],
-          'Foundations', ['Colors', 'Typography', 'Icons & spacing'],
+          'Foundations', ['Brand', 'Colors', 'Typography', 'Icons & spacing'],
           'Flows', ['Log in', 'Sign up', 'Tail a bet', 'Comment on a bet', 'Save and come back', 'Follow a handicapper', 'Watch a game', 'Live show', 'Manage your account'],
           'Screens', ['Login & sign-up', 'Board', ['Board', 'Game'], 'Cappers', ['Cappers', 'Profile'], 'Feed', ['Feed', 'Bet idea', 'Comments', 'Search'], 'Account', ['Account', 'Saved', 'Personal information', 'Security', 'Favorites', 'Privacy'], 'Top bar', ['Inbox']],
           'Concepts', ['About', '*'],

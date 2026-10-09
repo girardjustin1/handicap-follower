@@ -34,8 +34,9 @@ export const screenMeta = {
     },
   },
   decorators: [
-    (Story) => (
-      <PhoneFrame>
+    // A story can ask for another phone size: parameters: { phone: { width: 375, height: 667 } }.
+    (Story, { parameters }) => (
+      <PhoneFrame width={parameters.phone?.width} height={parameters.phone?.height}>
         {/* Same chrome as the prototype: the bell's unread dot and the demo account's initials on the Account tab. */}
         <ChromeContext.Provider value={STORY_CHROME}>
           <Story />

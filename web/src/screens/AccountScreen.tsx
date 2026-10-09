@@ -109,7 +109,7 @@ export function AccountScreen({ account, initialNotice = null, savedCount, onNav
           </Box>
         }
         label="Invite friends"
-        sub="Bring friends into the beta"
+        sub="Bring friends into the ROAR beta"
         chevron
         onClick={() => void share()}
       />

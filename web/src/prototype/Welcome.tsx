@@ -7,9 +7,9 @@ import InputBase from '@mui/material/InputBase';
 import Slide from '@mui/material/Slide';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import SportsFootballRounded from '@mui/icons-material/SportsFootballRounded';
 import RateReviewRounded from '@mui/icons-material/RateReviewRounded';
 import { SAMPLES, useAutofill } from '../components/autofill';
+import { AppMark } from '../components/Logo';
 
 const SEEN_KEY = 'hf-prototype-welcome-seen';
 
@@ -60,17 +60,15 @@ export function WelcomeSheet({ onStartLive, initialOpen, live = false }: {
   return (
     <Sheet open={open} onClose={close}>
       <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', mb: 1.5 }}>
-        <Box sx={{ width: 44, height: 44, borderRadius: 3, bgcolor: 'primary.main', color: '#fff', display: 'grid', placeItems: 'center' }}>
-          <SportsFootballRounded />
-        </Box>
+        <AppMark size={44} decorative />
         <Box>
-          <Typography variant="h6">Handicap Follower</Typography>
+          <Typography variant="h6">ROAR</Typography>
           <Typography variant="caption" color="text.secondary">Prototype · we'd love your feedback</Typography>
         </Box>
       </Stack>
       <Typography variant="body1">
-        Follow a handicapper and see every bet they name on their show — with the transcript, the reasoning, the best line,
-        and one tap to your sportsbook. Vote to tail or fade with everyone else.
+        Follow the call. Every bet a handicapper names on their show — with the moment they said it, their reasoning, the
+        best line, and one tap to your sportsbook. Tail or fade with everyone else, and see how every pick finished.
       </Typography>
       <Box sx={{ mt: 2, p: 1.75, borderRadius: 3, bgcolor: 'background.subtle' }}>
         <Typography variant="body2" sx={{ fontWeight: 700 }}>What's real</Typography>
@@ -141,10 +139,10 @@ export function FeedbackSheet({ open, screenLabel, onClose }: { open: boolean; s
   }
 
   const send = async () => {
-    const body = `Handicap Follower feedback\nScreen: ${screenLabel}\n${mood ? `Feeling: ${mood}\n` : ''}\n${text}`.trim();
+    const body = `ROAR feedback\nScreen: ${screenLabel}\n${mood ? `Feeling: ${mood}\n` : ''}\n${text}`.trim();
     try {
       if (navigator.share) {
-        await navigator.share({ title: 'Handicap Follower feedback', text: body });
+        await navigator.share({ title: 'ROAR feedback', text: body });
         setStatus('Thanks! Sent.');
       } else {
         await navigator.clipboard.writeText(body);

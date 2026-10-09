@@ -73,13 +73,13 @@ const SAMPLE: Partial<Record<(typeof VARIANTS)[number], string>> = {
   h4: 'Ravens +3.5',
   h5: 'Ravens +3.5',
   h6: 'Opening DraftKings',
-  subtitle1: 'What people are saying',
+  subtitle1: 'The conversation',
   subtitle2: 'Best line · DraftKings',
   body1: 'Got +3.5 at -110 before it dipped to 3 at a couple books.',
   body2: 'Said on air: Ravens +3.5',
   button: 'Continue to DraftKings',
   caption: 'Sample prices until TheRundown is connected.',
-  overline: 'The case, from the show',
+  overline: 'The call',
   mono: '+3.5 -110 · 24–17',
 };
 
@@ -103,7 +103,7 @@ export function TypeScale() {
                   {s.letterSpacing ? ` · ${s.letterSpacing}` : ''}
                 </Typography>
               </Box>
-              <Typography variant={v} component="div" sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>{SAMPLE[v] ?? 'Follow the bets'}</Typography>
+              <Typography variant={v} component="div" sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>{SAMPLE[v] ?? 'Follow the call'}</Typography>
             </Stack>
           );
         })}

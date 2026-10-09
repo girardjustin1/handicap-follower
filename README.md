@@ -1,4 +1,7 @@
-# Handicap Follower
+# ROAR
+
+**Follow the call.** ROAR is the voices of sports betting, with every call captured and followed through.
+(The repo, package and URLs still say `handicap-follower`; the product is ROAR. Brand: `brand-final/BRAND.md`.)
 
 Follow a handicapper and see every bet they name — on their show or on X — with the
 transcript quote, their reasoning, the line at every sportsbook, and one tap into

@@ -5,7 +5,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { fn } from 'storybook/test';
 import { BottomNav, FeedTopBar, HeadlineTabs, PhoneFrame, PillTabs, ProfileTopBar, Segmented, type NavKey } from './chrome';
-import { Logo } from './Logo';
+import { AppMark, Logo, ROAR_INK } from './Logo';
 import { HeartButton } from './save';
 import { DEMO_PHOTO } from '../account/fixtures';
 import { ToastBanner, HandoffSheet } from '../prototype/overlays';
@@ -122,13 +122,15 @@ export const TopBars: Story = {
 };
 
 export const LogoMark: Story = {
-  name: 'Logo (placeholder)',
+  name: 'Logo',
   render: () => (
-    <Strip label="Placeholder mark; pass src to swap in the real logo">
-      <Stack direction="row" spacing={2} sx={{ p: 2, alignItems: 'center' }}>
+    <Strip label="The ROAR wordmark: 24px in the top bar, then 40 and 64; white on dark. The square app mark beside it. See Foundations › Brand.">
+      <Stack direction="row" spacing={2} sx={{ p: 2, alignItems: 'center', flexWrap: 'wrap' }}>
         <Logo />
         <Logo size={40} />
         <Logo size={64} />
+        <Box sx={{ p: 1.5, borderRadius: 2, bgcolor: ROAR_INK }}><Logo size={40} color="#fff" /></Box>
+        <AppMark size={40} sx={{ borderRadius: '10px' }} />
       </Stack>
     </Strip>
   ),
@@ -178,7 +180,7 @@ export const AlertBanner: Story = {
   name: 'Alert banner (push-style)',
   render: () => (
     <Phone>
-      <ToastBanner toast={{ id: 't', title: 'Nick Kostos named a bet', body: ideaTitle(ravens), ideaId: ravens.id }} onClose={fn()} onOpen={fn()} />
+      <ToastBanner toast={{ id: 't', title: `Kostos called ${ideaTitle(ravens)}`, body: 'See the reasoning and current line.', ideaId: ravens.id }} onClose={fn()} onOpen={fn()} />
     </Phone>
   ),
 };

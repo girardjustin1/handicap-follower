@@ -49,7 +49,7 @@ export const DemoAccountContext = createContext<AccountApi | null>(null);
 export const SAVE_MESSAGES: Record<SaveError, string> = {
   handle_taken: 'Someone just took that handle. Pick another.',
   handle_invalid: 'That handle can’t be used. Pick another.',
-  under_21: 'You need to be 21 or older to use Handicap Follower.',
+  under_21: 'You need to be 21 or older to use ROAR.',
   name_invalid: 'Check your name and try again.',
   failed: 'Couldn’t save your profile. Check your connection and try again.',
 };
