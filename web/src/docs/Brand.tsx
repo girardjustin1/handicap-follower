@@ -166,7 +166,7 @@ const LINES: [where: string, line: string, inApp: string][] = [
   ['Main tagline', 'Follow the call.', 'Page description; the prototype welcome sheet'],
   ['Brand promise', 'Every pick. On record.', 'Profile › Insights, under "The record"'],
   ['Product description', 'Expert picks. Live odds. Community takes.', 'Page description'],
-  ['Welcome', '"The call is in." / "Find the picks, compare the lines, and follow every result."', 'Welcome screen'],
+  ['Welcome', '"Hear the call. Check the line. Tail or fade." / "Find the picks, compare the lines, and follow every result."', 'Welcome screen'],
   ['Daily roundup', '"The Daily ROAR"', 'Not built yet: a daily digest in the Inbox or a Feed header'],
   ['New-pick notification', '"Kostos called Ravens +3.5. See the reasoning and current line."', 'Live-show toast and Inbox alerts'],
   ['Community prompt', '"Tail or fade? Make your case."', 'Bet idea composer'],

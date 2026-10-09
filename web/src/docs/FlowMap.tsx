@@ -59,7 +59,7 @@ function Diagram() {
   const key = (a: string, b: string) => `${a}>${b}`;
   const set = new Set(drawn.map((e) => key(e.from, e.to)));
   return (
-    <Box component="svg" viewBox="0 0 1000 820" role="img" aria-label="Flow map of the app's screens" sx={{ width: '100%', height: 'auto', display: 'block', fontFamily: lightTheme.typography.fontFamily }}>
+    <Box component="svg" viewBox="0 0 1000 900" role="img" aria-label="Flow map of the app's screens" sx={{ width: '100%', height: 'auto', display: 'block', fontFamily: lightTheme.typography.fontFamily }}>
       <defs>
         <marker id="fm-main" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0,0 L10,5 L0,10 z" fill={p.primary.main} />
@@ -76,7 +76,7 @@ function Diagram() {
       <text x={975} y={226} textAnchor="end" fontSize={12} fontWeight={700} fill={p.primary.main}>BOTTOM NAV · Board · Cappers · Feed · Account</text>
       <text x={30} y={226} fontSize={12} fontWeight={700} fill={p.text.secondary}>TOP BAR on every tab: 🔔 Inbox · 🔍 Search</text>
       <text x={30} y={604} fontSize={12} fontWeight={700} fill={p.text.secondary}>PUSHED SCREENS · opened from a tab, Back returns</text>
-      <rect x={10} y={660} width={980} height={140} rx={16} fill={p.background.subtle} />
+      <rect x={10} y={660} width={980} height={226} rx={16} fill={p.background.subtle} />
       <text x={22} y={684} fontSize={12} fontWeight={700} fill={p.text.secondary}>ACCOUNT &amp; SETTINGS · pushed from the Account tab</text>
 
       {/* Edges: minor first so main ones draw on top */}
@@ -124,6 +124,9 @@ function Diagram() {
             <text x={n.x} y={n.y + 5} textAnchor="middle" fontSize={14} fontWeight={700} fill={tab ? p.primary.contrastText : p.text.primary}>
               {n.label}
             </text>
+            {n.note && (
+              <text x={n.x} y={n.y + H / 2 + 14} textAnchor="middle" fontSize={11} fill={p.text.secondary}>{n.note}</text>
+            )}
             {signedOut && n.id === 'onboard' && (
               <text x={n.x} y={n.y + H / 2 + 14} textAnchor="middle" fontSize={11} fill={p.text.secondary}>new accounts only</text>
             )}

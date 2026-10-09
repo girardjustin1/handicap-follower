@@ -40,6 +40,7 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'ChangePin', label: 'Account · Change PIN', route: { name: 'account', page: 'pin' }, file: 'SecurityScreen', story: 'PinCurrent' },
   { id: 'Favorites', label: 'Account · Favorites', route: { name: 'account', page: 'favorites' }, file: 'FavoritesScreen', story: 'Empty' },
   { id: 'Privacy', label: 'Account · Privacy', route: { name: 'account', page: 'privacy' }, file: 'PrivacyScreen', story: 'Defaults' },
+  { id: 'Review', label: 'Account · Review queue (owner)', route: { name: 'review' }, file: 'ReviewScreen', story: 'Idea' },
   { id: 'ThreadTake', label: 'Comments · Sam’s take', route: { name: 'thread', kind: 'take', id: 't-sam' }, file: 'ThreadScreen', story: 'ThreadTake' },
   { id: 'ThreadMoment', label: 'Comments · Nick’s props', route: { name: 'thread', kind: 'moment', id: 'm-props' }, file: 'ThreadScreen', story: 'ThreadMoment' },
   { id: 'Search', label: 'Search', route: { name: 'search' }, file: 'SearchScreen', story: 'Search' },
@@ -88,6 +89,7 @@ export function routeLabel(r: Route): string {
   }
   if (r.name === 'account') return ACCOUNT_LABEL[r.page ?? 'home'];
   if (r.name === 'search') return 'Search';
+  if (r.name === 'review') return 'Review queue';
   if (r.name === 'saved') return 'Saved';
   if (r.name === 'bets') return 'Board · My bets';
   if (r.name === 'inbox') return 'Inbox';
