@@ -46,6 +46,7 @@ export const SCREEN_STATUS: Record<string, ScreenStatus> = {
   PersonalInfoScreen: { status: 'Live data', real: 'real', data: 'Name (Clerk), @handle (Supabase, availability-checked), 21+ flag (never the birthday), and real phone/email adds and removes with Clerk codes.' },
   SecurityScreen: { status: 'Live data', real: 'real', data: 'The app PIN (the same verify_pin / set_pin the unlock screen uses), the Security lock switch (saved; off skips the unlock screen), and real Clerk sessions with sign-out.' },
   FavoritesScreen: { status: 'Live data', real: 'real', data: 'Saved in the Supabase favorites table, private to you. Same list as the ♥ on a handicapper and Saved › Handicappers.' },
+  ReviewScreen: { status: 'Live data', real: 'real', data: 'Owner only. The needs_review bet ideas from Supabase (review_queue RPC, admins only); Confirm, Fix and Reject write bet_ideas and an audit row in review_log. Storybook and the demo use five sample ideas in memory.' },
   PrivacyScreen: { status: 'Live data', real: 'mixed', data: 'Both switches are saved to your account (profile_settings). People search and fan profiles aren’t live yet, so nothing enforces them so far.' },
 };
 

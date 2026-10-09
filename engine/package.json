@@ -7,6 +7,7 @@
     "check-keys": "node src/check-keys.ts",
     "extract": "node src/extract.ts",
     "e2e-auth": "node src/e2e-auth.ts",
+    "make-admin": "node src/make-admin.ts",
     "load": "node src/load.ts",
     "match": "node src/match.ts",
     "game": "node src/game.ts",

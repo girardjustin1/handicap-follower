@@ -20,8 +20,11 @@ import CheckRounded from '@mui/icons-material/CheckRounded';
 import ChevronLeftRounded from '@mui/icons-material/ChevronLeftRounded';
 import ChevronRightRounded from '@mui/icons-material/ChevronRightRounded';
 import CloseRounded from '@mui/icons-material/CloseRounded';
+import DoneAllRounded from '@mui/icons-material/DoneAllRounded';
 import DynamicFeedRounded from '@mui/icons-material/DynamicFeedRounded';
+import EditRounded from '@mui/icons-material/EditRounded';
 import ErrorRounded from '@mui/icons-material/ErrorRounded';
+import FactCheckOutlined from '@mui/icons-material/FactCheckOutlined';
 import FavoriteBorderRounded from '@mui/icons-material/FavoriteBorderRounded';
 import FavoriteRounded from '@mui/icons-material/FavoriteRounded';
 import FormatQuoteRounded from '@mui/icons-material/FormatQuoteRounded';
@@ -71,6 +74,7 @@ import StopRounded from '@mui/icons-material/StopRounded';
 import ThumbDownRounded from '@mui/icons-material/ThumbDownRounded';
 import ThumbUpRounded from '@mui/icons-material/ThumbUpRounded';
 import TrendingUpRounded from '@mui/icons-material/TrendingUpRounded';
+import UndoRounded from '@mui/icons-material/UndoRounded';
 import VerifiedRounded from '@mui/icons-material/VerifiedRounded';
 import VisibilityOutlined from '@mui/icons-material/VisibilityOutlined';
 import X from '@mui/icons-material/X';
@@ -94,8 +98,11 @@ export const ICONS = {
   ChevronLeftRounded,
   ChevronRightRounded,
   CloseRounded,
+  DoneAllRounded,
   DynamicFeedRounded,
+  EditRounded,
   ErrorRounded,
+  FactCheckOutlined,
   FavoriteBorderRounded,
   FavoriteRounded,
   FormatQuoteRounded,
@@ -145,6 +152,7 @@ export const ICONS = {
   ThumbDownRounded,
   ThumbUpRounded,
   TrendingUpRounded,
+  UndoRounded,
   VerifiedRounded,
   VisibilityOutlined,
   X,

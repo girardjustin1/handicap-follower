@@ -54,6 +54,8 @@ import { AccountSettingsContext, initials, shareLink } from './account/types';
 import { useDemoAccountSettings } from './account/demo';
 import { withAppPin } from './account/withAppPin';
 import { useLiveAccount } from './live/account';
+import { ReviewScreen } from './screens/ReviewScreen';
+import { useReview } from './live/review';
 
 const people = [...fx.handicappers, fx.engine, ...fx.users];
 const DEFAULT: Route = { name: 'tab', tab: 'feed' };
@@ -102,6 +104,8 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
   const cappers = live.handicappers ?? fx.handicappers;
   const following = live.active ? (live.following ?? []) : s.following;
   const toggleFollow = (id: string) => (live.active ? void live.toggleFollow(id) : dispatch({ type: 'toggleFollow', id }));
+  // Review queue (owner only): demo fixtures on demo auth, the admin-checked RPCs for a real session.
+  const review = useReview(auth);
 
   // Account & settings (☰): real (Clerk + Supabase) when main.tsx provides it, demo fixtures otherwise.
   // The PIN pieces go through `account` (the same PIN the unlock screen checks).
@@ -627,11 +631,15 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
             onOpenSecurity={() => go({ name: 'account', page: 'security' })}
             onOpenPrivacy={() => go({ name: 'account', page: 'privacy' })}
             onOpenFavorites={() => go({ name: 'account', page: 'favorites' })}
+            onOpenReview={review.admin ? () => go({ name: 'review' }) : undefined}
+            reviewCount={review.count}
             onFeedback={() => setFeedbackOpen(true)}
             onSignOut={() => void signOut()}
           />
         );
     }
+  } else if (route.name === 'review') {
+    screen = <ReviewScreen api={review.api} handicappers={cappers} onBack={back} />;
   } else if (route.name === 'game') {
     const feed = fx.gameFeeds[route.id] ?? Object.values(fx.gameFeeds)[0];
     const props = {

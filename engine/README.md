@@ -161,6 +161,28 @@ On Actions, captions and `engine/out` are kept between runs in the Actions cache
 paid extraction that failed to load is never paid for twice), and each run's outputs and
 `.tsv` rows are uploaded as an artifact for 14 days — the runner doesn't commit them back.
 
+## Review queue admins: `pnpm make-admin`
+
+The app's review queue (Account → Review queue, `#/review`) lets an admin confirm, fix or
+reject the bet ideas `load` marked `needs_review`. Admins are rows in `public.admins`
+(Clerk user ids); nobody can read or write that table from the app — only this script,
+with the secret key.
+
+```bash
+pnpm make-admin you@example.com            # or a phone: "(201) 555-0100" / +12015550100 / a user_… id
+pnpm make-admin --list                     # who's an admin (name · email/phone · Clerk id)
+pnpm make-admin --remove you@example.com
+```
+
+- It looks the person up in Clerk (`CLERK_SECRET_KEY`), so **sign up in the app first**;
+  if there's no account yet it says so and changes nothing.
+- Reload the app afterwards: the Account page asks `is_admin()` when it opens.
+- Every review action is audited in `public.review_log` (who, when, `before` / `after`
+  snapshots of the editable fields). Read it with the secret key, e.g.
+  `GET /rest/v1/review_log?order=created_at.desc`. Undo in the app restores `before`.
+- Re-loading an episode (`pnpm load` on the same video) deletes and re-inserts its ideas,
+  so reviews of that episode are lost (the log keeps them, keyed by the old idea ids).
+
 ## Other scripts
 
 - `pnpm check-keys` — checks each API key works (statuses only).

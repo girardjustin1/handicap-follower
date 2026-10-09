@@ -5,6 +5,7 @@ import Typography from '@mui/material/Typography';
 import AddRounded from '@mui/icons-material/AddRounded';
 import FavoriteRounded from '@mui/icons-material/FavoriteRounded';
 import BadgeOutlined from '@mui/icons-material/BadgeOutlined';
+import FactCheckOutlined from '@mui/icons-material/FactCheckOutlined';
 import KeyboardArrowDownRounded from '@mui/icons-material/KeyboardArrowDownRounded';
 import LogoutRounded from '@mui/icons-material/LogoutRounded';
 import PrivacyTipOutlined from '@mui/icons-material/PrivacyTipOutlined';
@@ -28,7 +29,7 @@ import { BottomNav, FeedTopBar, type NavKey } from '../components/chrome';
  * settings list (each pushed from here). Everything here is real in the hosted
  * app (Clerk + Supabase); Storybook and the demo use fixtures.
  */
-export function AccountScreen({ account, initialNotice = null, savedCount, onNavigate, onOpenSaved, onShare, onPhoto, onEditHandle, onEditProfile, onOpenPersonal, onOpenSecurity, onOpenPrivacy, onOpenFavorites, onFeedback, onSignOut }: {
+export function AccountScreen({ account, initialNotice = null, savedCount, onNavigate, onOpenSaved, onShare, onPhoto, onEditHandle, onEditProfile, onOpenPersonal, onOpenSecurity, onOpenPrivacy, onOpenFavorites, onOpenReview, reviewCount, onFeedback, onSignOut }: {
   account: AccountSnapshot;
   initialNotice?: string | null;
   /** How many things are saved (bets, moments, games, handicappers). */
@@ -44,6 +45,10 @@ export function AccountScreen({ account, initialNotice = null, savedCount, onNav
   onOpenSecurity?: () => void;
   onOpenPrivacy?: () => void;
   onOpenFavorites?: () => void;
+  /** Admins only: opens the review queue. The row is hidden without it. */
+  onOpenReview?: () => void;
+  /** Bet ideas waiting for review (null while counting). */
+  reviewCount?: number | null;
   onFeedback?: () => void;
   onSignOut?: () => void;
 }) {
@@ -121,6 +126,9 @@ export function AccountScreen({ account, initialNotice = null, savedCount, onNav
       <SettingsRow icon={<ShieldOutlined />} label="Security" chevron onClick={onOpenSecurity} />
       <SettingsRow icon={<PrivacyTipOutlined />} label="Privacy" chevron onClick={onOpenPrivacy} />
       <SettingsRow icon={<StarOutlineRounded />} label="Favorites" value={account.favorites.length || undefined} chevron onClick={onOpenFavorites} />
+      {onOpenReview && (
+        <SettingsRow icon={<FactCheckOutlined />} label="Review queue" sub="Bet ideas the engine wasn’t sure about" value={reviewCount ?? undefined} chevron onClick={onOpenReview} />
+      )}
       <SettingsRow icon={<RateReviewOutlined />} label="Feedback" sub="Tell us what’s confusing, missing or great" chevron onClick={onFeedback} />
       <SettingsRow icon={<LogoutRounded />} label="Sign out" tone="danger" onClick={onSignOut} sx={{ mt: 1 }} />
     </>,
