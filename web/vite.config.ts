@@ -26,7 +26,7 @@ export default defineConfig({
   plugins: [react()],
   // Pre-bundle MUI's deep imports up front. Without this, a cold run (like CI)
   // discovers them mid-test, re-optimizes, and the first story file fails to load.
-  optimizeDeps: { include: [...muiImports(), '@emotion/react', '@emotion/styled'] },
+  optimizeDeps: { include: [...muiImports(), '@emotion/react', '@emotion/styled', '@supabase/supabase-js'] },
   test: {
     projects: [{
       // Fast node test that keeps Storybook and the prototype in lockstep.

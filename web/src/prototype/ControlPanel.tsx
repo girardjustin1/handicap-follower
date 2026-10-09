@@ -19,13 +19,17 @@ interface Props {
   state: State;
   dispatch: (a: Action) => void;
   go: (r: Route) => void;
+  signedIn: boolean;
+  /** Follows and the handicapper list come from Supabase (real Clerk session). */
+  liveData?: boolean;
+  onSignOut: () => void;
 }
 
 /** Local Storybook in dev; the copy published next to the prototype when hosted. */
 const STORYBOOK_URL = import.meta.env.DEV ? 'http://localhost:6006' : `${import.meta.env.BASE_URL}storybook/`;
 
 /** Tester-only controls, shown next to the phone on a laptop. */
-export function ControlPanel({ state, dispatch, go }: Props) {
+export function ControlPanel({ state, dispatch, go, signedIn, liveData = false, onSignOut }: Props) {
   const live = state.live;
   const m = live ? REPLAY[live.index] : null;
   return (
@@ -83,8 +87,8 @@ export function ControlPanel({ state, dispatch, go }: Props) {
         ))}
       </Stack>
 
-      <Button size="small" color="inherit" onClick={() => { dispatch({ type: 'signOut' }); go({ name: 'auth', step: 'welcome' }); }} sx={{ justifyContent: 'flex-start', borderRadius: 2, mt: 0.5 }}>
-        {state.signedIn ? 'Sign out · see the login flow' : 'Login flow'}
+      <Button size="small" color="inherit" onClick={() => { if (signedIn) onSignOut(); go({ name: 'auth', step: 'welcome' }); }} sx={{ justifyContent: 'flex-start', borderRadius: 2, mt: 0.5 }}>
+        {signedIn ? 'Sign out · see the login flow' : 'Login flow'}
       </Button>
       <Button size="small" href={STORYBOOK_URL} target="_blank" sx={{ mt: 1, borderRadius: 2 }}>
         Open Storybook ↗
@@ -92,10 +96,12 @@ export function ControlPanel({ state, dispatch, go }: Props) {
 
       <Divider sx={{ my: 2.5 }} />
       <Button size="small" color="inherit" startIcon={<RestartAltRounded />} onClick={() => { dispatch({ type: 'reset' }); go({ name: 'tab', tab: 'feed' }); }}>
-        Reset votes, follows & comments
+        {liveData ? 'Reset votes & comments' : 'Reset votes, follows & comments'}
       </Button>
       <Typography variant="caption" color="text.secondary" component="p" sx={{ mt: 2 }}>
-        Real: Nick's quotes, timestamps and bets from the Oct 8 episode. Sample: prices, other users, votes, comments. Nothing is saved.
+        {liveData
+          ? "Real: your account, who you follow, follower counts, and Nick's quotes, timestamps and bets from the Oct 8 episode. Sample: prices, other users, votes, comments — those aren't saved."
+          : "Real: Nick's quotes, timestamps and bets from the Oct 8 episode. Sample: prices, other users, votes, comments. Nothing is saved."}
       </Typography>
     </Box>
   );
