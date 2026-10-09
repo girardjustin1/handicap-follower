@@ -52,7 +52,7 @@ function Diagram() {
   const key = (a: string, b: string) => `${a}>${b}`;
   const set = new Set(drawn.map((e) => key(e.from, e.to)));
   return (
-    <Box component="svg" viewBox="0 0 1000 610" role="img" aria-label="Flow map of the app's screens" sx={{ width: '100%', height: 'auto', display: 'block', fontFamily: lightTheme.typography.fontFamily }}>
+    <Box component="svg" viewBox="0 0 1000 850" role="img" aria-label="Flow map of the app's screens" sx={{ width: '100%', height: 'auto', display: 'block', fontFamily: lightTheme.typography.fontFamily }}>
       <defs>
         <marker id="fm-main" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0,0 L10,5 L0,10 z" fill={p.primary.main} />
@@ -68,6 +68,8 @@ function Diagram() {
       <rect x={20} y={230} width={970} height={84} rx={16} fill="none" stroke={p.primary.main} strokeOpacity={0.35} strokeDasharray="6 4" />
       <text x={985} y={226} textAnchor="end" fontSize={12} fontWeight={700} fill={p.primary.main}>BOTTOM NAV · any tab to any tab</text>
       <text x={30} y={604} fontSize={12} fontWeight={700} fill={p.text.secondary}>PUSHED SCREENS · opened from a tab, Back returns</text>
+      <rect x={10} y={640} width={980} height={200} rx={16} fill={p.background.subtle} />
+      <text x={22} y={664} fontSize={12} fontWeight={700} fill={p.text.secondary}>ACCOUNT &amp; SETTINGS · opened from ☰ on any tab</text>
 
       {/* Edges: minor first so main ones draw on top */}
       {[...drawn].sort((a, b) => Number(!!a.main) - Number(!!b.main)).map((e) => {

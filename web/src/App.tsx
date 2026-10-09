@@ -8,7 +8,7 @@ import Typography from '@mui/material/Typography';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import PlayArrowRounded from '@mui/icons-material/PlayArrowRounded';
 import StopRounded from '@mui/icons-material/StopRounded';
-import { PhoneFrame, type NavKey } from './components/chrome';
+import { MenuContext, PhoneFrame, type NavKey } from './components/chrome';
 import { BookHandoffContext } from './components/bet';
 import { AutofillContext, SAMPLES } from './components/autofill';
 import { FeedScreen } from './screens/FeedScreen';
@@ -36,7 +36,7 @@ import { REPLAY, feedFor, replyCount, toast, usePrototype } from './prototype/st
 import { useRoute, type AuthStep, type Route } from './prototype/router';
 import { ToastBanner, HandoffSheet } from './prototype/overlays';
 import { ControlPanel } from './prototype/ControlPanel';
-import { FeedbackButton, WelcomeSheet } from './prototype/Welcome';
+import { FeedbackButton, FeedbackSheet, WelcomeSheet } from './prototype/Welcome';
 import { routeLabel } from './prototype/manifest';
 import { AuthContext, useAuthAdapter } from './auth/types';
 import { DemoAuthProvider, type DemoSeed } from './auth/demo';
@@ -44,6 +44,14 @@ import { DemoAccountContext } from './auth/account';
 import { gate as gateFor, SIGNED_OUT_STEPS } from './auth/gate';
 import { RELOCK_AFTER_MS, displayNameOf, maskIdentifier, phoneDigits, toIsoDate, type Identifier, type Ymd } from './auth/format';
 import { useLiveCappers } from './live/cappers';
+import { AccountScreen } from './screens/AccountScreen';
+import { PersonalInfoScreen } from './screens/PersonalInfoScreen';
+import { PinChangeScreen, SecurityScreen } from './screens/SecurityScreen';
+import { FavoritesScreen } from './screens/FavoritesScreen';
+import { PrivacyScreen } from './screens/PrivacyScreen';
+import { AccountSettingsContext, shareLink } from './account/types';
+import { useDemoAccountSettings } from './account/demo';
+import { withAppPin } from './account/withAppPin';
 import { useLiveAccount } from './live/account';
 
 const people = [...fx.handicappers, fx.engine, ...fx.users];
@@ -93,6 +101,15 @@ function Prototype({ initialUnlocked = false }: { initialUnlocked?: boolean }) {
   const following = live.active ? (live.following ?? []) : s.following;
   const toggleFollow = (id: string) => (live.active ? void live.toggleFollow(id) : dispatch({ type: 'toggleFollow', id }));
 
+  // Account & settings (☰): real (Clerk + Supabase) when main.tsx provides it, demo fixtures otherwise.
+  // The PIN pieces go through `account` (the same PIN the unlock screen checks).
+  const demoSettings = useDemoAccountSettings();
+  const settings = withAppPin(useContext(AccountSettingsContext) ?? demoSettings, account);
+  /** Security lock off (saved in profile_settings): no "Enter your PIN" on open. */
+  const lockOff = settings.account.status === 'ready' && !settings.account.lock;
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const openMenu = useCallback(() => go({ name: 'account' }), [go]);
+
   // ---- auth state (memory only) ----------------------------------------------------------
   /** Where to land after log-in: the link the visitor came in on. */
   const next = useRef<Route>(route.name === 'auth' ? DEFAULT : route);
@@ -113,7 +130,7 @@ function Prototype({ initialUnlocked = false }: { initialUnlocked?: boolean }) {
   /** A failed profile save waits for a new handle instead of retrying in a loop. */
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  const g = gateFor({ status: auth.status, account: acct, unlocked, freshLogin, forgotPin, newAccount, lockedOut, draftReady });
+  const g = gateFor({ status: auth.status, account: acct, unlocked: unlocked || lockOff, freshLogin, forgotPin, newAccount, lockedOut, draftReady });
 
   // Redirect to whatever step the gate requires; remember app links for after log-in.
   useEffect(() => {
@@ -475,6 +492,82 @@ function Prototype({ initialUnlocked = false }: { initialUnlocked?: boolean }) {
         );
         break;
     }
+  } else if (route.name === 'account') {
+    const a = settings.account;
+    const demoHint = settings.kind === 'demo';
+    const reverify = { onStartReverify: settings.startReverify, onVerifyReverify: settings.verifyReverify };
+    switch (route.page) {
+      case 'personal':
+        screen = (
+          <PersonalInfoScreen
+            account={a}
+            demoHint={demoHint}
+            onBack={back}
+            onRename={settings.rename}
+            onCheckHandle={settings.checkHandle}
+            onSetHandle={settings.setHandle}
+            onAddContact={settings.addContact}
+            onVerifyContact={settings.verifyContact}
+            onResendCode={settings.resendContactCode}
+            onCancelAdd={() => void settings.cancelContact()}
+            onRemoveContact={settings.removeContact}
+            {...reverify}
+          />
+        );
+        break;
+      case 'security':
+        screen = (
+          <SecurityScreen
+            account={a}
+            onBack={back}
+            onChangePin={() => go({ name: 'account', page: 'pin' })}
+            onSetLock={settings.setLock}
+            onCheckPin={settings.checkPin}
+            onLoadSessions={settings.listSessions}
+            onRevokeSession={settings.revokeSession}
+          />
+        );
+        break;
+      case 'pin':
+        screen = (
+          <PinChangeScreen
+            hasPin={a.pin === 'set'}
+            demoHint={demoHint}
+            onClose={back}
+            onCheckPin={settings.checkPin}
+            onChangePin={settings.changePin}
+            {...reverify}
+            onDone={(msg) => {
+              dispatch({ type: 'toast', toast: toast('Security', msg) });
+              back();
+            }}
+          />
+        );
+        break;
+      case 'favorites':
+        screen = <FavoritesScreen account={a} handicappers={cappers} onBack={back} onAdd={settings.addFavorite} onRemove={settings.removeFavorite} />;
+        break;
+      case 'privacy':
+        screen = <PrivacyScreen account={a} onBack={back} onChange={settings.setPrivacy} />;
+        break;
+      default:
+        screen = (
+          <AccountScreen
+            account={a}
+            onClose={back}
+            onShare={() => shareLink(a.inviteUrl)}
+            onPhoto={settings.setPhoto}
+            onEditHandle={() => go({ name: 'account', page: 'personal' })}
+            onEditProfile={() => go({ name: 'account', page: 'personal' })}
+            onOpenPersonal={() => go({ name: 'account', page: 'personal' })}
+            onOpenSecurity={() => go({ name: 'account', page: 'security' })}
+            onOpenPrivacy={() => go({ name: 'account', page: 'privacy' })}
+            onOpenFavorites={() => go({ name: 'account', page: 'favorites' })}
+            onFeedback={() => setFeedbackOpen(true)}
+            onSignOut={() => void signOut()}
+          />
+        );
+    }
   } else if (route.name === 'game') {
     const feed = fx.gameFeeds[route.id] ?? Object.values(fx.gameFeeds)[0];
     const props = {
@@ -654,6 +747,7 @@ function Prototype({ initialUnlocked = false }: { initialUnlocked?: boolean }) {
   const showFeedback = inApp && (route.name === 'tab' || route.name === 'capper');
   const body = (
     <AutofillContext.Provider value={demo}>
+    <MenuContext.Provider value={openMenu}>
     <BookHandoffContext.Provider value={(line, selection) => dispatch({ type: 'handoff', line, selection })}>
       {screen}
       <ToastBanner
@@ -666,8 +760,10 @@ function Prototype({ initialUnlocked = false }: { initialUnlocked?: boolean }) {
       />
       <HandoffSheet handoff={s.handoff} onClose={() => dispatch({ type: 'closeHandoff' })} />
       {showFeedback && <FeedbackButton screenLabel={routeLabel(route)} />}
+      {inApp && <FeedbackSheet open={feedbackOpen} screenLabel={routeLabel(route)} onClose={() => setFeedbackOpen(false)} />}
       {inApp && <WelcomeSheet live={live.active} onStartLive={startLive} />}
     </BookHandoffContext.Provider>
+    </MenuContext.Provider>
     </AutofillContext.Provider>
   );
 

@@ -53,6 +53,12 @@ export const NODES: FlowNode[] = [
 
   { id: 'thread', label: 'Comments', file: 'ThreadScreen', story: ['Screens/Feed/Comments', 'ThreadTake'], x: 420, y: 550 },
   { id: 'idea', label: 'Bet idea', file: 'BetIdeaScreen', story: ['Screens/Feed/Bet idea', 'IdeaNotVoted'], x: 420, y: 410 },
+  { id: 'account', label: 'Account', file: 'AccountScreen', story: ['Screens/Account/Account', 'Initials'], x: 900, y: 690 },
+  { id: 'personal', label: 'Personal info', file: 'PersonalInfoScreen', story: ['Screens/Account/Personal information', 'BothContacts'], x: 170, y: 790 },
+  { id: 'security', label: 'Security', file: 'SecurityScreen', story: ['Screens/Account/Security', 'LockOn'], x: 680, y: 790 },
+  { id: 'changepin', label: 'Change PIN', file: 'SecurityScreen', story: ['Screens/Account/Security', 'PinCurrent'], x: 860, y: 790 },
+  { id: 'favorites', label: 'Favorites', file: 'FavoritesScreen', story: ['Screens/Account/Favorites', 'Empty'], x: 340, y: 790 },
+  { id: 'privacy', label: 'Privacy', file: 'PrivacyScreen', story: ['Screens/Account/Privacy', 'Defaults'], x: 510, y: 790 },
   { id: 'handoff', label: 'Book hand-off', file: null, story: ['App chrome/Nav, bars & overlays', 'HandoffSlip'], x: 620, y: 550 },
 ];
 
@@ -97,6 +103,14 @@ export const EDGES: FlowEdge[] = [
   { from: 'idea', to: 'game', via: 'onOpenGame' },
   { from: 'idea', to: 'handoff', via: 'BookHandoffContext', note: 'tap a book button', main: true },
   { from: 'thread', to: 'idea', via: 'onOpenIdea' },
+
+  { from: 'bets', to: 'account', via: 'MenuContext', note: 'the ☰ button on every tab’s top bar', main: true },
+  { from: 'account', to: 'personal', via: 'onOpenPersonal', note: 'also Edit profile and the @handle pill', main: true },
+  { from: 'account', to: 'security', via: 'onOpenSecurity', main: true },
+  { from: 'security', to: 'changepin', via: 'onChangePin', note: 'Change (or Create) PIN' },
+  { from: 'account', to: 'favorites', via: 'onOpenFavorites' },
+  { from: 'account', to: 'privacy', via: 'onOpenPrivacy' },
+  { from: 'account', to: 'welcome', via: 'onSignOut', note: 'Sign out', tableOnly: true },
 ];
 
 /** The five tabs share the bottom nav (`onNavigate`); drawn as one bar, not as edges. */
