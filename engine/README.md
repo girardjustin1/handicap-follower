@@ -184,6 +184,42 @@ pnpm -s notify || echo "notify exited $?"
 
 The runner checkout must include this commit (and the `alerts` migration must be applied).
 
+## Lock-screen alerts: `pnpm push`
+
+Sends the Inbox rows `notify` just wrote as Web Push to every device that turned
+notifications on (app: Account › Notifications → `push_subscriptions`), honoring each
+person's switches (`profile_settings.push_new_call / push_results / push_line_moves /
+push_daily`; daily is off by default). Uses the `web-push` library with the VAPID keys in
+the repo-root `.env` (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`); the app
+gets the public key as `VITE_VAPID_PUBLIC_KEY`.
+
+```bash
+pnpm push --dry-run                      # what it would send; writes nothing
+pnpm push                                # every row not pushed yet
+pnpm push --only-user user_…             # one Clerk user only — use this for tests
+pnpm push --max-age 6h                   # older unpushed rows are marked done, not sent (default 6h)
+pnpm push --test --only-user user_…      # a sample alert to that person's devices (no Inbox row)
+```
+
+- **Idempotent.** Each row is claimed (`notifications.pushed_at`) before it's sent, so a
+  re-run (or two at once) sends nothing new. `push_devices` records how many devices it
+  reached (0: kind switched off, no device, or too old).
+- A device only gets alerts written after it was turned on.
+- **Pruning.** A 410 from the push service deletes the subscription. A 404 does too, unless
+  the device is minutes old (FCM can 404 a brand-new registration). Any other failure is
+  counted, and the device is deleted after 10 in a row.
+- Lock-screen copy is the Inbox copy without the closing period: "Kostos called Ravens
+  +3.5" / "See the reasoning and current line." A tap opens the same place the Inbox does.
+
+**In the scheduled script**, add one line right after the notify line:
+
+```bash
+pnpm -s push || echo "push exited $?"
+```
+
+The runner checkout needs this commit, `pnpm install` in `engine/` (adds `web-push`), the
+three `VAPID_*` lines in its `.env`, and the `push_notifications` migration.
+
 ## Automation: `pnpm ingest`
 
 One command finds new episodes on the followed channels and pushes each through

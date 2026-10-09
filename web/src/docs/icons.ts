@@ -44,6 +44,13 @@ import LogoutRounded from '@mui/icons-material/LogoutRounded';
 import MailOutlineRounded from '@mui/icons-material/MailOutlineRounded';
 import MoreHorizRounded from '@mui/icons-material/MoreHorizRounded';
 import NewspaperRounded from '@mui/icons-material/NewspaperRounded';
+import NotificationsActiveOutlined from '@mui/icons-material/NotificationsActiveOutlined';
+import NotificationsOffOutlined from '@mui/icons-material/NotificationsOffOutlined';
+import NotificationsOutlined from '@mui/icons-material/NotificationsOutlined';
+import RecordVoiceOverOutlined from '@mui/icons-material/RecordVoiceOverOutlined';
+import ShowChartOutlined from '@mui/icons-material/ShowChartOutlined';
+import SportsScoreOutlined from '@mui/icons-material/SportsScoreOutlined';
+import TodayOutlined from '@mui/icons-material/TodayOutlined';
 import NotificationsRounded from '@mui/icons-material/NotificationsRounded';
 import OpenInNewRounded from '@mui/icons-material/OpenInNewRounded';
 import PauseRounded from '@mui/icons-material/PauseRounded';
@@ -125,6 +132,13 @@ export const ICONS = {
   MailOutlineRounded,
   MoreHorizRounded,
   NewspaperRounded,
+  NotificationsActiveOutlined,
+  NotificationsOffOutlined,
+  NotificationsOutlined,
+  RecordVoiceOverOutlined,
+  ShowChartOutlined,
+  SportsScoreOutlined,
+  TodayOutlined,
   NotificationsRounded,
   OpenInNewRounded,
   PauseRounded,
