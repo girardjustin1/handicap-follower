@@ -11,7 +11,11 @@ export type Route =
   | { name: 'thread'; kind: 'take' | 'moment'; id: string }
   | { name: 'game'; id: string; live?: boolean }
   | { name: 'search' }
+  | { name: 'account'; page?: AccountPage }
   | { name: 'auth'; step: AuthStep };
+
+/** Account & settings pages under #/account (opened from the ☰ menu). */
+export type AccountPage = 'personal' | 'security' | 'pin' | 'favorites' | 'privacy';
 
 const TABS: NavKey[] = ['feed', 'board', 'cappers', 'inbox', 'bets'];
 const STEPS: AuthStep[] = ['welcome', 'login', 'signup', 'verify', 'onboard'];
@@ -22,6 +26,7 @@ export function parse(hash: string): Route {
   if (a === 'capper' && b) return { name: 'capper', id: b };
   if (a === 'thread' && (b === 'take' || b === 'moment') && c) return { name: 'thread', kind: b, id: c };
   if (a === 'game' && b) return { name: 'game', id: b, live: c === 'live' };
+  if (a === 'account') return { name: 'account', ...(b === 'security' && c === 'pin' ? { page: 'pin' as const } : ['personal', 'security', 'favorites', 'privacy'].includes(b) ? { page: b as AccountPage } : {}) };
   if (a === 'search') return { name: 'search' };
   if (STEPS.includes(a as AuthStep)) return { name: 'auth', step: a as AuthStep };
   if (TABS.includes(a as NavKey)) return { name: 'tab', tab: a as NavKey };
@@ -41,6 +46,8 @@ export function toHash(r: Route): string {
       return `#/game/${r.id}${r.live ? '/live' : ''}`;
     case 'search':
       return '#/search';
+    case 'account':
+      return r.page === 'pin' ? '#/account/security/pin' : `#/account${r.page ? `/${r.page}` : ''}`;
     case 'auth':
       return `#/${r.step}`;
   }

@@ -33,6 +33,12 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'Cappers', label: 'Cappers', route: { name: 'tab', tab: 'cappers' }, file: 'CappersScreen', story: 'Cappers' },
   { id: 'Inbox', label: 'Inbox', route: { name: 'tab', tab: 'inbox' }, file: 'InboxScreen', story: 'Inbox' },
   { id: 'MyBets', label: 'My Bets', route: { name: 'tab', tab: 'bets' }, file: 'MyBetsScreen', story: 'MyBets' },
+  { id: 'Account', label: 'Account', route: { name: 'account' }, file: 'AccountScreen', story: 'Initials' },
+  { id: 'PersonalInfo', label: 'Account · Personal information', route: { name: 'account', page: 'personal' }, file: 'PersonalInfoScreen', story: 'BothContacts' },
+  { id: 'Security', label: 'Account · Security', route: { name: 'account', page: 'security' }, file: 'SecurityScreen', story: 'LockOn' },
+  { id: 'ChangePin', label: 'Account · Change PIN', route: { name: 'account', page: 'pin' }, file: 'SecurityScreen', story: 'PinCurrent' },
+  { id: 'Favorites', label: 'Account · Favorites', route: { name: 'account', page: 'favorites' }, file: 'FavoritesScreen', story: 'Empty' },
+  { id: 'Privacy', label: 'Account · Privacy', route: { name: 'account', page: 'privacy' }, file: 'PrivacyScreen', story: 'Defaults' },
   { id: 'ThreadTake', label: 'Comments · Sam’s take', route: { name: 'thread', kind: 'take', id: 't-sam' }, file: 'ThreadScreen', story: 'ThreadTake' },
   { id: 'ThreadMoment', label: 'Comments · Nick’s props', route: { name: 'thread', kind: 'moment', id: 'm-props' }, file: 'ThreadScreen', story: 'ThreadMoment' },
   { id: 'Search', label: 'Search', route: { name: 'search' }, file: 'SearchScreen', story: 'Search' },
@@ -44,6 +50,7 @@ export const SCREENS: ScreenEntry[] = [
 ];
 
 const TAB_LABEL = { feed: 'Feed', board: 'Board', cappers: 'Cappers', inbox: 'Inbox', bets: 'My Bets' } as const;
+const ACCOUNT_LABEL = { home: 'Account', personal: 'Account · Personal information', security: 'Account · Security', pin: 'Account · Change PIN', favorites: 'Account · Favorites', privacy: 'Account · Privacy' } as const;
 
 /** Human label for any route — used in feedback notes. */
 export function routeLabel(r: Route): string {
@@ -61,6 +68,7 @@ export function routeLabel(r: Route): string {
     const f = fx.gameFeeds[r.id];
     return f ? `Game · ${f.away.abbr} @ ${f.home.abbr}${r.live ? ' live' : ''}` : 'Game';
   }
+  if (r.name === 'account') return ACCOUNT_LABEL[r.page ?? 'home'];
   if (r.name === 'search') return 'Search';
   return `Login · ${r.step}`;
 }

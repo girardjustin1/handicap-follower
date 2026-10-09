@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import Avatar from '@mui/material/Avatar';
 import BottomNavigation from '@mui/material/BottomNavigation';
 import BottomNavigationAction from '@mui/material/BottomNavigationAction';
@@ -63,10 +63,14 @@ export function Screen({ top, children, nav }: { top?: ReactNode; children: Reac
   );
 }
 
-export function FeedTopBar({ title = 'Feed', onEngine, onSearch }: { title?: string; onEngine?: () => void; onSearch?: () => void }) {
+/** What the ☰ button on every FeedTopBar does (App opens Account & settings). */
+export const MenuContext = createContext<(() => void) | undefined>(undefined);
+
+export function FeedTopBar({ title = 'Feed', onEngine, onSearch, onMenu }: { title?: string; onEngine?: () => void; onSearch?: () => void; onMenu?: () => void }) {
+  const menu = useContext(MenuContext);
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: 'center', px: 2, py: 1 }}>
-      <IconButton aria-label="Menu" size="medium"><MenuRounded /></IconButton>
+      <IconButton aria-label="Account and settings" size="medium" onClick={onMenu ?? menu}><MenuRounded /></IconButton>
       <Typography variant="h6" sx={{ flex: 1, ml: 0.5 }}>{title}</Typography>
       <IconButton aria-label="Saved" size="medium"><FavoriteRounded /></IconButton>
       <IconButton
