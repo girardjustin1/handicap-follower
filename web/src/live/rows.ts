@@ -28,10 +28,11 @@ export interface LegRow {
   id: string;
   position: number;
   sport: 'NFL' | 'NCAAF' | 'MLB' | 'NBA' | 'NHL';
-  away: string;
-  home: string;
-  away_abbr: string;
-  home_abbr: string;
+  /** Null when the show named only the other team (the engine no longer stores "Unknown"). */
+  away: string | null;
+  home: string | null;
+  away_abbr: string | null;
+  home_abbr: string | null;
   starts_at: string;
   selection: string;
   stated_line: Numeric | null;
