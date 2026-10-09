@@ -190,10 +190,10 @@ export function lastActive(iso: string, now = Date.now()) {
 }
 
 /** Share a link with the phone's share sheet, or copy it on a laptop. Resolves with what to tell the user (null: dismissed). */
-export async function shareLink(url: string, title = 'Join me on Handicap Follower'): Promise<string | null> {
+export async function shareLink(url: string, title = 'Join me on ROAR'): Promise<string | null> {
   try {
     if (typeof navigator !== 'undefined' && navigator.share) {
-      await navigator.share({ title, text: 'Follow the handicappers I follow and see every bet they name.', url });
+      await navigator.share({ title, text: 'Follow the call with me: every pick from the handicappers I follow, with the current line and how it finished.', url });
       return 'Invite sent.';
     }
     await navigator.clipboard.writeText(url);

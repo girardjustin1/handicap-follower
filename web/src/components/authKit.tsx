@@ -18,8 +18,8 @@ import CheckCircleRounded from '@mui/icons-material/CheckCircleRounded';
 import ErrorRounded from '@mui/icons-material/ErrorRounded';
 import HelpOutlineRounded from '@mui/icons-material/HelpOutlineRounded';
 import InfoOutlined from '@mui/icons-material/InfoOutlined';
-import SportsFootballRounded from '@mui/icons-material/SportsFootballRounded';
 import { AutofillContext } from './autofill';
+import { AppMark, ROAR_BLUE } from './Logo';
 
 const sxList = (sx: SxProps<Theme> | undefined) => (Array.isArray(sx) ? sx : [sx]);
 
@@ -57,12 +57,9 @@ export function Page({ left, right, children, footer }: { left?: ReactNode; righ
   );
 }
 
+/** The square ROAR mark, top-left of the auth concept's pages. */
 export function AppIcon() {
-  return (
-    <Box role="img" aria-label="Handicap Follower" sx={{ ml: 1.5, width: 40, height: 40, borderRadius: '11px', bgcolor: 'primary.main', color: '#fff', display: 'grid', placeItems: 'center' }}>
-      <SportsFootballRounded sx={{ fontSize: 24 }} />
-    </Box>
-  );
+  return <AppMark size={40} sx={{ ml: 1.5, borderRadius: '11px' }} />;
 }
 
 export function BackButton({ onClick, disabled }: { onClick?: () => void; disabled?: boolean }) {
@@ -81,12 +78,13 @@ export function HelpButton({ onClick }: { onClick?: () => void }) {
   );
 }
 
-type Tone = 'primary' | 'secondary' | 'onDark';
+/** `brand`: ROAR blue with white text, for the always-dark Welcome screen. */
+type Tone = 'primary' | 'secondary' | 'brand';
 
 /** 54px pill. Primary is ink-black (text.primary); blue stays for links and focus. `busy` swaps the label for a spinner. */
 export function Pill({ tone = 'primary', busy = false, busyLabel = 'Working', sx, children, disabled, ...rest }: ButtonProps & { tone?: Tone; busy?: boolean; busyLabel?: string }) {
   const toneSx = (t: Theme) => {
-    if (tone === 'onDark') return { bgcolor: '#23262F', color: '#fff', '&:hover': { bgcolor: '#2E323D' } };
+    if (tone === 'brand') return { bgcolor: ROAR_BLUE, color: '#fff', '&:hover': { bgcolor: '#2440E6' }, '&.Mui-focusVisible': { outline: '3px solid #fff', outlineOffset: 3 } };
     if (tone === 'secondary') {
       return {
         bgcolor: t.palette.background.subtle,

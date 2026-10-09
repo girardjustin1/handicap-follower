@@ -466,7 +466,7 @@ export const LIVE_NOW = new Date('2026-10-08T12:47:00Z').getTime();
 // ---- inbox (sample) -------------------------------------------------------------------
 
 export const notices: Notice[] = [
-  { id: 'n1', kind: 'bet', title: 'Nick Kostos named 3 bets', body: 'White Sox ML, a 6-pt Cowboys/Texans teaser, and two Bucs–Cowboys props.', postedAt: '2026-10-08T14:00:00Z', handicapperId: 'kostos', ideaId: 'i-teaser' },
+  { id: 'n1', kind: 'bet', title: 'Kostos called 3 bets', body: 'White Sox ML, a 6-pt Cowboys/Texans teaser, and two Bucs–Cowboys props. See the reasoning and current lines.', postedAt: '2026-10-08T14:00:00Z', handicapperId: 'kostos', ideaId: 'i-teaser' },
   { id: 'n2', kind: 'reply', title: 'Sharp Side Sam replied', body: '“Got +3.5 at -110 before it dipped to 3 at a couple books.”', postedAt: '2026-10-08T13:02:00Z', ideaId: 'i-ravens', read: true },
   { id: 'n3', kind: 'line', title: 'Line moved on a bet you follow', body: 'Ravens +3.5 is +3 at BetMGM. DraftKings and FanDuel still have +3.5.', postedAt: '2026-10-08T13:30:00Z', ideaId: 'i-ravens', read: true },
   { id: 'n4', kind: 'live', title: 'You Better You Bet is live', body: 'Nick Kostos is on air. We’ll pull bets as he names them.', postedAt: '2026-10-08T11:00:00Z', read: true },

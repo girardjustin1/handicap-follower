@@ -36,7 +36,7 @@ export function BirthdayScreen({ initialDigits = '', today, onBack, onNext, onTo
   return (
     <Page left={<BackButton onClick={onBack} />} footer={<Pill fullWidth disabled={!check.ok} onClick={submit}>Next</Pill>}>
       <Title sx={{ mt: 1 }}>When’s your birthday?</Title>
-      <Subtitle sx={{ mb: 3 }}>You need to be {MIN_AGE} or older to use Handicap Follower. We keep your birthday private.</Subtitle>
+      <Subtitle sx={{ mb: 3 }}>You need to be {MIN_AGE} or older to use ROAR. We keep your birthday private.</Subtitle>
       <Field
         label="Birthday"
         placeholder="MM/DD/YYYY"
@@ -70,7 +70,7 @@ export function AgeStopScreen({ onBack, onSignOut }: {
       <Box aria-hidden sx={{ width: 64, height: 64, borderRadius: 32, bgcolor: 'background.subtle', display: 'grid', placeItems: 'center', mt: 3, mb: 3 }}>
         <CakeOutlined sx={{ fontSize: 32 }} />
       </Box>
-      <Title>You need to be {MIN_AGE} or older to use Handicap Follower</Title>
+      <Title>You need to be {MIN_AGE} or older to use ROAR</Title>
       <Subtitle>
         {onSignOut
           ? 'Thanks for your interest. We haven’t saved your birthday, and you can’t use the app with this account yet.'

@@ -144,7 +144,7 @@ export function reducer(s: State, a: Action): State {
         ...s,
         takes: [take, ...s.takes.filter((t) => t.id !== take.id)],
         ideas: s.ideas.map((i) => (i.id === a.ideaId ? { ...i, comments: i.comments + 1 } : i)),
-        toast: toast('Posted', 'Your take is live under “What people are saying.”'),
+        toast: toast('Posted', 'Your take is live in “The conversation.”'),
       };
     }
 
@@ -195,8 +195,12 @@ export function reducer(s: State, a: Action): State {
       const named = m.ideaIds.map((id) => s.ideas.find((i) => i.id === id)!).filter((i) => i.attribution !== 'lean');
       const now = new Date(m.postedAt).getTime() + 20_000;
       if (!named.length) return { ...s, live: { ...s.live, index: next }, now };
-      const who = named[0].attribution === 'guest' ? named[0].guestName : 'Nick Kostos';
-      const t = toast(`${who} named ${named.length > 1 ? `${named.length} bets` : 'a bet'}`, named.map(ideaTitle).join(' · '), named[0].id);
+      // "Kostos called Ravens +3.5. See the reasoning and current line." — last names, like a broadcast.
+      const who = (named[0].attribution === 'guest' ? named[0].guestName : undefined) ?? 'Nick Kostos';
+      const caller = who.split(' ').at(-1) ?? who;
+      const t = named.length > 1
+        ? toast(`${caller} called ${named.length} bets`, `${named.map(ideaTitle).join(' · ')}. See the reasoning and current lines.`, named[0].id)
+        : toast(`${caller} called ${ideaTitle(named[0])}`, 'See the reasoning and current line.', named[0].id);
       const notice: Notice = { id: `n-${m.id}`, kind: 'bet', title: t.title, body: t.body, postedAt: iso(now), ideaId: named[0].id };
       return { ...s, live: { ...s.live, index: next }, now, toast: t, notices: [notice, ...s.notices] };
     }
