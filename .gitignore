@@ -9,3 +9,5 @@ storybook-static/
 __pycache__/
 .venv/
 data/
+engine/out/
+episodes/captions/*.json3
