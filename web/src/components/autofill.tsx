@@ -10,8 +10,14 @@ export const AutofillContext = createContext(false);
 /** Sample values, one per kind of field. */
 export const SAMPLES = {
   name: 'Jordan Tester',
+  firstName: 'Jordan',
+  lastName: 'Tester',
   email: 'tester@handicapfollower.app',
-  password: 'followthebets',
+  /** A fictional 555-01xx number (never a real line). */
+  phone: '2015550123',
+  /** MMDDYYYY */
+  birthday: '05011990',
+  handle: 'jordan',
   code: '123456',
   search: 'Nick',
   comment: 'Tailing this one — the hook at +3.5 matters.',

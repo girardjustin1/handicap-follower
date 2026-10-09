@@ -4,18 +4,14 @@
  * session — the demo and Storybook stay on fixtures and never touch the network.
  *
  * Supabase accepts the Clerk session token (third-party auth), so RLS sees the
- * Clerk user id as auth.jwt()->>'sub'.
+ * Clerk user id as auth.jwt()->>'sub'. The profile row is created by the sign-up
+ * flow (live/account.ts), never here; App only enables this once it exists.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Handicapper } from '../domain/types';
-import type { AuthAdapter, AuthUser } from '../auth/types';
+import type { AuthAdapter } from '../auth/types';
 import * as fx from '../fixtures';
-import { handleCandidate, handleFromEmail } from './handle';
-
-const URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
-export const supabaseConfigured = !!(URL && KEY);
+import { setSupabaseToken, supabase, supabaseConfigured } from './supabase';
 
 interface HandicapperRow {
   id: string;
@@ -39,6 +35,9 @@ function toHandicapper(r: HandicapperRow): Handicapper {
     name: r.name,
     handle: r.handle,
     hue: r.hue,
+    // Photos and banners ship with the app (brand assets), keyed by slug.
+    avatarUrl: f?.avatarUrl,
+    bannerUrl: f?.bannerUrl,
     // The seed doesn't mark anyone verified yet; keep the fixture badge until it does.
     verified: r.verified || !!f?.verified,
     tagline: r.tagline || f?.tagline || '',
@@ -54,37 +53,6 @@ const fixtureOrder = (slug: string) => {
   return i < 0 ? fx.handicappers.length : i;
 };
 
-// ---- profile -------------------------------------------------------------------------
-
-const profileOnce = new Map<string, Promise<void>>();
-
-/** Create the user's profile the first time they sign in. Safe to call repeatedly / concurrently. */
-export function ensureProfile(sb: SupabaseClient, user: AuthUser): Promise<void> {
-  let p = profileOnce.get(user.id);
-  if (!p) {
-    p = createProfile(sb, user);
-    profileOnce.set(user.id, p);
-    p.catch(() => profileOnce.delete(user.id));
-  }
-  return p;
-}
-
-async function createProfile(sb: SupabaseClient, user: AuthUser) {
-  const existing = await sb.from('profiles').select('id').eq('id', user.id).maybeSingle();
-  if (existing.error) throw existing.error;
-  if (existing.data) return;
-  const base = handleFromEmail(user.email);
-  const displayName = (user.firstName?.trim() || base).slice(0, 60);
-  for (let attempt = 0; attempt < 8; attempt++) {
-    const { error } = await sb.from('profiles').insert({ id: user.id, handle: handleCandidate(base, attempt), display_name: displayName });
-    if (!error) return;
-    if (error.code !== '23505') throw error;
-    if (error.message.includes('profiles_pkey')) return; // another tab got there first
-    // otherwise the handle is taken: try the next candidate
-  }
-  throw new Error('Couldn’t find a free handle.');
-}
-
 // ---- hook ----------------------------------------------------------------------------
 
 export interface LiveCappers {
@@ -97,19 +65,14 @@ export interface LiveCappers {
   toggleFollow: (slug: string) => Promise<void>;
 }
 
-export function useLiveCappers(auth: AuthAdapter, onError: (message: string) => void): LiveCappers {
-  const active = supabaseConfigured && auth.kind === 'clerk' && auth.status === 'signedIn' && !!auth.user;
+/** `ready`: the user's profile exists (follows reference it). */
+export function useLiveCappers(auth: AuthAdapter, ready: boolean, onError: (message: string) => void): LiveCappers {
+  setSupabaseToken(auth.getToken);
+  const active = supabaseConfigured && auth.kind === 'clerk' && auth.status === 'signedIn' && !!auth.user && ready;
   const userId = active ? auth.user!.id : null;
 
-  const tokenRef = useRef(auth.getToken);
-  tokenRef.current = auth.getToken;
-  const userRef = useRef(auth.user);
-  userRef.current = auth.user;
   const errorRef = useRef(onError);
   errorRef.current = onError;
-
-  const clientRef = useRef<SupabaseClient | null>(null);
-  const client = useCallback(() => (clientRef.current ??= createClient(URL!, KEY!, { accessToken: () => tokenRef.current() })), []);
 
   const [rows, setRows] = useState<HandicapperRow[] | null>(null);
   const [following, setFollowing] = useState<string[] | null>(null);
@@ -120,12 +83,9 @@ export function useLiveCappers(auth: AuthAdapter, onError: (message: string) => 
     setFollowing(null);
     if (!userId) return;
     let cancelled = false;
-    const sb = client();
+    const sb = supabase();
     (async () => {
-      const [, cappers, follows] = await Promise.all([
-        ensureProfile(sb, userRef.current!).catch((e: { message?: string }) => {
-          errorRef.current(`Couldn’t set up your profile: ${e.message ?? e}`);
-        }),
+      const [cappers, follows] = await Promise.all([
         sb.from('handicappers').select('id, slug, name, handle, tagline, bio, hue, verified, followers, handicapper_sources(kind, label, url)'),
         sb.from('follows').select('target_id').eq('target_kind', 'handicapper'),
       ]);
@@ -142,7 +102,7 @@ export function useLiveCappers(auth: AuthAdapter, onError: (message: string) => 
     return () => {
       cancelled = true;
     };
-  }, [userId, client]);
+  }, [userId]);
 
   const toggleFollow = useCallback(
     async (slug: string) => {
@@ -154,9 +114,8 @@ export function useLiveCappers(auth: AuthAdapter, onError: (message: string) => 
       // Optimistic: flip it now, put it back if the write fails.
       setFollowing((f) => f && (was ? f.filter((x) => x !== slug) : [...f, slug]));
       bump(was ? -1 : 1);
-      const sb = client();
+      const sb = supabase();
       try {
-        await ensureProfile(sb, userRef.current!);
         const { error } = was
           ? await sb.from('follows').delete().eq('user_id', userId).eq('target_kind', 'handicapper').eq('target_id', row.id)
           : await sb.from('follows').insert({ user_id: userId, target_kind: 'handicapper', target_id: row.id });
@@ -171,7 +130,7 @@ export function useLiveCappers(auth: AuthAdapter, onError: (message: string) => 
         inFlight.current.delete(slug);
       }
     },
-    [rows, following, userId, client],
+    [rows, following, userId],
   );
 
   const handicappers = useMemo(() => rows && rows.map(toHandicapper), [rows]);

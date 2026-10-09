@@ -17,6 +17,8 @@ export interface Person {
   handle: string;
   /** Background for the initials avatar. */
   hue: string;
+  /** Profile photo or logo. Falls back to initials on `hue`. */
+  avatarUrl?: string;
   verified?: boolean;
   kind: 'handicapper' | 'user' | 'engine';
 }
@@ -31,6 +33,8 @@ export interface Handicapper extends Person {
   kind: 'handicapper';
   tagline: string;
   bio: string;
+  /** Wide header image for the profile page. Falls back to a `hue` gradient. */
+  bannerUrl?: string;
   followers: number;
   following: number;
   sources: Source[];

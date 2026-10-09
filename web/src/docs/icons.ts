@@ -30,7 +30,6 @@ import HourglassTopRounded from '@mui/icons-material/HourglassTopRounded';
 import InfoOutlined from '@mui/icons-material/InfoOutlined';
 import IosShareRounded from '@mui/icons-material/IosShareRounded';
 import KeyboardArrowDownRounded from '@mui/icons-material/KeyboardArrowDownRounded';
-import KeyboardArrowUpRounded from '@mui/icons-material/KeyboardArrowUpRounded';
 import LaptopMacRounded from '@mui/icons-material/LaptopMacRounded';
 import LinkOffRounded from '@mui/icons-material/LinkOffRounded';
 import LockOutlined from '@mui/icons-material/LockOutlined';
@@ -75,9 +74,7 @@ import ThumbDownRounded from '@mui/icons-material/ThumbDownRounded';
 import ThumbUpRounded from '@mui/icons-material/ThumbUpRounded';
 import TrendingUpRounded from '@mui/icons-material/TrendingUpRounded';
 import VerifiedRounded from '@mui/icons-material/VerifiedRounded';
-import VisibilityOffRounded from '@mui/icons-material/VisibilityOffRounded';
 import VisibilityOutlined from '@mui/icons-material/VisibilityOutlined';
-import VisibilityRounded from '@mui/icons-material/VisibilityRounded';
 import X from '@mui/icons-material/X';
 import YouTube from '@mui/icons-material/YouTube';
 
@@ -109,7 +106,6 @@ export const ICONS = {
   InfoOutlined,
   IosShareRounded,
   KeyboardArrowDownRounded,
-  KeyboardArrowUpRounded,
   LaptopMacRounded,
   LinkOffRounded,
   LockOutlined,
@@ -154,9 +150,7 @@ export const ICONS = {
   ThumbUpRounded,
   TrendingUpRounded,
   VerifiedRounded,
-  VisibilityOffRounded,
   VisibilityOutlined,
-  VisibilityRounded,
   X,
   YouTube,
 };

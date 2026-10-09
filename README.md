@@ -37,6 +37,18 @@ pnpm test             # sync test + render every story
 pnpm build:pages      # what GitHub Pages publishes (prototype + storybook in dist/)
 ```
 
+## Log-in and sign-up
+
+Passwordless (Clerk): enter a phone number or email. An existing account gets a one-time code;
+a new one goes name → birthday (21+, nothing is created before this passes) → @handle → code.
+Then a 4-digit PIN locks the app on that device (asked on every open and after 5 minutes away;
+5 wrong tries logs you out). Profiles, birthdays and the bcrypt'd PIN live in Supabase
+(`supabase/migrations/20261009200000_handles_birthdays.sql`).
+
+Without a Clerk key (Storybook, the hosted prototype) the same flow runs on demo data: any 6-digit
+code except 000000, @nick and @kostos are taken, (201) 555-0188 is a returning account, and any PIN
+works after a reload except 0000.
+
 ## Layout
 
 - `web/src/screens` — full screens (feed, bet idea, comments, profile, search, login …)

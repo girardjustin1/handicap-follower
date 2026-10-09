@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import App from '../App';
 import { SCREENS } from './manifest';
 import { toHash } from './router';
+import type { DemoSeed } from '../auth/demo';
 
 /**
  * The actual clickable prototype, inside Storybook — same code as
@@ -17,13 +18,22 @@ type Story = StoryObj;
 const at = (id: string): Story => {
   const entry = SCREENS.find((s) => s.id === id)!;
   const hash = toHash(entry.route);
-  // Login screens are shown signed out; everything else signed in.
-  const signedIn = entry.route.name !== 'auth';
+  // Log-in / sign-up screens are shown signed out; the PIN and onboarding steps (which need
+  // a session) and every app screen signed in, already unlocked except on Unlock.
+  const step = entry.route.name === 'auth' ? entry.route.step : null;
+  const seed: DemoSeed = !step
+    ? { signedIn: true }
+    : step === 'pin'
+      ? { signedIn: true, pin: 'none' }
+      : step === 'unlock' || step === 'onboard'
+        ? { signedIn: true, pin: 'set' }
+        : { signedIn: false };
+  const unlocked = step !== 'unlock' && seed.signedIn;
   return {
   name: SCREENS.find((s) => s.id === id)!.label,
   render: () => {
     if (window.location.hash !== hash) window.history.replaceState(null, '', hash);
-    return <App key={hash} initialSignedIn={signedIn} />;
+    return <App key={hash} demo={seed} initialUnlocked={unlocked} />;
   },
   };
 };
@@ -49,7 +59,12 @@ export const ThreadTake = at('ThreadTake');
 export const ThreadMoment = at('ThreadMoment');
 export const Search = at('Search');
 export const Welcome = at('Welcome');
-export const Login = at('Login');
-export const Signup = at('Signup');
-export const Verify = at('Verify');
+export const Start = at('Start');
+export const Code = at('Code');
+export const Name = at('Name');
+export const Birthday = at('Birthday');
+export const Under21 = at('Under21');
+export const Handle = at('Handle');
+export const PinCreate = at('PinCreate');
+export const Unlock = at('Unlock');
 export const Onboard = at('Onboard');
