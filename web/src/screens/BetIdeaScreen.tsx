@@ -10,6 +10,7 @@ import { BET_TYPE_LABEL, fmtKickoff, fmtPrice } from '../domain/format';
 import { ideaTitle } from '../domain/derive';
 import { ProfileTopBar, Screen } from '../components/chrome';
 import { LinesList, MatchStatus, SportTag, TimestampLink } from '../components/bet';
+import { SAMPLES } from '../components/autofill';
 import { Byline, Composer, EngagementBar, PersonAvatar, TailFadeVote, TakeCard } from '../components/social';
 
 interface Props {
@@ -52,6 +53,7 @@ export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, r
           <Composer
             placeholder={idea.myVote ? `Why are you ${idea.myVote === 'tail' ? 'tailing' : 'fading'}?` : 'Tailing or fading? Say why…'}
             onSubmit={onPostTake}
+            sample={SAMPLES.take}
           />
         </Box>
       }

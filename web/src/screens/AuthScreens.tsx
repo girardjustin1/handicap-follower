@@ -18,6 +18,7 @@ import VisibilityOffRounded from '@mui/icons-material/VisibilityOffRounded';
 import type { BetIdea, Handicapper } from '../domain/types';
 import { insights } from '../domain/derive';
 import { Screen } from '../components/chrome';
+import { SAMPLES, useAutofill } from '../components/autofill';
 import { PersonAvatar } from '../components/social';
 
 function Wordmark({ dark = false }: { dark?: boolean }) {
@@ -84,6 +85,7 @@ export function CredentialsScreen({ mode = 'login', onBack, onSubmit, onSwitch }
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
+  const fill = useAutofill();
   const signup = mode === 'signup';
   const ready = /\S+@\S+\.\S+/.test(email) && password.length >= 6 && (!signup || name.trim().length > 0);
 
@@ -93,13 +95,14 @@ export function CredentialsScreen({ mode = 'login', onBack, onSubmit, onSwitch }
         <Wordmark />
         <Typography variant="h4" sx={{ mt: 4, mb: 2.5 }}>{signup ? 'Create account' : 'Log in'}</Typography>
         <Stack spacing={2}>
-          {signup && <TextField label="Name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" fullWidth />}
-          <TextField label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" fullWidth autoFocus={!signup} />
+          {signup && <TextField label="Name" value={name} onChange={(e) => setName(e.target.value)} onFocus={fill(name, setName, SAMPLES.name)} autoComplete="name" fullWidth />}
+          <TextField label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} onFocus={fill(email, setEmail, SAMPLES.email)} autoComplete="email" fullWidth autoFocus={!signup} />
           <TextField
             label="Password"
             type={show ? 'text' : 'password'}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            onFocus={fill(password, setPassword, SAMPLES.password)}
             autoComplete={signup ? 'new-password' : 'current-password'}
             helperText={signup ? 'At least 6 characters' : undefined}
             fullWidth
@@ -132,7 +135,7 @@ export function CredentialsScreen({ mode = 'login', onBack, onSubmit, onSwitch }
           </Button>
         </Stack>
         <Typography variant="caption" color="text.disabled" sx={{ textAlign: 'center', pb: 2 }}>
-          Prototype: any email and 6+ character password works.
+          Prototype: tap a field to fill it in.
         </Typography>
       </Box>
     </Screen>
@@ -141,9 +144,10 @@ export function CredentialsScreen({ mode = 'login', onBack, onSubmit, onSwitch }
 
 // ---- verification code ------------------------------------------------------------------
 
-export function VerifyScreen({ phoneHint = '•••• 4821', onClose, onVerified }: { phoneHint?: string; onClose?: () => void; onVerified?: () => void }) {
+export function VerifyScreen({ emailHint = 't•••••@handicapfollower.app', onClose, onVerified }: { emailHint?: string; onClose?: () => void; onVerified?: () => void }) {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
+  const fill = useAutofill();
   const digits = code.replace(/\D/g, '').slice(0, 6);
   const shown = digits.length > 3 ? `${digits.slice(0, 3)} ${digits.slice(3)}` : digits;
   const submit = () => {
@@ -156,22 +160,23 @@ export function VerifyScreen({ phoneHint = '•••• 4821', onClose, onVerif
     <Screen>
       <Box sx={{ px: 3.5, pt: 2, display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
         <IconButton aria-label="Close" onClick={onClose} sx={{ alignSelf: 'flex-end' }}><CloseRounded fontSize="small" /></IconButton>
-        <Typography variant="h5" sx={{ mt: 1 }}>Enter the code we texted you</Typography>
+        <Typography variant="h5" sx={{ mt: 1 }}>Enter the code we emailed you</Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-          To securely log in, enter the verification code we sent to {phoneHint}.
+          To securely log in, enter the 6-digit code we sent to {emailHint}.
         </Typography>
         <TextField
           label="Code"
           placeholder="XXX XXX"
           value={shown}
           onChange={(e) => setCode(e.target.value)}
+          onFocus={fill(code, setCode, SAMPLES.code)}
           onKeyDown={(e) => e.key === 'Enter' && submit()}
           autoFocus
           fullWidth
           sx={{ mt: 3 }}
           slotProps={{ htmlInput: { inputMode: 'numeric', autoComplete: 'one-time-code', 'aria-label': 'Verification code', style: { letterSpacing: '0.12em', fontSize: 18 } } }}
         />
-        <Typography variant="caption" color="text.disabled" sx={{ mt: 1 }}>Prototype: any 6 digits works.</Typography>
+        <Typography variant="caption" color="text.disabled" sx={{ mt: 1 }}>Prototype: tap the field to fill a code.</Typography>
         <Stack direction="row" spacing={1.5} sx={{ mt: 'auto', pt: 6, pb: 'calc(28px + env(safe-area-inset-bottom))' }}>
           <Button size="large" fullWidth sx={(t) => ({ bgcolor: 'background.subtle', color: 'text.primary', '&:hover': { bgcolor: alpha(t.palette.text.primary, 0.08) } })}>
             Need help

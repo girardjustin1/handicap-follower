@@ -9,6 +9,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import SportsFootballRounded from '@mui/icons-material/SportsFootballRounded';
 import RateReviewRounded from '@mui/icons-material/RateReviewRounded';
+import { SAMPLES, useAutofill } from '../components/autofill';
 
 const SEEN_KEY = 'hf-prototype-welcome-seen';
 
@@ -108,6 +109,7 @@ export function FeedbackButton({ screenLabel, bottom = 92 }: { screenLabel: stri
   const [mood, setMood] = useState<string | null>(null);
   const [text, setText] = useState('');
   const [status, setStatus] = useState<string | null>(null);
+  const fill = useAutofill();
 
   const send = async () => {
     const body = `Handicap Follower feedback\nScreen: ${screenLabel}\n${mood ? `Feeling: ${mood}\n` : ''}\n${text}`.trim();
@@ -160,6 +162,7 @@ export function FeedbackButton({ screenLabel, bottom = 92 }: { screenLabel: stri
           minRows={4}
           value={text}
           onChange={(e) => setText(e.target.value)}
+          onFocus={fill(text, setText, SAMPLES.feedback)}
           placeholder="e.g. I'd want to see his record on teasers before tailing…"
           sx={{ width: '100%', p: 1.5, borderRadius: 3, border: 1, borderColor: 'divider', fontSize: 15 }}
         />

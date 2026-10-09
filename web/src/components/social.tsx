@@ -20,6 +20,7 @@ import ThumbDownRounded from '@mui/icons-material/ThumbDownRounded';
 import TrendingUpRounded from '@mui/icons-material/TrendingUpRounded';
 import type { BetIdea, Person, Reply, Take } from '../domain/types';
 import { fmtAgo, fmtCount } from '../domain/format';
+import { SAMPLES, useAutofill } from './autofill';
 import { ideaTitle, tailShare } from '../domain/derive';
 
 // ---- avatars & headers --------------------------------------------------------
@@ -288,10 +289,13 @@ export function ReactionBar({ onReact }: { onReact?: (r: string) => void }) {
  * The comment box. Empty: $ (tag a bet) and @ (mention) shortcuts. Typing:
  * the send button turns blue. Enter sends.
  */
-export function Composer({ placeholder = 'Add a comment…', onSubmit, autoFocus, prefill }: {
+export function Composer({ placeholder = 'Add a comment…', onSubmit, autoFocus, prefill, sample = SAMPLES.comment }: {
   placeholder?: string; onSubmit?: (text: string) => void; autoFocus?: boolean; prefill?: string;
+  /** What autofill puts in when the field is tapped (prototype only). */
+  sample?: string;
 }) {
   const [text, setText] = useState(prefill ?? '');
+  const fill = useAutofill();
   const has = !!text.trim();
   const send = () => {
     if (!has) return;
@@ -314,6 +318,7 @@ export function Composer({ placeholder = 'Add a comment…', onSubmit, autoFocus
         value={text}
         autoFocus={autoFocus}
         onChange={(e) => setText(e.target.value)}
+        onFocus={fill(text, setText, sample)}
         onKeyDown={(e) => e.key === 'Enter' && send()}
         inputProps={{ 'aria-label': placeholder }}
         sx={{ flex: 1, px: 2, py: 0.75, borderRadius: 99, border: 1, borderColor: 'divider', fontSize: 15 }}
