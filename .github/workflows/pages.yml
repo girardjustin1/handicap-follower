@@ -53,6 +53,11 @@ jobs:
         run: pnpm build:pages
         env:
           VITE_BASE: /${{ github.event.repository.name }}/
+          # Public (publishable) values, set as repository Actions *variables*. When the
+          # Clerk key is empty the prototype falls back to demo login; Storybook never uses them.
+          VITE_CLERK_PUBLISHABLE_KEY: ${{ vars.VITE_CLERK_PUBLISHABLE_KEY }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
 
       - uses: actions/configure-pages@v6
 
