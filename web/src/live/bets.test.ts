@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import sample from './__fixtures__/bets.sample.json';
-import { assemble, detailFrom, marketName, num, rowToLine, rowToMoment, slugLookup, videoAt } from './bets';
+import { assemble, detailFrom, marketName, num, rowToGame, rowToLine, rowToMoment, slugLookup, UNNAMED_TEAM, videoAt } from './bets';
 import type { LineRow, MomentRow, RawBets } from './rows';
 import { ideaTitle, bestLine } from '../domain/derive';
 
@@ -193,6 +193,13 @@ describe('rowToLine', () => {
     const old: LineRow = { ...base, book: 'draftkings', line: 7, price: -999, link_depth: 'none', captured_at: '2026-01-01T00:00:00+00:00' };
     const out = assemble({ ...raw, moments: [m], currentLines: [...raw.currentLines, old] });
     expect(out.ideas[0].lines.find((l) => l.book === 'draftkings')!.price).toBe(100);
+  });
+});
+
+describe('rowToGame', () => {
+  it('shows a team the show did not name (stored as null) as TBD instead of crashing', () => {
+    const g = rowToGame({ id: 'l', position: 0, sport: 'MLB', away: 'Chicago White Sox', home: null, away_abbr: 'CWS', home_abbr: null, starts_at: '2026-09-29T17:00:00+00:00', selection: 'White Sox ML (live)', stated_line: null, result: 'pending' });
+    expect(g).toMatchObject({ away: 'Chicago White Sox', home: UNNAMED_TEAM, awayAbbr: 'CWS', homeAbbr: UNNAMED_TEAM });
   });
 });
 

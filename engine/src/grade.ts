@@ -34,6 +34,7 @@
  * is set when an idea first gets a result.
  */
 import { datapointsUsed, get, legKind, norm, selectedTeam, type RundownEvent, type Team } from './match.ts';
+import { latestPerBook } from './snapshots.ts';
 import { rest, selectAll } from './supabase.ts';
 
 export type Result = 'pending' | 'won' | 'lost' | 'push' | 'void';
@@ -216,7 +217,7 @@ interface DbLeg {
   rundown_market_id: number | null;
   rundown_participant_id: string | null;
   result: Result;
-  line_snapshots: { line: number | null }[];
+  line_snapshots: { book: string; line: number | null; captured_at: string }[];
 }
 interface DbIdea { id: string; bet_type: string; result: Result; graded_at: string | null; bet_legs: DbLeg[] }
 
@@ -256,7 +257,7 @@ async function main() {
   const cutoff = Date.now() - 2.5 * 3600 * 1000;
   const ideas = await selectAll<DbIdea>(
     'bet_ideas?select=id,bet_type,result,graded_at,bet_legs(id,idea_id,position,sport,selection,stated_line,starts_at,rundown_event_id,' +
-      'rundown_market_id,rundown_participant_id,result,line_snapshots(line))&order=created_at',
+      'rundown_market_id,rundown_participant_id,result,line_snapshots(book,line,captured_at))&order=created_at',
   );
   const open = ideas.filter((i) => i.result === 'pending' || i.bet_legs.some((l) => l.result === 'pending'));
 
@@ -285,7 +286,8 @@ async function main() {
       if (l.result !== 'pending') return { result: l.result, why: 'already graded' };
       if (!l.rundown_event_id) return { result: 'pending' as Result, why: 'no TheRundown event (unmatched)' };
       if (Date.parse(l.starts_at) > cutoff) return { result: 'pending' as Result, why: 'game not over yet' };
-      const lines = l.line_snapshots.map((s) => s.line).filter((n): n is number => n !== null).map(Number);
+      // The current line at each book (refresh-lines keeps older rows as history).
+      const lines = latestPerBook(l.line_snapshots).map((s) => s.line).filter((n): n is number => n !== null).map(Number);
       return gradeLeg({ ...l, stated_line: l.stated_line === null ? null : Number(l.stated_line), book_lines: lines }, i.bet_type, games.get(l.rundown_event_id)!);
     });
     legs.forEach((l, k) => {

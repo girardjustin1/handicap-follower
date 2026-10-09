@@ -1,5 +1,5 @@
-import type { BetIdea, BetType, Game, Leg, Line, Sport } from './types';
-import { implied } from './format';
+import type { BetIdea, BetType, Game, Leg, Line, Notice, Sport } from './types';
+import { etDay, fmtDay, implied } from './format';
 
 export type Movement = 'better' | 'same' | 'worse' | null;
 
@@ -93,3 +93,23 @@ export function gamesOf(ideas: BetIdea[]): Map<string, { game: Game; ideas: BetI
   }
   return out;
 }
+
+/** Inbox sections: newest first, one per US-Eastern day ("Today", "Yesterday", "Mon, Oct 6"). */
+export function noticesByDay(notices: Notice[], now: number): { day: string; label: string; notices: Notice[] }[] {
+  const out: { day: string; label: string; notices: Notice[] }[] = [];
+  for (const n of [...notices].sort((a, b) => b.postedAt.localeCompare(a.postedAt))) {
+    const day = etDay(new Date(n.postedAt).getTime());
+    const last = out.at(-1);
+    if (last?.day === day) last.notices.push(n);
+    else out.push({ day, label: fmtDay(n.postedAt, now), notices: [n] });
+  }
+  return out;
+}
+
+/**
+ * Tail / fade close at kickoff: once any leg's game has started, or the bet is graded.
+ * The database enforces the same rule (private.takes_lock_votes); this is what the
+ * buttons show. `now` is ms since the epoch.
+ */
+export const votingClosed = (i: Pick<BetIdea, 'result' | 'legs'>, now: number) =>
+  i.result !== 'pending' || i.legs.some((l) => Date.parse(l.game.startsAt) <= now);

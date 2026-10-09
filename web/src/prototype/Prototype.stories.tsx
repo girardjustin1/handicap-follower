@@ -57,6 +57,7 @@ export const ChangePin = at('ChangePin');
 export const Favorites = at('Favorites');
 export const Privacy = at('Privacy');
 export const Review = at('Review');
+export const FeedbackList = at('FeedbackList');
 export const ThreadTake = at('ThreadTake');
 export const ThreadMoment = at('ThreadMoment');
 export const Search = at('Search');

@@ -12,7 +12,7 @@
  * leaves `social` null and the prototype's reducer keeps doing them in memory.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { BetIdea, Episode, Moment, ThreadRef } from '../domain/types';
+import type { BetIdea, Episode, Moment, Take, ThreadRef } from '../domain/types';
 import * as fx from '../fixtures';
 import { DEFAULT_LIMIT, MAX_LIMIT, loadLiveBets, loadLiveIdea, videoAt as liveVideoAt, type BetsQuery } from './bets';
 import * as social from './social';
@@ -48,6 +48,8 @@ export interface SocialApi {
   deleteReply(replyId: string): Promise<{ error: string | null }>;
   react(target: social.ReactionTarget, emoji: string, on: boolean): Promise<{ error: string | null }>;
   ideaThread(ideaId: string): Promise<social.Thread>;
+  /** One take by id (null: gone, or someone else's private vote). */
+  take(takeId: string): Promise<{ take: Take | null; error: string | null }>;
   momentThread(momentId: string): Promise<social.Thread>;
   /** Live counts for one idea; returns unsubscribe. */
   subscribeIdea(ideaId: string, handlers: social.IdeaSubscription): () => void;
@@ -124,6 +126,7 @@ export function liveSource(sb: SupabaseClient, viewerId: string | null = null): 
     deleteReply: (replyId) => social.deleteReply(sb, replyId),
     react: (target, emoji, on) => (viewerId ? social.setReaction(sb, viewerId, target, emoji, on) : needViewer()),
     ideaThread: (ideaId) => social.loadIdeaThread(sb, ideaId),
+    take: (takeId) => social.loadTake(sb, takeId),
     momentThread: (momentId) => social.loadMomentThread(sb, momentId),
     subscribeIdea: (ideaId, handlers) => social.subscribeIdea(sb, ideaId, handlers),
     ideaCounts: (ideaId) => social.readCounts(sb, ideaId),

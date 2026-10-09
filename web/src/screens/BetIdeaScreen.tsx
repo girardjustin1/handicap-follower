@@ -8,7 +8,7 @@ import Typography from '@mui/material/Typography';
 import { alpha } from '@mui/material/styles';
 import type { BetIdea, Episode, Game, Handicapper, Moment, Person, Take } from '../domain/types';
 import { BET_TYPE_LABEL, fmtKickoff, fmtPrice } from '../domain/format';
-import { ideaTitle } from '../domain/derive';
+import { ideaTitle, votingClosed } from '../domain/derive';
 import { ProfileTopBar, Screen } from '../components/chrome';
 import { LinesList, MatchStatus, ResultBadge, SportTag, TimestampLink } from '../components/bet';
 import { SAMPLES } from '../components/autofill';
@@ -27,6 +27,8 @@ interface Props {
   replyCount?: (takeId: string) => number;
   people: Person[];
   now: number;
+  /** Tail / Fade closed (kickoff or graded). Default: worked out from `now`. */
+  closed?: boolean;
   onBack?: () => void;
   onVote?: (v: 'tail' | 'fade') => void;
   /** Post your take (with your current vote) from the composer. */
@@ -42,8 +44,9 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
   return <Typography variant="overline" color="text.secondary" component="div" sx={{ px: 2, pt: 2.5, pb: 0.5 }}>{children}</Typography>;
 }
 
-export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, replyCount = () => 0, people, now, onBack, onVote, onPostTake, onOpenTake, onOpenAuthor, onOpenGame, hasGame = () => false }: Props) {
+export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, replyCount = () => 0, people, now, closed: closedProp, onBack, onVote, onPostTake, onOpenTake, onOpenAuthor, onOpenGame, hasGame = () => false }: Props) {
   const [sort, setSort] = useState<'trending' | 'newest'>('trending');
+  const closed = closedProp ?? votingClosed(idea, now);
   const sayingRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLInputElement>(null);
   // Tapping the comment count jumps to the conversation and opens the composer.
@@ -63,7 +66,7 @@ export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, r
       nav={
         <Box sx={{ flexShrink: 0, bgcolor: 'background.default', borderTop: 1, borderColor: 'divider', pt: 1 }}>
           <Composer
-            placeholder={idea.myVote ? `Why are you ${idea.myVote === 'tail' ? 'tailing' : 'fading'}?` : 'Tail or fade? Make your case.'}
+            placeholder={closed ? (idea.myVote ? `How’s your ${idea.myVote} looking?` : 'Voting’s closed. Say how it’s going…') : idea.myVote ? `Why are you ${idea.myVote === 'tail' ? 'tailing' : 'fading'}?` : 'Tail or fade? Make your case.'}
             onSubmit={onPostTake}
             inputRef={composerRef}
             sample={SAMPLES.take}
@@ -115,7 +118,7 @@ export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, r
         </Typography>
         <Box sx={{ mt: 1 }}><MatchStatus idea={idea} /></Box>
 
-        <TailFadeVote idea={idea} onVote={onVote} closesLabel={idea.result !== 'pending' ? 'graded' : 'closes at kickoff'} />
+        <TailFadeVote idea={idea} onVote={onVote} closed={closed} closesLabel={idea.result !== 'pending' ? 'graded' : 'closes at kickoff'} />
         <EngagementBar idea={idea} onComments={jumpToConversation} />
       </Box>
 
