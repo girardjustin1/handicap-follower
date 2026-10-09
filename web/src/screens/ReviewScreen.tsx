@@ -394,7 +394,7 @@ function ReviewCard({ item, author, onSkip, children }: { item: ReviewItem; auth
       <Box component="blockquote" sx={(th) => ({ m: 0, mt: 1.75, pl: 1.5, borderLeft: `3px solid ${th.palette.primary.main}` })}>
         <Stack direction="row" spacing={0.5} sx={{ color: 'text.secondary', alignItems: 'center', mb: 0.25 }}>
           <FormatQuoteRounded sx={{ fontSize: 18 }} />
-          <Typography variant="caption" sx={{ fontWeight: 700 }}>Said on air</Typography>
+          <Typography variant="caption" sx={{ fontWeight: 700 }}>{item.moment.source.kind === 'x' ? 'Posted on X' : 'Said on air'}</Typography>
           {t !== null && item.momentUrl && <Box sx={{ ml: 'auto !important' }}><TimestampLink t={t} href={item.momentUrl} /></Box>}
         </Stack>
         <Typography sx={{ fontSize: 16, lineHeight: 1.5 }}>{item.moment.text}</Typography>

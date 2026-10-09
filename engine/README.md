@@ -205,8 +205,8 @@ pnpm test                           # discovery, dedupe and budget tests (node:t
 1. **Sources** come from Supabase `handicapper_sources` (project `onrsnvfdrmdabdfpbmfv`
    only — any other `SUPABASE_URL` is refused). YouTube: Kostos `@TheKostos/streams`,
    All In Sports `@Cousins_AllIn/videos` (weekly; its Shorts are skipped for now). X
-   sources are listed and skipped — X ingestion isn't built yet. Which tab and which hosts
-   each show has is in `YOUTUBE_SHOWS` in `sources.ts`.
+   sources: see *Picks posted on X* below. Which tab and which hosts each show has is in
+   `YOUTUBE_SHOWS` in `sources.ts`.
 2. **Discover**: `yt-dlp --flat-playlist` on the latest 15 of each channel (`--limit`).
    Anything already in `episodes.external_id`, or whose latest `ingest_jobs` row is `done`
    or `permanent_failure`, is skipped. The rest get a full metadata lookup (free) for the
@@ -246,6 +246,44 @@ A normal week (five Kostos streams + one All In) is about **$2**, ≈ $9 a month
 needs Whisper adds about $1.10 per three hours of audio. TheRundown uses ~1–9k data
 points per episode.
 
+### Picks posted on X (`src/x.ts`)
+
+`pnpm ingest` reads the X accounts first (`--sources x` for only X, `--sources youtube` to
+skip it; `--only <videoId>` skips X). Only the accounts in `X_ACCOUNTS` (x.ts) are read —
+@TheKostos (19860307) and @FemiAbebefe (1898745205); other X sources are listed and skipped.
+
+1. **Read** (`X_BEARER_TOKEN`, no Claude spend): `GET /2/users/:id/tweets` with
+   `since_id = handicapper_sources.cursor` (the first read uses the `--since` window),
+   `exclude=retweets,replies` (the account's own threads still come back), up to 100 posts
+   per account per run, newest kept if there are more. Long posts are read whole
+   (`note_tweet`), t.co links expanded, links to the post's own media dropped. HTTP 429 waits
+   for `x-rate-limit-reset` (≤ 15 min, twice); 5xx backs off. One call per account when
+   nothing is new.
+2. **Extract** (paid, `--spend` only, under `--max-usd`): one request per account for all
+   its new posts — extract.ts's model and settings (claude-opus-5-5, effort high, structured
+   output, server-side fallbacks) and its bet schema with `post_id` in place of `t`. Posts
+   that name no bet produce nothing. **Quote posts are kept**: the quoted text is context,
+   and a bet in it counts only if the owner adopts it ("tailing", "love this").
+   **Photos** are not sent at first; when a post's words point to a pick in its photo the
+   model lists it in `image_checks`, and a second small request reads just those photos
+   (≤ 8; ~1.6k tokens each). Its worst case is reserved against the cap before the first
+   request. Videos are not transcribed. Output: `out/x/<slug>-<newest post id>.bets.json`
+   (a *batch*; a post in any batch file is never sent to Claude again).
+3. **Match + load**: `match.ts` on the batch, then each post that names a bet becomes one
+   **X moment** — `source_kind 'x'`, no episode (the schema already allows it), `t_seconds`
+   null, `external_id` = post id, `post_url` = `https://x.com/<handle>/status/<id>`,
+   `posted_at` = the post's `created_at`, text = the post — with its ideas planned by
+   load.ts exactly like an episode's: confirmed at confidence ≥ 0.75 and not a lean, else
+   needs_review; a reload is the same upsert (ids, review decisions and grades kept; an
+   unchanged batch is 0 changes).
+4. **Cursor**: moves to the newest post read once every post read is loaded (or already
+   a moment). Each batch is an `ingest_jobs` row (`source_kind 'x'`, `external_id` = batch
+   id) with its tokens and real cost; a batch that fails 3 times is `permanent_failure`.
+
+Estimates: input tokens counted exactly (including the schema, ~1.5k); output = the mean
+ratio of past X batches, never below 4k tokens. The first real run (2026-10-09, last 3 days:
+32 + 31 posts, no bets in them) cost $0.047 — about $0.02–0.03 per account per run.
+
 ### Turning on the schedule (owner)
 
 The workflow is `workflow_dispatch` only, and a **dry run** unless the repository variable
@@ -256,6 +294,7 @@ terminal. To turn it on:
 R=girardjustin1/handicap-follower
 gh secret set THERUNDOWN_API_KEY        -R $R   # each prompts for the value; nothing is echoed
 gh secret set ANTHROPIC_API_KEY         -R $R
+gh secret set X_BEARER_TOKEN            -R $R   # X posts (x.ts)
 gh secret set OPENAI_API_KEY            -R $R
 gh secret set SUPABASE_URL              -R $R   # https://onrsnvfdrmdabdfpbmfv.supabase.co
 gh secret set SUPABASE_SERVICE_ROLE_KEY -R $R   # the sb_secret_… key

@@ -41,6 +41,7 @@ const at = (id: string): Story => {
 export const Feed = at('Feed');
 export const BetIdea = at('BetIdea');
 export const BetIdeaTeaser = at('BetIdeaTeaser');
+export const BetIdeaX = at('BetIdeaX');
 export const Profile = at('Profile');
 export const Board = at('Board');
 export const GameLive = at('GameLive');
@@ -60,6 +61,7 @@ export const Review = at('Review');
 export const FeedbackList = at('FeedbackList');
 export const ThreadTake = at('ThreadTake');
 export const ThreadMoment = at('ThreadMoment');
+export const ThreadX = at('ThreadX');
 export const Search = at('Search');
 export const Welcome = at('Welcome');
 export const Start = at('Start');
