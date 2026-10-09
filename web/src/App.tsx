@@ -1,8 +1,10 @@
 import { useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import ButtonBase from '@mui/material/ButtonBase';
 import CircularProgress from '@mui/material/CircularProgress';
 import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import PlayArrowRounded from '@mui/icons-material/PlayArrowRounded';
 import StopRounded from '@mui/icons-material/StopRounded';
@@ -19,18 +21,28 @@ import { BoardScreen } from './screens/BoardScreen';
 import { ThreadScreen, type ThreadRoot } from './screens/ThreadScreen';
 import { SearchScreen } from './screens/SearchScreen';
 import { GameScreen, LiveGameScreen } from './screens/GameScreen';
+import { SplashScreen } from './screens/SplashScreen';
+import { EnterInfoScreen } from './screens/EnterInfoScreen';
+import { CodeScreen } from './screens/CodeScreen';
+import { NameScreen } from './screens/NameScreen';
+import { AgeStopScreen, BirthdayScreen } from './screens/BirthdayScreen';
+import { HandleScreen } from './screens/HandleScreen';
+import { PinCreateScreen, PinUnlockScreen } from './screens/PinScreens';
+import { OnboardFollowScreen, SuccessScreen } from './screens/OnboardScreens';
 import { isOnGame } from './domain/game';
-import { CredentialsScreen, OnboardFollowScreen, SplashScreen, VerifyScreen } from './screens/AuthScreens';
 import type { Game, ThreadRef } from './domain/types';
 import * as fx from './fixtures';
 import { REPLAY, feedFor, replyCount, toast, usePrototype } from './prototype/store';
-import { useRoute, type Route } from './prototype/router';
+import { useRoute, type AuthStep, type Route } from './prototype/router';
 import { ToastBanner, HandoffSheet } from './prototype/overlays';
 import { ControlPanel } from './prototype/ControlPanel';
 import { FeedbackButton, FeedbackSheet, WelcomeSheet } from './prototype/Welcome';
 import { routeLabel } from './prototype/manifest';
-import { AuthContext, maskEmail, useAuthAdapter, type AuthResult, type AuthStep } from './auth/types';
-import { DemoAuthProvider } from './auth/demo';
+import { AuthContext, useAuthAdapter } from './auth/types';
+import { DemoAuthProvider, type DemoSeed } from './auth/demo';
+import { DemoAccountContext } from './auth/account';
+import { gate as gateFor, SIGNED_OUT_STEPS } from './auth/gate';
+import { RELOCK_AFTER_MS, displayNameOf, maskIdentifier, phoneDigits, toIsoDate, type Identifier, type Ymd } from './auth/format';
 import { useLiveCappers } from './live/cappers';
 import { AccountScreen } from './screens/AccountScreen';
 import { PersonalInfoScreen } from './screens/PersonalInfoScreen';
@@ -39,67 +51,124 @@ import { FavoritesScreen } from './screens/FavoritesScreen';
 import { PrivacyScreen } from './screens/PrivacyScreen';
 import { AccountSettingsContext, shareLink } from './account/types';
 import { useDemoAccountSettings } from './account/demo';
+import { withAppPin } from './account/withAppPin';
+import { useLiveAccount } from './live/account';
 
 const people = [...fx.handicappers, fx.engine, ...fx.users];
 const DEFAULT: Route = { name: 'tab', tab: 'feed' };
+const auth$ = (step: AuthStep): Route => ({ name: 'auth', step });
+
+/** What sign-up has collected so far. Held in memory only, until the account exists. */
+interface Draft {
+  first: string;
+  last: string;
+  birth: Ymd | null;
+  handle: string;
+}
+const EMPTY_DRAFT: Draft = { first: '', last: '', birth: null, handle: '' };
 
 /**
  * The prototype. main.tsx wraps it in the real (Clerk) auth provider when a
  * publishable key is set; everywhere else — Storybook, no key — it runs on demo auth.
  */
-export default function App({ initialSignedIn }: { initialSignedIn?: boolean } = {}) {
+export default function App({ demo, initialUnlocked }: { demo?: DemoSeed; initialUnlocked?: boolean } = {}) {
   const provided = useContext(AuthContext);
   if (provided) return <Prototype />;
   return (
-    <DemoAuthProvider initialSignedIn={initialSignedIn}>
-      <Prototype />
+    <DemoAuthProvider seed={demo}>
+      <Prototype initialUnlocked={initialUnlocked} />
     </DemoAuthProvider>
   );
 }
 
-function Prototype() {
+function Prototype({ initialUnlocked = false }: { initialUnlocked?: boolean }) {
   const auth = useAuthAdapter();
+  const demoAccount = useContext(DemoAccountContext);
+  const liveAccount = useLiveAccount(auth, !demoAccount);
+  const account = demoAccount ?? liveAccount;
+  const acct = account.state;
+  const demo = auth.kind === 'demo';
   const [s, dispatch] = usePrototype();
   const { route, go, replace, back } = useRoute();
   const phone = useMediaQuery('(max-width: 600px)');
   const signedIn = auth.status === 'signedIn';
+  const step = route.name === 'auth' ? route.step : null;
+  const say = useCallback((title: string, msg: string) => dispatch({ type: 'toast', toast: toast(title, msg) }), [dispatch]);
 
-  // With a real session, handicappers and follows are live (Supabase); otherwise fixtures.
-  const live = useLiveCappers(auth, (msg) => dispatch({ type: 'toast', toast: toast('Something went wrong', msg) }));
+  // With a real session and a saved profile, handicappers and follows are live (Supabase); otherwise fixtures.
+  const live = useLiveCappers(auth, acct.complete, (msg) => say('Something went wrong', msg));
   const cappers = live.handicappers ?? fx.handicappers;
   const following = live.active ? (live.following ?? []) : s.following;
   const toggleFollow = (id: string) => (live.active ? void live.toggleFollow(id) : dispatch({ type: 'toggleFollow', id }));
 
   // Account & settings (☰): real (Clerk + Supabase) when main.tsx provides it, demo fixtures otherwise.
+  // The PIN pieces go through `account` (the same PIN the unlock screen checks).
   const demoSettings = useDemoAccountSettings();
-  const settings = useContext(AccountSettingsContext) ?? demoSettings;
+  const settings = withAppPin(useContext(AccountSettingsContext) ?? demoSettings, account);
+  /** Security lock off (saved in profile_settings): no "Enter your PIN" on open. */
+  const lockOff = settings.account.status === 'ready' && !settings.account.lock;
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const openMenu = useCallback(() => go({ name: 'account' }), [go]);
 
-  // Signed-out visitors go through login, then land where their link pointed.
+  // ---- auth state (memory only) ----------------------------------------------------------
+  /** Where to land after log-in: the link the visitor came in on. */
   const next = useRef<Route>(route.name === 'auth' ? DEFAULT : route);
-  const [signupFlow, setSignupFlow] = useState(false);
+  const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
+  const draftReady = !!(draft.first && draft.birth && draft.handle);
+  const [unlocked, setUnlocked] = useState(initialUnlocked);
+  const [freshLogin, setFreshLogin] = useState(false);
+  const [forgotPin, setForgotPin] = useState(false);
+  const [lockedOut, setLockedOut] = useState(false);
+  // Demo deep links / "Jump to" straight to onboarding show it.
+  const [newAccount, setNewAccount] = useState(() => demo && step === 'onboard');
+  const [celebrate, setCelebrate] = useState(false);
+  /** The identifier to pre-fill after a forgot-PIN / lock-out log-out. */
+  const [lastId, setLastId] = useState<Identifier | null>(null);
+  const [startNotice, setStartNotice] = useState<string | null>(null);
+  const [pinTry, setPinTry] = useState<{ n: number; error?: string; left?: number | null }>({ n: 0 });
+  const [saving, setSaving] = useState(false);
+  /** A failed profile save waits for a new handle instead of retrying in a loop. */
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  const g = gateFor({ status: auth.status, account: acct, unlocked: unlocked || lockOff, freshLogin, forgotPin, newAccount, lockedOut, draftReady });
+
+  // Redirect to whatever step the gate requires; remember app links for after log-in.
   useEffect(() => {
-    if (auth.status === 'signedOut' && route.name !== 'auth') {
-      next.current = route;
-      replace({ name: 'auth', step: 'welcome' });
+    if (g.kind === 'steps') {
+      if (step && g.allowed.includes(step)) return;
+      if (route.name !== 'auth') next.current = route;
+      replace(auth$(g.target));
+    } else if (g.kind === 'in' && route.name === 'auth' && !celebrate) {
+      replace(next.current);
     }
-  }, [auth.status, route, replace]);
+  }, [g, step, route, replace, celebrate]);
+
+  // Coming back after 5+ minutes in the background asks for the PIN again.
+  useEffect(() => {
+    let hiddenAt = 0;
+    const on = () => {
+      if (document.hidden) hiddenAt = Date.now();
+      else if (hiddenAt && Date.now() - hiddenAt > RELOCK_AFTER_MS) setUnlocked(false);
+    };
+    document.addEventListener('visibilitychange', on);
+    return () => document.removeEventListener('visibilitychange', on);
+  }, []);
 
   // Auth requests: busy/error go to the screens as props.
   const [authBusy, setAuthBusy] = useState(false);
+  const [sending, setSending] = useState(false);
   // Messages belong to the step they were raised on, so they vanish when you move on.
   const [message, setMessage] = useState<{ step: string; error?: string; notice?: string } | null>(null);
-  const step = route.name === 'auth' ? route.step : null;
   const authError = message && message.step === step ? (message.error ?? null) : null;
-  const codeNotice = message && message.step === step ? (message.notice ?? null) : null;
-  const run = useCallback(async (at: string, request: Promise<AuthResult>, onOk: (next: AuthStep) => void) => {
+  const notice = message && message.step === step ? (message.notice ?? null) : null;
+  const clearError = () => authError && setMessage(null);
+  const run = useCallback(async <R extends { ok: boolean; error?: string }>(at: string, request: Promise<R>, onOk: (r: Extract<R, { ok: true }>) => void) => {
     setAuthBusy(true);
     setMessage(null);
     try {
       const r = await request;
-      if (r.ok) onOk(r.next);
-      else setMessage({ step: at, error: r.error });
+      if (r.ok) onOk(r as Extract<R, { ok: true }>);
+      else setMessage({ step: at, error: r.error ?? 'Something went wrong. Try again.' });
     } catch (e) {
       setMessage({ step: at, error: (e as Error)?.message || 'Something went wrong. Try again.' });
     } finally {
@@ -107,27 +176,78 @@ function Prototype() {
     }
   }, []);
 
-  // Navigate after sign-in only once the session is active, so the redirect above doesn't bounce us.
-  const [landing, setLanding] = useState<Route | null>(null);
-  useEffect(() => {
-    if (signedIn && landing) {
-      replace(landing);
-      setLanding(null);
-    }
-  }, [signedIn, landing, replace]);
-  const finish = (fresh: boolean) => {
-    dispatch({ type: 'signIn', fresh });
-    setLanding(fresh ? { name: 'auth', step: 'onboard' } : next.current);
-  };
-  // A real session restored on a login screen (reload, back button) goes straight in.
-  useEffect(() => {
-    if (auth.kind === 'clerk' && signedIn && !landing && !authBusy && (step === 'welcome' || step === 'login' || step === 'signup')) replace(next.current);
-  }, [auth.kind, signedIn, landing, authBusy, step, replace]);
+  const identifierOfUser = useCallback((): Identifier | null => {
+    const u = auth.user;
+    if (u?.phone) return { kind: 'phone', value: phoneDigits(u.phone) };
+    if (u?.email) return { kind: 'email', value: u.email };
+    return auth.pending;
+  }, [auth.user, auth.pending]);
 
-  const signOut = async () => {
+  /** Log out and reset everything this tab remembers about the session. */
+  const signOut = useCallback(async () => {
     await auth.signOut();
     dispatch({ type: 'signOut' });
+    setUnlocked(false);
+    setFreshLogin(false);
+    setNewAccount(false);
+    setDraft(EMPTY_DRAFT);
+    setSaveError(null);
+    setPinTry({ n: 0 });
+  }, [auth, dispatch]);
+
+  /** Too many wrong PINs (or a locked PIN found on open): log out and explain. */
+  const lockOut = useCallback(async () => {
+    setLastId(identifierOfUser());
+    setLockedOut(true);
+    setForgotPin(true);
+    setFreshLogin(false);
+    await signOut();
+  }, [identifierOfUser, signOut]);
+  useEffect(() => {
+    if (g.kind === 'lockout') void lockOut();
+  }, [g.kind, lockOut]);
+
+  const forgot = async () => {
+    setLastId(identifierOfUser());
+    setForgotPin(true);
+    setStartNotice('Log in with a code, then create a new PIN.');
+    await signOut();
+    replace(auth$('start'));
   };
+
+  // ---- profile save (after the code, or from the handle step when already logged in) ----------
+  const saveProfile = useCallback(
+    async (d: Draft) => {
+      if (!d.birth) return;
+      setSaving(true);
+      setSaveError(null);
+      const r = await account.saveProfile({ handle: d.handle, displayName: displayNameOf(d.first, d.last), birthdate: toIsoDate(d.birth) });
+      setSaving(false);
+      if (r.ok) return;
+      setSaveError(r.message);
+      if (r.error === 'under_21') replace(auth$('under21'));
+      else replace(auth$('handle'));
+    },
+    [account, replace],
+  );
+  useEffect(() => {
+    if (signedIn && acct.status === 'ready' && !acct.complete && draftReady && !saving && !saveError) void saveProfile(draft);
+  }, [signedIn, acct.status, acct.complete, draftReady, saving, saveError, draft, saveProfile]);
+
+  /** Demo "Jump to": put the demo session in the state that screen needs, then go. */
+  const jump = async (r: Route) => {
+    if (demo && r.name === 'auth') {
+      if (SIGNED_OUT_STEPS.includes(r.step) && signedIn) await signOut();
+      if (r.step === 'unlock') setUnlocked(false);
+      if (r.step === 'pin') {
+        setForgotPin(true);
+        setFreshLogin(true);
+      }
+      if (r.step === 'onboard') setNewAccount(true);
+    }
+    go(r);
+  };
+  const helpToast = () => say('Need a hand?', 'Help isn’t set up yet in this beta. Ask whoever invited you.');
 
   // During a live replay only the moments that have "aired" exist yet.
   const aired = s.live ? new Set(REPLAY.slice(0, s.live.index + 1).map((m) => m.id)) : null;
@@ -148,69 +268,211 @@ function Prototype() {
     go({ name: 'tab', tab: 'feed' });
   };
 
+
   let screen: ReactNode = null;
-  if (auth.status === 'loading') {
+  const spinner = (
+    <Box sx={{ flex: 1, display: 'grid', placeItems: 'center' }}>
+      <CircularProgress aria-label="Loading" />
+    </Box>
+  );
+  const destination = auth.pending ? maskIdentifier(auth.pending) : 'your phone';
+  // Nothing from the app renders until the gate says so (no flash of the feed before the PIN).
+  const showAuth = g.kind === 'steps' && step !== null && g.allowed.includes(step);
+  if (celebrate) {
+    screen = <SuccessScreen title="You’re all set!" />;
+  } else if (g.kind === 'wait' || g.kind === 'lockout' || (g.kind === 'steps' && !showAuth) || (g.kind === 'in' && route.name === 'auth')) {
+    screen = spinner;
+  } else if (g.kind === 'error') {
     screen = (
-      <Box sx={{ flex: 1, display: 'grid', placeItems: 'center' }}>
-        <CircularProgress aria-label="Loading" />
+      <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', px: 3, gap: 2 }}>
+        <Typography variant="h5">Couldn’t load your account</Typography>
+        <Typography color="text.secondary">Check your connection and try again. ({g.message})</Typography>
+        <Button variant="contained" onClick={account.reload}>Try again</Button>
+        <Button onClick={() => void signOut()}>Log out</Button>
       </Box>
     );
   } else if (route.name === 'auth') {
     switch (route.step) {
       case 'welcome':
-        screen = (
-          <SplashScreen
-            onCreate={() => {
-              setSignupFlow(true);
-              setMessage(null);
-              go({ name: 'auth', step: 'signup' });
-            }}
-            onLogin={() => {
-              setSignupFlow(false);
-              setMessage(null);
-              go({ name: 'auth', step: 'login' });
-            }}
-          />
-        );
+        screen = <SplashScreen onStart={() => go(auth$('start'))} onLogin={() => go(auth$('start'))} />;
         break;
-      case 'login':
-      case 'signup': {
-        const signup = route.step === 'signup';
+      case 'start':
         screen = (
-          <CredentialsScreen
-            key={route.step}
-            mode={route.step}
+          <EnterInfoScreen
+            key={lastId ? `${lastId.kind}-${lastId.value}` : 'start'}
+            initialMode={lastId?.kind ?? auth.pending?.kind ?? 'phone'}
+            initialValue={lastId?.value ?? auth.pending?.value ?? ''}
             busy={authBusy}
             error={authError}
-            onEdit={() => authError && setMessage(null)}
+            notice={startNotice}
+            onEdit={clearError}
             onBack={back}
-            onSwitch={() => {
-              setSignupFlow(!signup);
-              replace({ name: 'auth', step: signup ? 'login' : 'signup' });
+            onHelp={helpToast}
+            onTerms={() => say('Terms and Privacy', 'The beta’s terms and privacy policy are on the way.')}
+            onNext={(id) =>
+              void run('start', auth.start(id), (r) => {
+                setLastId(null);
+                setDraft({ ...EMPTY_DRAFT });
+                setSaveError(null);
+                go(auth$(r.next === 'code' ? 'code' : 'name'));
+              })
+            }
+          />
+        );
+        break;
+      case 'code':
+        screen = (
+          <CodeScreen
+            destination={destination}
+            via={auth.pending?.kind === 'email' ? 'email' : 'text'}
+            busy={authBusy}
+            sending={sending}
+            error={authError}
+            notice={notice}
+            sampleCode={demo ? SAMPLES.code : undefined}
+            onEdit={clearError}
+            onBack={back}
+            onHelp={helpToast}
+            onSubmit={(code) => {
+              const signingUp = auth.flow === 'signUp';
+              // Set before verifying: the session goes live inside verifyCode(), and the gate must
+              // already know this is a fresh code log-in (PIN reset allowed) and whether to onboard.
+              setFreshLogin(true);
+              setNewAccount(signingUp);
+              void (async () => {
+                await run('code', auth.verifyCode(code), () => {
+                  setStartNotice(null);
+                  setLockedOut(false);
+                  dispatch({ type: 'signIn', fresh: signingUp });
+                });
+              })();
             }}
-            onSubmit={(c) => {
-              setSignupFlow(signup);
-              void run(route.step, signup ? auth.signUp(c.name, c.email, c.password) : auth.signIn(c.email, c.password), (n) =>
-                n === 'verify' ? go({ name: 'auth', step: 'verify' }) : finish(signup),
-              );
+            onResend={async () => {
+              setSending(true);
+              setMessage(null);
+              const r = await auth.resendCode();
+              setSending(false);
+              setMessage(r.ok ? { step: 'code', notice: 'We sent a new code.' } : { step: 'code', error: r.error });
             }}
           />
         );
         break;
-      }
-      case 'verify':
+      case 'name':
         screen = (
-          <VerifyScreen
-            mode={signupFlow ? 'signup' : 'login'}
-            emailHint={auth.pendingEmail ? maskEmail(auth.pendingEmail) : undefined}
+          <NameScreen
+            initial={{ first: draft.first || auth.user?.firstName || '', last: draft.last || auth.user?.lastName || '' }}
+            onBack={signedIn ? undefined : back}
+            onNext={(n) => {
+              setDraft((d) => ({ ...d, first: n.first, last: n.last }));
+              go(auth$('birthday'));
+            }}
+          />
+        );
+        break;
+      case 'birthday':
+        screen = (
+          <BirthdayScreen
+            onBack={back}
+            onNext={(birth) => {
+              setDraft((d) => ({ ...d, birth }));
+              go(auth$('handle'));
+            }}
+            onTooYoung={() => {
+              setDraft((d) => ({ ...d, birth: null }));
+              go(auth$('under21'));
+            }}
+          />
+        );
+        break;
+      case 'under21':
+        screen = <AgeStopScreen onBack={back} onSignOut={signedIn ? () => void signOut() : undefined} />;
+        break;
+      case 'handle':
+        screen = (
+          <HandleScreen
+            initialHandle={draft.handle || acct.profile?.handle || ''}
+            check={account.checkHandle}
+            firstName={draft.first}
+            lastName={draft.last}
+            busy={authBusy || saving}
+            error={authError ?? saveError}
+            onEdit={() => {
+              clearError();
+              if (saveError) setSaveError(null);
+            }}
+            onBack={back}
+            onNext={(handle) => {
+              const d = { ...draft, handle };
+              setDraft(d);
+              if (signedIn) {
+                // Already logged in (finishing a profile, or the handle was taken meanwhile): just save.
+                void saveProfile(d);
+                return;
+              }
+              // Nothing is created before this point. Now start the account and send the code.
+              void run('handle', auth.createAccount({ first: d.first, last: d.last }), () => go(auth$('code')));
+            }}
+          />
+        );
+        break;
+      case 'pin':
+        screen = (
+          <PinCreateScreen
+            key={`pin-${pinTry.n}`}
+            reset={forgotPin || acct.pin === 'locked'}
             busy={authBusy}
-            error={authError}
-            onEdit={() => authError && setMessage(null)}
-            notice={codeNotice}
-            sampleCode={auth.kind === 'demo' ? SAMPLES.code : undefined}
-            onClose={back}
-            onSubmit={(code) => void run('verify', auth.verifyCode(code), () => finish(signupFlow))}
-            onResend={() => void run('verify', auth.resendCode(), () => setMessage({ step: 'verify', notice: 'We sent a new code.' }))}
+            error={pinTry.error}
+            onSubmit={(pin) =>
+              void (async () => {
+                setAuthBusy(true);
+                const r = await account.setPin(pin);
+                setAuthBusy(false);
+                if (r.ok) {
+                  setForgotPin(false);
+                  setUnlocked(true);
+                  setPinTry({ n: 0 });
+                } else if (r.error === 'reauth_required') {
+                  void lockOut();
+                } else {
+                  setPinTry((t) => ({ n: t.n + 1, error: r.message }));
+                }
+              })()
+            }
+          />
+        );
+        break;
+      case 'unlock':
+        screen = (
+          <PinUnlockScreen
+            locked={lockedOut}
+            who={acct.profile ? `@${acct.profile.handle}` : undefined}
+            attempt={pinTry.n}
+            error={pinTry.error}
+            attemptsLeft={pinTry.left ?? undefined}
+            busy={authBusy}
+            demoHint={demo}
+            onSubmit={(pin) =>
+              void (async () => {
+                setAuthBusy(true);
+                const r = await account.verifyPin(pin);
+                setAuthBusy(false);
+                if (r.ok) {
+                  setUnlocked(true);
+                  setPinTry({ n: 0 });
+                } else if (r.locked) {
+                  setPinTry({ n: 0 });
+                  void lockOut();
+                } else {
+                  setPinTry((t) => ({ n: t.n + 1, error: r.message, left: r.attemptsLeft }));
+                }
+              })()
+            }
+            onForgot={() => void forgot()}
+            onLoginAgain={() => {
+              setLockedOut(false);
+              setStartNotice('Log in with a code, then create a new PIN.');
+              replace(auth$('start'));
+            }}
           />
         );
         break;
@@ -221,7 +483,11 @@ function Prototype() {
             ideas={s.ideas}
             following={following}
             onToggle={toggleFollow}
-            onDone={() => replace(next.current)}
+            onDone={() => {
+              setNewAccount(false);
+              setCelebrate(true);
+              setTimeout(() => setCelebrate(false), 1200);
+            }}
           />
         );
         break;
@@ -477,10 +743,10 @@ function Prototype() {
     }
   }
 
-  const inApp = signedIn && route.name !== 'auth';
+  const inApp = g.kind === 'in' && route.name !== 'auth' && !celebrate;
   const showFeedback = inApp && (route.name === 'tab' || route.name === 'capper');
   const body = (
-    <AutofillContext.Provider value>
+    <AutofillContext.Provider value={demo}>
     <MenuContext.Provider value={openMenu}>
     <BookHandoffContext.Provider value={(line, selection) => dispatch({ type: 'handoff', line, selection })}>
       {screen}
@@ -511,7 +777,7 @@ function Prototype() {
   }
 
   return (
-    <PhoneFrame aside={<ControlPanel state={s} dispatch={dispatch} go={go} signedIn={signedIn} liveData={live.active} onSignOut={() => void signOut()} />}>
+    <PhoneFrame aside={<ControlPanel state={s} dispatch={dispatch} go={(r) => void jump(r)} signedIn={signedIn} liveData={live.active} onSignOut={() => void signOut()} />}>
       {body}
     </PhoneFrame>
   );

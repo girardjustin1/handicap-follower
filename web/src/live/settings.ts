@@ -5,26 +5,22 @@
  * Tables / RPCs:
  *   profiles (handle, display_name)             — init migration
  *   profile_private (age_confirmed_at, pin_*)   — handles_birthdays migration (the birthday itself is never selected)
- *   handle_available / set_pin / verify_pin     — handles_birthdays migration
+ *   handle_available                            — handles_birthdays migration
+ *   (The PIN itself — set_pin / verify_pin — goes through live/account.ts, the app's one PIN.)
  *   profile_settings, favorites                 — account_settings migration
  *
  * RLS sees the Clerk user id as auth.jwt()->>'sub' (Supabase third-party auth).
  */
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { MESSAGES, type PinStatus, type PrivacySettings } from '../account/types';
+import { setSupabaseToken, supabase, supabaseConfigured } from './supabase';
 
-const URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
-export const settingsConfigured = !!(URL && KEY);
+export const settingsConfigured = supabaseConfigured;
 
-let tokenGetter: () => Promise<string | null> = async () => null;
-let client: SupabaseClient | null = null;
-
-/** One client; requests carry whatever token the current session's getter returns. */
+/** The app's one Supabase client, carrying this session's Clerk token. */
 export function settingsDb(getToken: () => Promise<string | null>): SupabaseClient {
-  tokenGetter = getToken;
-  if (!settingsConfigured) throw new Error('Supabase is not configured');
-  return (client ??= createClient(URL!, KEY!, { accessToken: () => tokenGetter() }));
+  setSupabaseToken(getToken);
+  return supabase();
 }
 
 interface PgError {
@@ -128,30 +124,4 @@ export async function deleteFavorite(sb: SupabaseClient, userId: string, slug: s
   if (!h.data) return null;
   const { error } = await sb.from('favorites').delete().eq('user_id', userId).eq('handicapper_id', h.data.id);
   return error ? error.message : null;
-}
-
-export type PinAnswer =
-  | { ok: true }
-  | { ok: false; error: string; attemptsLeft?: number; locked?: boolean; unavailable?: boolean; reverify?: boolean; noPin?: boolean };
-
-export async function rpcVerifyPin(sb: SupabaseClient, pin: string): Promise<PinAnswer> {
-  const { data, error } = await sb.rpc('verify_pin', { pin });
-  if (error) return missing(error) ? { ok: false, error: MESSAGES.pinUnavailable, unavailable: true } : { ok: false, error: MESSAGES.offline };
-  const r = data as { ok: boolean; locked?: boolean; attempts_left?: number; error?: string };
-  if (r.ok) return { ok: true };
-  if (r.error === 'no_pin') return { ok: false, error: 'You don’t have a PIN yet.', noPin: true };
-  if (r.locked) return { ok: false, error: MESSAGES.pinLocked, locked: true, attemptsLeft: 0 };
-  return { ok: false, error: MESSAGES.pinWrong, attemptsLeft: r.attempts_left };
-}
-
-export async function rpcSetPin(sb: SupabaseClient, pin: string): Promise<PinAnswer> {
-  const { data, error } = await sb.rpc('set_pin', { pin });
-  if (error) return missing(error) ? { ok: false, error: MESSAGES.pinUnavailable, unavailable: true } : { ok: false, error: MESSAGES.offline };
-  const r = data as { ok: boolean; error?: string };
-  if (r.ok) return { ok: true };
-  if (r.error === 'weak') return { ok: false, error: MESSAGES.pinWeak };
-  if (r.error === 'invalid') return { ok: false, error: 'Use 4 digits.' };
-  if (r.error === 'no_profile') return { ok: false, error: MESSAGES.noProfile };
-  if (r.error === 'reauth_required') return { ok: false, error: 'Confirm it’s you with a code first.', reverify: true };
-  return { ok: false, error: 'Couldn’t save your PIN. Try again.' };
 }

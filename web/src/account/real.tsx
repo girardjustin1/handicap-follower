@@ -31,8 +31,6 @@ import {
   handleAvailable,
   insertFavorite,
   loadAccountRows,
-  rpcSetPin,
-  rpcVerifyPin,
   saveDisplayName,
   saveHandle,
   saveSettings,
@@ -319,23 +317,9 @@ export function ClerkAccountSettingsProvider({ children }: { children: ReactNode
         }
       },
 
-      async checkPin(pin) {
-        if (!on) return { ok: false, error: MESSAGES.pinUnavailable };
-        const r = await rpcVerifyPin(db(), pin);
-        if (!r.ok && r.locked) patchRows({ pin: 'locked' });
-        if (!r.ok && r.noPin) patchRows({ pin: 'none' });
-        return r.ok ? OK : { ok: false, error: r.error, attemptsLeft: r.attemptsLeft, locked: r.locked };
-      },
-
-      async changePin(pin) {
-        if (!on) return { ok: false, error: MESSAGES.pinUnavailable };
-        const r = await rpcSetPin(db(), pin);
-        if (r.ok) {
-          patchRows({ pin: 'set' });
-          return OK;
-        }
-        return r.reverify ? { ok: false, error: r.error, reverify: true } : { ok: false, error: r.error };
-      },
+      // PIN: App routes these through the app account (live/account.ts) — see account/withAppPin.ts.
+      checkPin: async () => ({ ok: false, error: MESSAGES.pinUnavailable }),
+      changePin: async () => ({ ok: false, error: MESSAGES.pinUnavailable }),
 
       async setLock(value) {
         if (!on) return noUser;

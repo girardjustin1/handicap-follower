@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { NavKey } from '../components/chrome';
 
-export type AuthStep = 'welcome' | 'login' | 'signup' | 'verify' | 'onboard';
+/**
+ * Log-in / sign-up steps, in flow order. Signed out: welcome → start → code (returning) or
+ * name → birthday (→ under21) → handle → code (new). Signed in: pin (create) / unlock, then onboard.
+ */
+export type AuthStep = 'welcome' | 'start' | 'code' | 'name' | 'birthday' | 'under21' | 'handle' | 'pin' | 'unlock' | 'onboard';
 
 /** Hash routes so every screen has a shareable URL and the browser back button works. */
 export type Route =
@@ -18,7 +22,9 @@ export type Route =
 export type AccountPage = 'personal' | 'security' | 'pin' | 'favorites' | 'privacy';
 
 const TABS: NavKey[] = ['feed', 'board', 'cappers', 'inbox', 'bets'];
-const STEPS: AuthStep[] = ['welcome', 'login', 'signup', 'verify', 'onboard'];
+export const STEPS: AuthStep[] = ['welcome', 'start', 'code', 'name', 'birthday', 'under21', 'handle', 'pin', 'unlock', 'onboard'];
+/** Old links from the password era still land somewhere sensible. */
+const LEGACY: Record<string, AuthStep> = { login: 'start', signup: 'start', verify: 'code' };
 
 export function parse(hash: string): Route {
   const [, a, b, c] = hash.replace(/^#/, '').split('/');
@@ -29,6 +35,7 @@ export function parse(hash: string): Route {
   if (a === 'account') return { name: 'account', ...(b === 'security' && c === 'pin' ? { page: 'pin' as const } : ['personal', 'security', 'favorites', 'privacy'].includes(b) ? { page: b as AccountPage } : {}) };
   if (a === 'search') return { name: 'search' };
   if (STEPS.includes(a as AuthStep)) return { name: 'auth', step: a as AuthStep };
+  if (LEGACY[a]) return { name: 'auth', step: LEGACY[a] };
   if (TABS.includes(a as NavKey)) return { name: 'tab', tab: a as NavKey };
   return { name: 'tab', tab: 'feed' };
 }
