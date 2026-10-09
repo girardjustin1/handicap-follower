@@ -2,7 +2,7 @@
  * One interface for "where bets come from", so App.tsx can switch between the
  * design fixtures and Supabase with one line:
  *
- *   const source = liveActive ? liveSource(supabase()) : fixturesSource;
+ *   const source = liveActive ? liveSource(supabase(), auth.user.id) : fixturesSource;
  *
  * Both return the app's domain types. Ids: fixtures use `i-ravens` / `m-props` /
  * `ep-100826`; live data uses UUIDs. Either kind fits the router as-is
@@ -51,6 +51,10 @@ export interface SocialApi {
   momentThread(momentId: string): Promise<social.Thread>;
   /** Live counts for one idea; returns unsubscribe. */
   subscribeIdea(ideaId: string, handlers: social.IdeaSubscription): () => void;
+  /** The idea's tails / fades / comments as the triggers keep them. */
+  ideaCounts(ideaId: string): Promise<social.IdeaCounts | undefined>;
+  /** Reply counts for moment threads (bulk, for the feed). */
+  momentReplyCounts(momentIds: string[]): Promise<Record<string, number>>;
 }
 
 export interface DataSource {
@@ -122,6 +126,8 @@ export function liveSource(sb: SupabaseClient, viewerId: string | null = null): 
     ideaThread: (ideaId) => social.loadIdeaThread(sb, ideaId),
     momentThread: (momentId) => social.loadMomentThread(sb, momentId),
     subscribeIdea: (ideaId, handlers) => social.subscribeIdea(sb, ideaId, handlers),
+    ideaCounts: (ideaId) => social.readCounts(sb, ideaId),
+    momentReplyCounts: (ids) => social.loadMomentReplyCounts(sb, ids),
   };
   return {
     kind: 'live',

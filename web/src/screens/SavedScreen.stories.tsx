@@ -48,7 +48,7 @@ export const All: Story = {
     docs: {
       description: {
         story:
-          'Everything you hearted, newest first, opened from the ♥ in the top bar. Handicappers saved to Supabase (they are your Favorites in Account & settings); bets, moments and games saved on this device until real bets are live. Hearts toggle here in memory.',
+          'Everything you hearted, newest first, opened from the ♥ in the top bar. Handicappers saved to Supabase (they are your Favorites in Account & settings); bets, moments and games saved on this device until saves get a table. Hearts toggle here in memory.',
       },
     },
   },

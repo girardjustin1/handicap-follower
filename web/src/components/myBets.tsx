@@ -18,6 +18,7 @@ export function MyBetsSection({ tailed, onOpenIdea }: { tailed: BetIdea[]; onOpe
   const settled = tailed.filter((i) => i.result !== 'pending').sort(byKickoff);
   const won = settled.filter((i) => i.result === 'won').length;
   const lost = settled.filter((i) => i.result === 'lost').length;
+  const push = settled.filter((i) => i.result === 'push').length;
   const list = tab === 'open' ? open : settled;
 
   return (
@@ -25,7 +26,7 @@ export function MyBetsSection({ tailed, onOpenIdea }: { tailed: BetIdea[]; onOpe
       <Box sx={{ px: 2.5, pt: 1, pb: 2 }}>
         <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>Tailing record</Typography>
         <Typography variant="mono" component="div" sx={{ fontSize: 40, lineHeight: 1.1 }}>
-          {won}-{lost}
+          {won}-{lost}{push ? `-${push}` : ''}
         </Typography>
         <Typography variant="body2" color="text.secondary">
           {open.length} open · {settled.length} settled

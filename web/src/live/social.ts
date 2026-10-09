@@ -1,7 +1,8 @@
 /**
  * The social layer on real bets: tail/fade votes, takes, replies, reactions, and
- * a Realtime subscription for an idea's counts. Not wired to any screen yet —
- * the prototype's in-memory reducer (prototype/store.ts) still handles these.
+ * a Realtime subscription for an idea's counts. App (prototype/liveSync.ts) sends
+ * every vote, take, reply and reaction here when signed in for real; the
+ * prototype's reducer only applies them optimistically until the server answers.
  *
  * Schema (init migration): takes (one per user per idea: vote + optional note),
  * replies (on a take or a moment), reactions (on a take, moment or reply), and
@@ -189,6 +190,18 @@ export async function loadMomentThread(sb: SupabaseClient, momentId: string): Pr
   };
 }
 
+/** How many replies each moment's own thread has (for the feed's comment counts). Missing = 0. */
+export async function loadMomentReplyCounts(sb: SupabaseClient, momentIds: string[]): Promise<Record<string, number>> {
+  const out: Record<string, number> = {};
+  const ids = [...new Set(momentIds)];
+  for (let i = 0; i < ids.length; i += 100) {
+    const { data, error } = await sb.from('replies').select('moment_id').eq('parent_kind', 'moment').in('moment_id', ids.slice(i, i + 100));
+    if (error) throw new Error(message(error));
+    for (const r of (data ?? []) as { moment_id: string }[]) out[r.moment_id] = (out[r.moment_id] ?? 0) + 1;
+  }
+  return out;
+}
+
 /** Which emojis the viewer already put on these targets (so a tap can toggle). Key: `${kind}:${id}`. */
 export async function loadMyReactions(sb: SupabaseClient, viewerId: string, targets: ReactionTarget[]): Promise<Map<string, Set<string>>> {
   const out = new Map<string, Set<string>>();
@@ -202,7 +215,7 @@ export async function loadMyReactions(sb: SupabaseClient, viewerId: string, targ
   return out;
 }
 
-async function readCounts(sb: SupabaseClient, ideaId: string): Promise<IdeaCounts | undefined> {
+export async function readCounts(sb: SupabaseClient, ideaId: string): Promise<IdeaCounts | undefined> {
   const { data } = await sb.from('bet_ideas').select('tails, fades, comments').eq('id', ideaId).maybeSingle();
   return (data as IdeaCounts | null) ?? undefined;
 }

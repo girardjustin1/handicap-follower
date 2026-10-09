@@ -7,7 +7,7 @@ import { flowMeta } from './flowMeta';
 
 export default {
   title: 'Flows/Save and come back',
-  ...flowMeta('Heart a bet (or a moment, a game, a handicapper) and it lands in Saved, on the Account tab. Open it from there to get straight back to it. Hearted handicappers are your Favorites (Supabase); bets, moments and games are saved on this device until real bets are live.', [
+  ...flowMeta('Heart a bet (or a moment, a game, a handicapper) and it lands in Saved, on the Account tab. Open it from there to get straight back to it. Hearted handicappers are your Favorites (Supabase); bets, moments and games are saved on this device until saves get a table.', [
     'Spot a bet in the Feed',
     'Heart it',
     'Account tab',

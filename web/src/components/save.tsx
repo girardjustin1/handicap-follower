@@ -4,7 +4,7 @@
  *
  * App provides SaveContext: handicappers are your Favorites (Account & settings,
  * Supabase in the real app); bets, moments and games live in the prototype store
- * on this device until real bets are live. Without a provider (Storybook) a heart
+ * on this device until saves get a table. Without a provider (Storybook) a heart
  * still toggles, locally, so every story stays clickable with no network.
  */
 import { createContext, useContext, useState } from 'react';

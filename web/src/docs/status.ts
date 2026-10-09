@@ -21,7 +21,8 @@ export interface ScreenStatus {
   real: 'real' | 'sample' | 'mixed';
 }
 
-const SAMPLE_FEED = 'Transcript moments and bet ideas are real (Oct 8 episode); users, votes, comments and prices are sample.';
+/** Signed in for real (hosted app with keys): Supabase. Demo and Storybook: the Oct 8 fixtures. */
+const REAL_BETS = 'Signed in: every confirmed bet from Supabase (moments, quotes, timestamps, TheRundown prices, grades), and real votes, takes, comments and reactions. Demo and Storybook: the Oct 8 fixtures with sample prices and people.';
 
 export const SCREEN_STATUS: Record<string, ScreenStatus> = {
   SplashScreen: { status: 'Live data', real: 'real', data: 'Real Clerk code-only login (email or phone) in the app; Storybook uses demo login.' },
@@ -33,15 +34,15 @@ export const SCREEN_STATUS: Record<string, ScreenStatus> = {
   PinScreens: { status: 'Live data', real: 'real', data: 'PIN stored as a bcrypt hash in Supabase; locks after 5 wrong tries.' },
   OnboardScreens: { status: 'Live data', real: 'real', data: 'Follows saved to Supabase when signed in for real.' },
   CappersScreen: { status: 'Live data', real: 'real', data: 'Handicappers and follows are live from Supabase when signed in for real; fixtures otherwise.' },
-  GameScreen: { status: 'In prototype', real: 'mixed', data: 'Real TheRundown games (saved fixtures): score, every play, spread history. Book prices are sample.' },
-  FeedScreen: { status: 'In prototype', real: 'mixed', data: SAMPLE_FEED },
-  BetIdeaScreen: { status: 'In prototype', real: 'mixed', data: SAMPLE_FEED },
-  ThreadScreen: { status: 'In prototype', real: 'sample', data: 'Comments and reactions are sample data.' },
-  SearchScreen: { status: 'In prototype', real: 'sample', data: 'Searches the fixture handicappers, bets and users.' },
-  BoardScreen: { status: 'In prototype', real: 'mixed', data: `${SAMPLE_FEED} "My bets" (was the My Bets tab): your tails and graded results are sample data.` },
-  ProfileScreen: { status: 'In prototype', real: 'mixed', data: 'Nick’s posts and bets are real (Oct 8 episode); Femi’s X post, records and follower counts are sample.' },
-  InboxScreen: { status: 'In prototype', real: 'sample', data: 'Alerts are sample data. Opened from the 🔔 in the top bar (no longer a tab).' },
-  SavedScreen: { status: 'Live data', real: 'mixed', data: 'Handicappers saved to Supabase (they are your Favorites); bets, moments and games saved on this device until real bets are live.' },
+  GameScreen: { status: 'Live data', real: 'mixed', data: 'Saved TheRundown games (TB @ DAL, BAL @ ATL): score, every play, spread history, tracked against the real bets. Other real games: teams, kickoff and graded bets only — no score or chart (TheRundown is server-side only).' },
+  FeedScreen: { status: 'Live data', real: 'real', data: `${REAL_BETS} Newest show first. The live-show replay is demo only.` },
+  BetIdeaScreen: { status: 'Live data', real: 'real', data: `${REAL_BETS} Teasers and parlays show each leg’s price (books store no combined one). Counts update over Realtime.` },
+  ThreadScreen: { status: 'Live data', real: 'real', data: 'Signed in: real replies and reactions on takes and show moments (Supabase). Demo and Storybook: sample comments.' },
+  SearchScreen: { status: 'Live data', real: 'mixed', data: 'Signed in: real handicappers and confirmed bets; People lists only members whose takes you’ve loaded (no people search yet). Demo: fixtures.' },
+  BoardScreen: { status: 'Live data', real: 'real', data: `${REAL_BETS} Games come from the bets’ legs: upcoming first, then earlier games with grades. My bets: the bets you tailed and how they graded.` },
+  ProfileScreen: { status: 'Live data', real: 'real', data: 'Signed in: real posts, bets and The record (won-lost-push from the grader), follower counts from Supabase. Photos and banners are bundled brand assets. Demo: fixtures.' },
+  InboxScreen: { status: 'Live data', real: 'real', data: 'Signed in: your rows in the notifications table (none are sent yet, so it says so). Demo: sample alerts. Opened from the 🔔.' },
+  SavedScreen: { status: 'Live data', real: 'mixed', data: 'Handicappers saved to Supabase (they are your Favorites); real bets, moments and games are hearted on this device (localStorage) for now.' },
   AccountScreen: { status: 'Live data', real: 'real', data: 'Name, photo and @handle are your real Clerk + Supabase account in the hosted app; Storybook and the demo use a sample account.' },
   PersonalInfoScreen: { status: 'Live data', real: 'real', data: 'Name (Clerk), @handle (Supabase, availability-checked), 21+ flag (never the birthday), and real phone/email adds and removes with Clerk codes.' },
   SecurityScreen: { status: 'Live data', real: 'real', data: 'The app PIN (the same verify_pin / set_pin the unlock screen uses), the Security lock switch (saved; off skips the unlock screen), and real Clerk sessions with sign-out.' },

@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import Stack from '@mui/material/Stack';
 import { fn } from 'storybook/test';
-import { BetIdeaCard, BetRow, BookButton, LinesList, MatchStatus, Matchup, SportTag, TimestampLink } from './bet';
+import { BetIdeaCard, BetRow, BookButton, LinesList, MatchStatus, Matchup, ResultBadge, SportTag, TimestampLink } from './bet';
+import { realConfirmed, realIdea, withGrades } from '../live/sampleData';
 import { gradedSamples, ideaById, videoAt } from '../fixtures';
 import { ideaTitle } from '../domain/derive';
 import { Label, componentMeta, pad } from './componentMeta';
@@ -90,3 +91,46 @@ export const Tags: Story = {
     </>
   ),
 };
+
+// ---- real data (recorded Supabase snapshot, no network) ---------------------------------
+
+/** Real ideas as friends see them: full team names, real TheRundown prices, real grades. */
+export const RealBetIdeaCards: Story = {
+  name: 'Bet idea card · real data',
+  render: () => pad(<>{realConfirmed.map((i) => <BetIdeaCard key={i.id} idea={i} onOpen={fn()} />)}</>),
+};
+
+/** What the match chip says for each case — ambiguous ideas often carry no market at all. */
+export const MarketLabels: Story = {
+  name: 'Match chip · every case',
+  render: () => {
+    const base = ideaById('i-ravens');
+    return pad(
+      <Stack spacing={1.25}>
+        <MatchStatus idea={{ ...base, match: { status: 'matched', market: 'Spread' } }} />
+        <MatchStatus idea={{ ...base, match: { status: 'matched' } }} />
+        <MatchStatus idea={{ ...base, match: { status: 'ambiguous', market: 'Player receiving yards' } }} />
+        <MatchStatus idea={{ ...base, match: { status: 'ambiguous' } }} />
+        <MatchStatus idea={{ ...base, match: { status: 'unmatched' } }} />
+      </Stack>,
+    );
+  },
+};
+
+/** A real teaser: books store no combined price, so each leg's own price, with its grade. */
+export const TeaserLegPrices: Story = { name: 'Lines · teaser, no combined price', render: () => <LinesList idea={withGrades(realIdea('6c4ad2f2'))} /> };
+export const ParlayLegPrices: Story = { name: 'Lines · parlay, no combined price', render: () => <LinesList idea={withGrades(realIdea('ec26289a'))} /> };
+
+export const Results: Story = {
+  name: 'Result badge',
+  render: () => pad(
+    <Stack direction="row" spacing={1}>
+      <ResultBadge result="won" />
+      <ResultBadge result="lost" />
+      <ResultBadge result="push" />
+      <ResultBadge result="won" size="sm" />
+    </Stack>,
+  ),
+};
+
+export const RealBetRows: Story = { name: 'Bet row · real data, graded', render: () => <>{realConfirmed.map((i) => <BetRow key={i.id} idea={i} />)}</> };

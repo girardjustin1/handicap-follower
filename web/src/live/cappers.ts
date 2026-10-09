@@ -43,7 +43,8 @@ function toHandicapper(r: HandicapperRow): Handicapper {
     tagline: r.tagline || f?.tagline || '',
     bio: r.bio || f?.bio || '',
     followers: r.followers,
-    following: f?.following ?? 0,
+    // Who a handicapper follows isn't tracked; 0 hides the count rather than showing a sample one.
+    following: 0,
     sources: r.handicapper_sources?.length ? r.handicapper_sources.map(({ kind, label, url }) => ({ kind, label, url })) : (f?.sources ?? []),
   };
 }

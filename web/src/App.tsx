@@ -21,7 +21,7 @@ import { SavedScreen, type SavedEntry } from './screens/SavedScreen';
 import { BoardScreen } from './screens/BoardScreen';
 import { ThreadScreen, type ThreadRoot } from './screens/ThreadScreen';
 import { SearchScreen } from './screens/SearchScreen';
-import { GameScreen, LiveGameScreen } from './screens/GameScreen';
+import { GameInfoScreen, GameScreen, LiveGameScreen } from './screens/GameScreen';
 import { SplashScreen } from './screens/SplashScreen';
 import { EnterInfoScreen } from './screens/EnterInfoScreen';
 import { CodeScreen } from './screens/CodeScreen';
@@ -31,9 +31,14 @@ import { HandleScreen } from './screens/HandleScreen';
 import { PinCreateScreen, PinUnlockScreen } from './screens/PinScreens';
 import { OnboardFollowScreen, SuccessScreen } from './screens/OnboardScreens';
 import { isOnGame } from './domain/game';
-import type { Game, ThreadRef } from './domain/types';
+import { gameKey, gamesOf } from './domain/derive';
+import type { BetIdea, Episode, Game, Moment, Person, ThreadRef } from './domain/types';
 import * as fx from './fixtures';
 import { REPLAY, feedFor, replyCount, toast, usePersistedSaves, usePrototype } from './prototype/store';
+import { useLiveIdeaFallback, useLiveIdeaPage, useLiveMomentPage, useLiveSync } from './prototype/liveSync';
+import { fixturesSource } from './live/source';
+import { LoadState } from './components/feedItems';
+import { ProfileTopBar, Screen } from './components/chrome';
 import { useRoute, type AuthStep, type Route } from './prototype/router';
 import { ToastBanner, HandoffSheet } from './prototype/overlays';
 import { ControlPanel } from './prototype/ControlPanel';
@@ -50,12 +55,13 @@ import { PersonalInfoScreen } from './screens/PersonalInfoScreen';
 import { PinChangeScreen, SecurityScreen } from './screens/SecurityScreen';
 import { FavoritesScreen } from './screens/FavoritesScreen';
 import { PrivacyScreen } from './screens/PrivacyScreen';
-import { AccountSettingsContext, initials, shareLink } from './account/types';
+import { AccountSettingsContext, fullName, initials, shareLink } from './account/types';
 import { useDemoAccountSettings } from './account/demo';
 import { withAppPin } from './account/withAppPin';
 import { useLiveAccount } from './live/account';
 
-const people = [...fx.handicappers, fx.engine, ...fx.users];
+/** Someone whose profile hasn't loaded (or was deleted): a neutral stand-in, never a crash. */
+const unknownPerson = (id: string): Person => ({ id, kind: 'user', name: 'ROAR member', handle: 'member', hue: '#5B6478' });
 const DEFAULT: Route = { name: 'tab', tab: 'feed' };
 const auth$ = (step: AuthStep): Route => ({ name: 'auth', step });
 
@@ -103,6 +109,16 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
   const following = live.active ? (live.following ?? []) : s.following;
   const toggleFollow = (id: string) => (live.active ? void live.toggleFollow(id) : dispatch({ type: 'toggleFollow', id }));
 
+  // ---- bets: real (Supabase) for the same sessions as the cappers above; fixtures otherwise ----
+  const viewerId = live.active ? (auth.user?.id ?? null) : null;
+  const sync = useLiveSync({ active: live.active, viewerId, state: s, dispatch, say });
+  const liveBets = s.data === 'live';
+  const source = sync.source ?? fixturesSource;
+  /** A timestamped link into a moment's episode. */
+  const videoAt = (ep: Episode, t: number) => source.videoAt(ep, t);
+  const episodeOf = (m: Moment) => (m.source.kind === 'youtube' ? s.episodes.find((e) => e.id === (m.source as { episodeId: string }).episodeId) : undefined);
+  const momentOf = (id: string) => s.moments.find((m) => m.id === id);
+
   // Account & settings (☰): real (Clerk + Supabase) when main.tsx provides it, demo fixtures otherwise.
   // The PIN pieces go through `account` (the same PIN the unlock screen checks).
   const realSettings = useContext(AccountSettingsContext);
@@ -116,8 +132,8 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
 
   // ---- Saved (♥) ---------------------------------------------------------------------------
   // Hearted handicappers ARE Favorites (Account & settings; Supabase in the real app), so the two
-  // stay in sync. Bets, moments and games are fixture data: saved in the prototype store, on this
-  // device per signed-in user, until real bets are live.
+  // stay in sync. Bets, moments and games (real or fixture) are saved in the prototype store, on
+  // this device per signed-in user, until saves get a table.
   usePersistedSaves(s, dispatch, persistFor);
   const favorites = settings.account.favorites;
   /** Hearts flip at once; the Favorites write catches up (or flips back with a toast). */
@@ -148,6 +164,15 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
   const meReady = signedIn && acc.status === 'ready';
   const mePhoto = meReady ? acc.photoUrl : null;
   const meInitials = meReady ? initials(acc).replace('?', '') : '';
+  /** You, as an author of takes and replies. */
+  const mePerson: Person | null = liveBets && viewerId
+    ? (s.people.find((p) => p.id === viewerId) ?? { id: viewerId, kind: 'user', name: (meReady && fullName(acc)) || 'You', handle: (meReady && acc.handle) || 'you', hue: '#2F4BFF', ...(mePhoto ? { avatarUrl: mePhoto } : {}) })
+    : null;
+  const known: Person[] = [...cappers, fx.engine, ...(liveBets ? [...(mePerson ? [mePerson] : []), ...s.people.filter((p) => p.id !== viewerId)] : fx.users)];
+  const knownIds = new Set(known.map((p) => p.id));
+  const strangers = [...new Set([...s.takes.map((t) => t.authorId), ...s.replies.map((r) => r.authorId)])].filter((id) => !knownIds.has(id)).map(unknownPerson);
+  const people = [...known, ...strangers];
+
   const chrome = useMemo<ChromeActions>(
     () => ({
       onInbox: () => go({ name: 'inbox' }),
@@ -297,25 +322,48 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
   };
   const helpToast = () => say('Need a hand?', 'Help isn’t set up yet in this beta. Ask whoever invited you.');
 
-  // During a live replay only the moments that have "aired" exist yet.
+  // During a live replay (demo only) only the moments that have "aired" exist yet.
   const aired = s.live ? new Set(REPLAY.slice(0, s.live.index + 1).map((m) => m.id)) : null;
-  const visibleIdeas = aired ? s.ideas.filter((i) => aired.has(i.momentId) || fx.momentById(i.momentId).source.kind === 'x') : s.ideas;
+  const visibleIdeas = sync.waiting ? [] : aired ? s.ideas.filter((i) => aired.has(i.momentId) || momentOf(i.momentId)?.source.kind === 'x') : s.ideas;
   const count = (ref: ThreadRef) => replyCount(s, ref);
+  // Live: social actions go to Supabase too (liveSync); fixtures: the reducer alone.
+  const vote = (ideaId: string, v: 'tail' | 'fade') => sync.vote(ideaId, v);
+  const postTake = (ideaId: string, text: string) => sync.postTake(ideaId, text);
+
+  // A live idea / thread page loads its conversation (and follows Realtime counts).
+  const routeIdeaId = liveBets && route.name === 'idea' ? route.id : null;
+  const haveRouteIdea = !!routeIdeaId && s.ideas.some((i) => i.id === routeIdeaId);
+  useLiveIdeaPage(sync, haveRouteIdea ? routeIdeaId : null, dispatch);
+  const ideaFallback = useLiveIdeaFallback(sync, routeIdeaId, haveRouteIdea, dispatch);
+  useLiveMomentPage(sync, liveBets && route.name === 'thread' && route.kind === 'moment' ? route.id : null);
+  const routeTakeIdea = liveBets && route.name === 'thread' && route.kind === 'take' ? s.takes.find((t) => t.id === route.id)?.ideaId ?? null : null;
+  useLiveIdeaPage(sync, routeTakeIdea, dispatch);
 
   const openIdea = (id: string) => go({ name: 'idea', id });
   const openThread = (ref: ThreadRef) => go({ name: 'thread', kind: ref.kind, id: ref.id });
   const capperById = (id: string) => cappers.find((h) => h.id === id);
   const nav = (tab: NavKey) => go(tab === 'account' ? { name: 'account' } : { name: 'tab', tab });
-  const hasGame = (g: Game) => !!fx.feedIdFor(g);
+  // Saved TheRundown games open their full page; on live data every other real game opens too (no score).
+  const hasGame = (g: Game) => liveBets || !!fx.feedIdFor(g);
   const openGame = (g: Game) => {
-    const id = fx.feedIdFor(g);
+    const id = fx.feedIdFor(g) ?? (liveBets ? gameKey(g) : undefined);
     if (id) go({ name: 'game', id });
   };
+  /** A pushed screen for something that isn't there (or isn't visible to friends). */
+  const missing = (title: string, body: string) => (
+    <Screen top={<ProfileTopBar subtitle={title} onBack={back} />}>
+      <Box sx={{ px: 3, py: 6, textAlign: 'center' }}>
+        <Typography variant="subtitle1">{title} not found</Typography>
+        <Typography variant="body2" color="text.secondary">{body}</Typography>
+      </Box>
+    </Screen>
+  );
+  const pending = (title: string) => <Screen top={<ProfileTopBar subtitle={title} onBack={back} />}>{liveStatus ?? spinner}</Screen>;
   /** Board: "All games", or "My bets" (#/bets — it was the My Bets tab). The toggle swaps the URL in place. */
   const board = (view: 'games' | 'mine') => (
     <BoardScreen
       ideas={visibleIdeas}
-      tailed={s.ideas.filter((i) => i.myVote === 'tail')}
+      tailed={visibleIdeas.filter((i) => i.myVote === 'tail')}
       view={view}
       onViewChange={(v) => replace(v === 'mine' ? { name: 'bets' } : { name: 'tab', tab: 'board' })}
       handicappers={cappers}
@@ -323,13 +371,25 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
       onOpenGame={openGame}
       hasGame={hasGame}
       onNavigate={nav}
+      now={liveBets ? s.now : undefined}
     />
   );
   const startLive = () => {
+    if (liveBets) return;
     dispatch({ type: 'liveStart' });
     go({ name: 'tab', tab: 'feed' });
   };
 
+
+  /** Live and not loaded yet / failed: what to show instead of a list. */
+  const liveStatus = sync.waiting ? (
+    <LoadState
+      state={sync.failure ? (sync.failure.kind === 'signed-out' ? 'signed-out' : 'error') : 'loading'}
+      message={sync.failure?.message}
+      onRetry={sync.bets.reload}
+      onSignIn={() => void signOut()}
+    />
+  ) : null;
 
   let screen: ReactNode = null;
   const spinner = (
@@ -542,7 +602,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
         screen = (
           <OnboardFollowScreen
             handicappers={cappers}
-            ideas={s.ideas}
+            ideas={visibleIdeas}
             following={following}
             onToggle={toggleFollow}
             onDone={() => {
@@ -633,28 +693,36 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
         );
     }
   } else if (route.name === 'game') {
-    const feed = fx.gameFeeds[route.id] ?? Object.values(fx.gameFeeds)[0];
-    const props = {
-      feed,
-      ideas: s.ideas.filter((i) => i.legs.some((l) => isOnGame(l, feed))),
-      handicappers: fx.handicappers,
-      pickedAt: (i: { momentId: string }) => fx.momentById(i.momentId)?.postedAt,
-      onBack: back,
-      onOpenIdea: (i: { id: string }) => openIdea(i.id),
-    };
-    screen = route.live ? (
-      <LiveGameScreen key={`${route.id}-live`} id={route.id} {...props} start={fx.firstPlayOf(feed, 3)} />
-    ) : (
-      <GameScreen key={route.id} id={route.id} {...props} onWatchReplay={() => go({ name: 'game', id: route.id, live: true })} />
-    );
+    const saved = fx.gameFeeds[route.id];
+    const real = liveBets && !saved ? gamesOf(visibleIdeas).get(route.id) : undefined;
+    const feed = saved ?? (liveBets || sync.waiting ? undefined : Object.values(fx.gameFeeds)[0]);
+    if (feed) {
+      const props = {
+        feed,
+        ideas: visibleIdeas.filter((i) => i.legs.some((l) => isOnGame(l, feed))),
+        handicappers: cappers,
+        pickedAt: (i: { momentId: string }) => momentOf(i.momentId)?.postedAt,
+        onBack: back,
+        onOpenIdea: (i: { id: string }) => openIdea(i.id),
+      };
+      screen = route.live ? (
+        <LiveGameScreen key={`${route.id}-live`} id={route.id} {...props} start={fx.firstPlayOf(feed, 3)} />
+      ) : (
+        <GameScreen key={route.id} id={route.id} {...props} onWatchReplay={() => go({ name: 'game', id: route.id, live: true })} />
+      );
+    } else if (real) {
+      screen = <GameInfoScreen key={route.id} now={s.now} game={real.game} ideas={real.ideas} handicappers={cappers} onBack={back} onOpenIdea={(i) => openIdea(i.id)} />;
+    } else {
+      screen = sync.waiting ? pending('Game') : missing('Game', 'No bet ideas on this game.');
+    }
   } else if (route.name === 'bets') {
     screen = board('mine');
   } else if (route.name === 'saved') {
     screen = (
       <SavedScreen
         items={savedEntries}
-        ideas={s.ideas}
-        moments={fx.moments}
+        ideas={visibleIdeas}
+        moments={s.moments}
         handicappers={cappers}
         games={fx.gameFeeds}
         now={s.now}
@@ -675,10 +743,11 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
     screen = (
       <InboxScreen
         notices={s.notices}
+        emptyNote={liveBets ? 'Alerts aren’t being sent yet. When they are, new bets from people you follow land here.' : undefined}
         now={s.now}
         onBack={back}
         onOpen={(n) => {
-          dispatch({ type: 'readNotice', id: n.id });
+          sync.readNotice(n.id);
           if (n.ideaId) openIdea(n.ideaId);
           else if (n.handicapperId) go({ name: 'capper', id: n.handicapperId });
         }}
@@ -689,7 +758,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
       <SearchScreen
         handicappers={cappers}
         ideas={visibleIdeas}
-        users={fx.users}
+        users={liveBets ? s.people.filter((p) => p.id !== viewerId) : fx.users}
         following={following}
         onCancel={back}
         onToggleFollow={toggleFollow}
@@ -705,15 +774,17 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
       const idea = take && s.ideas.find((i) => i.id === take.ideaId);
       if (take && idea) root = { kind: 'take', take, idea, author: people.find((p) => p.id === take.authorId)! };
     } else {
-      const moment = fx.moments.find((m) => m.id === route.id);
-      if (moment) {
+      const moment = momentOf(route.id);
+      const author = moment && capperById(moment.handicapperId);
+      if (moment && author) {
+        const ep = episodeOf(moment);
         root = {
           kind: 'moment',
           moment,
-          author: capperById(moment.handicapperId)!,
-          ideas: moment.ideaIds.map((id) => s.ideas.find((i) => i.id === id)!),
-          episode: fx.episode,
-          videoAt: fx.videoAt,
+          author,
+          ideas: moment.ideaIds.map((id) => s.ideas.find((i) => i.id === id)).filter((i): i is BetIdea => !!i),
+          episode: ep,
+          videoAt: ep ? (t: number) => videoAt(ep, t) : undefined,
         };
       }
     }
@@ -727,29 +798,39 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
           people={people}
           now={s.now}
           onBack={back}
-          onReply={(text) => dispatch({ type: 'reply', ref, text })}
-          onReact={(emoji) => dispatch({ type: 'react', ref, emoji })}
+          onReply={(text) => sync.reply(ref, text)}
+          onReact={(emoji) => sync.react(ref, emoji)}
           onOpenIdea={(i) => openIdea(i.id)}
         />
       );
+    } else {
+      screen = sync.waiting ? pending('Comments') : missing('Comments', 'This conversation isn’t here anymore.');
     }
   } else if (route.name === 'idea') {
-    const idea = s.ideas.find((i) => i.id === route.id) ?? s.ideas[0];
-    screen = (
+    // Fixtures fall back to the first idea (old demo links); live data never guesses.
+    const idea = s.ideas.find((i) => i.id === route.id) ?? (liveBets || sync.waiting ? undefined : s.ideas[0]);
+    const moment = idea && momentOf(idea.momentId);
+    const author = idea && capperById(idea.handicapperId);
+    const ep = moment && episodeOf(moment);
+    if (!idea || !moment || !author) {
+      screen = sync.waiting || ideaFallback.loading
+        ? pending('Bet idea')
+        : missing('Bet idea', ideaFallback.hidden ? 'This bet is still being checked. It shows up once it’s confirmed.' : 'It may have been removed, or the link is wrong.');
+    } else screen = (
       <BetIdeaScreen
         idea={idea}
-        moment={fx.momentById(idea.momentId)}
-        author={capperById(idea.handicapperId)!}
-        episode={fx.episode}
-        videoAt={fx.videoAt}
+        moment={moment}
+        author={author}
+        episode={ep}
+        videoAt={ep ? (t) => videoAt(ep, t) : undefined}
         // Public takes, plus your own once you've said something.
-        takes={s.takes.filter((t) => t.ideaId === idea.id && (t.authorId === 'me' ? !!t.text : !t.private))}
+        takes={s.takes.filter((t) => t.ideaId === idea.id && (t.authorId === s.me ? !!t.text : !t.private))}
         replyCount={(id) => count({ kind: 'take', id })}
         people={people}
         now={s.now}
         onBack={back}
-        onVote={(vote) => dispatch({ type: 'vote', ideaId: idea.id, vote })}
-        onPostTake={(text) => dispatch({ type: 'postTake', ideaId: idea.id, text })}
+        onVote={(v) => vote(idea.id, v)}
+        onPostTake={(text) => postTake(idea.id, text)}
         onOpenTake={(t) => openThread({ kind: 'take', id: t.id })}
         onOpenAuthor={() => go({ name: 'capper', id: idea.guestId ?? idea.handicapperId })}
         onOpenGame={openGame}
@@ -763,9 +844,9 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
         key={h.id}
         handicapper={h}
         ideas={visibleIdeas}
-        moments={fx.moments.filter((m) => !aired || aired.has(m.id) || m.source.kind === 'x')}
-        episode={fx.episode}
-        videoAt={fx.videoAt}
+        moments={sync.waiting ? [] : s.moments.filter((m) => m.ideaIds.length > 0 && (!aired || aired.has(m.id) || m.source.kind === 'x'))}
+        episodes={s.episodes}
+        videoAt={videoAt}
         now={s.now}
         isFollowing={following.includes(h.id)}
         onBack={back}
@@ -780,16 +861,19 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
         screen = (
           <FeedScreen
             key={s.live ? 'live' : 'replayed'}
-            items={feedFor(s)}
-            moments={fx.moments}
+            items={sync.waiting ? [] : feedFor(s)}
+            moments={s.moments}
             ideas={visibleIdeas}
             takes={s.takes}
             replyCount={count}
             handicappers={cappers}
             people={people}
-            episode={fx.episode}
-            videoAt={fx.videoAt}
+            episodes={s.episodes}
+            videoAt={videoAt}
             now={s.now}
+            status={liveStatus ?? undefined}
+            onLoadMore={liveBets && sync.bets.hasMore ? sync.bets.loadMore : undefined}
+            loadingMore={sync.bets.loading}
             initialTab={s.live ? 'live' : 'following'}
             following={following}
             onOpenIdea={(i) => openIdea(i.id)}
@@ -834,10 +918,10 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
           if (t.ideaId) openIdea(t.ideaId);
         }}
       />
-      <HandoffSheet handoff={s.handoff} onClose={() => dispatch({ type: 'closeHandoff' })} />
+      <HandoffSheet handoff={s.handoff} sample={!liveBets} onClose={() => dispatch({ type: 'closeHandoff' })} />
       {showFeedback && <FeedbackButton screenLabel={routeLabel(route)} />}
       {inApp && <FeedbackSheet open={feedbackOpen} screenLabel={routeLabel(route)} onClose={() => setFeedbackOpen(false)} />}
-      {inApp && <WelcomeSheet live={live.active} onStartLive={startLive} />}
+      {inApp && <WelcomeSheet live={live.active} onStartLive={live.active ? undefined : startLive} />}
     </BookHandoffContext.Provider>
     </SaveContext.Provider>
     </ChromeContext.Provider>
@@ -848,7 +932,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
     return (
       <Box sx={{ height: '100dvh', display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'hidden', pt: 'env(safe-area-inset-top)' }}>
         {body}
-        {inApp && (route.name === 'tab' || route.name === 'bets') && <MobileDemoButton live={!!s.live} onStart={startLive} onStop={() => dispatch({ type: 'liveStop' })} />}
+        {inApp && !live.active && (route.name === 'tab' || route.name === 'bets') && <MobileDemoButton live={!!s.live} onStart={startLive} onStop={() => dispatch({ type: 'liveStop' })} />}
       </Box>
     );
   }

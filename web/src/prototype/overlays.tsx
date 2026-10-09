@@ -38,7 +38,12 @@ export function ToastBanner({ toast, onOpen, onClose }: { toast: Toast | null; o
 }
 
 /** What tapping a book button does: hand the bet to the sportsbook app. */
-export function HandoffSheet({ handoff, onClose }: { handoff: { line: Line; selection: string } | null; onClose: () => void }) {
+export function HandoffSheet({ handoff, onClose, sample = true }: {
+  handoff: { line: Line; selection: string } | null;
+  onClose: () => void;
+  /** Fixture prices (demo): the button only closes. Real prices: it opens the book's real link. */
+  sample?: boolean;
+}) {
   const b = handoff ? BOOKS[handoff.line.book] : null;
   const slip = handoff?.line.link.depth === 'slip';
   const teaser = handoff?.selection.includes('teaser');
@@ -80,9 +85,18 @@ export function HandoffSheet({ handoff, onClose }: { handoff: { line: Line; sele
                 )}
               </Box>
               <Typography variant="caption" color="text.secondary" component="p" sx={{ mt: 1.5 }}>
-                Prototype: the real app opens {b.name} directly (it's a universal link on iPhone). Prices shown are sample data.
+                {sample
+                  ? `Prototype: the real app opens ${b.name} directly (it's a universal link on iPhone). Prices shown are sample data.`
+                  : `Price from TheRundown when we last checked. Lines move: confirm it in ${b.name} before you bet.`}
               </Typography>
-              <Button fullWidth variant="contained" size="large" onClick={onClose} sx={{ mt: 1, bgcolor: b.color, '&:hover': { bgcolor: b.color } }}>
+              <Button
+                fullWidth
+                variant="contained"
+                size="large"
+                onClick={onClose}
+                {...(!sample && handoff.line.link.url ? { href: handoff.line.link.url, target: '_blank', rel: 'noopener noreferrer' } : {})}
+                sx={{ mt: 1, bgcolor: b.color, '&:hover': { bgcolor: b.color } }}
+              >
                 Continue to {b.name}
               </Button>
               <Button fullWidth color="inherit" onClick={onClose} sx={{ mt: 1 }}>Not now</Button>
