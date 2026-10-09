@@ -57,6 +57,8 @@ import { PersonalInfoScreen } from './screens/PersonalInfoScreen';
 import { PinChangeScreen, SecurityScreen } from './screens/SecurityScreen';
 import { FavoritesScreen } from './screens/FavoritesScreen';
 import { PrivacyScreen } from './screens/PrivacyScreen';
+import { NotificationsScreen } from './screens/NotificationsScreen';
+import { useDemoPush, useLivePush } from './live/push';
 import { AccountSettingsContext, fullName, initials, shareLink } from './account/types';
 import { useDemoAccountSettings } from './account/demo';
 import { withAppPin } from './account/withAppPin';
@@ -142,6 +144,14 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [installOpen, setInstallOpen] = useState(false);
   const install = useInstall();
+  // Lock-screen alerts (Web Push): real for a signed-in account with a profile; in memory otherwise.
+  const livePush = useLivePush({ active: !!realSettings && live.active, userId: auth.user?.id ?? null });
+  const demoPush = useDemoPush();
+  const push = realSettings ? livePush : demoPush;
+  const forgetPushDevice = useRef(push.forgetDevice);
+  useEffect(() => {
+    forgetPushDevice.current = push.forgetDevice;
+  });
 
   // ---- Saved (♥) ---------------------------------------------------------------------------
   // Hearted handicappers ARE Favorites (Account & settings; Supabase in the real app), so the two
@@ -276,6 +286,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
 
   /** Log out and reset everything this tab remembers about the session. */
   const signOut = useCallback(async () => {
+    await forgetPushDevice.current(); // this device stops getting your alerts
     await auth.signOut();
     dispatch({ type: 'signOut' });
     setUnlocked(false);
@@ -694,6 +705,19 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
       case 'privacy':
         screen = <PrivacyScreen account={a} onBack={back} onChange={settings.setPrivacy} />;
         break;
+      case 'notifications':
+        screen = (
+          <NotificationsScreen
+            state={push.state}
+            onBack={back}
+            onTurnOn={push.turnOn}
+            onTurnOff={push.turnOff}
+            onSetPref={push.setPref}
+            onSendTest={push.sendTest}
+            onInstall={() => setInstallOpen(true)}
+          />
+        );
+        break;
       default:
         screen = (
           <AccountScreen
@@ -707,6 +731,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
             onEditProfile={() => go({ name: 'account', page: 'personal' })}
             onOpenPersonal={() => go({ name: 'account', page: 'personal' })}
             onOpenSecurity={() => go({ name: 'account', page: 'security' })}
+            onOpenNotifications={() => go({ name: 'account', page: 'notifications' })}
             onOpenPrivacy={() => go({ name: 'account', page: 'privacy' })}
             onOpenFavorites={() => go({ name: 'account', page: 'favorites' })}
             onOpenReview={review.admin ? () => go({ name: 'review' }) : undefined}
