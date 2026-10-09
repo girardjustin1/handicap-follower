@@ -26,6 +26,8 @@ export type Route =
   | { name: 'account'; page?: AccountPage }
   /** Owner only: confirm, fix or reject the bet ideas the engine wasn't sure about. */
   | { name: 'review' }
+  /** Owner only: the notes friends sent from the Feedback sheet. */
+  | { name: 'feedback' }
   | { name: 'auth'; step: AuthStep };
 
 /** Account & settings pages under #/account (pushed from the Account tab). */
@@ -45,6 +47,7 @@ export function parse(hash: string): Route {
   if (a === 'account') return { name: 'account', ...(b === 'security' && c === 'pin' ? { page: 'pin' as const } : ['personal', 'security', 'favorites', 'privacy'].includes(b) ? { page: b as AccountPage } : {}) };
   if (a === 'search') return { name: 'search' };
   if (a === 'review') return { name: 'review' };
+  if (a === 'feedback') return { name: 'feedback' };
   if (a === 'saved') return { name: 'saved' };
   if (a === 'bets') return { name: 'bets' };
   // #/inbox was a tab; it's now a pushed screen at the same URL.
@@ -68,6 +71,7 @@ export function toHash(r: Route): string {
       return `#/game/${r.id}${r.live ? '/live' : ''}`;
     case 'search':
     case 'review':
+    case 'feedback':
     case 'saved':
     case 'inbox':
     case 'bets':

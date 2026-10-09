@@ -9,7 +9,7 @@ export default { title: 'Screens/Account/Account', ...screenMeta } satisfies Met
 type Story = StoryObj;
 
 /** The screen on the demo account (no network): the camera badge really swaps the photo. */
-function Demo({ seed, notice, reviewCount }: { seed?: DemoAccountSeed; notice?: string; reviewCount?: number }) {
+function Demo({ seed, notice, reviewCount, install }: { seed?: DemoAccountSeed; notice?: string; reviewCount?: number; install?: boolean }) {
   const api = useDemoAccountSettings(seed);
   return (
     <AccountScreen
@@ -28,6 +28,8 @@ function Demo({ seed, notice, reviewCount }: { seed?: DemoAccountSeed; notice?: 
       onOpenFavorites={fn()}
       onOpenReview={reviewCount !== undefined ? fn() : undefined}
       reviewCount={reviewCount}
+      onOpenFeedbackList={reviewCount !== undefined ? fn() : undefined}
+      onInstall={install ? fn() : undefined}
       onFeedback={fn()}
       onSignOut={fn()}
     />
@@ -41,7 +43,8 @@ export const LongName: Story = {
   render: () => <Demo seed={{ firstName: 'Maximiliana-Josephine', lastName: 'Vanderbilt-Okonkwo', handle: 'maximiliana_vander' }} />,
 };
 /** Only an admin (public.admins, via `pnpm make-admin`) sees the Review queue row. */
-export const Admin: Story = { name: 'Admin · Review queue row', render: () => <Demo reviewCount={109} /> };
+export const Admin: Story = { name: 'Admin · Review queue and Feedback rows', render: () => <Demo reviewCount={109} /> };
+export const NotInstalled: Story = { name: 'In the browser · Add to Home Screen row', render: () => <Demo install /> };
 export const NoHandle: Story = { name: 'No handle yet', render: () => <Demo seed={{ handle: null }} /> };
 export const InviteCopied: Story = { name: 'Invite link copied', render: () => <Demo notice="Invite link copied. Paste it into a text or email." /> };
 export const Loading: Story = { name: 'Loading', render: () => <Demo seed={{ status: 'loading' }} /> };

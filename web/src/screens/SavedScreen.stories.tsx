@@ -4,6 +4,9 @@ import { fn } from 'storybook/test';
 import { SavedScreen, type SavedEntry, type SavedFilter } from './SavedScreen';
 import { NOW, gameFeeds, handicappers, ideas, moments } from '../fixtures';
 import { screenMeta } from './storyData';
+import { realIdea } from '../live/sampleData';
+import { gameKey } from '../domain/derive';
+import type { Game } from '../domain/types';
 
 export default { title: 'Screens/Account/Saved', ...screenMeta } satisfies Meta;
 type Story = StoryObj;
@@ -21,7 +24,7 @@ const SAVED: SavedEntry[] = [
 ];
 
 /** The screen with its own list, so unhearting (and Undo) work in Storybook. */
-function Saved({ start = SAVED, filter, removed }: { start?: SavedEntry[]; filter?: SavedFilter; removed?: SavedEntry }) {
+function Saved({ start = SAVED, filter, removed, realGames, note }: { start?: SavedEntry[]; filter?: SavedFilter; removed?: SavedEntry; realGames?: Record<string, Game>; note?: string }) {
   const [items, setItems] = useState(start);
   return (
     <SavedScreen
@@ -30,6 +33,8 @@ function Saved({ start = SAVED, filter, removed }: { start?: SavedEntry[]; filte
       moments={moments}
       handicappers={handicappers}
       games={gameFeeds}
+      realGames={realGames}
+      note={note}
       now={NOW}
       initialFilter={filter}
       initialRemoved={removed}
@@ -48,7 +53,7 @@ export const All: Story = {
     docs: {
       description: {
         story:
-          'Everything you hearted, newest first, opened from the ♥ in the top bar. Handicappers saved to Supabase (they are your Favorites in Account & settings); bets, moments and games saved on this device until saves get a table. Hearts toggle here in memory.',
+          'Everything you hearted, newest first, opened from Account › Saved. Signed in for real, it all follows your account: bets, moments and games in the Supabase saves table, handicappers as your Favorites. Hearts toggle here in memory.',
       },
     },
   },
@@ -65,4 +70,19 @@ export const Empty: Story = { name: 'Empty', render: () => <Saved start={[]} /> 
 export const AfterUnhearting: Story = {
   name: 'After unhearting (Undo)',
   render: () => <Saved start={SAVED.filter((e) => e.id !== 'i-ravens')} removed={SAVED[0]} />,
+};
+
+/** A real game with no score page (teams and kickoff only), hearted from its game page. */
+const eagles = realIdea('9feff9e2').legs[0].game;
+const EAGLES_KEY = gameKey(eagles);
+
+export const SyncedToAccount: Story = {
+  name: 'Signed in · saved to your account (with a real game)',
+  render: () => (
+    <Saved
+      start={[{ kind: 'game', id: EAGLES_KEY, savedAt: '2026-10-08T14:09:00Z' }, ...SAVED]}
+      realGames={{ [EAGLES_KEY]: eagles }}
+      note="Saved to your account — the same list on every device you sign in on."
+    />
+  ),
 };
