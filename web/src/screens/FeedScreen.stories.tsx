@@ -53,3 +53,8 @@ export const FeedNoOpenCalls: Story = {
   name: 'Bet ideas · no open calls',
   render: () => <FeedScreen {...feedData} items={feed} now={NEXT_WEEK} initialTab="ideas" />,
 };
+
+export const FeedRefreshing: Story = {
+  name: 'Following · pull to refresh (refreshing)',
+  render: () => <FeedScreen {...feedData} items={feed} now={NOW} onOpenIdea={fn()} onRefresh={fn()} refreshing />,
+};
