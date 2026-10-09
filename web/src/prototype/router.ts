@@ -31,7 +31,7 @@ export type Route =
   | { name: 'auth'; step: AuthStep };
 
 /** Account & settings pages under #/account (pushed from the Account tab). */
-export type AccountPage = 'personal' | 'security' | 'pin' | 'favorites' | 'privacy';
+export type AccountPage = 'personal' | 'security' | 'pin' | 'favorites' | 'privacy' | 'notifications';
 
 const TABS: TabKey[] = ['feed', 'board', 'cappers'];
 export const STEPS: AuthStep[] = ['welcome', 'start', 'code', 'name', 'birthday', 'under21', 'handle', 'pin', 'unlock', 'onboard'];
@@ -44,7 +44,7 @@ export function parse(hash: string): Route {
   if (a === 'capper' && b) return { name: 'capper', id: b };
   if (a === 'thread' && (b === 'take' || b === 'moment') && c) return { name: 'thread', kind: b, id: c };
   if (a === 'game' && b) return { name: 'game', id: b, live: c === 'live' };
-  if (a === 'account') return { name: 'account', ...(b === 'security' && c === 'pin' ? { page: 'pin' as const } : ['personal', 'security', 'favorites', 'privacy'].includes(b) ? { page: b as AccountPage } : {}) };
+  if (a === 'account') return { name: 'account', ...(b === 'security' && c === 'pin' ? { page: 'pin' as const } : ['personal', 'security', 'favorites', 'privacy', 'notifications'].includes(b) ? { page: b as AccountPage } : {}) };
   if (a === 'search') return { name: 'search' };
   if (a === 'review') return { name: 'review' };
   if (a === 'feedback') return { name: 'feedback' };

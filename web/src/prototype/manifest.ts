@@ -40,6 +40,7 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'ChangePin', label: 'Account · Change PIN', route: { name: 'account', page: 'pin' }, file: 'SecurityScreen', story: 'PinCurrent' },
   { id: 'Favorites', label: 'Account · Favorites', route: { name: 'account', page: 'favorites' }, file: 'FavoritesScreen', story: 'Empty' },
   { id: 'Privacy', label: 'Account · Privacy', route: { name: 'account', page: 'privacy' }, file: 'PrivacyScreen', story: 'Defaults' },
+  { id: 'Notifications', label: 'Account · Notifications', route: { name: 'account', page: 'notifications' }, file: 'NotificationsScreen', story: 'Off' },
   { id: 'Review', label: 'Account · Review queue (owner)', route: { name: 'review' }, file: 'ReviewScreen', story: 'Idea' },
   { id: 'FeedbackList', label: 'Account · Feedback (owner)', route: { name: 'feedback' }, file: 'FeedbackScreen', story: 'List' },
   { id: 'ThreadTake', label: 'Comments · Sam’s take', route: { name: 'thread', kind: 'take', id: 't-sam' }, file: 'ThreadScreen', story: 'ThreadTake' },
@@ -58,7 +59,7 @@ export const SCREENS: ScreenEntry[] = [
 ];
 
 const TAB_LABEL = { feed: 'Feed', board: 'Board', cappers: 'Cappers' } as const;
-const ACCOUNT_LABEL = { home: 'Account', personal: 'Account · Personal information', security: 'Account · Security', pin: 'Account · Change PIN', favorites: 'Account · Favorites', privacy: 'Account · Privacy' } as const;
+const ACCOUNT_LABEL = { home: 'Account', personal: 'Account · Personal information', security: 'Account · Security', pin: 'Account · Change PIN', favorites: 'Account · Favorites', privacy: 'Account · Privacy', notifications: 'Account · Notifications' } as const;
 const AUTH_LABEL: Record<AuthStep, string> = {
   welcome: 'Login · Welcome',
   start: 'Login · Phone or email',

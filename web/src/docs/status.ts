@@ -49,6 +49,7 @@ export const SCREEN_STATUS: Record<string, ScreenStatus> = {
   FavoritesScreen: { status: 'Live data', real: 'real', data: 'Saved in the Supabase favorites table, private to you. Same list as the ♥ on a handicapper and Saved › Handicappers.' },
   ReviewScreen: { status: 'Live data', real: 'real', data: 'Owner only. The needs_review bet ideas from Supabase (review_queue RPC, admins only); Confirm, Fix and Reject write bet_ideas and an audit row in review_log. Storybook and the demo use five sample ideas in memory.' },
   FeedbackScreen: { status: 'Live data', real: 'real', data: 'Owner only. Every note from the Feedback sheet (Supabase feedback table; RLS lets only admins read it), with who, which screen and which build. Storybook and the demo use four sample notes.' },
+  NotificationsScreen: { status: 'Live data', real: 'real', data: 'Real Web Push in the hosted app: this device’s subscription in push_subscriptions, the four switches in profile_settings, sent by the engine (pnpm push). iPhone needs ROAR on the Home Screen. “Send me a test” shows a sample alert from this device. Storybook and the demo: in memory.' },
   PrivacyScreen: { status: 'Live data', real: 'mixed', data: 'Both switches are saved to your account (profile_settings). People search and fan profiles aren’t live yet, so nothing enforces them so far.' },
 };
 
