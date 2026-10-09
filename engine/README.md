@@ -44,6 +44,30 @@ Load everything that has been matched:
 for f in out/*.matched.json; do pnpm load "${f%.matched.json}.bets.json"; done
 ```
 
+## After the games: grade, and fix old prices
+
+```bash
+pnpm grade --dry-run   # TheRundown scores + play-by-play → what each idea would be graded
+pnpm grade             # writes bet_legs.result, bet_ideas.result / graded_at (only rows that change)
+pnpm rematch --dry-run # stored spread lines on the wrong side of the number, and their fix
+pnpm rematch           # re-prices only those legs (replaces their line_snapshots)
+pnpm test              # unit tests (node --test)
+```
+
+- **grade** (`src/grade.ts`) uses the same rules as the app's live tracker
+  (`web/src/domain/game.ts`): spread / total at the stated line (push on the number),
+  moneyline (tie = push), rec / rush / pass yards from counted plays, anytime TD = the
+  player is `scorer` on a touchdown play. Teasers and parlays: any lost leg loses; a
+  pushed or void leg drops out. Anything it can't grade for certain stays `pending` and
+  the reason is printed (period bets, team totals, receptions, a player missing from the
+  play-by-play, no stated line with books on different numbers…).
+- **match** prices the stated line only with its sign ("Eagles -3" is never priced at the
+  Eagles +3); if a book doesn't offer it, that team's main line is used and
+  `line_source: 'main'` says so. Books that flag no main line use the line nearest the
+  other books' main.
+- Closing lines and finished games are cached in `out/cache/rundown/` (re-runs cost no
+  data points); `ledger.jsonl` there records each call's data points.
+
 ## Other scripts
 
 - `pnpm check-keys` — checks each API key works (statuses only).
