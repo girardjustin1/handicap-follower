@@ -47,6 +47,7 @@ export const GameLive = at('GameLive');
 export const GameFinal = at('GameFinal');
 export const GamePregame = at('GamePregame');
 export const Cappers = at('Cappers');
+export const Saved = at('Saved');
 export const Inbox = at('Inbox');
 export const MyBets = at('MyBets');
 export const Account = at('Account');

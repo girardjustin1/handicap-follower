@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import Box from '@mui/material/Box';
-import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import type { BetIdea, Episode, FeedItem, Handicapper, Moment, Person, Take, ThreadRef } from '../domain/types';
 import { BottomNav, FeedTopBar, PillTabs, Screen, type NavKey } from '../components/chrome';
@@ -8,7 +7,8 @@ import { EngineNote, LiveBanner, MomentPost, PersonalizeCard } from '../componen
 import { Byline, PersonAvatar, TakeCard, Thread } from '../components/social';
 import { BetIdeaCard } from '../components/bet';
 
-export type FeedTab = 'live' | 'following' | 'ideas' | 'trending' | 'saved';
+/** (Saved moved to the ♥ in the top bar: one Saved page for bets, moments, games and handicappers.) */
+export type FeedTab = 'live' | 'following' | 'ideas' | 'trending';
 
 export interface FeedData {
   items: FeedItem[];
@@ -131,12 +131,11 @@ export function FeedScreen({ items, moments, ideas, handicappers, people, episod
               { key: 'following', label: 'Following' },
               { key: 'ideas', label: 'Bet ideas' },
               { key: 'trending', label: 'Trending' },
-              { key: 'saved', label: 'Saved' },
             ]}
           />
         </>
       }
-      nav={<BottomNav value="feed" onChange={onNavigate} inbox={1} />}
+      nav={<BottomNav value="feed" onChange={onNavigate} />}
     >
       {tab === 'live' &&
         (isLive ? items.map(renderItem) : (
@@ -148,12 +147,6 @@ export function FeedScreen({ items, moments, ideas, handicappers, people, episod
       {tab === 'following' && (following.length ? followedItems.map(renderItem) : <PersonalizeCard />)}
       {tab === 'ideas' && ideaList(ideasNewest)}
       {tab === 'trending' && ideaList(trending)}
-      {tab === 'saved' && (
-        <Stack sx={{ px: 3, py: 6, textAlign: 'center' }} spacing={0.5}>
-          <Typography variant="subtitle1">No saved bets</Typography>
-          <Typography variant="body2" color="text.secondary">Tap the heart on any bet idea to keep it here.</Typography>
-        </Stack>
-      )}
     </Screen>
   );
 }

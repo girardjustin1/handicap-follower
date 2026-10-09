@@ -11,6 +11,7 @@ import type { BetIdea, Episode, Handicapper, Moment, Person } from '../domain/ty
 import { fmtCount } from '../domain/format';
 import { BetIdeaCard, TimestampLink } from './bet';
 import { Byline, EngagementBar, PersonAvatar, Thread } from './social';
+import { HeartButton } from './save';
 
 const pulse = keyframes`0%{box-shadow:0 0 0 0 rgba(224,54,79,.5)}70%{box-shadow:0 0 0 8px rgba(224,54,79,0)}100%{box-shadow:0 0 0 0 rgba(224,54,79,0)}`;
 
@@ -74,12 +75,11 @@ export function MomentPost({ moment, author, ideas, episode, videoAt, now, pinne
           </Typography>
         )}
         {ideas.map((i) => <BetIdeaCard key={i.id} idea={i} onOpen={() => onOpenIdea?.(i)} />)}
-        {(lead || onOpenComments) && (
-          <EngagementBar
-            idea={{ ...totals, comments: replies ?? totals.comments }}
-            onComments={onOpenComments ?? (lead ? () => onOpenIdea?.(lead) : undefined)}
-          />
-        )}
+        <EngagementBar
+          idea={{ ...totals, comments: replies ?? totals.comments }}
+          onComments={onOpenComments ?? (lead ? () => onOpenIdea?.(lead) : undefined)}
+          save={<HeartButton kind="moment" id={moment.id} label={`${author.name.split(' ')[0]}’s moment`} sx={{ my: -0.75 }} />}
+        />
       </Thread>
     </Box>
   );

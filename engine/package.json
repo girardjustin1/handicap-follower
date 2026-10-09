@@ -9,7 +9,10 @@
     "e2e-auth": "node src/e2e-auth.ts",
     "load": "node src/load.ts",
     "match": "node src/match.ts",
-    "game": "node src/game.ts"
+    "game": "node src/game.ts",
+    "test": "node --test src/*.test.ts",
+    "rematch": "node src/rematch.ts",
+    "grade": "node src/grade.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.133.0"

@@ -31,8 +31,9 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'GameFinal', label: 'Game · TB @ DAL final', route: { name: 'game', id: 'tb-dal-2026-10-08' }, file: 'GameScreen', story: 'GameFinal' },
   { id: 'GamePregame', label: 'Game · BAL @ ATL pre-game', route: { name: 'game', id: 'bal-atl-2026-10-11' }, file: 'GameScreen', story: 'GamePregame' },
   { id: 'Cappers', label: 'Cappers', route: { name: 'tab', tab: 'cappers' }, file: 'CappersScreen', story: 'Cappers' },
-  { id: 'Inbox', label: 'Inbox', route: { name: 'tab', tab: 'inbox' }, file: 'InboxScreen', story: 'Inbox' },
-  { id: 'MyBets', label: 'My Bets', route: { name: 'tab', tab: 'bets' }, file: 'MyBetsScreen', story: 'MyBets' },
+  { id: 'Saved', label: 'Account · Saved', route: { name: 'saved' }, file: 'SavedScreen', story: 'Empty' },
+  { id: 'Inbox', label: 'Inbox (🔔)', route: { name: 'inbox' }, file: 'InboxScreen', story: 'Inbox' },
+  { id: 'MyBets', label: 'Board · My bets', route: { name: 'bets' }, file: 'BoardScreen', story: 'BoardMyBets' },
   { id: 'Account', label: 'Account', route: { name: 'account' }, file: 'AccountScreen', story: 'Initials' },
   { id: 'PersonalInfo', label: 'Account · Personal information', route: { name: 'account', page: 'personal' }, file: 'PersonalInfoScreen', story: 'BothContacts' },
   { id: 'Security', label: 'Account · Security', route: { name: 'account', page: 'security' }, file: 'SecurityScreen', story: 'LockOn' },
@@ -54,7 +55,7 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'Onboard', label: 'Sign up · Pick who to follow', route: { name: 'auth', step: 'onboard' }, file: 'OnboardScreens', story: 'PickWhoToFollow' },
 ];
 
-const TAB_LABEL = { feed: 'Feed', board: 'Board', cappers: 'Cappers', inbox: 'Inbox', bets: 'My Bets' } as const;
+const TAB_LABEL = { feed: 'Feed', board: 'Board', cappers: 'Cappers' } as const;
 const ACCOUNT_LABEL = { home: 'Account', personal: 'Account · Personal information', security: 'Account · Security', pin: 'Account · Change PIN', favorites: 'Account · Favorites', privacy: 'Account · Privacy' } as const;
 const AUTH_LABEL: Record<AuthStep, string> = {
   welcome: 'Login · Welcome',
@@ -87,5 +88,8 @@ export function routeLabel(r: Route): string {
   }
   if (r.name === 'account') return ACCOUNT_LABEL[r.page ?? 'home'];
   if (r.name === 'search') return 'Search';
+  if (r.name === 'saved') return 'Saved';
+  if (r.name === 'bets') return 'Board · My bets';
+  if (r.name === 'inbox') return 'Inbox';
   return AUTH_LABEL[r.step];
 }
