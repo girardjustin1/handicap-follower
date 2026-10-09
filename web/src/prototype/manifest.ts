@@ -1,0 +1,55 @@
+/**
+ * The one list of prototype screens. The prototype's "Jump to" panel, the
+ * Storybook "Prototype" stories, and the sync test all read from here — add a
+ * screen here and the test tells you what else needs updating.
+ */
+import type { Route } from './router';
+import { ideaTitle } from '../domain/derive';
+import * as fx from '../fixtures';
+
+export interface ScreenEntry {
+  /** Stable id; also the Prototype story export name. */
+  id: string;
+  label: string;
+  route: Route;
+  /** The screen component file in src/screens. */
+  file: string;
+  /** Export name of its story in src/screens/Screens.stories.tsx. */
+  story: string;
+}
+
+export const SCREENS: ScreenEntry[] = [
+  { id: 'Feed', label: 'Feed', route: { name: 'tab', tab: 'feed' }, file: 'FeedScreen', story: 'FeedFollowing' },
+  { id: 'BetIdea', label: 'Bet idea · Ravens +3.5', route: { name: 'idea', id: 'i-ravens' }, file: 'BetIdeaScreen', story: 'IdeaNotVoted' },
+  { id: 'BetIdeaTeaser', label: 'Bet idea · Teaser', route: { name: 'idea', id: 'i-teaser' }, file: 'BetIdeaScreen', story: 'IdeaTeaser' },
+  { id: 'Profile', label: 'Profile · Nick Kostos', route: { name: 'capper', id: 'kostos' }, file: 'ProfileScreen', story: 'ProfileTop' },
+  { id: 'Board', label: 'Board', route: { name: 'tab', tab: 'board' }, file: 'BoardScreen', story: 'Board' },
+  { id: 'Cappers', label: 'Cappers', route: { name: 'tab', tab: 'cappers' }, file: 'CappersScreen', story: 'Cappers' },
+  { id: 'Inbox', label: 'Inbox', route: { name: 'tab', tab: 'inbox' }, file: 'InboxScreen', story: 'Inbox' },
+  { id: 'MyBets', label: 'My Bets', route: { name: 'tab', tab: 'bets' }, file: 'MyBetsScreen', story: 'MyBets' },
+  { id: 'ThreadTake', label: 'Comments · Sam’s take', route: { name: 'thread', kind: 'take', id: 't-sam' }, file: 'ThreadScreen', story: 'ThreadTake' },
+  { id: 'ThreadMoment', label: 'Comments · Nick’s props', route: { name: 'thread', kind: 'moment', id: 'm-props' }, file: 'ThreadScreen', story: 'ThreadMoment' },
+  { id: 'Search', label: 'Search', route: { name: 'search' }, file: 'SearchScreen', story: 'Search' },
+  { id: 'Welcome', label: 'Login · Welcome', route: { name: 'auth', step: 'welcome' }, file: 'AuthScreens', story: 'AuthSplash' },
+  { id: 'Login', label: 'Login · Email', route: { name: 'auth', step: 'login' }, file: 'AuthScreens', story: 'AuthLogin' },
+  { id: 'Verify', label: 'Login · Code', route: { name: 'auth', step: 'verify' }, file: 'AuthScreens', story: 'AuthVerify' },
+  { id: 'Onboard', label: 'Sign up · Pick who to follow', route: { name: 'auth', step: 'onboard' }, file: 'AuthScreens', story: 'AuthOnboard' },
+];
+
+const TAB_LABEL = { feed: 'Feed', board: 'Board', cappers: 'Cappers', inbox: 'Inbox', bets: 'My Bets' } as const;
+
+/** Human label for any route — used in feedback notes. */
+export function routeLabel(r: Route): string {
+  if (r.name === 'tab') return TAB_LABEL[r.tab];
+  if (r.name === 'idea') {
+    const i = fx.ideas.find((x) => x.id === r.id);
+    return i ? `Bet idea · ${ideaTitle(i)}` : 'Bet idea';
+  }
+  if (r.name === 'capper') {
+    const h = fx.handicappers.find((x) => x.id === r.id);
+    return h ? `Profile · ${h.name}` : 'Profile';
+  }
+  if (r.name === 'thread') return 'Comments';
+  if (r.name === 'search') return 'Search';
+  return `Login · ${r.step}`;
+}
