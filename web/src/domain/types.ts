@@ -3,7 +3,7 @@
  * posts into these shapes; the app renders them. Fixtures mirror them.
  */
 
-export type Sport = 'NFL' | 'NCAAF' | 'MLB' | 'NBA' | 'NHL';
+export type Sport = 'NFL' | 'NCAAF' | 'MLB' | 'NBA' | 'WNBA' | 'NHL';
 
 export type BetType = 'spread' | 'moneyline' | 'total' | 'player_prop' | 'anytime_td' | 'teaser' | 'parlay';
 
@@ -53,11 +53,12 @@ export interface Episode {
   durationSec: number | null;
 }
 
-/** One moment of a show (or one X post) that the engine surfaced. */
+/** One moment of a show (or one X post, or one Discord message) that the engine surfaced. */
 export interface Moment {
   id: string;
   handicapperId: string;
-  source: { kind: 'youtube'; episodeId: string; t: number } | { kind: 'x'; url: string };
+  /** Discord: captured from the owner's notifications (ROAR Capture) — no link to the message is known. */
+  source: { kind: 'youtube'; episodeId: string; t: number } | { kind: 'x'; url: string } | { kind: 'discord'; channel: string | null };
   postedAt: string;
   text: string;
   /** Bet ideas the engine pulled from this moment. */

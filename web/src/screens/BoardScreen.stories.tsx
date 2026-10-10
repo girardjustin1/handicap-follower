@@ -11,11 +11,15 @@ export default { title: 'Screens/Board/Board', ...screenMeta } satisfies Meta;
 type Story = StoryObj;
 
 const tailed = [ideaById('i-teaser'), ideaById('i-ravens'), ideaById('i-ferguson'), ...gradedSamples];
-const board = (view: 'games' | 'mine', mine = tailed) => () => (
-  <BoardScreen ideas={ideas} tailed={mine} view={view} handicappers={handicappers} onOpenIdea={fn()} onOpenGame={fn()} hasGame={(g) => !!feedIdFor(g)} onNavigate={fn()} />
+// Sunday Oct 11, 2 PM ET: Thursday's TB @ DAL is final, HOU @ TEN is on, the night games are to come.
+const SUNDAY = new Date('2026-10-11T18:00:00Z').getTime();
+const board = (view: 'games' | 'mine', mine = tailed, status: 'upcoming' | 'live' | 'final' = 'upcoming') => () => (
+  <BoardScreen ideas={ideas} tailed={mine} view={view} handicappers={handicappers} onOpenIdea={fn()} onOpenGame={fn()} hasGame={(g) => !!feedIdFor(g)} onNavigate={fn()} now={SUNDAY} initialStatus={status} />
 );
 
-export const Board: Story = { name: 'All games', render: board('games') };
+export const Board: Story = { name: 'All games · Upcoming', render: board('games') };
+export const BoardLive: Story = { name: 'All games · Live (games on now)', render: board('games', tailed, 'live') };
+export const BoardFinal: Story = { name: 'All games · Final (graded)', render: board('games', tailed, 'final') };
 export const BoardMyBets: Story = { name: 'My bets (tailing 3, 2 settled)', render: board('mine') };
 export const BoardMyBetsEmpty: Story = { name: 'My bets (none yet)', render: board('mine', []) };
 
@@ -26,20 +30,24 @@ export const BoardReal: Story = {
     <BoardScreen ideas={realConfirmed} view="games" handicappers={handicappers} onOpenIdea={fn()} onOpenGame={fn()} hasGame={() => true} onNavigate={fn()} now={Date.parse('2026-10-09T16:00:00Z')} />
   ),
 };
+export const BoardRefreshing: Story = {
+  name: 'All games · pull to refresh (refreshing)',
+  render: () => <BoardScreen ideas={ideas} tailed={tailed} view="games" handicappers={handicappers} onOpenIdea={fn()} onOpenGame={fn()} hasGame={(g) => !!feedIdFor(g)} onNavigate={fn()} onRefresh={fn()} refreshing />,
+};
 
 /** Live scores on the Board: TB @ DAL final from the `games` rows the engine wrote. */
 export const BoardRealLive: Story = {
-  name: 'All games · real data · live scores',
+  name: 'All games · real data · Final pill with the engine’s final score',
   render: () => (
-    <BoardScreen ideas={realConfirmed} view="games" handicappers={handicappers} onOpenIdea={fn()} onOpenGame={fn()} hasGame={() => true} onNavigate={fn()} now={Date.parse('2026-10-09T02:00:00Z')}
-      statusOf={(g) => liveChip(rowFor(g, sampleGameRows))} />
+    <BoardScreen ideas={realConfirmed} view="games" handicappers={handicappers} onOpenIdea={fn()} onOpenGame={fn()} hasGame={() => true} onNavigate={fn()} now={Date.parse('2026-10-09T02:00:00Z')} initialStatus="final"
+      scoreOf={(g) => liveChip(rowFor(g, sampleGameRows))} />
   ),
 };
 /** A game in progress on the Board (the TB @ DAL row as it read at halftime). */
 export const BoardLiveGame: Story = {
-  name: 'All games · real data · a game in progress',
+  name: 'All games · real data · Live pill with the live score',
   render: () => (
-    <BoardScreen ideas={realConfirmed} view="games" handicappers={handicappers} onOpenIdea={fn()} onOpenGame={fn()} hasGame={() => true} onNavigate={fn()} now={Date.parse('2026-10-09T01:40:00Z')}
-      statusOf={(g) => liveChip(rowFor(g, sampleGameRows.map((r) => (r.away_abbr === 'TB' ? { ...r, status: 'STATUS_HALFTIME', score_away: 7, score_home: 10, period: 2, clock: '0:00' } : r))))} />
+    <BoardScreen ideas={realConfirmed} view="games" handicappers={handicappers} onOpenIdea={fn()} onOpenGame={fn()} hasGame={() => true} onNavigate={fn()} now={Date.parse('2026-10-09T01:40:00Z')} initialStatus="live"
+      scoreOf={(g) => liveChip(rowFor(g, sampleGameRows.map((r) => (r.away_abbr === 'TB' ? { ...r, status: 'STATUS_HALFTIME', score_away: 7, score_home: 10, period: 2, clock: '0:00' } : r))))} />
   ),
 };

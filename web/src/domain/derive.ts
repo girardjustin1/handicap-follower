@@ -73,6 +73,33 @@ export function insights(ideas: BetIdea[], handicapperId?: string) {
 }
 
 /**
+ * Why a bet has no result yet. `upcoming`: no leg has kicked off. `in_play`: a game is on
+ * (or a later leg is still to come). `ruling`: every game is long over but it couldn't be
+ * graded yet — usually a player prop where the player may not have played.
+ */
+export type PendingKind = 'upcoming' | 'in_play' | 'ruling';
+
+/** How long after a leg's kickoff its game still counts as being played. */
+const IN_PLAY_MS = 4.5 * 3600_000;
+
+export function pendingKind(i: Pick<BetIdea, 'legs'>, now: number): PendingKind {
+  const starts = i.legs.map((l) => Date.parse(l.game.startsAt));
+  if (Math.min(...starts) > now) return 'upcoming';
+  if (Math.max(...starts) + IN_PLAY_MS > now) return 'in_play';
+  return 'ruling';
+}
+
+/** A handicapper's own ungraded picks, grouped by why they're pending; soonest kickoff first. */
+export function pendingPicks(ideas: BetIdea[], handicapperId: string, now: number) {
+  const groups: Record<PendingKind, BetIdea[]> = { upcoming: [], in_play: [], ruling: [] };
+  const kickoff = (i: BetIdea) => Math.min(...i.legs.map((l) => Date.parse(l.game.startsAt)));
+  for (const i of ownPicks(ideas, handicapperId).filter((x) => x.result === 'pending').sort((a, b) => kickoff(a) - kickoff(b))) {
+    groups[pendingKind(i, now)].push(i);
+  }
+  return groups;
+}
+
+/**
  * One id per real game: sport, teams and kickoff (the same two teams meet on
  * several days in a baseball series, and "PHI" is an NFL and an MLB team).
  * Safe in a URL: `nfl-tb-dal-202610090015`.

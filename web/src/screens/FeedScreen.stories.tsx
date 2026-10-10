@@ -31,3 +31,30 @@ export const FeedNotFollowing: Story = {
   name: 'Not following anyone',
   render: () => <FeedScreen {...feedData} items={feed} now={NOW} following={[]} />,
 };
+
+// Sunday Oct 11, 2 PM ET: Thursday's TB @ DAL calls are over, so they drop out of Following,
+// Bet ideas and Trending (they stay on profiles and in My bets).
+const SUNDAY = new Date('2026-10-11T18:00:00Z').getTime();
+// A week later every sample game is over: nothing open.
+const NEXT_WEEK = new Date('2026-10-20T18:00:00Z').getTime();
+export const FeedFollowingSunday: Story = {
+  name: 'Following · Sunday (graded calls drop out)',
+  render: () => <FeedScreen {...feedData} items={feed} now={SUNDAY} onOpenIdea={fn()} />,
+};
+export const FeedBetIdeasSunday: Story = {
+  name: 'Bet ideas · Sunday',
+  render: () => <FeedScreen {...feedData} items={feed} now={SUNDAY} initialTab="ideas" onOpenIdea={fn()} />,
+};
+export const FeedTrendingSunday: Story = {
+  name: 'Trending · Sunday (open calls by engagement)',
+  render: () => <FeedScreen {...feedData} items={feed} now={SUNDAY} initialTab="trending" onOpenIdea={fn()} />,
+};
+export const FeedNoOpenCalls: Story = {
+  name: 'Bet ideas · no open calls',
+  render: () => <FeedScreen {...feedData} items={feed} now={NEXT_WEEK} initialTab="ideas" />,
+};
+
+export const FeedRefreshing: Story = {
+  name: 'Following · pull to refresh (refreshing)',
+  render: () => <FeedScreen {...feedData} items={feed} now={NOW} onOpenIdea={fn()} onRefresh={fn()} refreshing />,
+};

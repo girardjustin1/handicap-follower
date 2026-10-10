@@ -15,7 +15,7 @@ import { useBets, useIdea, type BetsState, type IdeaState } from '../live/hooks'
 import { LiveDataError } from '../live/bets';
 import { liveSource, type DataSource, type IdeaDetail, type SocialApi } from '../live/source';
 import { supabase } from '../live/supabase';
-import { loadNotifications, markAllNoticesRead, markNoticeRead, subscribeNotifications } from '../live/notifications';
+import { loadNotifications, markAllNoticesRead, markNoticeRead, subscribeNewBets, subscribeNotifications } from '../live/notifications';
 import type { Action, State } from './store';
 
 /** Everything real is loaded in one go (there are ~100 confirmed moments); older pages load on demand. */
@@ -112,6 +112,13 @@ export function useLiveSync({ active, viewerId, state: s, dispatch, say }: {
       unsubscribe();
     };
   }, [source, viewerId, seeded, dispatch, refreshNotices]);
+
+  // New bets from the engine (or confirmed in review) show up in the feed without a refresh.
+  const reloadBets = bets.reload;
+  useEffect(() => {
+    if (!source || !viewerId || !seeded) return;
+    return subscribeNewBets(supabase(), reloadBets);
+  }, [source, viewerId, seeded, reloadBets]);
 
   // ---- re-sync helpers -----------------------------------------------------------------
   const loadIdeaThread = useCallback(

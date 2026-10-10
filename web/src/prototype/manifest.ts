@@ -25,6 +25,8 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'Feed', label: 'Feed', route: { name: 'tab', tab: 'feed' }, file: 'FeedScreen', story: 'FeedFollowing' },
   { id: 'BetIdea', label: 'Bet idea · Ravens +3.5', route: { name: 'idea', id: 'i-ravens' }, file: 'BetIdeaScreen', story: 'IdeaNotVoted' },
   { id: 'BetIdeaTeaser', label: 'Bet idea · Teaser', route: { name: 'idea', id: 'i-teaser' }, file: 'BetIdeaScreen', story: 'IdeaTeaser' },
+  { id: 'BetIdeaX', label: 'Bet idea · posted on X', route: { name: 'idea', id: 'i-femi' }, file: 'BetIdeaScreen', story: 'IdeaFromX' },
+  { id: 'BetIdeaDiscord', label: 'Bet idea · posted in Discord', route: { name: 'idea', id: 'i-cody' }, file: 'BetIdeaScreen', story: 'IdeaFromDiscord' },
   { id: 'Profile', label: 'Profile · Nick Kostos', route: { name: 'capper', id: 'kostos' }, file: 'ProfileScreen', story: 'ProfileTop' },
   { id: 'Board', label: 'Board', route: { name: 'tab', tab: 'board' }, file: 'BoardScreen', story: 'Board' },
   { id: 'GameLive', label: 'Game · TB @ DAL live (replay)', route: { name: 'game', id: 'tb-dal-2026-10-08', live: true }, file: 'GameScreen', story: 'GameLive' },
@@ -40,10 +42,12 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'ChangePin', label: 'Account · Change PIN', route: { name: 'account', page: 'pin' }, file: 'SecurityScreen', story: 'PinCurrent' },
   { id: 'Favorites', label: 'Account · Favorites', route: { name: 'account', page: 'favorites' }, file: 'FavoritesScreen', story: 'Empty' },
   { id: 'Privacy', label: 'Account · Privacy', route: { name: 'account', page: 'privacy' }, file: 'PrivacyScreen', story: 'Defaults' },
+  { id: 'Notifications', label: 'Account · Notifications', route: { name: 'account', page: 'notifications' }, file: 'NotificationsScreen', story: 'Off' },
   { id: 'Review', label: 'Account · Review queue (owner)', route: { name: 'review' }, file: 'ReviewScreen', story: 'Idea' },
   { id: 'FeedbackList', label: 'Account · Feedback (owner)', route: { name: 'feedback' }, file: 'FeedbackScreen', story: 'List' },
   { id: 'ThreadTake', label: 'Comments · Sam’s take', route: { name: 'thread', kind: 'take', id: 't-sam' }, file: 'ThreadScreen', story: 'ThreadTake' },
   { id: 'ThreadMoment', label: 'Comments · Nick’s props', route: { name: 'thread', kind: 'moment', id: 'm-props' }, file: 'ThreadScreen', story: 'ThreadMoment' },
+  { id: 'ThreadX', label: 'Comments · Femi’s X post', route: { name: 'thread', kind: 'moment', id: 'm-femi' }, file: 'ThreadScreen', story: 'ThreadXPost' },
   { id: 'Search', label: 'Search', route: { name: 'search' }, file: 'SearchScreen', story: 'Search' },
   { id: 'Welcome', label: 'Login · Welcome', route: { name: 'auth', step: 'welcome' }, file: 'SplashScreen', story: 'Splash' },
   { id: 'Start', label: 'Login · Phone or email', route: { name: 'auth', step: 'start' }, file: 'EnterInfoScreen', story: 'Phone' },
@@ -58,7 +62,7 @@ export const SCREENS: ScreenEntry[] = [
 ];
 
 const TAB_LABEL = { feed: 'Feed', board: 'Board', cappers: 'Cappers' } as const;
-const ACCOUNT_LABEL = { home: 'Account', personal: 'Account · Personal information', security: 'Account · Security', pin: 'Account · Change PIN', favorites: 'Account · Favorites', privacy: 'Account · Privacy' } as const;
+const ACCOUNT_LABEL = { home: 'Account', personal: 'Account · Personal information', security: 'Account · Security', pin: 'Account · Change PIN', favorites: 'Account · Favorites', privacy: 'Account · Privacy', notifications: 'Account · Notifications' } as const;
 const AUTH_LABEL: Record<AuthStep, string> = {
   welcome: 'Login · Welcome',
   start: 'Login · Phone or email',

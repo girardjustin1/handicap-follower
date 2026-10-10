@@ -74,10 +74,12 @@ export interface IdeaRow {
 export interface MomentRow {
   id: string;
   handicapper_id: string;
-  source_kind: 'youtube' | 'x';
+  source_kind: 'youtube' | 'x' | 'discord';
   episode_id: string | null;
   t_seconds: number | null;
   post_url: string | null;
+  /** Discord: where it was posted, e.g. "#🏈-nfl-picks". Absent in review_queue rows. */
+  source_label?: string | null;
   posted_at: string;
   text: string;
   bet_ideas: IdeaRow[] | null;
