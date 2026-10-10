@@ -13,8 +13,19 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.16.0',
+    releasedAt: null,
+    title: 'Share a bet',
+    items: [
+      'The share arrow under a bet post works: it opens your phone’s share sheet with a link to that bet. On a laptop it copies the link.',
+      'The link’s preview in iMessage, X, Slack and the rest shows a picture made for that bet: the handicapper, the bet, the game and kickoff, the price, and WON / LOST / PUSH once it’s graded.',
+      'A post with several bets shares the first one. A bet still in review can’t be shared yet.',
+      'Opening a shared link takes you straight to the bet in ROAR. The preview never shows the tail / fade split.',
+    ],
+  },
+  {
     version: '0.15.0',
-    releasedAt: '2026-10-10T22:51:00Z',
+    releasedAt: '2026-10-10T22:49:27Z',
     title: 'Parlays, leg by leg',
     items: [
       'A parlay is one card instead of one long title: the leg count and the price up top, each leg as a chip, and Show legs for the full list.',
