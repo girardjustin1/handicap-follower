@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.6.0',
-    releasedAt: null,
+    releasedAt: '2026-10-10T00:58:01Z',
     title: 'Version tracking',
     items: [
       'Account shows which ROAR you’re on: version, build and date.',
