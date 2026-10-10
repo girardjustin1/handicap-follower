@@ -5,10 +5,13 @@
  *
  * --dry-run counts tokens and prints the estimated cost without calling the model.
  * Output: engine/out/<video id>.bets.json
+ *
+ * The model, price, bet schema and the paid call itself live in
+ * supabase/functions/_shared/claude-core.ts (shared with the x-checks Edge Function).
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { BET_SCHEMA, PRICE, callClaude, countInputTokens } from '../../supabase/functions/_shared/claude-core.ts';
 import Anthropic from '@anthropic-ai/sdk';
-import { readFileSync } from 'node:fs';
 import { parseJson3, parseTranscript, toPromptText } from './transcript.ts';
 
 try {
@@ -17,54 +20,7 @@ try {
   // Keys may come from the environment instead (GitHub Actions).
 }
 
-export const MODEL = 'claude-opus-5-5';
-// Per-million-token prices for claude-opus-5-5 (thinking is billed as output).
-export const PRICE = { input: 4, output: 20 };
-
-const nullable = (t: string) => ({ anyOf: [{ type: t }, { type: 'null' }] });
-
-/** One extracted bet. x.ts reuses it for posts (with `post_id` in place of `t`). */
-export const BET_SCHEMA = {
-        type: 'object',
-        additionalProperties: false,
-        required: ['who', 'attribution', 'bet_type', 'legs', 'teaser_points', 'stated_price', 'quote', 't', 'reasons', 'confidence', 'notes'],
-        properties: {
-          who: { type: 'string', description: 'Person who named the bet, e.g. "Nick Kostos" or a guest.' },
-          attribution: { type: 'string', enum: ['own', 'guest', 'lean'] },
-          bet_type: { type: 'string', enum: ['spread', 'moneyline', 'total', 'player_prop', 'anytime_td', 'teaser', 'parlay'] },
-          legs: {
-            type: 'array',
-            items: {
-              type: 'object',
-              additionalProperties: false,
-              required: ['sport', 'away', 'home', 'game_date', 'selection', 'stated_line'],
-              properties: {
-                sport: { type: 'string', enum: ['NFL', 'NCAAF', 'MLB', 'NBA', 'WNBA', 'NHL'] },
-                away: { type: 'string', description: 'Away team full name, e.g. "Baltimore Ravens".' },
-                home: { type: 'string', description: 'Home team full name.' },
-                game_date: { type: 'string', description: 'YYYY-MM-DD the game is played, from the show context.' },
-                selection: { type: 'string', description: 'The bet as a bettor would write it, e.g. "Ravens +3.5" or "Jake Ferguson Over 27.5 Receiving Yards".' },
-                stated_line: nullable('number'),
-              },
-            },
-          },
-          teaser_points: nullable('number'),
-          stated_price: { ...nullable('integer'), description: 'American odds if said on air, else null.' },
-          quote: { type: 'string', description: 'Verbatim words from the transcript where the bet is named (at most ~300 characters).' },
-          t: { type: 'integer', description: 'The [second] of the transcript line where the bet is named.' },
-          reasons: {
-            type: 'array',
-            items: {
-              type: 'object',
-              additionalProperties: false,
-              required: ['text', 't'],
-              properties: { text: { type: 'string' }, t: nullable('integer') },
-            },
-          },
-          confidence: { type: 'number', description: '0-1: how sure you are this is a real bet with these exact terms.' },
-          notes: { type: 'string', description: 'Anything a reviewer should know (ambiguities, guesses). Empty if none.' },
-        },
-} as const;
+export { BET_SCHEMA, MODEL, PRICE, callClaude, claudeCost, countInputTokens, requestParams, type ClaudeClient, type Content } from '../../supabase/functions/_shared/claude-core.ts';
 
 const SCHEMA = {
   type: 'object',
@@ -86,55 +42,6 @@ Rules:
 - game_date: resolve "tonight", "Sunday", "Saturday" etc. against the air date.
 - quote must be copied from the transcript; t is the [second] of the line it starts on. reasons are short paraphrases of why, each with the [second] it came from.
 - Output one entry per bet. Do not merge different bets; do not repeat the same bet.`;
-
-export type Content = string | Anthropic.ContentBlockParam[];
-
-/** The request extract makes: claude-opus-5-5, effort high, structured output. */
-export function requestParams(system: string, content: Content, schema: object) {
-  return {
-    model: MODEL,
-    max_tokens: 64000,
-    system,
-    messages: [{ role: 'user' as const, content }],
-    output_config: { effort: 'high' as const, format: { type: 'json_schema' as const, schema } },
-  };
-}
-
-/**
- * Input tokens for this request (Anthropic's free token counter). With `schema`, the
- * structured-output schema is counted too (it is billed as input: ~1.5k tokens for the bet
- * schema); without it the count is what extract has always printed for transcripts.
- */
-export async function countInputTokens(client: Anthropic, system: string, content: Content, schema?: object) {
-  const count = await client.messages.countTokens({
-    model: MODEL, system, messages: [{ role: 'user', content }],
-    ...(schema ? { output_config: { format: { type: 'json_schema' as const, schema } } } : {}),
-  } as Anthropic.MessageCountTokensParams);
-  return count.input_tokens;
-}
-
-/**
- * The paid call: streamed, with server-side fallbacks, parsed from the structured output.
- * Throws on a refusal or a truncated answer. Cost from the API's usage.
- */
-export async function callClaude<T>(client: Anthropic, system: string, content: Content, schema: object) {
-  const started = Date.now();
-  const stream = client.beta.messages.stream({
-    ...requestParams(system, content, schema),
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
-  });
-  const msg = await stream.finalMessage();
-
-  if (msg.stop_reason === 'refusal') throw new Error(`Refused: ${JSON.stringify(msg.stop_details)}`);
-  if (msg.stop_reason === 'max_tokens') throw new Error('Hit max_tokens before finishing — output would be truncated.');
-
-  const text = msg.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('');
-  const parsed = JSON.parse(text) as T;
-  const u = msg.usage;
-  const cost = ((u.input_tokens + (u.cache_read_input_tokens ?? 0)) / 1e6) * PRICE.input + (u.output_tokens / 1e6) * PRICE.output;
-  return { parsed, model: msg.model, usage: { input_tokens: u.input_tokens, output_tokens: u.output_tokens, cost_usd: Number(cost.toFixed(4)) }, cost, seconds: Math.round((Date.now() - started) / 1000) };
-}
 
 async function main() {
 const args = process.argv.slice(2);

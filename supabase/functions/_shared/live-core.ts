@@ -45,6 +45,7 @@
  * Postgres) and on finishing keeps it LIVE_HOLD_MS longer (`live_poll_release`), so the
  * other poller cannot poll within a minute of it. The same poller re-claims at once.
  */
+import { selectAll, type Db } from './db.ts';
 import { displayAbbr } from './display-abbr.ts';
 
 /**
@@ -399,8 +400,9 @@ export const passOk = (polled: number, errors: number) => polled === 0 || errors
 
 // ---- clients the pollers pass in ---------------------------------------------------
 
-/** PostgREST with the service role: `rest(method, 'table?query', body, prefer)`. */
-export type Db = <T = unknown>(method: string, path: string, body?: unknown, prefer?: string) => Promise<T>;
+/** PostgREST with the service role (see db.ts). */
+export type { Db };
+export { selectAll };
 /** A TheRundown GET (path after /api/v2/), with what it cost. */
 export type Get = <T>(path: string) => Promise<{ body: T; points: number }>;
 export type Fetch = (url: string, init: { headers: Record<string, string>; signal?: AbortSignal }) => Promise<Response>;
@@ -448,15 +450,6 @@ export async function newPlays(eventId: string, afterSeq: number, football: bool
 }
 
 /** GET every row of a select, 1000 at a time. */
-export async function selectAll<T>(db: Db, path: string): Promise<T[]> {
-  const rows: T[] = [];
-  for (let from = 0; ; from += 1000) {
-    const sep = path.includes('?') ? '&' : '?';
-    const page = await db<T[]>('GET', `${path}${sep}limit=1000&offset=${from}`, undefined, '');
-    rows.push(...page);
-    if (page.length < 1000) return rows;
-  }
-}
 
 // ---- one pass ----------------------------------------------------------------------
 

@@ -11,7 +11,7 @@
 // the service key are provided by the platform.
 //
 // Deploy:  Supabase MCP deploy_edge_function, entrypoint live-games/index.ts, files
-//          live-games/index.ts, live-games/handler.ts, _shared/live-core.ts, _shared/display-abbr.ts
+//          live-games/index.ts, live-games/handler.ts, _shared/live-core.ts, _shared/db.ts, _shared/display-abbr.ts
 //          (or: supabase functions deploy live-games --no-verify-jwt --project-ref onrsnvfdrmdabdfpbmfv)
 // Tests:   deno test supabase/functions/live-games
 

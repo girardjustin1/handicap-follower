@@ -461,6 +461,37 @@ Estimates: input tokens counted exactly (including the schema, ~1.5k); output = 
 ratio of past X batches, never below 4k tokens. The first real run (2026-10-09, last 3 days:
 32 + 31 posts, no bets in them) cost $0.047 — about $0.02–0.03 per account per run.
 
+#### Cody Brown is checked in the cloud (`x-checks`)
+
+The code above lives in `supabase/functions/_shared/` (x-core, claude-core, match-core,
+load-core, notify-core, push-core; x.ts, extract.ts, match.ts, load.ts, notify.ts and push.ts
+re-export it), so the `x-checks` Edge Function runs the same pass as the Mac:
+`_shared/x-check.ts` `xCheckPass` — read since the cursor → Claude only if there are new
+posts → match → load → `new_call` Inbox rows → (function only) Web Push for unsent rows.
+
+- **When:** `X_CHECK_SCHEDULE` in x-check.ts — Cody every 15 min at :03/:18/:33/:48 from
+  8:33 AM to 5:03 PM ET, plus hourly at :03 from 7 AM to 11 PM ET. pg_cron calls the function
+  at `X_CHECK_CRON` (`3,18,33,48 * * * *`, UTC) and the function decides from the ET clock,
+  so EDT/EST need nothing. Femi and Kostos stay on the Mac's nine runs.
+- **Caps** (`X_CHECK_CAPS`): Claude ≤ $0.50 per pass and ≤ $3 per ET day across cloud passes;
+  TheRundown ≤ 6,000 data points per pass and ≤ 20,000 per day (`x_check_spend`). Claude
+  calls are checked on their estimate before they're made; TheRundown stops making calls once
+  the pass cap is spent. Over a cap → skipped and logged, the cursor stays.
+- **One at a time, one cursor:** `x_check_state` holds a lease per account
+  (`x_check_claim` / `x_check_release`); both sides use `handicapper_sources.cursor` under it.
+  Extractions are kept in `x_batches`, so a post goes to Claude once even if matching or
+  loading has to retry.
+- **The Mac as backup:** `pnpm ingest` skips Cody while the cloud is healthy — a cloud tick in
+  the last 35 min (`X_CHECK_LEASE.cloudHealthyMs`) and no `failing_since`. A due cloud pass
+  that fails, hits a cap or lacks a key sets `failing_since`; a quiet cloud stops ticking.
+  Either way the Mac's next run checks Cody with the same pass, under this run's `--max-usd`.
+- **Function call:** `POST /functions/v1/x-checks` with `x-x-checks-token` (Vault
+  `x_checks_cron_token`). `{}` = the cron call; `{"dry_run": true}` = read X and count tokens
+  only (no Claude, TheRundown or writes); `{"slug": "codybrown", "force": true}` = a real pass
+  now. Secrets: `X_BEARER_TOKEN`, `ANTHROPIC_API_KEY`, `THERUNDOWN_API_KEY`, and for push
+  `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`.
+- Migration `20261010210000_cloud_x_checks.sql` (service role only) creates the job paused.
+
 ### Picks posted in Discord (`src/discord-import.ts`)
 
 Discord channels the owner can read but doesn't run (Cody Brown's server, no bot possible)
