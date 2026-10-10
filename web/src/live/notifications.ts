@@ -64,6 +64,28 @@ export async function markAllNoticesRead(sb: SupabaseClient, userId: string): Pr
  * New alerts for `userId` as they're written. Calls `onNotice` with each new row
  * (handicapper ids mapped to slugs). Returns an unsubscribe.
  */
+/**
+ * New or newly confirmed bet ideas (engine loads, the owner's review queue). Calls `onChange`
+ * once per burst so the feed can reload. Returns an unsubscribe.
+ */
+export function subscribeNewBets(sb: SupabaseClient, onChange: () => void): () => void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const fire = (p: { new?: { review_status?: string } }) => {
+    if (p.new?.review_status !== 'confirmed') return;
+    clearTimeout(timer);
+    timer = setTimeout(onChange, 1500);
+  };
+  const channel = sb
+    .channel(`bets:${Math.random().toString(36).slice(2)}`)
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'bet_ideas' }, fire)
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'bet_ideas' }, fire)
+    .subscribe();
+  return () => {
+    clearTimeout(timer);
+    void sb.removeChannel(channel);
+  };
+}
+
 export function subscribeNotifications(
   sb: SupabaseClient,
   userId: string,

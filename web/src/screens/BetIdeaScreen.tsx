@@ -10,7 +10,7 @@ import type { BetIdea, Episode, Game, Handicapper, Moment, Person, Take } from '
 import { BET_TYPE_LABEL, fmtKickoff, fmtPrice } from '../domain/format';
 import { ideaTitle, votingClosed } from '../domain/derive';
 import { ProfileTopBar, Screen } from '../components/chrome';
-import { LinesList, MatchStatus, ResultBadge, SportTag, TimestampLink } from '../components/bet';
+import { DiscordPostedIn, LinesList, MatchStatus, ResultBadge, SportTag, TimestampLink, XPostLink } from '../components/bet';
 import { SAMPLES } from '../components/autofill';
 import { HeartButton } from '../components/save';
 import { Byline, Composer, EngagementBar, PersonAvatar, TailFadeVote, TakeCard } from '../components/social';
@@ -113,7 +113,7 @@ export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, r
           ),
         )}
         <Typography variant="body2" color="text.secondary">
-          Said on air: <b>{idea.legs.map((l) => l.selection).join(' + ')}</b>
+          {moment.source.kind === 'youtube' ? 'Said on air' : 'Posted'}: <b>{idea.legs.map((l) => l.selection).join(' + ')}</b>
           {idea.statedPrice !== null && ` at ${fmtPrice(idea.statedPrice)}`}
         </Typography>
         <Box sx={{ mt: 1 }}><MatchStatus idea={idea} /></Box>
@@ -131,6 +131,8 @@ export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, r
             <Typography variant="caption" color="text.secondary" noWrap>{episode?.title}</Typography>
           </Stack>
         )}
+        {moment.source.kind === 'x' && <Box sx={{ mt: 1 }}><XPostLink url={moment.source.url} /></Box>}
+        {moment.source.kind === 'discord' && <Box sx={{ mt: 1 }}><DiscordPostedIn channel={moment.source.channel} /></Box>}
         <Stack spacing={1} sx={{ mt: 1.5 }}>
           {idea.reasons.map((r) => (
             <Stack key={r.text} direction="row" spacing={1} sx={{ alignItems: 'flex-start' }}>

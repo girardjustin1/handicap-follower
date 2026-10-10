@@ -184,6 +184,42 @@ pnpm -s notify || echo "notify exited $?"
 
 The runner checkout must include this commit (and the `alerts` migration must be applied).
 
+## Lock-screen alerts: `pnpm push`
+
+Sends the Inbox rows `notify` just wrote as Web Push to every device that turned
+notifications on (app: Account › Notifications → `push_subscriptions`), honoring each
+person's switches (`profile_settings.push_new_call / push_results / push_line_moves /
+push_daily`; daily is off by default). Uses the `web-push` library with the VAPID keys in
+the repo-root `.env` (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`); the app
+gets the public key as `VITE_VAPID_PUBLIC_KEY`.
+
+```bash
+pnpm push --dry-run                      # what it would send; writes nothing
+pnpm push                                # every row not pushed yet
+pnpm push --only-user user_…             # one Clerk user only — use this for tests
+pnpm push --max-age 6h                   # older unpushed rows are marked done, not sent (default 6h)
+pnpm push --test --only-user user_…      # a sample alert to that person's devices (no Inbox row)
+```
+
+- **Idempotent.** Each row is claimed (`notifications.pushed_at`) before it's sent, so a
+  re-run (or two at once) sends nothing new. `push_devices` records how many devices it
+  reached (0: kind switched off, no device, or too old).
+- A device only gets alerts written after it was turned on.
+- **Pruning.** A 410 from the push service deletes the subscription. A 404 does too, unless
+  the device is minutes old (FCM can 404 a brand-new registration). Any other failure is
+  counted, and the device is deleted after 10 in a row.
+- Lock-screen copy is the Inbox copy without the closing period: "Kostos called Ravens
+  +3.5" / "See the reasoning and current line." A tap opens the same place the Inbox does.
+
+**In the scheduled script**, add one line right after the notify line:
+
+```bash
+pnpm -s push || echo "push exited $?"
+```
+
+The runner checkout needs this commit, `pnpm install` in `engine/` (adds `web-push`), the
+three `VAPID_*` lines in its `.env`, and the `push_notifications` migration.
+
 ## Automation: `pnpm ingest`
 
 One command finds new episodes on the followed channels and pushes each through
@@ -205,8 +241,8 @@ pnpm test                           # discovery, dedupe and budget tests (node:t
 1. **Sources** come from Supabase `handicapper_sources` (project `onrsnvfdrmdabdfpbmfv`
    only — any other `SUPABASE_URL` is refused). YouTube: Kostos `@TheKostos/streams`,
    All In Sports `@Cousins_AllIn/videos` (weekly; its Shorts are skipped for now). X
-   sources are listed and skipped — X ingestion isn't built yet. Which tab and which hosts
-   each show has is in `YOUTUBE_SHOWS` in `sources.ts`.
+   sources: see *Picks posted on X* below. Which tab and which hosts each show has is in
+   `YOUTUBE_SHOWS` in `sources.ts`.
 2. **Discover**: `yt-dlp --flat-playlist` on the latest 15 of each channel (`--limit`).
    Anything already in `episodes.external_id`, or whose latest `ingest_jobs` row is `done`
    or `permanent_failure`, is skipped. The rest get a full metadata lookup (free) for the
@@ -246,6 +282,99 @@ A normal week (five Kostos streams + one All In) is about **$2**, ≈ $9 a month
 needs Whisper adds about $1.10 per three hours of audio. TheRundown uses ~1–9k data
 points per episode.
 
+### Picks posted on X (`src/x.ts`)
+
+`pnpm ingest` reads the X accounts first (`--sources x` for only X, `--sources youtube` to
+skip it; `--only <videoId>` skips X). Only the accounts in `X_ACCOUNTS` (x.ts) are read —
+@TheKostos (19860307) and @FemiAbebefe (1898745205); other X sources are listed and skipped.
+
+1. **Read** (`X_BEARER_TOKEN`, no Claude spend): `GET /2/users/:id/tweets` with
+   `since_id = handicapper_sources.cursor` (the first read uses the `--since` window),
+   `exclude=retweets,replies` (the account's own threads still come back), up to 100 posts
+   per account per run, newest kept if there are more. Long posts are read whole
+   (`note_tweet`), t.co links expanded, links to the post's own media dropped. HTTP 429 waits
+   for `x-rate-limit-reset` (≤ 15 min, twice); 5xx backs off. One call per account when
+   nothing is new.
+2. **Extract** (paid, `--spend` only, under `--max-usd`): one request per account for all
+   its new posts — extract.ts's model and settings (claude-opus-5-5, effort high, structured
+   output, server-side fallbacks) and its bet schema with `post_id` in place of `t`. Posts
+   that name no bet produce nothing. **Quote posts are kept**: the quoted text is context,
+   and a bet in it counts only if the owner adopts it ("tailing", "love this").
+   **Photos** are not sent at first; when a post's words point to a pick in its photo the
+   model lists it in `image_checks`, and a second small request reads just those photos
+   (≤ 8; ~1.6k tokens each). Its worst case is reserved against the cap before the first
+   request. Videos are not transcribed. Output: `out/x/<slug>-<newest post id>.bets.json`
+   (a *batch*; a post in any batch file is never sent to Claude again).
+3. **Match + load**: `match.ts` on the batch, then each post that names a bet becomes one
+   **X moment** — `source_kind 'x'`, no episode (the schema already allows it), `t_seconds`
+   null, `external_id` = post id, `post_url` = `https://x.com/<handle>/status/<id>`,
+   `posted_at` = the post's `created_at`, text = the post — with its ideas planned by
+   load.ts exactly like an episode's: confirmed at confidence ≥ 0.75 and not a lean, else
+   needs_review; a reload is the same upsert (ids, review decisions and grades kept; an
+   unchanged batch is 0 changes).
+4. **Cursor**: moves to the newest post read once every post read is loaded (or already
+   a moment). Each batch is an `ingest_jobs` row (`source_kind 'x'`, `external_id` = batch
+   id) with its tokens and real cost; a batch that fails 3 times is `permanent_failure`.
+
+Estimates: input tokens counted exactly (including the schema, ~1.5k); output = the mean
+ratio of past X batches, never below 4k tokens. The first real run (2026-10-09, last 3 days:
+32 + 31 posts, no bets in them) cost $0.047 — about $0.02–0.03 per account per run.
+
+### Picks posted in Discord (`src/discord-import.ts`)
+
+Discord channels the owner can read but doesn't run (Cody Brown's server, no bot possible)
+reach ROAR through **ROAR Capture**, a menu-bar app on the owner's Mac (`mac/RoarCapture`,
+see its README) that keeps the Discord notifications macOS already shows. It never logs in
+to Discord or calls its API. `pnpm discord-import` takes it from there:
+
+```bash
+pnpm discord-import --dry-run                 # what it would sync / extract / load, and the cost; writes nothing
+pnpm discord-import                           # free steps for real: sync rows, load stored extractions
+pnpm discord-import --spend --max-usd 0.5     # also extract new messages with Claude (cap; default $0.50)
+pnpm discord-import --db <file> --dry-run     # another SQLite file, e.g. the fixture below
+pnpm discord-import --since 3d                # window on captured_at (default 14d) …
+pnpm discord-import --cutoff 2026-09-28       # … never before this date (US Eastern; default DISCORD_CUTOFF)
+pnpm discord-import --host <slug>             # file unmapped authors under this handicapper (tests)
+```
+
+1. **Read** `~/Library/Application Support/ROAR Capture/messages.sqlite` read-only
+   (`node:sqlite`). Only rows whose channel name matches `DISCORD_CHANNELS` in
+   `src/discord-sources.ts` (Cody Brown's nfl / nba-wnba / mlb / soccer / other *picks*
+   channels, by name words — notifications show names, not ids), captured after the cutoff.
+   ROAR Capture's own test notifications are skipped. Every run prints each **raw author /
+   channel / server name** it saw and who it maps to, so the mapping can be checked.
+2. **Sync** each row into `captured_messages` (unique `hash` from the app; service role only;
+   migrations `discord_source_kind` + `captured_messages`). The engine keeps its own state there —
+   the app's database is never written.
+3. **Extract** (paid, `--spend`): one request for all new messages (≤ 60), x.ts's short-post
+   path — same model, settings and bet schema, a message id in place of a post id. The result
+   is stored on each row (`bets`, `image_check`), so a message is never sent twice. Slip
+   images are never in a notification; a message whose pick is only in its image is listed in
+   `image_check` and produces no bet.
+4. **Match** with `match.ts` (`out/discord/<batch>.matched.json`; stored on the row as `matched`).
+5. **Load** one moment per message with a bet: `source_kind 'discord'`, `external_id
+   'discord:<hash>'`, no post URL, `source_label` = `#channel`, `posted_at` = delivered time
+   (or captured time). Attribution (`discord-sources.ts`): an author mapped to a handicapper
+   ("Cody", "Cody Brown", "CodyBrownBets" → `codybrown`) is that handicapper's own bet; anyone
+   else is the channel host's (`codybrown`) **guest**, `guest_name` = the author. **Every
+   Discord idea starts `needs_review`.** A channel with no host and an unmapped author leaves
+   the row `needs_mapping` (extraction kept, nothing loaded). Re-runs are the same idempotent
+   upsert as X (0 changes when nothing is new). Grade, notify and push treat these ideas like
+   any other once reviewed.
+
+Cost: the fixture run (3 messages) was 2,785 input / 938 output tokens, **$0.03**. The
+estimate floors output at 4k tokens (~$0.09 for a small batch).
+
+Fixture (fake people and picks): `sqlite3 /tmp/roar-fixture.sqlite < src/fixtures/discord/messages.sql`.
+
+**In the scheduled script** (`~/Library/Application Support/ROAR/engine-run.sh`), after the
+ingest line (needs this commit in the runner worktree and both migrations — applied):
+
+```zsh
+echo "--- discord-import"
+pnpm -s discord-import --spend --max-usd 0.5 || echo "discord-import exited $?"
+```
+
 ### Turning on the schedule (owner)
 
 The workflow is `workflow_dispatch` only, and a **dry run** unless the repository variable
@@ -256,6 +385,7 @@ terminal. To turn it on:
 R=girardjustin1/handicap-follower
 gh secret set THERUNDOWN_API_KEY        -R $R   # each prompts for the value; nothing is echoed
 gh secret set ANTHROPIC_API_KEY         -R $R
+gh secret set X_BEARER_TOKEN            -R $R   # X posts (x.ts)
 gh secret set OPENAI_API_KEY            -R $R
 gh secret set SUPABASE_URL              -R $R   # https://onrsnvfdrmdabdfpbmfv.supabase.co
 gh secret set SUPABASE_SERVICE_ROLE_KEY -R $R   # the sb_secret_… key
@@ -315,3 +445,7 @@ pnpm -s refresh-lines || echo "refresh-lines exited $?"
 It is cheap to run every time: games checked in the last 2 hours are skipped.
 - `pnpm test` — unit tests (`src/*.test.ts`, `node --test`).
 - `pnpm e2e-auth` — signs a throwaway Clerk user in against Supabase's access rules.
+
+
+### make-admin and the Clerk instances
+`pnpm make-admin <email-or-phone>` looks people up in the **production** Clerk instance (`CLERK_SECRET_KEY_PROD` in `.env`, the www.roarbet.app accounts). Add `--dev` for an account on the development instance (localhost, Vercel previews, the github.io copy), which uses `CLERK_SECRET_KEY`.

@@ -69,6 +69,10 @@ export const IdeaTeaser: Story = { name: 'Teaser', render: ideaStory('i-teaser')
 export const IdeaAmbiguous: Story = { name: 'Ambiguous market', render: ideaStory('i-tucker') };
 export const IdeaGuest: Story = { name: 'Guest pick', render: ideaStory('i-sea', 'fade') };
 export const IdeaUnmatched: Story = { name: 'Not on the board', render: ideaStory('i-oregon-lean') };
+/** A pick posted on X: "Posted on X" links to the post instead of a video timestamp. */
+export const IdeaFromX: Story = { name: 'Posted on X', render: ideaStory('i-femi') };
+/** A pick captured from Discord (ROAR Capture): "Posted in #nfl-picks" with the Discord mark, no link. */
+export const IdeaFromDiscord: Story = { name: 'Posted in Discord', render: ideaStory('i-cody') };
 
 /** A real idea from the recorded snapshot (real names, prices and grades), with no conversation yet. */
 const realStory = (idea: BetIdea) => () => {

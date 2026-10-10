@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
+import ButtonBase from '@mui/material/ButtonBase';
 import Typography from '@mui/material/Typography';
 import type { BetIdea, Episode, FeedItem, Handicapper, Moment, Person, Take, ThreadRef } from '../domain/types';
 import { BottomNav, FeedTopBar, PillTabs, Screen, type NavKey } from '../components/chrome';
@@ -7,7 +8,7 @@ import { EngineNote, LiveBanner, LoadMore, MomentPost, PersonalizeCard } from '.
 import { Byline, PersonAvatar, TakeCard, Thread } from '../components/social';
 import { BetIdeaCard } from '../components/bet';
 
-/** (Saved moved to the ♥ in the top bar: one Saved page for bets, moments, games and handicappers.) */
+/** Live = shows streaming now. Following / Bet ideas / Trending = open calls only (see below). */
 export type FeedTab = 'live' | 'following' | 'ideas' | 'trending';
 
 export interface FeedData {
@@ -27,6 +28,9 @@ export interface FeedData {
 
 interface Props extends FeedData {
   now: number;
+  /** Pull down to refresh (touch). `refreshing` keeps the spinner up while it reloads. */
+  onRefresh?: () => void;
+  refreshing?: boolean;
   /** Live data: still loading, or it failed (shown instead of the list). */
   status?: ReactNode;
   /** More, older moments can be loaded. */
@@ -41,7 +45,7 @@ interface Props extends FeedData {
   onNavigate?: (k: NavKey) => void;
 }
 
-export function FeedScreen({ items, moments, ideas, handicappers, people, episodes, videoAt, takes, replyCount, now, status, onLoadMore, loadingMore, initialTab = 'following', following = ['kostos', 'abebefe'], onOpenIdea, onOpenHandicapper, onOpenThread, onSearch, onNavigate }: Props) {
+export function FeedScreen({ items, moments, ideas, handicappers, people, episodes, videoAt, takes, replyCount, now, status, onLoadMore, loadingMore, initialTab = 'following', following = ['kostos', 'abebefe'], onOpenIdea, onOpenHandicapper, onOpenThread, onSearch, onNavigate, onRefresh, refreshing }: Props) {
   const [tab, setTab] = useState<FeedTab>(initialTab);
   const moment = (id: string) => moments.find((m) => m.id === id)!;
   const idea = (id: string) => ideas.find((i) => i.id === id)!;
@@ -74,7 +78,7 @@ export function FeedScreen({ items, moments, ideas, handicappers, people, episod
             key={it.id}
             moment={m}
             author={capper(m.handicapperId)}
-            ideas={m.ideaIds.map(idea).filter(Boolean)}
+            ideas={m.ideaIds.map(idea).filter((x) => x && (tab !== 'following' || isOpen(x)))}
             episode={ep}
             videoAt={ep ? (t) => videoAt(ep, t) : undefined}
             now={now}
@@ -117,20 +121,41 @@ export function FeedScreen({ items, moments, ideas, handicappers, people, episod
       const h = capper(i.handicapperId);
       return (
         <Box key={i.id} sx={{ pt: 2, borderBottom: 1, borderColor: 'divider' }}>
-          <Thread avatar={<PersonAvatar person={h} size={36} />}>
-            <Byline person={h} postedAt={m.postedAt} now={now} />
+          <Thread avatar={<ButtonBase onClick={() => onOpenHandicapper?.(h)} aria-label={`${h.name}'s profile`} sx={{ borderRadius: 99 }}><PersonAvatar person={h} size={36} /></ButtonBase>}>
+            <Byline person={h} postedAt={m.postedAt} now={now} onOpen={onOpenHandicapper ? () => onOpenHandicapper(h) : undefined} />
             <BetIdeaCard idea={i} onOpen={() => onOpenIdea?.(i)} />
           </Thread>
         </Box>
       );
     });
 
-  const followedItems = items.filter((it) => it.kind !== 'moment' || following.includes(moment(it.momentId).handicapperId));
-  const ideasNewest = [...ideas].filter((i) => following.includes(i.handicapperId)).sort((a, b) => moment(b.momentId).postedAt.localeCompare(moment(a.momentId).postedAt));
-  const trending = [...ideas].sort((a, b) => b.tails + b.fades + b.comments * 3 - (a.tails + a.fades + a.comments * 3));
+  // Following, Bet ideas and Trending show calls with no outcome yet — upcoming, in play, or
+  // waiting on a ruling. Graded calls live on profiles and in My bets.
+  const isOpen = (i: BetIdea) => i.result === 'pending';
+  const openIdeas = ideas.filter(isOpen);
+  const openIds = new Set(openIdeas.map((i) => i.id));
+  const followedItems = items.filter((it) => {
+    if (it.kind !== 'moment') return true;
+    const m = moment(it.momentId);
+    return following.includes(m.handicapperId) && m.ideaIds.some((id) => openIds.has(id));
+  });
+  const newest = (a: BetIdea, b: BetIdea) => moment(b.momentId).postedAt.localeCompare(moment(a.momentId).postedAt);
+  const ideasNewest = openIdeas.filter((i) => following.includes(i.handicapperId)).sort(newest);
+  // Trending: most engagement — tails, fades, comments and likes (reactions on the takes).
+  const likes = (i: BetIdea) => takes.filter((t) => t.ideaId === i.id).reduce((n, t) => n + Object.values(t.reactions).reduce((a, b) => a + b, 0), 0);
+  const engagement = (i: BetIdea) => i.tails + i.fades + i.comments + likes(i);
+  const trending = [...openIdeas].sort((a, b) => engagement(b) - engagement(a) || newest(a, b));
+  const noOpen = (what: string) => (
+    <Box sx={{ px: 3, py: 6, textAlign: 'center' }}>
+      <Typography variant="subtitle1">No open calls right now</Typography>
+      <Typography variant="body2" sx={{ color: 'text.secondary' }}>{what}</Typography>
+    </Box>
+  );
 
   return (
     <Screen
+      onRefresh={onRefresh}
+      refreshing={refreshing}
       top={
         <>
           <FeedTopBar onSearch={onSearch} />
@@ -156,9 +181,9 @@ export function FeedScreen({ items, moments, ideas, handicappers, people, episod
             <Typography variant="body2" color="text.secondary">You Better You Bet airs weekday mornings. We'll ping you when it starts.</Typography>
           </Box>
         ))}
-      {!status && tab === 'following' && (following.length ? followedItems.map(renderItem) : <PersonalizeCard />)}
-      {!status && tab === 'ideas' && ideaList(ideasNewest)}
-      {!status && tab === 'trending' && ideaList(trending)}
+      {!status && tab === 'following' && (!following.length ? <PersonalizeCard /> : followedItems.length ? followedItems.map(renderItem) : noOpen('Calls from people you follow land here the moment they’re found, until they have a result.'))}
+      {!status && tab === 'ideas' && (ideasNewest.length ? ideaList(ideasNewest) : noOpen('Every open bet from people you follow, newest first.'))}
+      {!status && tab === 'trending' && (trending.length ? ideaList(trending) : noOpen('The open calls with the most tails, fades, comments and likes.'))}
       {!status && tab !== 'live' && onLoadMore && <LoadMore onClick={onLoadMore} busy={loadingMore} />}
     </Screen>
   );

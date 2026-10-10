@@ -17,9 +17,15 @@
     "rematch": "node src/rematch.ts",
     "grade": "node src/grade.ts",
     "notify": "node src/notify.ts",
-    "ingest": "node src/ingest.ts"
+    "ingest": "node src/ingest.ts",
+    "push": "node src/push.ts",
+    "discord-import": "node src/discord-import.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.133.0"
+    "@anthropic-ai/sdk": "^0.133.0",
+    "web-push": "^3.6.7"
+  },
+  "devDependencies": {
+    "@types/web-push": "^3.6.4"
   }
 }
