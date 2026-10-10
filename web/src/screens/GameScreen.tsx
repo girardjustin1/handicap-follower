@@ -44,6 +44,7 @@ function SectionLabel({ children, sub, right }: { children: React.ReactNode; sub
 }
 
 const SPREADISH = new Set(['spread', 'teaser']);
+const fmtUpdated = (iso: string) => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET';
 
 /** One game: the score as it happens, every followed bet tracked against it, and how the line moved. */
 export function GameScreen({ id, feed, ideas, handicappers, pickedAt, atPlay, replay, onBack, onOpenIdea, onWatchReplay }: Props) {
@@ -117,7 +118,7 @@ export function GameScreen({ id, feed, ideas, handicappers, pickedAt, atPlay, re
       }
     >
       <Scoreboard feed={feed} g={g} replay={replay} />
-      {g.phase === 'final' && onWatchReplay && (
+      {g.phase === 'final' && onWatchReplay && feed.plays.length > 0 && (
         <Box sx={{ px: 2, pb: 1 }}>
           <ButtonBase onClick={onWatchReplay} sx={{ width: '100%', gap: 1, py: 1.25, borderRadius: 99, bgcolor: 'background.subtle', fontWeight: 700, fontSize: 14 }}>
             <PlayCircleRounded sx={{ color: 'primary.main' }} /> Watch it play by play
@@ -139,7 +140,8 @@ export function GameScreen({ id, feed, ideas, handicappers, pickedAt, atPlay, re
 
       {g.phase !== 'pre' && (
         <>
-          <SectionLabel
+          {/* Outside football the engine keeps the score, not the play-by-play: no empty list. */}
+          {feed.plays.length > 0 && <SectionLabel
             right={
               g.phase === 'final' && (
                 <ButtonBase onClick={() => setAllPlays(!allPlays)} sx={{ color: 'primary.main', fontWeight: 700, fontSize: 13 }}>
@@ -149,26 +151,31 @@ export function GameScreen({ id, feed, ideas, handicappers, pickedAt, atPlay, re
             }
           >
             {g.phase === 'live' ? 'Play by play' : allPlays ? 'Every play' : 'Scoring plays'}
-          </SectionLabel>
+          </SectionLabel>}
           {shown.map((p, idx) => <PlayRow key={p.seq} play={p} fresh={g.phase === 'live' && idx === 0} />)}
-          <SectionLabel>Score by quarter</SectionLabel>
+          <SectionLabel>{feed.sport === 'MLB' ? 'Score by inning' : feed.sport === 'NHL' ? 'Score by period' : 'Score by quarter'}</SectionLabel>
           <QuarterTable feed={feed} g={g} />
         </>
       )}
 
-      <SectionLabel>{teamShort(team.name)} spread</SectionLabel>
-      {close && open && (
-        <Box sx={{ px: 2, pb: 0.5 }}>
-          <Typography variant="mono" component="div" sx={{ fontSize: 28, lineHeight: 1.1 }}>
-            {fmtLine(close.line)}
-            {close.price !== null && <Box component="span" sx={{ fontSize: 15, color: 'text.secondary', ml: 1 }}>{fmtPrice(close.price)}</Box>}
-          </Typography>
-          <Typography variant="caption" color="text.secondary">
-            {g.phase === 'pre' ? 'Now' : 'At kickoff'} at DraftKings · opened {fmtLine(open.line)} · moved {spread.points.length - 1} times
-          </Typography>
-        </Box>
+      {/* A live game polled by the engine may have no saved line history: no empty chart then. */}
+      {(!feed.live || spread.points.length > 0) && (
+        <>
+          <SectionLabel>{teamShort(team.name)} spread</SectionLabel>
+          {close && open && (
+            <Box sx={{ px: 2, pb: 0.5 }}>
+              <Typography variant="mono" component="div" sx={{ fontSize: 28, lineHeight: 1.1 }}>
+                {fmtLine(close.line)}
+                {close.price !== null && <Box component="span" sx={{ fontSize: 15, color: 'text.secondary', ml: 1 }}>{fmtPrice(close.price)}</Box>}
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                {g.phase === 'pre' ? 'Now' : 'At kickoff'} at DraftKings · opened {fmtLine(open.line)} · moved {spread.points.length - 1} times
+              </Typography>
+            </Box>
+          )}
+          <SpreadChart points={spread.points} end={end} endLabel={g.phase === 'pre' ? 'Now' : 'Closed at'} picks={picks} team={team.name} book="DraftKings" />
+        </>
       )}
-      <SpreadChart points={spread.points} end={end} endLabel={g.phase === 'pre' ? 'Now' : 'Closed at'} picks={picks} team={team.name} book="DraftKings" />
 
       <SectionLabel>Game info</SectionLabel>
       <Stack spacing={0.75} sx={{ px: 2 }}>
@@ -184,7 +191,7 @@ export function GameScreen({ id, feed, ideas, handicappers, pickedAt, atPlay, re
         ))}
       </Stack>
       <Typography variant="caption" color="text.disabled" component="div" sx={{ px: 2, pt: 2, pb: 3 }}>
-        Score, plays and line history: {feed.source}.{ideas.some((i) => i.linesAreSample) ? ' Book prices and tail counts are sample data.' : ' Book prices: TheRundown, as the engine last saved them.'}
+        Score, plays and line history: {feed.source}{feed.live ? `, updated ${fmtUpdated(feed.live.updatedAt)}` : ''}.{ideas.some((i) => i.linesAreSample) ? ' Book prices and tail counts are sample data.' : ' Book prices: TheRundown, as the engine last saved them.'}
       </Typography>
     </Screen>
   );

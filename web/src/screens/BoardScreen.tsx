@@ -10,6 +10,8 @@ import { gameKey, gamesOf, ideaTitle } from '../domain/derive';
 import { BottomNav, FeedTopBar, PillTabs, Screen, Segmented, type NavKey } from '../components/chrome';
 import { MyBetsSection } from '../components/myBets';
 import { Matchup, ResultBadge, SportTag } from '../components/bet';
+import { GameStatusChip } from '../components/game';
+import type { LiveChip } from '../live/games';
 import { useState } from 'react';
 import { LiveDot } from '../components/feedItems';
 
@@ -35,6 +37,8 @@ interface Props {
   /** Pull down to refresh (touch). `refreshing` keeps the spinner up while it reloads. */
   onRefresh?: () => void;
   refreshing?: boolean;
+  /** The engine's live score / final for a game (live/games.ts liveChip). When there is one it also decides Live vs Final. */
+  scoreOf?: (g: Game) => LiveChip | null;
 }
 
 /** A game that kicked off this long ago (and isn't graded yet) still counts as live. */
@@ -43,7 +47,7 @@ const GAME_WINDOW_MS = 4 * 60 * 60 * 1000;
 export type GameStatus = 'upcoming' | 'live' | 'final';
 
 /** Every game that has a bet idea on it, soonest first — or, under "My bets", the bets you tailed. */
-export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onViewChange, handicappers, onOpenIdea, onOpenGame, hasGame = () => false, onNavigate, now, onRefresh, refreshing, initialStatus = 'upcoming' }: Props) {
+export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onViewChange, handicappers, onOpenIdea, onOpenGame, hasGame = () => false, onNavigate, now, onRefresh, refreshing, initialStatus = 'upcoming', scoreOf }: Props) {
   const [sport, setSport] = useState('all');
   const [status, setStatus] = useState<GameStatus>(initialStatus);
   const [ownView, setOwnView] = useState<BoardView>(viewProp);
@@ -54,9 +58,13 @@ export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onVi
   const all = [...games.values()].filter((g) => sport === 'all' || g.game.sport === sport);
   const t = (g: { game: Game }) => Date.parse(g.game.startsAt);
   const clock = now ?? Date.now();
-  // Upcoming: not kicked off. Live: kicked off, still ungraded, within the game window. Final: the rest.
-  const statusOf = (g: { game: Game; ideas: BetIdea[] }): GameStatus =>
-    t(g) > clock ? 'upcoming' : t(g) + GAME_WINDOW_MS > clock && g.ideas.some((i) => i.result === 'pending') ? 'live' : 'final';
+  // The engine's score row, when it has one, says live or final. Otherwise — Upcoming: not
+  // kicked off. Live: kicked off, still ungraded, within the game window. Final: the rest.
+  const statusOf = (g: { game: Game; ideas: BetIdea[] }): GameStatus => {
+    const chip = scoreOf?.(g.game);
+    if (chip) return chip.kind;
+    return t(g) > clock ? 'upcoming' : t(g) + GAME_WINDOW_MS > clock && g.ideas.some((i) => i.result === 'pending') ? 'live' : 'final';
+  };
   const byStatus: Record<GameStatus, typeof all> = { upcoming: [], live: [], final: [] };
   for (const g of all) byStatus[statusOf(g)].push(g);
   byStatus.upcoming.sort((a, b) => t(a) - t(b));
@@ -100,6 +108,7 @@ export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onVi
       )}
       {view === 'games' && list.map((entry) => {
         const { game, ideas: gi } = entry;
+        const chip = scoreOf?.(game) ?? null;
         return (
         <Box key={gameKey(game)}>
         <Box sx={{ px: 2, py: 1.75, borderBottom: 1, borderColor: 'divider' }}>
@@ -112,12 +121,14 @@ export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onVi
             <Box sx={{ flex: 1, minWidth: 0 }}>
               <Typography variant="subtitle2" noWrap>{teamShort(game.away, game.sport)} @ {teamShort(game.home, game.sport)}</Typography>
               <Typography variant="caption" component="div" noWrap sx={{ color: 'text.secondary', display: 'flex', alignItems: 'center', gap: 0.5, whiteSpace: 'nowrap' }}>
-                {status === 'live' && (
+                {status === 'live' && !chip && (
                   <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, color: 'fade.main', fontWeight: 800, flexShrink: 0 }}><LiveDot /> LIVE</Box>
                 )}
-                {status === 'live' && '·'}
+                {status === 'live' && !chip && '·'}
                 <SportTag sport={game.sport} /> · {fmtKickoff(game.startsAt)}
               </Typography>
+              {/* The live score (period, clock) or the final, from the engine's games row. */}
+              {chip && <Box sx={{ mt: 0.25 }}><GameStatusChip chip={chip} /></Box>}
             </Box>
             <Typography variant="caption" sx={{ fontWeight: 700, color: 'primary.main' }}>{gi.length} idea{gi.length > 1 ? 's' : ''}</Typography>
             {hasGame(game) && <ChevronRightRounded sx={{ color: 'text.secondary', ml: -0.75 }} />}
