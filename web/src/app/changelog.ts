@@ -13,8 +13,18 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.14.1',
+    releasedAt: '2026-10-10T22:37:00Z',
+    title: 'Cleaner post footer',
+    items: [
+      'Under each post: comments, ♡ and share on the left; 👍 tails and 👎 fades together on the right.',
+      'Tail and fade counts stay hidden until you vote on the bet (or voting closes), like the split on the bet page.',
+      'One ♡ per post: it saves the bet when the post has one.',
+    ],
+  },
+  {
     version: '0.14.0',
-    releasedAt: '2026-10-10T22:06:00Z',
+    releasedAt: '2026-10-10T22:05:31Z',
     title: 'Ken Barkley on the show',
     items: [
       'Ken Barkley’s profile has an On the show tab: every time he’s on You Better You Bet or Nick talks about him, with what was said and a tap to watch from that second.',
