@@ -14,7 +14,7 @@ import PauseRounded from '@mui/icons-material/PauseRounded';
 import PlayArrowRounded from '@mui/icons-material/PlayArrowRounded';
 import type { BetIdea, Handicapper, Leg } from '../domain/types';
 import type { GameFeed, GameState, Play, Track, TrackStatus } from '../domain/game';
-import { lineAt, quarterLabel } from '../domain/game';
+import { lineAt, periodLabel, periodName, quarterLabel } from '../domain/game';
 import { BET_TYPE_LABEL, fmtKickoff, fmtLine, fmtPrice, shortName, teamShort } from '../domain/format';
 import { ideaTitle } from '../domain/derive';
 import { LiveDot } from './feedItems';
@@ -59,7 +59,7 @@ export function Scoreboard({ feed, g, replay }: { feed: GameFeed; g: GameState; 
             </Stack>
           )}
           <Typography variant="subtitle1" sx={{ lineHeight: 1.2 }}>
-            {pre ? fmtKickoff(feed.starts_at) : g.phase === 'final' ? 'Final' : `${quarterLabel(g.quarter)} · ${g.clock}`}
+            {pre ? fmtKickoff(feed.starts_at) : g.phase === 'final' ? 'Final' : [g.quarter ? periodName(feed.sport, g.quarter) : 'Live', g.clock].filter(Boolean).join(' · ')}
           </Typography>
           <Typography variant="caption" color="text.secondary" noWrap>
             {pre ? feed.broadcast ?? '' : g.phase === 'live' ? g.last?.situation ?? '' : feed.broadcast ?? ''}
@@ -299,8 +299,10 @@ export function TrackedBet({ idea, author, legs, mine, onOpen }: {
 // ---- box score + plays ----------------------------------------------------------------
 
 export function QuarterTable({ feed, g }: { feed: GameFeed; g: GameState }) {
-  const cols = Math.max(4, g.byPeriod.away.length);
-  const cell = { width: 34, textAlign: 'center' as const };
+  const regulation = feed.sport === 'MLB' ? 9 : feed.sport === 'NHL' ? 3 : 4;
+  const cols = Math.max(regulation, g.byPeriod.away.length, g.byPeriod.home.length);
+  // Baseball's nine-plus innings need narrower cells to fit a phone.
+  const cell = { width: cols > 6 ? 24 : 34, textAlign: 'center' as const };
   const row = (abbr: string, pts: number[], total: number) => (
     <Stack direction="row" sx={{ alignItems: 'center', py: 0.75 }}>
       <Typography variant="body2" sx={{ fontWeight: 700, flex: 1 }}>{abbr}</Typography>
@@ -315,7 +317,7 @@ export function QuarterTable({ feed, g }: { feed: GameFeed; g: GameState }) {
       <Stack direction="row" sx={{ borderBottom: 1, borderColor: 'divider', pb: 0.5 }}>
         <Box sx={{ flex: 1 }} />
         {Array.from({ length: cols }, (_, i) => (
-          <Typography key={i} variant="caption" color="text.secondary" sx={cell}>{quarterLabel(i + 1)}</Typography>
+          <Typography key={i} variant="caption" color="text.secondary" sx={cell}>{periodLabel(feed.sport, i + 1)}</Typography>
         ))}
         <Typography variant="caption" color="text.secondary" sx={cell}>T</Typography>
       </Stack>
@@ -360,6 +362,22 @@ export function PlayRow({ play, fresh }: { play: Play; fresh?: boolean }) {
           <Typography variant="mono" component="div" sx={{ fontSize: 12, mt: 0.25 }}>{play.score[0]}–{play.score[1]}</Typography>
         </Box>
       )}
+    </Stack>
+  );
+}
+
+// ---- live status on the Board ------------------------------------------------------
+
+/** "● Q3 7:12 · FSU 14–10 LOU" while a game is on, "Final · FSU 24–17 LOU" after (live/games.ts liveChip). */
+export function GameStatusChip({ chip }: { chip: { kind: 'live' | 'final'; label: string; score: string } }) {
+  const live = chip.kind === 'live';
+  return (
+    <Stack direction="row" spacing={0.75} component="span" sx={{ display: 'inline-flex', alignItems: 'center', minWidth: 0 }}>
+      {live && <LiveDot />}
+      <Typography component="span" variant="caption" noWrap sx={{ fontWeight: 800, color: live ? 'fade.main' : 'text.secondary', letterSpacing: live ? '0.02em' : 0 }}>
+        {chip.label}
+      </Typography>
+      <Typography component="span" variant="caption" noWrap sx={{ fontWeight: 700, fontFamily: MONO, color: 'text.primary' }}>{chip.score}</Typography>
     </Stack>
   );
 }
