@@ -115,17 +115,24 @@ pnpm refresh-lines --force       # also games checked < 2 h ago
   dry run followed by a real run pays once. The first run (13 games, 27 legs) cost 158
   data points.
 
-## During the games: `pnpm live-games`
+## During the games: the cloud poller, and `pnpm live-games` as its backup
+
+The cloud polls: the Supabase Edge Function `live-games` (supabase/functions/live-games),
+called by pg_cron every 2 minutes. The Mac's launchd job is the backup. Both run one
+implementation, `supabase/functions/_shared/live-core.ts`, which the engine imports as is.
 
 ```bash
+pnpm live-games --once --backup  # what launchd runs every 2 minutes: polls only if the cloud is quiet
+pnpm live-games --once           # one pass now (unless the cloud holds the lease)
 pnpm live-games --dry-run        # one pass: fetch and print what would be written (still billed)
-pnpm live-games --once           # one pass (what launchd runs every 2 minutes)
 pnpm live-games                  # keep polling every 2 minutes until nothing is live or near kickoff
 pnpm live-games --event <id>     # one pass for one board event, whatever its kickoff (backfill / test)
+pnpm live-games --event <id> --force  # … even if already final here (≈ 3 points: one event read)
 ```
 
 - **Which games:** TheRundown events of confirmed ideas' legs, from 30 min before kickoff
   until final (or cancelled / postponed); dropped 8 h after kickoff. Finals are never polled again.
+  Nothing due → no TheRundown call.
 - **Writes** `games` (status, score, period, clock, down & distance, quarter scores, venue,
   TV) and `game_plays` (football play-by-play), upserted on their keys — idempotent. The app
   reads them (signed-in users) and follows Realtime; the Board shows live / final chips.
@@ -134,16 +141,42 @@ pnpm live-games --event <id>     # one pass for one board event, whatever its ki
   is fetched (`limit=1`, for the score; not stored). The event (3 points) is read the first
   time, every 10 min, at a new period or an end-of-period / end-of-game play. One NFL game
   ≈ its plays (TB @ DAL: 184) + ~25 event reads ≈ 250–300 points; a 10-game Sunday ≈ 3,000.
-  Per-call costs go to `out/cache/rundown/ledger.jsonl`, per run to `out/live-games/runs.jsonl`,
-  per game day to `out/live-games/day-YYYY-MM-DD.json`.
-- **State:** `out/cache/live-games/state.json` (last play sequence, last event read, error
-  backoff 2 → 30 min); lost state restarts after the newest stored play. `next-wake` (epoch
-  seconds) tells the launchd script when a run is next needed.
-- **Schedule:** `~/Library/LaunchAgents/com.roar.live-games.plist` runs
+  On the Mac, per-call costs go to `out/cache/rundown/ledger.jsonl`, per run to
+  `out/live-games/runs.jsonl`, per game day to `out/live-games/day-YYYY-MM-DD.json`; in the
+  cloud, each pass's summary is in the function log and `live_poller.last_pass`.
+- **Republished games:** after a game ends TheRundown can republish its whole play-by-play
+  under new sequence numbers (FSU @ LOU: 1–172 came back as 173–345; a forced re-read paid
+  176 points for copies). Now a forced re-read of a final reads the event only (3 points);
+  a new play repeating a stored one on (quarter, clock, team, type, text) is dropped, not
+  written, and logged ("dropped N copies"); a fetch of nothing but copies — of a final game, or at least
+  `REPUBLISH_MIN_COPIES` (20) of them — sets `live_game_state.plays_stopped_at` and that
+  game's plays are not fetched again (event reads still move its score). A smaller re-send
+  during a live game is dropped and plays keep being polled.
+- **State is in the database** (migration `20261010180000_cloud_live_scores.sql`, service role
+  only): `live_game_state` per event (last play sequence, last event read, error backoff
+  2 → 30 min) and `live_poller` (the lease, `heartbeat_at` = the cloud's last successful
+  pass, `mac_heartbeat_at`, `next_wake`, `last_pass`). Lost state restarts after the newest
+  stored play.
+- **Never two pollers at once:** a pass claims the `live_poller` lease (`live_poll_claim`,
+  atomic) and on finishing keeps it 60 s more (`live_poll_release`). The interval
+  (`LIVE_INTERVAL_MS`), the 5-minute healthy window (`CLOUD_HEALTHY_MS`) and the hold live
+  in live-core.ts; a test checks the cron schedule, the plist and the gate against them.
+- **The backup rule:** each Mac run reads `heartbeat_at`. A successful cloud pass in the last
+  5 minutes → exit, no TheRundown call. Quiet longer → poll as the cloud would, from the same
+  state. When the cloud comes back and finds the Mac holding the lease, the Mac stands aside
+  for one run and the cloud takes over. A cloud pass without the TheRundown key never counts
+  as healthy.
+- **Cloud auth:** the function runs with verify_jwt off; pg_cron sends `x-live-games-token`, a
+  random secret made inside the database and kept in Vault (`live_games_cron_token`), checked
+  by `live_poll_check_token`. The function URL is in Vault too. `THERUNDOWN_API_KEY` is an
+  Edge Function secret (Dashboard → Edge Functions → Secrets).
+- **Schedule (Mac):** `~/Library/LaunchAgents/com.roar.live-games.plist` runs
   `~/Library/Application Support/ROAR/live-games-run.sh` every 120 s in the runner worktree.
-  It exits at once (no node, no API) unless `next-wake` has passed or is > 30 min old, takes
-  a lock, and logs to `~/Library/Logs/ROAR/live-games-YYYY-MM-DD.log`. It does nothing until
-  the runner has `engine/src/live-games.ts`.
+  Versioned copies: `engine/launchd/` (edit there, copy to Application Support). It exits
+  at once (no node, no API) unless `next-wake` has passed or is > 30 min old, takes a lock,
+  runs `--once --backup`, and logs to `~/Library/Logs/ROAR/live-games-YYYY-MM-DD.log`. A
+  runner from before the cloud poller has no `--backup`: then `live-games-gate.mjs` (installed
+  beside the script) checks the heartbeat and holds the lease around the old engine's pass.
 
 ## Fixing stored team names: `pnpm fix-teams`
 
