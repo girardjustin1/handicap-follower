@@ -110,6 +110,36 @@ pnpm refresh-lines --force       # also games checked < 2 h ago
   dry run followed by a real run pays once. The first run (13 games, 27 legs) cost 158
   data points.
 
+## During the games: `pnpm live-games`
+
+```bash
+pnpm live-games --dry-run        # one pass: fetch and print what would be written (still billed)
+pnpm live-games --once           # one pass (what launchd runs every 2 minutes)
+pnpm live-games                  # keep polling every 2 minutes until nothing is live or near kickoff
+pnpm live-games --event <id>     # one pass for one board event, whatever its kickoff (backfill / test)
+```
+
+- **Which games:** TheRundown events of confirmed ideas' legs, from 30 min before kickoff
+  until final (or cancelled / postponed); dropped 8 h after kickoff. Finals are never polled again.
+- **Writes** `games` (status, score, period, clock, down & distance, quarter scores, venue,
+  TV) and `game_plays` (football play-by-play), upserted on their keys — idempotent. The app
+  reads them (signed-in users) and follows Realtime; the Board shows live / final chips.
+- **TheRundown budget:** plays are fetched with `after_sequence=<last stored>`, billed one
+  point per new play and nothing when there are none. Outside football only the newest play
+  is fetched (`limit=1`, for the score; not stored). The event (3 points) is read the first
+  time, every 10 min, at a new period or an end-of-period / end-of-game play. One NFL game
+  ≈ its plays (TB @ DAL: 184) + ~25 event reads ≈ 250–300 points; a 10-game Sunday ≈ 3,000.
+  Per-call costs go to `out/cache/rundown/ledger.jsonl`, per run to `out/live-games/runs.jsonl`,
+  per game day to `out/live-games/day-YYYY-MM-DD.json`.
+- **State:** `out/cache/live-games/state.json` (last play sequence, last event read, error
+  backoff 2 → 30 min); lost state restarts after the newest stored play. `next-wake` (epoch
+  seconds) tells the launchd script when a run is next needed.
+- **Schedule:** `~/Library/LaunchAgents/com.roar.live-games.plist` runs
+  `~/Library/Application Support/ROAR/live-games-run.sh` every 120 s in the runner worktree.
+  It exits at once (no node, no API) unless `next-wake` has passed or is > 30 min old, takes
+  a lock, and logs to `~/Library/Logs/ROAR/live-games-YYYY-MM-DD.log`. It does nothing until
+  the runner has `engine/src/live-games.ts`.
+
 ## Fixing stored team names: `pnpm fix-teams`
 
 `pnpm fix-teams --dry-run` lists legs whose stored abbreviation isn't the display one

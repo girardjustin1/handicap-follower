@@ -43,6 +43,23 @@ export interface GameFeed {
   /** Main-line spread for `side` at one book, kept only where it changed. */
   spread_history: { book: string; side: string; points: SpreadPoint[] };
   plays: Play[];
+  /**
+   * The engine's newest read of the game (`games` row, live/games.ts), for a game polled
+   * live. It is the authority for status, score, period, clock and quarter scores — the
+   * plays can trail it, and outside football there are none. Saved fixtures have none.
+   */
+  live?: LiveGame;
+}
+
+export interface LiveGame {
+  status: string | null;
+  score: { away: number; home: number } | null;
+  period: number | null;
+  clock: string | null;
+  /** Down & distance right now (football), when the engine's last event read had one. */
+  situation: string | null;
+  byPeriod: { away: number[]; home: number[] };
+  updatedAt: string;
 }
 
 export type Phase = 'pre' | 'live' | 'final';
@@ -60,12 +77,28 @@ export interface GameState {
 }
 
 const OVER = new Set(['end_of_game']);
+/** TheRundown's final statuses (STATUS_FINAL, STATUS_FINAL_OT…). */
+export const isFinalStatus = (s: string | null | undefined) => !!s && /^STATUS_FINAL/.test(s);
+/** Statuses that mean the game is on (or paused mid-game). */
+const LIVE_STATUS = /^STATUS_(IN_PROGRESS|HALFTIME|END_PERIOD|END_OF_PERIOD|DELAYED|RAIN_DELAY|SUSPENDED)/;
 
 export function stateAt(feed: GameFeed, atPlay?: number): GameState {
+  const g = playsState(feed, atPlay);
+  // Live: the engine's newest read wins over the plays (a replay — atPlay — never uses it).
+  const live = atPlay === undefined ? feed.live : undefined;
+  if (!live) return g;
+  const phase: Phase = isFinalStatus(live.status) ? 'final' : (live.status && LIVE_STATUS.test(live.status)) || g.plays.length ? 'live' : 'pre';
+  const score = live.score ?? g.score;
+  const byPeriod = live.byPeriod.away.length || live.byPeriod.home.length ? live.byPeriod : g.byPeriod;
+  const last = g.last && live.situation && phase === 'live' ? { ...g.last, situation: live.situation } : g.last;
+  return { ...g, phase, score, byPeriod, last, quarter: live.period ?? g.quarter, clock: live.clock ?? g.last?.clock ?? '' };
+}
+
+function playsState(feed: GameFeed, atPlay?: number): GameState {
   const all = feed.plays;
   const plays = atPlay === undefined ? all : all.slice(0, atPlay + 1);
   const last = plays.at(-1) ?? null;
-  const ended = atPlay === undefined ? feed.status === 'STATUS_FINAL' : !!last && OVER.has(last.type);
+  const ended = atPlay === undefined ? isFinalStatus(feed.status) : !!last && OVER.has(last.type);
   const phase: Phase = ended ? 'final' : plays.length ? 'live' : 'pre';
   const score = last ? { away: last.score[0], home: last.score[1] } : { away: 0, home: 0 };
 
@@ -86,6 +119,16 @@ export function stateAt(feed: GameFeed, atPlay?: number): GameState {
 }
 
 export const quarterLabel = (q: number) => (q <= 4 ? `Q${q}` : q === 5 ? 'OT' : `${q - 4}OT`);
+
+/** A period's short label for the sport: Q1–Q4/OT (football, basketball), P1–P3/OT (hockey), innings 1–9+ (baseball). */
+export function periodLabel(sport: string, n: number) {
+  if (sport === 'MLB') return String(n);
+  if (sport === 'NHL') return n <= 3 ? `P${n}` : n === 4 ? 'OT' : n === 5 ? 'SO' : `${n - 3}OT`;
+  return quarterLabel(n);
+}
+
+/** The period's long label in the scoreboard: "Q3", "P2", "Inning 7". */
+export const periodName = (sport: string, n: number) => (sport === 'MLB' ? `Inning ${n}` : periodLabel(sport, n));
 
 // ---- tracking a bet against the plays ------------------------------------------
 
