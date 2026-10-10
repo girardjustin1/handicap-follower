@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.11.0',
-    releasedAt: null,
+    releasedAt: '2026-10-10T11:39:27Z',
     title: 'Better comment box',
     items: [
       'Type @ (or tap it) to mention someone in the conversation: the handicapper and everyone who took a side or replied.',
