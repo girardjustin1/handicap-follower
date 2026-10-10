@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.8.2',
-    releasedAt: null,
+    releasedAt: '2026-10-10T01:57:39Z',
     title: 'No more sideways scrolling',
     items: ['Game screen no longer scrolls left and right on phones.'],
   },
