@@ -20,6 +20,15 @@ export const TranscriptMoment: Story = {
   },
 };
 
+/** You follow the author: the avatar's corner badge is a ✓ instead of the +. */
+export const FollowedMoment: Story = {
+  name: 'Transcript moment, author you follow (✓ badge)',
+  render: () => {
+    const m = momentById('m-props');
+    return <MomentPost moment={m} author={nick} ideas={m.ideaIds.map(ideaById)} episode={episode} videoAt={videoAt} now={NOW} followed />;
+  },
+};
+
 export const ContextOnlyMoment: Story = {
   name: 'Transcript moment (context, no bet)',
   render: () => <MomentPost moment={momentById('m-broncos')} author={nick} ideas={[]} episode={episode} videoAt={videoAt} now={NOW} />,

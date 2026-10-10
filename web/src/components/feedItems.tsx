@@ -21,7 +21,7 @@ export function LiveDot() {
 }
 
 /** A transcript moment (or X post) with the bet ideas the engine attached to it. */
-export function MomentPost({ moment, author, ideas, episode, videoAt, now, pinned, replies, onOpenIdea, onOpenAuthor, onOpenComments }: {
+export function MomentPost({ moment, author, ideas, episode, videoAt, now, pinned, replies, followed, onOpenIdea, onOpenAuthor, onOpenComments }: {
   moment: Moment;
   author: Handicapper;
   ideas: BetIdea[];
@@ -31,6 +31,8 @@ export function MomentPost({ moment, author, ideas, episode, videoAt, now, pinne
   pinned?: boolean;
   /** Comments in this moment's own thread. */
   replies?: number;
+  /** You follow the author: the avatar's badge shows ✓ instead of +. */
+  followed?: boolean;
   onOpenIdea?: (i: BetIdea) => void;
   onOpenAuthor?: () => void;
   onOpenComments?: () => void;
@@ -48,7 +50,7 @@ export function MomentPost({ moment, author, ideas, episode, videoAt, now, pinne
           <Typography variant="caption">Latest from the show</Typography>
         </Stack>
       )}
-      <Thread avatar={<ButtonBase onClick={onOpenAuthor} sx={{ borderRadius: 99 }}><PersonAvatar person={author} followable /></ButtonBase>}>
+      <Thread avatar={<ButtonBase onClick={onOpenAuthor} sx={{ borderRadius: 99 }}><PersonAvatar person={author} followable followed={followed} /></ButtonBase>}>
         <Byline person={author} postedAt={moment.postedAt} now={now} onOpen={onOpenAuthor} />
         <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', mt: 0.25, mb: 0.75 }}>
           {moment.source.kind === 'youtube' ? (

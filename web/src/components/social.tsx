@@ -9,6 +9,7 @@ import { alpha, type Theme } from '@mui/material/styles';
 import VerifiedRounded from '@mui/icons-material/VerifiedRounded';
 import AutoAwesomeRounded from '@mui/icons-material/AutoAwesomeRounded';
 import AddRounded from '@mui/icons-material/AddRounded';
+import CheckRounded from '@mui/icons-material/CheckRounded';
 import ChatBubbleRounded from '@mui/icons-material/ChatBubbleRounded';
 import ReplyRounded from '@mui/icons-material/ReplyRounded';
 import FavoriteBorderRounded from '@mui/icons-material/FavoriteBorderRounded';
@@ -25,7 +26,11 @@ import { ideaTitle, tailShare } from '../domain/derive';
 
 // ---- avatars & headers --------------------------------------------------------
 
-export function PersonAvatar({ person, size = 44, followable = false }: { person: Person; size?: number; followable?: boolean }) {
+/**
+ * A person's avatar. `followable` adds the corner badge: + when you don't follow them yet,
+ * ✓ when you do (`followed`).
+ */
+export function PersonAvatar({ person, size = 44, followable = false, followed = false }: { person: Person; size?: number; followable?: boolean; followed?: boolean }) {
   const initials = person.name.split(' ').map((w) => w[0]).slice(0, 2).join('');
   return (
     <Box sx={{ position: 'relative', width: size, height: size, flexShrink: 0 }}>
@@ -45,13 +50,15 @@ export function PersonAvatar({ person, size = 44, followable = false }: { person
       </Avatar>
       {followable && (
         <Box
+          role="img"
+          aria-label={followed ? `You follow ${person.name}` : `You don’t follow ${person.name}`}
           sx={{
             position: 'absolute', right: -2, bottom: -2, width: 18, height: 18, borderRadius: 9,
             bgcolor: 'primary.main', color: '#fff', display: 'grid', placeItems: 'center',
             border: 2, borderColor: 'background.default',
           }}
         >
-          <AddRounded sx={{ fontSize: 13 }} />
+          {followed ? <CheckRounded sx={{ fontSize: 13 }} /> : <AddRounded sx={{ fontSize: 13 }} />}
         </Box>
       )}
     </Box>
