@@ -1,7 +1,7 @@
 {
   "name": "web",
   "private": true,
-  "version": "0.15.0",
+  "version": "0.16.0",
   "type": "module",
   "scripts": {
     "prototype": "vite --port 5317 --strictPort --host",
@@ -26,6 +26,7 @@
     "@mui/icons-material": "^9.5.0",
     "@mui/material": "^9.5.0",
     "@supabase/supabase-js": "^2.117.3",
+    "@vercel/og": "0.11.1",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   },

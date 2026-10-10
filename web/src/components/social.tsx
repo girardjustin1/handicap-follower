@@ -25,6 +25,8 @@ import { SAMPLES, useAutofill } from './autofill';
 import { ideaHeadline, tailShare } from '../domain/derive';
 import { MentionText } from './mentionText';
 import { useHasMentionLink } from './mentionLinks';
+import { ShareButton } from './share';
+import type { ShareTarget } from '../share/link';
 
 // ---- avatars & headers --------------------------------------------------------
 
@@ -108,7 +110,14 @@ export function Thread({ avatar, children, line = false, sx }: { avatar: ReactNo
  * the right (green thumbs-up, red thumbs-down, numbers only). Like the bet page's split, the
  * counts stay hidden (`revealed` false) until you've voted, or voting has closed.
  */
-export function EngagementBar({ idea, onComments, save, revealed = true }: { idea: Pick<BetIdea, 'comments' | 'tails' | 'fades'>; onComments?: () => void; save?: ReactNode; revealed?: boolean }) {
+export function EngagementBar({ idea, onComments, save, share, revealed = true }: {
+  idea: Pick<BetIdea, 'comments' | 'tails' | 'fades'>;
+  onComments?: () => void;
+  save?: ReactNode;
+  /** What the share arrow sends (share/link.ts). None: no arrow (e.g. a bet still in review). */
+  share?: ShareTarget | null;
+  revealed?: boolean;
+}) {
   return (
     <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mt: 1.25, color: 'text.secondary' }}>
       <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
@@ -117,7 +126,7 @@ export function EngagementBar({ idea, onComments, save, revealed = true }: { ide
           <Typography variant="caption" sx={{ fontWeight: 600 }}>{fmtCount(idea.comments)}</Typography>
         </ButtonBase>
         {save}
-        <ReplyRounded aria-hidden sx={{ fontSize: 22, transform: 'scaleX(-1)', color: 'text.secondary' }} />
+        {share && <ShareButton target={share} />}
       </Stack>
       {revealed ? (
         <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>

@@ -8,6 +8,7 @@ import {
 import { NOW, engine, handicappers, ideaById, personById, replies, takes, users } from '../fixtures';
 import { Label, componentMeta, pad } from './componentMeta';
 import { MentionLinks } from './mentionText';
+import { ideaShareTarget } from '../share/link';
 
 /** Social pieces from `social.tsx`: people, tail/fade, takes, replies, reactions. */
 export default { title: 'Components/Social', ...componentMeta } satisfies Meta;
@@ -107,7 +108,9 @@ export const Engagement: Story = {
   render: () => (
     <>
       <Label first>Under a bet idea</Label>
-      {pad(<EngagementBar idea={ideaById('i-ravens')} onComments={fn()} />)}
+      {pad(<EngagementBar idea={ideaById('i-ravens')} onComments={fn()} share={ideaShareTarget(ideaById('i-ravens'), nick)} />)}
+      <Label>Bet still in review (no share arrow)</Label>
+      {pad(<EngagementBar idea={ideaById('i-ravens')} onComments={fn()} share={null} />)}
       <Label>Under a post (with reactions)</Label>
       {pad(<PostActions replies={2} reactions={{ '🔥': 6, '💰': 3 }} onComments={fn()} />)}
       <Label>Under a post (no reactions yet)</Label>
