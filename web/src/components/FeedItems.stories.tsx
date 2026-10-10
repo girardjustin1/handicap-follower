@@ -42,6 +42,24 @@ export const XPost: Story = {
   },
 };
 
+/** Before you vote: the footer hides the tail / fade counts ("Vote to see"), like the bet page's split. */
+export const CountsBeforeVote: Story = {
+  name: 'Post · tail/fade counts before you vote',
+  render: () => {
+    const m = momentById('m-femi');
+    return <MomentPost moment={m} author={handicappers.find((h) => h.id === m.handicapperId)!} ideas={m.ideaIds.map(ideaById).map((i) => ({ ...i, myVote: undefined }))} now={NOW} />;
+  },
+};
+
+/** After you tail it: the counts appear (👍 tails · 👎 fades). */
+export const CountsAfterVote: Story = {
+  name: 'Post · tail/fade counts after you vote',
+  render: () => {
+    const m = momentById('m-femi');
+    return <MomentPost moment={m} author={handicappers.find((h) => h.id === m.handicapperId)!} ideas={m.ideaIds.map(ideaById).map((i) => ({ ...i, myVote: 'tail' as const }))} now={NOW} />;
+  },
+};
+
 /** A message captured from Discord (ROAR Capture): Discord mark and "Posted in #nfl-picks", no link. */
 export const DiscordPost: Story = {
   name: 'Post from Discord',

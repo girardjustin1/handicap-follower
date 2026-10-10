@@ -114,7 +114,8 @@ export function ResultBadge({ result, size = 'md' }: { result: BetIdea['result']
 }
 
 /** The card attached under a transcript moment. */
-export function BetIdeaCard({ idea, onOpen }: { idea: BetIdea; onOpen?: () => void }) {
+/** A bet idea. `saveable` adds its own ♡; inside a post the post's footer heart saves it instead. */
+export function BetIdeaCard({ idea, onOpen, saveable = true }: { idea: BetIdea; onOpen?: () => void; saveable?: boolean }) {
   const leg = idea.legs[0];
   const best = bestLine(idea);
   const slips = idea.lines.filter((l) => l.book === 'draftkings' || l.book === 'fanduel');
@@ -131,7 +132,7 @@ export function BetIdeaCard({ idea, onOpen }: { idea: BetIdea; onOpen?: () => vo
       })}
     >
       <ButtonBase onClick={onOpen} sx={{ display: 'block', width: '100%', textAlign: 'left', p: 1.5 }}>
-        <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mb: 0.5, pr: 3.5 }}>
+        <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mb: 0.5, pr: saveable ? 3.5 : 0 }}>
           <SportTag sport={leg.game.sport} label={BET_TYPE_LABEL[idea.betType]} />
           <Typography variant="caption" sx={{ fontWeight: 700, color: isLean ? 'text.secondary' : idea.attribution === 'guest' ? 'secondary.main' : 'primary.main' }}>
             {isLean ? 'LEAN' : idea.attribution === 'guest' ? `GUEST · ${idea.guestName?.toUpperCase()}` : 'BET IDEA'}
@@ -169,7 +170,7 @@ export function BetIdeaCard({ idea, onOpen }: { idea: BetIdea; onOpen?: () => vo
         )}
         <Box sx={{ mt: 1 }}><MatchStatus idea={idea} /></Box>
       </ButtonBase>
-      <HeartButton kind="idea" id={idea.id} label={ideaTitle(idea)} sx={{ position: 'absolute', top: 4, right: 4 }} />
+      {saveable && <HeartButton kind="idea" id={idea.id} label={ideaTitle(idea)} sx={{ position: 'absolute', top: 4, right: 4 }} />}
       {slips.length > 0 && (
         <Stack direction="row" spacing={1} sx={{ px: 1.5, pb: 1.5 }}>
           {slips.map((l) => <BookButton key={l.book} line={l} selection={ideaTitle(idea)} />)}

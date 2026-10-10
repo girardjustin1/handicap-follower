@@ -24,8 +24,8 @@ export const JumpToComments: Story = {
   name: '2 · Jump to “What people are saying”',
   // Tap the comment count under the vote, like a user would.
   play: async ({ canvasElement }) => {
-    const count = String(ideaById('i-ravens').comments);
-    const [button] = within(canvasElement).getAllByRole('button', { name: count });
+    const count = ideaById('i-ravens').comments;
+    const [button] = within(canvasElement).getAllByRole('button', { name: `${count} comments` });
     await userEvent.click(button);
     await new Promise((r) => setTimeout(r, 700));
   },
