@@ -13,8 +13,17 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.7.0',
+    releasedAt: null,
+    title: 'Live scores',
+    items: [
+      'Board: Live and Final pills show the score.',
+      'Game screen: score, clock, down and distance, quarter scores and play-by-play update while you watch.',
+    ],
+  },
+  {
     version: '0.6.0',
-    releasedAt: '2026-10-10T00:58:01Z',
+    releasedAt: '2026-10-10T01:02:34Z',
     title: 'Version tracking',
     items: [
       'Account shows which ROAR you’re on: version, build and date.',
