@@ -20,6 +20,7 @@ import { ideaTitle } from '../domain/derive';
 import { LiveDot } from './feedItems';
 import { PersonAvatar } from './social';
 import { MONO } from '../theme/theme';
+import { srOnly } from './a11y';
 
 const ET = 'America/New_York';
 const fmtWhen = (t: number) => new Date(t).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: ET });
@@ -218,7 +219,7 @@ export function SpreadChart({ points, end, endLabel, picks, team, book }: {
           </Stack>
         )}
       </Stack>
-      <Box component="p" sx={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', m: 0 }}>{summary}</Box>
+      <Box component="p" sx={srOnly}>{summary}</Box>
     </Box>
   );
 }
