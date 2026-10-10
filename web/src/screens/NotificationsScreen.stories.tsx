@@ -28,6 +28,8 @@ function Demo({ seed, error, notice }: { seed?: DemoPushSeed; error?: string; no
 export const Off: Story = { name: 'Off · tap to turn on', render: () => <Demo /> };
 export const On: Story = { name: 'On · defaults', render: () => <Demo seed={{ on: true }} /> };
 export const OnCustom: Story = { name: 'On · daily on, line moves off', render: () => <Demo seed={{ on: true, prefs: { daily: true, lineMoves: false } }} /> };
+/** The Mentions switch (on by default), here turned off: mentions stay in the Inbox only. */
+export const OnMentionsOff: Story = { name: 'On · mentions off', render: () => <Demo seed={{ on: true, prefs: { mentions: false } }} /> };
 export const TurnedOn: Story = { name: 'Just turned on', render: () => <Demo seed={{ on: true }} notice="Notifications are on for this device." /> };
 export const TestSent: Story = { name: 'Test sent', render: () => <Demo seed={{ on: true }} notice="Sent. Check your notifications." /> };
 export const Blocked: Story = { name: 'Blocked in Settings', render: () => <Demo seed={{ permission: 'denied' }} /> };

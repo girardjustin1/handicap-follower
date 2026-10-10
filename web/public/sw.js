@@ -5,7 +5,7 @@
  *   push               show the alert the engine sent (engine/src/push.ts): title, body, the
  *                      ROAR icon, and a tag so a newer alert about the same thing replaces it.
  *   notificationclick  bring ROAR to the front (or open it) on the alert's deep link
- *                      (#/idea/<id>, #/capper/<slug>, #/bets, #/inbox).
+ *                      (#/idea/<id>, #/thread/<take|moment>/<id>, #/capper/<slug>, #/bets, #/inbox).
  *
  * No fetch handler and no caches, on purpose: every request goes straight to the network,
  * so a deploy shows up on the next load. Paths are relative to this file, so it works at

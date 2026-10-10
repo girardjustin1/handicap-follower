@@ -1,6 +1,8 @@
 /**
  * The viewer's Inbox from the `notifications` table, written by the engine's
- * `pnpm notify` (engine/src/notify.ts): new_call, result, line_moved and daily.
+ * `pnpm notify` (engine/src/notify.ts): new_call, result, line_moved and daily; and mention,
+ * written by the database itself when someone @mentions you in a take or a reply
+ * (supabase/migrations/20261010201000_mention_alerts.sql).
  * RLS: you read only your rows and may set only read_at; nobody but the service
  * role inserts. New rows arrive over Realtime while the app is open.
  *
@@ -11,7 +13,7 @@
  * alert does.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Notice, NoticeKind } from '../domain/types';
+import type { Notice, NoticeKind, ThreadRef } from '../domain/types';
 import type { SlugOf } from './bets';
 
 export interface NotificationRow {
@@ -25,13 +27,15 @@ export interface NotificationRow {
   created_at: string;
   /** Every target the alert speaks for; idea ids for new_call. */
   covers?: string[] | null;
+  /** Mentions: 'take:<uuid>' or 'moment:<uuid>'. */
+  thread?: string | null;
 }
 
 /** Idea id → when its pick was published (moment posted_at, else when ROAR found the bet). */
 export type CalledAt = ReadonlyMap<string, string>;
 
-const COLS = 'id, kind, title, body, idea_id, handicapper_id, read_at, created_at, covers';
-const KINDS: readonly NoticeKind[] = ['new_call', 'line_moved', 'result', 'daily'];
+const COLS = 'id, kind, title, body, idea_id, handicapper_id, read_at, created_at, covers, thread';
+const KINDS: readonly NoticeKind[] = ['new_call', 'line_moved', 'result', 'daily', 'mention'];
 export const isNoticeKind = (k: string): k is NoticeKind => (KINDS as readonly string[]).includes(k);
 
 /** The ideas a new_call alert is about (its covers, plus idea_id). Other kinds: none. */
@@ -64,12 +68,20 @@ export async function loadCalledAt(sb: SupabaseClient, rows: NotificationRow[]):
   return out;
 }
 
+/** 'take:<uuid>' → { kind: 'take', id }; anything else → undefined. */
+export function parseThread(t: string | null | undefined): ThreadRef | undefined {
+  const m = /^(take|moment):([0-9a-f-]{36})$/.exec(t ?? '');
+  return m ? { kind: m[1] as ThreadRef['kind'], id: m[2] } : undefined;
+}
+
 /** A row as the app's Notice; null for a kind this app version doesn't know (old enum values). */
 export function rowToNotice(r: NotificationRow, slugOf: SlugOf, called: CalledAt = new Map()): Notice | null {
   if (!isNoticeKind(r.kind)) return null;
   const n: Notice = { id: r.id, kind: r.kind, title: r.title, body: r.body, postedAt: noticeTime(r, called) };
   if (r.idea_id) n.ideaId = r.idea_id;
   if (r.handicapper_id) n.handicapperId = slugOf(r.handicapper_id);
+  const thread = r.kind === 'mention' ? parseThread(r.thread) : undefined;
+  if (thread) n.thread = thread;
   if (r.read_at) n.read = true;
   return n;
 }

@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
+import AlternateEmailOutlined from '@mui/icons-material/AlternateEmailOutlined';
 import InstallMobileOutlined from '@mui/icons-material/InstallMobileOutlined';
 import NotificationsActiveOutlined from '@mui/icons-material/NotificationsActiveOutlined';
 import NotificationsOffOutlined from '@mui/icons-material/NotificationsOffOutlined';
@@ -16,6 +17,7 @@ const KINDS: { key: keyof PushPrefs; label: string; sub: string; icon: ReactNode
   { key: 'newCall', label: 'New calls', sub: 'A handicapper you follow makes a call.', icon: <RecordVoiceOverOutlined /> },
   { key: 'results', label: 'Results', sub: 'Final whistle on the calls you tailed.', icon: <SportsScoreOutlined /> },
   { key: 'lineMoves', label: 'Line moves', sub: 'The line moves on a call you tailed.', icon: <ShowChartOutlined /> },
+  { key: 'mentions', label: 'Mentions', sub: 'Someone @mentions you in a take or a reply.', icon: <AlternateEmailOutlined /> },
   { key: 'daily', label: 'The Daily ROAR', sub: 'Yesterday’s calls and results, once a day.', icon: <TodayOutlined /> },
 ];
 

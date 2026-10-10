@@ -172,7 +172,7 @@ export type FeedItem =
   | { kind: 'take'; id: string; takeId: string };
 
 /** Inbox alerts, written by the engine's `pnpm notify` (see engine/src/notify.ts). */
-export type NoticeKind = 'new_call' | 'line_moved' | 'result' | 'daily';
+export type NoticeKind = 'new_call' | 'line_moved' | 'result' | 'daily' | 'mention';
 
 export interface Notice {
   id: string;
@@ -182,5 +182,7 @@ export interface Notice {
   postedAt: string;
   ideaId?: string;
   handicapperId?: string;
+  /** A mention: the conversation it opens (else the idea). */
+  thread?: ThreadRef;
   read?: boolean;
 }

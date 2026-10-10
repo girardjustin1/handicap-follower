@@ -23,6 +23,8 @@ import type { BetIdea, Person, Reply, Take } from '../domain/types';
 import { fmtAgo, fmtCount } from '../domain/format';
 import { SAMPLES, useAutofill } from './autofill';
 import { ideaTitle, tailShare } from '../domain/derive';
+import { MentionText } from './mentionText';
+import { useHasMentionLink } from './mentionLinks';
 
 // ---- avatars & headers --------------------------------------------------------
 
@@ -256,10 +258,15 @@ export function PostActions({ replies, reactions, onComments }: { replies: numbe
   );
 }
 
-/** A user's take on a bet, as a post in the feed or in "The conversation". */
+/**
+ * A user's take on a bet, as a post in the feed or in "The conversation". Tapping the text opens
+ * the thread; @mentions are highlighted, and a handicapper's @handle opens their profile (then
+ * the text isn't one big button, so the link isn't nested in it; Comments still opens the thread).
+ */
 export function TakeCard({ take, author, idea, replies, now, onOpenThread, onOpenIdea }: {
   take: Take; author: Person; idea: BetIdea; replies: number; now: number; onOpenThread?: () => void; onOpenIdea?: () => void;
 }) {
+  const linked = useHasMentionLink(take.text);
   return (
     <Thread avatar={<PersonAvatar person={author} size={40} />}>
       <Byline person={author} postedAt={take.postedAt} now={now} />
@@ -270,11 +277,15 @@ export function TakeCard({ take, author, idea, replies, now, onOpenThread, onOpe
         </Stack>
       )}
       <TakeChip action={take.action} idea={idea} onClick={onOpenIdea} />
-      {take.text && (
+      {take.text && (linked ? (
+        <Box onClick={onOpenThread} sx={{ mt: 1, cursor: onOpenThread ? 'pointer' : undefined }}>
+          <Typography variant="body1"><MentionText text={take.text} /></Typography>
+        </Box>
+      ) : (
         <ButtonBase onClick={onOpenThread} sx={{ display: 'block', textAlign: 'left', mt: 1, width: '100%' }}>
-          <Typography variant="body1">{take.text}</Typography>
+          <Typography variant="body1"><MentionText text={take.text} /></Typography>
         </ButtonBase>
-      )}
+      ))}
       <PostActions replies={replies} reactions={take.reactions} onComments={onOpenThread} />
     </Thread>
   );
@@ -284,7 +295,7 @@ export function ReplyRow({ reply, author, now, line, onReply }: { reply: Reply; 
   return (
     <Thread avatar={<PersonAvatar person={author} size={40} />} line={line}>
       <Byline person={author} postedAt={reply.postedAt} now={now} />
-      <Typography variant="body1" sx={{ mt: 0.25 }}>{reply.text}</Typography>
+      <Typography variant="body1" sx={{ mt: 0.25 }}><MentionText text={reply.text} /></Typography>
       <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mt: 1 }}>
         <ButtonBase onClick={onReply} sx={{ color: 'text.secondary', fontWeight: 700, fontSize: 13, px: 0.25 }}>Reply</ButtonBase>
         <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
