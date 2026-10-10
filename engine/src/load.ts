@@ -528,7 +528,7 @@ export function planLoad(existing: Existing, desired: Desired, opts: PlanOptions
       moment_id: momentId,
       handicapper_id: d.idea.handicapper_id,
       extraction_confidence: d.idea.extraction_confidence,
-      market_label: d.idea.market_label,
+      market_label: d.idea.market_label ?? cur.market_label,
     };
     if (gained || material) want.match_status = d.idea.match_status;
     if (material) {
@@ -558,7 +558,8 @@ export function planLoad(existing: Existing, desired: Desired, opts: PlanOptions
       // Display / game fields always follow the file (rematch and grade never change them).
       const legWant: Partial<LegRow> = {
         sport: leg.sport, away: leg.away, home: leg.home, away_abbr: leg.away_abbr, home_abbr: leg.home_abbr,
-        starts_at: leg.starts_at, rundown_event_id: leg.rundown_event_id, rundown_market_id: leg.rundown_market_id,
+        // A market id `rematch --props` found is kept when the file (matched before that market was known) has none.
+        starts_at: leg.starts_at, rundown_event_id: leg.rundown_event_id, rundown_market_id: material ? leg.rundown_market_id : (leg.rundown_market_id ?? have.rundown_market_id),
       };
       const takePrices = material || (neverPriced(have) && snaps.length > 0);
       if (takePrices) legWant.rundown_participant_id = leg.rundown_participant_id;

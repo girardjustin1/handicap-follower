@@ -33,7 +33,7 @@
  */
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { BOOKS, MARKET, PROP_MARKETS, datapointsUsed, get, legKind, pickLine, priceBooks, type BookLine, type RundownEvent } from './match.ts';
+import { BOOKS, datapointsUsed, get, legKind, marketOf, pickLine, priceBooks, type BookLine, type RundownEvent } from './match.ts';
 import { latestPerBook } from './snapshots.ts';
 import { rest, selectAll } from './supabase.ts';
 
@@ -116,10 +116,9 @@ export function dueEvents(eventIds: string[], state: { events: Record<string, st
 }
 
 /** The market a leg is priced in (stored, or from its bet type / selection). */
-export function marketFor(leg: Pick<UpcomingLeg, 'rundown_market_id' | 'selection' | 'bet_ideas'>) {
+export function marketFor(leg: Pick<UpcomingLeg, 'rundown_market_id' | 'selection' | 'bet_ideas'> & { sport?: string }) {
   if (leg.rundown_market_id) return leg.rundown_market_id;
-  const kind = legKind(leg.bet_ideas, leg);
-  return MARKET[kind] ?? PROP_MARKETS.find(([re]) => re.test(leg.selection))?.[1] ?? null;
+  return marketOf(legKind(leg.bet_ideas, leg), leg);
 }
 
 // ---------------------------------------------------------------------------
@@ -229,7 +228,7 @@ async function main() {
         problems.push(`${leg.selection} (${leg.away_abbr} @ ${leg.home_abbr}): ${market ? 'selection not found in the market' : 'market not offered'}`);
         continue;
       }
-      const books = priceBooks(who, { selection: leg.selection, stated_line: leg.stated_line === null ? null : Number(leg.stated_line) }, leg.bet_ideas.bet_type, ev!);
+      const books = priceBooks(who, { selection: leg.selection, stated_line: leg.stated_line === null ? null : Number(leg.stated_line), sport: leg.sport }, leg.bet_ideas.bet_type, ev!);
       const d = diffLeg(leg, stored, books, capturedAt);
       if (!d.rows.length) unchanged++;
       rows.push(...d.rows);

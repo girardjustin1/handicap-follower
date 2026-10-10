@@ -1,7 +1,7 @@
 /** Finding stored snapshots that the old matcher priced wrong. */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { badBooks, offMarket, wrongSided } from './rematch.ts';
+import { badBooks, offMarket, propTodo, wrongSided, type PropLeg } from './rematch.ts';
 
 const snap = (book: string, line: number | null, price: number) => ({ book, line, price, link_depth: 'none', link_url: null, captured_at: '' });
 
@@ -45,5 +45,27 @@ describe('badBooks', () => {
   it('reports each book once, wrong side first', () => {
     const leg = { stated_line: -3, rundown_market_id: 2, line_snapshots: [snap('draftkings', 3, -108), snap('fanduel', -3, -110), snap('betmgm', -3, -110), snap('caesars', -3, -110)] };
     assert.deepEqual(badBooks(leg).map((b) => [b.book, b.kind]), [['draftkings', 'wrong side']]);
+  });
+});
+
+describe('propTodo (rematch --props)', () => {
+  const pl = (selection: string, extra: Partial<PropLeg> = {}): PropLeg => ({
+    id: selection, idea_id: 'i', position: 0, sport: 'NFL', selection, stated_line: null, starts_at: '2026-10-02T00:15:00Z',
+    rundown_event_id: 'e', rundown_market_id: null, rundown_participant_id: null,
+    bet_ideas: { bet_type: 'parlay', match_status: 'ambiguous', market_label: null }, line_snapshots: [], ...extra,
+  });
+  it('picks never-priced props with a market; lists the ones no market prices', () => {
+    const { todo, skipped } = propTodo([
+      pl('DeVonta Smith 5+ Receptions'),
+      pl('Derrick Henry To Score 2+ Touchdowns'),
+      pl('Angel Reese 12+ Rebounds', { sport: 'WNBA' }),
+      pl("D'Andre Swift or DeVonta Smith Anytime TD"),
+      pl('Aaron Rodgers Under 35.5 Longest Completion', { bet_ideas: { bet_type: 'player_prop', match_status: 'ambiguous', market_label: null } }),
+      pl('Kalif Raymond Over 2.5 Receptions', { line_snapshots: [{ id: 1 }] }), // already priced
+      pl('Rashee Rice Over 4.5 Receptions', { bet_ideas: { bet_type: 'parlay', match_status: 'matched', market_label: null } }),
+      pl('Cowboys -8.5'),
+    ]);
+    assert.deepEqual(todo.map((t) => [t.leg.selection, t.market]), [['DeVonta Smith 5+ Receptions', 58], ['Derrick Henry To Score 2+ Touchdowns', 286], ['Angel Reese 12+ Rebounds', 35]]);
+    assert.deepEqual(skipped.map((s) => s.leg.selection), ["D'Andre Swift or DeVonta Smith Anytime TD", 'Aaron Rodgers Under 35.5 Longest Completion']);
   });
 });

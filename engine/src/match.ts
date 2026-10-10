@@ -12,6 +12,7 @@
  */
 import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { parseProp, playerKey, propTarget, samePlayer } from './props.ts';
 
 try {
   process.loadEnvFile(new URL('../../.env', import.meta.url));
@@ -174,15 +175,30 @@ export interface Leg { sport: string; away: string; home: string; game_date: str
 export interface Bet { who: string; attribution: string; bet_type: string; legs: Leg[]; [k: string]: unknown }
 
 /** A parlay's legs each have their own market; read it off the selection. */
-export function legKind(bet: { bet_type: string }, leg: { selection: string }) {
+export function legKind(bet: { bet_type: string }, leg: { selection: string; sport?: string | null }) {
   if (bet.bet_type !== 'parlay') return bet.bet_type;
   const sel = leg.selection;
   if (PROP_MARKETS.some(([re]) => re.test(sel))) return 'player_prop';
   if (/\banytime\b/i.test(sel)) return 'anytime_td';
+  // "DeVonta Smith 5+ Receptions", "Derrick Henry To Score 2+ Touchdowns", "Angel Reese 12+ Rebounds" (props.ts).
+  if (parseProp(sel, leg.sport)) return 'player_prop';
   if (/\b(over|under)\b/i.test(sel)) return 'total';
   if (/\b(ml|moneyline)\b/i.test(sel)) return 'moneyline';
   if (/[+-]\s?\d|\bpk\b|pick'?em/i.test(sel)) return 'spread';
   return 'parlay'; // unknown: no market, so the leg stays ambiguous
+}
+
+/**
+ * The TheRundown market a leg is priced in. Player props (and anytime TDs) by what the
+ * selection says (props.ts: receptions 58, "To Score 2+ Touchdowns" 286, …); null when no
+ * market prices it (an either/or, a longest completion). Everything else by its kind.
+ */
+export function marketOf(kind: string, leg: { selection: string; sport?: string | null }): number | null {
+  if (kind === 'player_prop' || kind === 'anytime_td') {
+    const spec = parseProp(leg.selection, leg.sport);
+    if (spec) return spec.market;
+  }
+  return MARKET[kind] ?? PROP_MARKETS.find(([re]) => re.test(leg.selection))?.[1] ?? null;
 }
 
 /** Over / Under named in a selection, if any. */
@@ -192,10 +208,19 @@ export const sideOf = (selection: string) => {
 };
 
 /** Which participant in a market is this bet? `kind` is the leg's own market kind. */
-export function pickLine(market: Market, kind: string, leg: { selection: string }, ev: { teams: Team[] }) {
+export function pickLine(market: Market, kind: string, leg: { selection: string; sport?: string | null }, ev: { teams: Team[] }) {
   const sel = norm(leg.selection);
   let want: Participant | undefined;
-  if (kind === 'total') {
+  const spec = kind === 'player_prop' || kind === 'anytime_td' ? parseProp(leg.selection, leg.sport) : null;
+  if (spec) {
+    // The named player (an either/or names two and has no market). Older feeds name a
+    // side's participant "LeBron James Over", so a name that starts with the player counts.
+    if (spec.players.length !== 1) return null;
+    const key = playerKey(spec.player);
+    const named = market.participants.filter((p) => samePlayer(p.name, spec.player) || playerKey(p.name).startsWith(`${key} `));
+    const side = propTarget(spec, null).side;
+    want = (side && named.find((p) => norm(p.name).endsWith(` ${side}`))) || named[0];
+  } else if (kind === 'total') {
     want = market.participants.find((p) => norm(p.name).startsWith(sideOf(leg.selection) ?? 'over'));
   } else if (kind === 'player_prop' || kind === 'anytime_td') {
     const player = sel.replace(/\b(over|under|anytime|td|touchdown|receiving|rushing|passing|yards|yds|rec)\b.*$/, '').trim();
@@ -240,7 +265,7 @@ const fromEven = (price: number) => Math.abs((price < 0 ? -price / (-price + 100
  * no book flags one, the line priced nearest even money. `source` records whether
  * the price is at the stated line or at the main line instead.
  */
-export function lineForBook(p: Participant, aff: number, stated: number | null, useMain: boolean, side: 'over' | 'under' | null) {
+export function lineForBook(p: Participant, aff: number, stated: number | null, useMain: boolean, side: 'over' | 'under' | null, exact = false) {
   const key = String(aff);
   let offered = p.lines.filter((l) => l.prices[key]);
   if (side && offered.some((l) => parseValue(l.value).side)) offered = offered.filter((l) => parseValue(l.value).side === side);
@@ -251,6 +276,8 @@ export function lineForBook(p: Participant, aff: number, stated: number | null, 
     const exact = offered.filter((l) => parseValue(l.value).n === stated);
     if (exact.length) return { line: latest(exact), source: 'stated' as const };
   }
+  // A ladder rung ("70+" = Over 69.5) is that rung or nothing — never a different one.
+  if (exact) return undefined;
 
   const flagged = offered.filter((l) => l.prices[key].is_main_line);
   let main: Line;
@@ -291,12 +318,17 @@ export interface BookLine {
   link: ReturnType<typeof bookLink>;
 }
 
-/** Price one participant at every book. Teaser legs use the main line. */
-export function priceBooks(who: Participant, leg: { selection: string; stated_line: number | null }, betType: string, ev: Parameters<typeof bookLink>[1]) {
+/**
+ * Price one participant at every book. Teaser legs use the main line. Player props use
+ * props.ts's target: the Over / Under at the stated number (else the main line), an "N+"
+ * at exactly its Over (N − 0.5) rung, a yes-market ("To Score 2+ Touchdowns") at its line.
+ */
+export function priceBooks(who: Participant, leg: { selection: string; stated_line: number | null; sport?: string | null }, betType: string, ev: Parameters<typeof bookLink>[1]) {
   const books: Record<string, BookLine | null> = {};
-  const side = sideOf(leg.selection);
+  const spec = parseProp(leg.selection, leg.sport);
+  const t = spec ? propTarget(spec, leg.stated_line) : { side: sideOf(leg.selection), line: leg.stated_line, exact: false };
   for (const [book, aff] of Object.entries(BOOKS) as [keyof typeof BOOKS, number][]) {
-    const hit = lineForBook(who, aff, leg.stated_line, betType === 'teaser', side);
+    const hit = lineForBook(who, aff, t.line, betType === 'teaser', t.side, t.exact);
     const p = hit?.line.prices[String(aff)];
     books[book] = p && hit
       ? { line: num(hit.line.value), price: p.price, is_main_line: !!p.is_main_line, line_source: hit.source, updated_at: p.updated_at, link: bookLink(book, ev, p) }
@@ -323,8 +355,7 @@ async function main() {
       const { ev, flipped } = found;
       const finished = new Date(ev.event_date).getTime() < now;
       const kind = legKind(bet, leg);
-      const marketId =
-        MARKET[kind] ?? PROP_MARKETS.find(([re]) => re.test(leg.selection))?.[1] ?? null;
+      const marketId = marketOf(kind, leg);
       let priced: { participant: string; participant_id: number; value: number | null; books: Record<string, BookLine | null> } | null = null;
       let marketName: string | null = null;
       if (marketId !== null) {
