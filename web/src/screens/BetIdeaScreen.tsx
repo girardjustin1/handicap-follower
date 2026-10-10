@@ -16,6 +16,7 @@ import { DiscordPostedIn, LinesList, MatchStatus, ResultBadge, SportTag, Timesta
 import { SAMPLES } from '../components/autofill';
 import { HeartButton } from '../components/save';
 import { Byline, Composer, EngagementBar, PersonAvatar, TailFadeVote, TakeCard } from '../components/social';
+import { ideaShareTarget } from '../share/link';
 
 interface Props {
   idea: BetIdea;
@@ -61,6 +62,8 @@ export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, r
   const leg = idea.legs[0];
   const parlay = isParlay(idea);
   const person = (id: string) => people.find((p) => p.id === id)!;
+  // A guest pick shares under the guest's own profile when they have one.
+  const guest = idea.guestId ? people.find((p) => p.id === idea.guestId) : undefined;
   const t = moment.source.kind === 'youtube' ? moment.source.t : null;
   const heat = (tk: Take) => Object.values(tk.reactions).reduce((a, n) => a + n, 0) + replyCount(tk.id) * 2;
   // @mentions: the handicapper who made the call and everyone who's taken a side here (not you).
@@ -140,7 +143,7 @@ export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, r
         <Box sx={{ mt: 1 }}><MatchStatus idea={idea} /></Box>
 
         <TailFadeVote idea={idea} onVote={onVote} closed={closed} closesLabel={idea.result !== 'pending' ? 'graded' : 'closes at kickoff'} />
-        <EngagementBar idea={idea} onComments={jumpToConversation} revealed={!!idea.myVote || closed} />
+        <EngagementBar idea={idea} onComments={jumpToConversation} share={ideaShareTarget(idea, author, guest)} revealed={!!idea.myVote || closed} />
       </Box>
 
       <SectionLabel>The call</SectionLabel>
