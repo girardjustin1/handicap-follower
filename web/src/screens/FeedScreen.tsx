@@ -84,6 +84,7 @@ export function FeedScreen({ items, moments, ideas, handicappers, people, episod
             now={now}
             pinned={it.pinned}
             replies={replyCount({ kind: 'moment', id: m.id })}
+            followed={following.includes(m.handicapperId)}
             onOpenComments={() => onOpenThread?.({ kind: 'moment', id: m.id })}
             onOpenIdea={onOpenIdea}
             onOpenAuthor={() => onOpenHandicapper?.(capper(m.handicapperId))}

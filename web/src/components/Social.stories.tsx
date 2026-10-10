@@ -57,7 +57,7 @@ export const Avatars: Story = {
   name: 'Avatar & byline',
   render: () => (
     <>
-      <Label first>Avatars: handicapper, guest, engine, user, followable</Label>
+      <Label first>Avatars: handicapper, guest, engine, user, followable (+ not followed · ✓ followed)</Label>
       {pad(
         <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
           <PersonAvatar person={nick} />
@@ -65,6 +65,7 @@ export const Avatars: Story = {
           <PersonAvatar person={engine} />
           <PersonAvatar person={users[3]} size={36} />
           <PersonAvatar person={handicappers[2] ?? nick} followable />
+          <PersonAvatar person={nick} followable followed />
         </Stack>,
       )}
       <Label>Byline (verified, with time)</Label>
