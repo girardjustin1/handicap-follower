@@ -13,8 +13,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.8.1',
+    releasedAt: '2026-10-10T01:47:15Z',
+    title: 'Small fixes',
+    items: ['What’s new shows the right release time for v0.8.0.'],
+  },
+  {
     version: '0.8.0',
-    releasedAt: '2026-10-10T01:29:04Z',
+    releasedAt: '2026-10-10T01:34:02Z',
     title: 'Player props',
     items: [
       'Prop calls (receptions, yards, touchdowns, strikeouts, points and more) now show book prices and get graded.',
