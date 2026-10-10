@@ -156,15 +156,27 @@ const eqTime = (a: unknown, b: unknown) => (a == null || b == null ? a == b : Da
 const ms = (iso: string) => Date.parse(iso);
 
 export function validate(input: BetsFile, matched: MatchedFile) {
+  const v = validateByBet(input, matched);
+  return [...v.file, ...[...v.bets.values()].flat()];
+}
+
+/**
+ * The same checks, split into problems with the file (nothing can load) and problems with
+ * one bet (only that bet is skipped — see `dropBadBets`).
+ */
+export function validateByBet(input: BetsFile, matched: MatchedFile): { file: string[]; bets: Map<number, string[]> } {
   const errs: string[] = [];
+  const bets = new Map<number, string[]>();
   if (!isStr(input.source?.videoId) || !isStr(input.source?.videoUrl)) errs.push('source.videoId / videoUrl missing');
   if (!Array.isArray(input.bets)) errs.push('bets is not an array');
   if (!Array.isArray(matched.bets)) errs.push('matched bets is not an array');
-  if (errs.length) return errs;
+  if (errs.length) return { file: errs, bets };
   if (matched.bets.length !== input.bets.length) errs.push(`bets.json has ${input.bets.length} bets, matched.json has ${matched.bets.length}`);
+  if (errs.length) return { file: errs, bets };
   input.bets.forEach((b, i) => {
     const at = `bet ${i} (${b.legs?.[0]?.selection ?? '?'})`;
     const m = matched.bets[i];
+    const errs: string[] = [];
     if (!ATTRIBUTIONS.includes(b.attribution)) errs.push(`${at}: attribution ${b.attribution}`);
     if (!BET_TYPES.includes(b.bet_type)) errs.push(`${at}: bet_type ${b.bet_type}`);
     if (!isStr(b.who)) errs.push(`${at}: who missing`);
@@ -179,14 +191,33 @@ export function validate(input: BetsFile, matched: MatchedFile) {
     if (m && (m.t !== b.t || m.legs?.length !== b.legs?.length)) errs.push(`${at}: matched.json bet does not line up`);
     b.legs?.forEach((l, j) => {
       if (!SPORTS.includes(l.sport)) errs.push(`${at} leg ${j}: sport ${l.sport}`);
-      if (!isStr(l.away) || !isStr(l.home) || (isPlaceholderTeam(l.away) && isPlaceholderTeam(l.home))) errs.push(`${at} leg ${j}: teams missing`);
+      // A leg whose game TheRundown found takes TheRundown's teams; otherwise one known team is enough.
+      const ml0 = m?.legs?.[j];
+      const found = !!ml0 && ml0.match !== 'unmatched' && !!ml0.rundown;
+      if (!found && (!isStr(l.away) || !isStr(l.home) || (isPlaceholderTeam(l.away) && isPlaceholderTeam(l.home)))) errs.push(`${at} leg ${j}: teams missing`);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(l.game_date ?? '')) errs.push(`${at} leg ${j}: game_date ${l.game_date}`);
       if (!isStr(l.selection)) errs.push(`${at} leg ${j}: selection missing`);
       const ml = m?.legs?.[j];
       if (ml && !['matched', 'ambiguous', 'unmatched'].includes(ml.match)) errs.push(`${at} leg ${j}: match ${ml.match}`);
     });
+    if (errs.length) bets.set(i, errs);
   });
-  return errs;
+  return { file: errs, bets };
+}
+
+/**
+ * Drop the bets that can't load (a leg with no team and no game, …) so the rest of a post
+ * or message still loads. File-level problems still throw. Returns what was skipped and why.
+ */
+export function dropBadBets<I extends BetsFile, M extends MatchedFile>(input: I, matched: M) {
+  const v = validateByBet(input, matched);
+  if (v.file.length) throw new Error(`invalid input — ${v.file.join('; ')}`);
+  const keep = (_: unknown, i: number) => !v.bets.has(i);
+  return {
+    input: { ...input, bets: input.bets.filter(keep) } as I,
+    matched: { ...matched, bets: matched.bets.filter(keep) } as M,
+    skipped: [...v.bets].map(([i, problems]) => ({ index: i, selection: input.bets[i]?.legs?.[0]?.selection ?? '?', problems })),
+  };
 }
 
 /** A leg is matched only if TheRundown found the game *and* at least one book priced it. */
@@ -528,7 +559,7 @@ export function planLoad(existing: Existing, desired: Desired, opts: PlanOptions
       moment_id: momentId,
       handicapper_id: d.idea.handicapper_id,
       extraction_confidence: d.idea.extraction_confidence,
-      market_label: d.idea.market_label,
+      market_label: d.idea.market_label ?? cur.market_label,
     };
     if (gained || material) want.match_status = d.idea.match_status;
     if (material) {
@@ -558,7 +589,8 @@ export function planLoad(existing: Existing, desired: Desired, opts: PlanOptions
       // Display / game fields always follow the file (rematch and grade never change them).
       const legWant: Partial<LegRow> = {
         sport: leg.sport, away: leg.away, home: leg.home, away_abbr: leg.away_abbr, home_abbr: leg.home_abbr,
-        starts_at: leg.starts_at, rundown_event_id: leg.rundown_event_id, rundown_market_id: leg.rundown_market_id,
+        // A market id `rematch --props` found is kept when the file (matched before that market was known) has none.
+        starts_at: leg.starts_at, rundown_event_id: leg.rundown_event_id, rundown_market_id: material ? leg.rundown_market_id : (leg.rundown_market_id ?? have.rundown_market_id),
       };
       const takePrices = material || (neverPriced(have) && snaps.length > 0);
       if (takePrices) legWant.rundown_participant_id = leg.rundown_participant_id;

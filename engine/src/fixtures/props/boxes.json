@@ -1,0 +1,122 @@
+{
+ "source": "TheRundown v2 GET /events/{id}/players/stats (final, meta.complete), trimmed to the stats props.ts reads. Fetched 2026-10-09.",
+ "chc_sd_mlb_2aed8dba": [
+  {
+   "id": "665",
+   "name": "Nick Pivetta",
+   "complete": true,
+   "rows": [
+    {
+     "name": "strikeouts",
+     "category": "pitching",
+     "value": "4"
+    },
+    {
+     "name": "hits",
+     "category": "pitching",
+     "value": "3"
+    },
+    {
+     "name": "runs",
+     "category": "pitching",
+     "value": "1"
+    },
+    {
+     "name": "totalBases",
+     "category": "pitching",
+     "value": "3"
+    }
+   ]
+  },
+  {
+   "id": "3271",
+   "name": "Manny Machado",
+   "complete": true,
+   "rows": [
+    {
+     "name": "hits",
+     "category": "batting",
+     "value": "1"
+    },
+    {
+     "name": "RBIs",
+     "category": "batting",
+     "value": "0"
+    },
+    {
+     "name": "runs",
+     "category": "batting",
+     "value": "0"
+    },
+    {
+     "name": "totalBases",
+     "category": "batting",
+     "value": "1"
+    },
+    {
+     "name": "strikeouts",
+     "category": "batting",
+     "value": "1"
+    }
+   ]
+  }
+ ],
+ "atl_was_wnba_72cb584b": [
+  {
+   "id": "12978562",
+   "name": "Angel Reese",
+   "complete": true,
+   "rows": [
+    {
+     "name": "rebounds",
+     "category": "general",
+     "value": "7"
+    },
+    {
+     "name": "points",
+     "category": "offensive",
+     "value": "15"
+    },
+    {
+     "name": "assists",
+     "category": "offensive",
+     "value": "2"
+    }
+   ]
+  }
+ ],
+ "gsv_dal_wnba_c15a52f6": [
+  {
+   "id": "14434951",
+   "name": "Paige Bueckers",
+   "complete": true,
+   "rows": [
+    {
+     "name": "threePointFieldGoalsMade-threePointFieldGoalsAttempted",
+     "category": "general",
+     "value": "1-4"
+    },
+    {
+     "name": "rebounds",
+     "category": "general",
+     "value": "4"
+    },
+    {
+     "name": "points",
+     "category": "offensive",
+     "value": "10"
+    },
+    {
+     "name": "assists",
+     "category": "offensive",
+     "value": "4"
+    },
+    {
+     "name": "turnovers",
+     "category": "offensive",
+     "value": "1"
+    }
+   ]
+  }
+ ]
+}

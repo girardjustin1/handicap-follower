@@ -137,3 +137,34 @@ test('load plan: Cody\'s own message is his own bet, still needs_review', () => 
   assert.equal(i.guest_name, null);
   assert.equal(i.review_status, 'needs_review');
 });
+
+// Cody's Week 5 post: props with only the player's team (or none). The leg TheRundown places
+// by its player loads with TheRundown's teams; one known team and no game still loads (needs
+// review); a leg with no team and no game skips only its own bet.
+test('partial load: one bet with no team and no game is skipped, the rest of the message loads', () => {
+  const prop = (sel: string, away: string, home = 'Unknown') =>
+    bet('x', sel, { who: 'Cody', bet_type: 'player_prop', legs: [{ sport: 'NFL', away, home, game_date: '2026-10-11', selection: sel, stated_line: 3.5 }] });
+  const found = prop('Rome Odunze Over 2.5 Receptions', 'Chicago Bears');
+  const oneTeam = prop('Romeo Doubs Over 3.5 Receptions', 'Green Bay Packers');
+  const noTeam = prop('Carnell Tate Over 45.5 Receiving Yards', 'Unknown');
+  const s: Stored = {
+    ...stored('Cody'),
+    bets: [found, oneTeam, noTeam] as never,
+    matched: [
+      { ...found, legs: [{ ...found.legs[0], away: 'Chicago Bears', home: 'Green Bay Packers', away_abbr: 'CHI', home_abbr: 'GB', starts_at: '2026-10-11T17:00:00Z', match: 'matched',
+        rundown: { event_id: '0d4e3b9569cd4b2df34ff020839d6b58', market_id: 58, market: 'player_receptions', found_by: 'player' },
+        priced: { participant: 'Rome Odunze', participant_id: 13001467, books: { draftkings: { line: 2.5, price: -171 } } } }] },
+      { ...oneTeam, legs: [{ ...oneTeam.legs[0], match: 'unmatched' }] },
+      { ...noTeam, legs: [{ ...noTeam.legs[0], match: 'unmatched' }] },
+    ] as never,
+  };
+  const { plan, skipped } = planMessage(s, { kind: 'mapped', slug: 'codybrown' }, ctx, empty(), { newId });
+  assert.deepEqual(skipped.map((k) => [k.index, k.selection]), [[2, 'Carnell Tate Over 45.5 Receiving Yards']]);
+  assert.match(skipped[0].problems[0], /teams missing/);
+  assert.equal(plan.ideaInserts.length, 2);
+  const legs = plan.legInserts;
+  assert.deepEqual([legs[0].away, legs[0].home, legs[0].rundown_event_id], ['Chicago Bears', 'Green Bay Packers', '0d4e3b9569cd4b2df34ff020839d6b58']);
+  assert.deepEqual([legs[1].away, legs[1].home, legs[1].rundown_event_id], ['Green Bay Packers', null, null]);
+  assert.deepEqual(plan.ideaInserts.map((i) => [i.match_status, i.review_status]), [['matched', 'needs_review'], ['unmatched', 'needs_review']]);
+  assert.equal(plan.snapInserts.length, 1);
+});

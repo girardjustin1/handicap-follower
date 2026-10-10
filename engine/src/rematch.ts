@@ -17,8 +17,22 @@
  *               flagged — that line is the bet, even when it is an alternate.
  * Re-running is safe: rows whose new price equals the stored one are left alone,
  * and closing lines come from the on-disk cache.
+ *
+ *   pnpm rematch --props --dry-run   player props the old matcher had no market for
+ *   pnpm rematch --props             price them (insert their first line_snapshots rows)
+ *
+ * --props: legs of `ambiguous` ideas that were never priced (no snapshots) and whose
+ * selection props.ts reads as a prop with a TheRundown market (receptions, "N+" ladders,
+ * "To Score 2+ Touchdowns", rush + rec yards, longest reception, strikeouts, H+R+RBI,
+ * points / rebounds…). One call per game for every market its legs need (closing prices
+ * for games that have started, cached on disk; current prices otherwise). Each book is
+ * priced as `match` would now price it — an "N+" only at its exact Over (N − 0.5) rung.
+ * The leg gets its market and participant ids; the idea becomes `matched` once every leg
+ * has a price. Legs no market prices (an either/or, a longest completion) are listed and
+ * left alone.
  */
-import { BOOKS, datapointsUsed, get, legKind, pickLine, priceBooks, type BookLine } from './match.ts';
+import { BOOKS, datapointsUsed, get, legKind, marketOf, pickLine, priceBooks, type BookLine, type RundownEvent } from './match.ts';
+import { parseProp } from './props.ts';
 import { latestPerBook } from './snapshots.ts';
 import { rest, selectAll } from './supabase.ts';
 
@@ -116,8 +130,119 @@ function snapshotFor(book: string, b: BookLine, old: Snapshot | undefined, leg: 
 const fmt = (rows: { book: string; line: number | null; price: number }[]) =>
   rows.map((r) => `${r.book.slice(0, 3)} ${r.line === null ? '' : `${r.line > 0 ? '+' : ''}${r.line} `}${r.price > 0 ? '+' : ''}${r.price}`).join(' · ');
 
+// ---- --props: price props that had no market -------------------------------------
+
+export interface PropLeg {
+  id: string;
+  idea_id: string;
+  position: number;
+  sport: string;
+  selection: string;
+  stated_line: number | null;
+  starts_at: string;
+  rundown_event_id: string | null;
+  rundown_market_id: number | null;
+  rundown_participant_id: string | null;
+  bet_ideas: { bet_type: string; match_status: string; market_label: string | null };
+  line_snapshots: { id: number }[];
+}
+
+/** Which never-priced legs of ambiguous ideas `--props` can price now, and the market for each. */
+export function propTodo(legs: PropLeg[]) {
+  const todo: { leg: PropLeg; kind: string; market: number }[] = [];
+  const skipped: { leg: PropLeg; why: string }[] = [];
+  for (const leg of legs) {
+    if (leg.bet_ideas.match_status !== 'ambiguous' || leg.line_snapshots.length || !leg.rundown_event_id) continue;
+    const spec = parseProp(leg.selection, leg.sport);
+    const kind = legKind(leg.bet_ideas, leg);
+    if (!spec || (kind !== 'player_prop' && kind !== 'anytime_td')) continue;
+    const market = marketOf(kind, leg);
+    if (market === null) skipped.push({ leg, why: spec.players.length > 1 ? 'either/or — no market prices it' : `no TheRundown market for ${spec.stat}` });
+    else todo.push({ leg, kind, market });
+  }
+  return { todo, skipped };
+}
+
+async function props(dry: boolean) {
+  const legs = await selectAll<PropLeg>(
+    'bet_legs?select=id,idea_id,position,sport,selection,stated_line,starts_at,rundown_event_id,rundown_market_id,rundown_participant_id,' +
+      'bet_ideas!inner(bet_type,match_status,market_label),line_snapshots(id)&bet_ideas.match_status=eq.ambiguous&order=starts_at,id',
+  );
+  const { todo, skipped } = propTodo(legs);
+  console.log(`${legs.length} legs in ambiguous ideas · ${todo.length} never-priced props with a market · ${skipped.length} props no market prices`);
+  for (const s of skipped) console.log(`  not priceable: ${s.leg.selection} (${s.why})`);
+
+  const byEvent = new Map<string, typeof todo>();
+  for (const t of todo) byEvent.set(t.leg.rundown_event_id!, [...(byEvent.get(t.leg.rundown_event_id!) ?? []), t]);
+  const ids = Object.values(BOOKS).join(',');
+  const now = new Date().toISOString();
+  const touched = new Set<string>();
+  let priced = 0;
+  let books = 0;
+  for (const [eventId, ts] of byEvent) {
+    const markets = [...new Set(ts.map((t) => t.market))].sort((a, b) => a - b);
+    const started = Date.parse(ts[0].leg.starts_at) < Date.now();
+    // One call per market: the same paths (and on-disk cache) as `match` uses.
+    const byMarket = new Map<number, RundownEvent | undefined>();
+    let ev: RundownEvent | undefined;
+    for (const m of markets) {
+      const path = started
+        ? `events/${eventId}/closing?market_ids=${m}&affiliate_ids=${ids}`
+        : `events/${eventId}?market_ids=${m}&affiliate_ids=${ids}`;
+      try {
+        const e = (await get(path, { persist: started })).events?.[0];
+        byMarket.set(m, e);
+        ev ??= e;
+      } catch (e) {
+        console.log(`  ${eventId} market ${m}: ${e instanceof Error ? e.message : e}`);
+      }
+    }
+    console.log(`\n${ev ? ev.teams.map((t) => t.abbreviation).join(' @ ') : eventId} · ${started ? 'closing' : 'current'} · markets ${markets.join(',')}`);
+    for (const { leg, kind, market: marketId } of ts) {
+      const mev = byMarket.get(marketId);
+      const market = mev?.markets?.find((m) => m.market_id === marketId);
+      const who = market && mev ? pickLine(market, kind, leg, mev) : null;
+      if (!who) {
+        console.log(`  ${leg.selection}: ${market ? 'player not in the market' : `market ${marketId} not offered`}`);
+        continue;
+      }
+      const b = priceBooks(who, { selection: leg.selection, stated_line: leg.stated_line === null ? null : Number(leg.stated_line), sport: leg.sport }, leg.bet_ideas.bet_type, mev!);
+      const rows = Object.entries(b)
+        .filter((e): e is [string, BookLine] => !!e[1])
+        .map(([book, v]) => ({ idea_id: leg.idea_id, leg_id: leg.id, book, line: v.line, price: Math.round(v.price), link_depth: v.link.depth, link_url: v.link.url, captured_at: v.updated_at ?? now }));
+      const fmtd = rows.map((r) => `${r.book.slice(0, 3)} ${r.line === null ? '' : `${r.line} `}${r.price > 0 ? '+' : ''}${r.price}`).join(' · ');
+      console.log(`  ${leg.selection} → ${who.name} (${who.id}) · ${market!.name} · ${fmtd || 'no book offers this line'}`);
+      if (rows.length) {
+        priced++;
+        books += rows.length;
+      }
+      if (dry) continue;
+      await rest('PATCH', `bet_legs?id=eq.${leg.id}`, { rundown_market_id: marketId, rundown_participant_id: String(who.id) });
+      if (rows.length) await rest('POST', 'line_snapshots', rows);
+      if (leg.position === 0 && !leg.bet_ideas.market_label) await rest('PATCH', `bet_ideas?id=eq.${leg.idea_id}&market_label=is.null`, { market_label: market!.name });
+      touched.add(leg.idea_id);
+    }
+  }
+
+  // An idea is matched once every leg found its game and has a price.
+  let nowMatched = 0;
+  if (!dry && touched.size) {
+    const ideas = await selectAll<{ id: string; match_status: string; bet_legs: { rundown_event_id: string | null; line_snapshots: { id: number }[] }[] }>(
+      `bet_ideas?select=id,match_status,bet_legs(rundown_event_id,line_snapshots(id))&id=in.(${[...touched].join(',')})`,
+    );
+    for (const i of ideas) {
+      if (i.match_status === 'ambiguous' && i.bet_legs.every((l) => l.rundown_event_id && l.line_snapshots.length)) {
+        await rest('PATCH', `bet_ideas?id=eq.${i.id}`, { match_status: 'matched' });
+        nowMatched++;
+      }
+    }
+  }
+  console.log(`\n${dry ? 'dry run: would price' : 'priced'} ${priced} legs (${books} book lines) · ${dry ? '' : `${nowMatched} ideas now matched · `}TheRundown data points: ${datapointsUsed()}`);
+}
+
 async function main() {
   const dry = process.argv.includes('--dry-run');
+  if (process.argv.includes('--props')) return props(dry);
   const select =
     'bet_legs?select=id,idea_id,selection,stated_line,starts_at,rundown_event_id,rundown_market_id,rundown_participant_id,' +
     'bet_ideas(bet_type,match_status),line_snapshots(id,book,line,price,link_depth,link_url,captured_at)&rundown_market_id=in.(2,3)&order=starts_at';

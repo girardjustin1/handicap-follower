@@ -12,6 +12,7 @@
  */
 import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { parseProp, playerKey, propTarget, samePlayer } from './props.ts';
 
 try {
   process.loadEnvFile(new URL('../../.env', import.meta.url));
@@ -52,6 +53,9 @@ export function get<T = { events?: RundownEvent[] }>(path: string, opts: { persi
       if (opts.persist && existsSync(file)) return JSON.parse(readFileSync(file, 'utf8'));
       const key = process.env.THERUNDOWN_API_KEY;
       if (!key) throw new Error('THERUNDOWN_API_KEY is not set');
+      // A hard cap for this process (RUNDOWN_MAX_DATAPOINTS): no new call once it is spent.
+      const cap = Number(process.env.RUNDOWN_MAX_DATAPOINTS ?? 0);
+      if (cap > 0 && datapoints >= cap) throw new Error(`TheRundown data-point cap reached (${datapoints} of ${cap})`);
       // TheRundown rate-limits bursts (HTTP 429): back off and retry a few times.
       let res: Response;
       for (let attempt = 0; ; attempt++) {
@@ -170,19 +174,65 @@ async function findEvent(sport: string, away: string, home: string, gameDate: st
   return null;
 }
 
+/**
+ * Which of a day's games a player is in, from TheRundown's prop-market participants
+ * (pure, for the tests). Exactly one game → that game; none or several → null with why.
+ */
+export function resolveByPlayer(player: string, games: { ev: RundownEvent; names: string[] }[]): { ev: RundownEvent } | { ev: null; why: string } {
+  const hits = games.filter((g) => g.names.some((n) => samePlayer(n, player)));
+  if (hits.length === 1) return { ev: hits[0].ev };
+  const label = (e: RundownEvent) => e.teams.map((t) => t.abbreviation).join('@');
+  return { ev: null, why: hits.length ? `${player} is in ${hits.length} games that day (${hits.map((h) => label(h.ev)).join(', ')})` : `${player} is in no ${games.length ? '' : 'listed '}game's prop markets that day` };
+}
+
+/**
+ * Find a prop leg's game by the player when the extraction didn't name both teams (or named
+ * the wrong ones): the day's games (US Eastern date) whose markets list the player.
+ * TheRundown's rosters win over the extractor's team. `markets/participants` is free.
+ */
+async function findEventByPlayer(sport: string, player: string, gameDate: string, marketId: number) {
+  const games: { ev: RundownEvent; names: string[] }[] = [];
+  const markets = sport === 'NFL' && marketId !== 55 ? `${marketId},55` : String(marketId);
+  for (const sid of SPORTS[sport] ?? []) {
+    for (const d of [gameDate, nextDay(gameDate)]) {
+      for (const ev of await eventsOn(sid, d)) {
+        if (etDate(ev.event_date) !== gameDate || games.some((g) => g.ev.event_id === ev.event_id)) continue;
+        const body = await get<{ participants?: { participant_name: string }[] }>(`markets/participants?event_id=${ev.event_id}&market_ids=${markets}&participant_type=TYPE_PLAYER`);
+        games.push({ ev, names: (body.participants ?? []).map((p) => p.participant_name) });
+      }
+    }
+  }
+  return resolveByPlayer(player, games);
+}
+
 export interface Leg { sport: string; away: string; home: string; game_date: string; selection: string; stated_line: number | null }
 export interface Bet { who: string; attribution: string; bet_type: string; legs: Leg[]; [k: string]: unknown }
 
 /** A parlay's legs each have their own market; read it off the selection. */
-export function legKind(bet: { bet_type: string }, leg: { selection: string }) {
+export function legKind(bet: { bet_type: string }, leg: { selection: string; sport?: string | null }) {
   if (bet.bet_type !== 'parlay') return bet.bet_type;
   const sel = leg.selection;
   if (PROP_MARKETS.some(([re]) => re.test(sel))) return 'player_prop';
   if (/\banytime\b/i.test(sel)) return 'anytime_td';
+  // "DeVonta Smith 5+ Receptions", "Derrick Henry To Score 2+ Touchdowns", "Angel Reese 12+ Rebounds" (props.ts).
+  if (parseProp(sel, leg.sport)) return 'player_prop';
   if (/\b(over|under)\b/i.test(sel)) return 'total';
   if (/\b(ml|moneyline)\b/i.test(sel)) return 'moneyline';
   if (/[+-]\s?\d|\bpk\b|pick'?em/i.test(sel)) return 'spread';
   return 'parlay'; // unknown: no market, so the leg stays ambiguous
+}
+
+/**
+ * The TheRundown market a leg is priced in. Player props (and anytime TDs) by what the
+ * selection says (props.ts: receptions 58, "To Score 2+ Touchdowns" 286, …); null when no
+ * market prices it (an either/or, a longest completion). Everything else by its kind.
+ */
+export function marketOf(kind: string, leg: { selection: string; sport?: string | null }): number | null {
+  if (kind === 'player_prop' || kind === 'anytime_td') {
+    const spec = parseProp(leg.selection, leg.sport);
+    if (spec) return spec.market;
+  }
+  return MARKET[kind] ?? PROP_MARKETS.find(([re]) => re.test(leg.selection))?.[1] ?? null;
 }
 
 /** Over / Under named in a selection, if any. */
@@ -192,10 +242,19 @@ export const sideOf = (selection: string) => {
 };
 
 /** Which participant in a market is this bet? `kind` is the leg's own market kind. */
-export function pickLine(market: Market, kind: string, leg: { selection: string }, ev: { teams: Team[] }) {
+export function pickLine(market: Market, kind: string, leg: { selection: string; sport?: string | null }, ev: { teams: Team[] }) {
   const sel = norm(leg.selection);
   let want: Participant | undefined;
-  if (kind === 'total') {
+  const spec = kind === 'player_prop' || kind === 'anytime_td' ? parseProp(leg.selection, leg.sport) : null;
+  if (spec) {
+    // The named player (an either/or names two and has no market). Older feeds name a
+    // side's participant "LeBron James Over", so a name that starts with the player counts.
+    if (spec.players.length !== 1) return null;
+    const key = playerKey(spec.player);
+    const named = market.participants.filter((p) => samePlayer(p.name, spec.player) || playerKey(p.name).startsWith(`${key} `));
+    const side = propTarget(spec, null).side;
+    want = (side && named.find((p) => norm(p.name).endsWith(` ${side}`))) || named[0];
+  } else if (kind === 'total') {
     want = market.participants.find((p) => norm(p.name).startsWith(sideOf(leg.selection) ?? 'over'));
   } else if (kind === 'player_prop' || kind === 'anytime_td') {
     const player = sel.replace(/\b(over|under|anytime|td|touchdown|receiving|rushing|passing|yards|yds|rec)\b.*$/, '').trim();
@@ -240,7 +299,7 @@ const fromEven = (price: number) => Math.abs((price < 0 ? -price / (-price + 100
  * no book flags one, the line priced nearest even money. `source` records whether
  * the price is at the stated line or at the main line instead.
  */
-export function lineForBook(p: Participant, aff: number, stated: number | null, useMain: boolean, side: 'over' | 'under' | null) {
+export function lineForBook(p: Participant, aff: number, stated: number | null, useMain: boolean, side: 'over' | 'under' | null, exact = false) {
   const key = String(aff);
   let offered = p.lines.filter((l) => l.prices[key]);
   if (side && offered.some((l) => parseValue(l.value).side)) offered = offered.filter((l) => parseValue(l.value).side === side);
@@ -251,6 +310,8 @@ export function lineForBook(p: Participant, aff: number, stated: number | null, 
     const exact = offered.filter((l) => parseValue(l.value).n === stated);
     if (exact.length) return { line: latest(exact), source: 'stated' as const };
   }
+  // A ladder rung ("70+" = Over 69.5) is that rung or nothing — never a different one.
+  if (exact) return undefined;
 
   const flagged = offered.filter((l) => l.prices[key].is_main_line);
   let main: Line;
@@ -291,12 +352,17 @@ export interface BookLine {
   link: ReturnType<typeof bookLink>;
 }
 
-/** Price one participant at every book. Teaser legs use the main line. */
-export function priceBooks(who: Participant, leg: { selection: string; stated_line: number | null }, betType: string, ev: Parameters<typeof bookLink>[1]) {
+/**
+ * Price one participant at every book. Teaser legs use the main line. Player props use
+ * props.ts's target: the Over / Under at the stated number (else the main line), an "N+"
+ * at exactly its Over (N − 0.5) rung, a yes-market ("To Score 2+ Touchdowns") at its line.
+ */
+export function priceBooks(who: Participant, leg: { selection: string; stated_line: number | null; sport?: string | null }, betType: string, ev: Parameters<typeof bookLink>[1]) {
   const books: Record<string, BookLine | null> = {};
-  const side = sideOf(leg.selection);
+  const spec = parseProp(leg.selection, leg.sport);
+  const t = spec ? propTarget(spec, leg.stated_line) : { side: sideOf(leg.selection), line: leg.stated_line, exact: false };
   for (const [book, aff] of Object.entries(BOOKS) as [keyof typeof BOOKS, number][]) {
-    const hit = lineForBook(who, aff, leg.stated_line, betType === 'teaser', side);
+    const hit = lineForBook(who, aff, t.line, betType === 'teaser', t.side, t.exact);
     const p = hit?.line.prices[String(aff)];
     books[book] = p && hit
       ? { line: num(hit.line.value), price: p.price, is_main_line: !!p.is_main_line, line_source: hit.source, updated_at: p.updated_at, link: bookLink(book, ev, p) }
@@ -315,16 +381,28 @@ async function main() {
   for (const bet of input.bets) {
     const legs = [];
     for (const leg of bet.legs) {
-      const found = await findEvent(leg.sport, leg.away, leg.home, leg.game_date);
+      const kind = legKind(bet, leg);
+      const marketId = marketOf(kind, leg);
+      const spec = kind === 'player_prop' || kind === 'anytime_td' ? parseProp(leg.selection, leg.sport) : null;
+      const byPlayer = !!spec && spec.players.length === 1 && marketId !== null;
+      // A prop with a team the extractor didn't know ("Unknown") is found by its player.
+      const unknownTeam = isPlaceholderTeam(leg.away) || isPlaceholderTeam(leg.home);
+      let found = unknownTeam && byPlayer ? null : await findEvent(leg.sport, leg.away, leg.home, leg.game_date);
+      let foundBy: 'teams' | 'player' = 'teams';
+      let why: string | null = null;
+      if (!found && byPlayer) {
+        const r = await findEventByPlayer(leg.sport, spec!.player, leg.game_date, marketId!);
+        if (r.ev) {
+          found = { ev: r.ev, flipped: false };
+          foundBy = 'player';
+        } else why = r.why;
+      }
       if (!found) {
-        legs.push({ ...leg, match: 'unmatched' as const });
+        legs.push({ ...leg, match: 'unmatched' as const, ...(why ? { unmatched_why: why } : {}) });
         continue;
       }
       const { ev, flipped } = found;
       const finished = new Date(ev.event_date).getTime() < now;
-      const kind = legKind(bet, leg);
-      const marketId =
-        MARKET[kind] ?? PROP_MARKETS.find(([re]) => re.test(leg.selection))?.[1] ?? null;
       let priced: { participant: string; participant_id: number; value: number | null; books: Record<string, BookLine | null> } | null = null;
       let marketName: string | null = null;
       if (marketId !== null) {
@@ -350,7 +428,7 @@ async function main() {
         starts_at: ev.event_date,
         home_away_corrected: flipped,
         match: priced ? ('matched' as const) : ('ambiguous' as const),
-        rundown: { event_id: ev.event_id, market_id: marketId, market: marketName, status: ev.score?.event_status, priced_from: finished ? 'closing' : 'current' },
+        rundown: { event_id: ev.event_id, market_id: marketId, market: marketName, status: ev.score?.event_status, priced_from: finished ? 'closing' : 'current', found_by: foundBy },
         priced,
       });
     }
@@ -374,7 +452,7 @@ async function main() {
             .filter(Boolean)
             .join(' ')
         : '';
-      console.log(`${l.match.padEnd(9)} ${b.attribution.padEnd(5)} ${l.selection.padEnd(38)} ${'away_abbr' in l ? `${l.away_abbr}@${l.home_abbr}` : ''}${'home_away_corrected' in l && l.home_away_corrected ? ' (home/away fixed)' : ''} ${p ? `· ${books}` : ''}`);
+      console.log(`${l.match.padEnd(9)} ${b.attribution.padEnd(5)} ${l.selection.padEnd(38)} ${'away_abbr' in l ? `${l.away_abbr}@${l.home_abbr}` : ''}${'home_away_corrected' in l && l.home_away_corrected ? ' (home/away fixed)' : ''}${'rundown' in l && l.rundown?.found_by === 'player' ? ' (game found by player)' : ''}${'unmatched_why' in l ? ` · ${l.unmatched_why}` : ''} ${p ? `· ${books}` : ''}`);
     }
   }
   console.log(`TheRundown data points: ${datapoints} · wrote ${dest}`);
