@@ -66,6 +66,24 @@ export interface Moment {
   isSample?: boolean;
 }
 
+/**
+ * A moment a handicapper is on someone's show, or talked about on it (handicapper_appearances,
+ * found in the captions by `pnpm appearances`). Links into the video at `t`.
+ */
+export interface Appearance {
+  id: string;
+  /** Who appears (slug). */
+  handicapperId: string;
+  /** The show's episode; its handicapperId is the host. */
+  episode: Episode;
+  /** Seconds into the video. */
+  t: number;
+  /** on_air: a guest on that episode. mentioned: talked about. */
+  kind: 'on_air' | 'mentioned';
+  /** ~240 characters of the captions, from just before the name. */
+  quote: string;
+}
+
 // ---- bets -------------------------------------------------------------------
 
 export interface Game {

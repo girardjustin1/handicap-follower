@@ -28,6 +28,7 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'BetIdeaX', label: 'Bet idea · posted on X', route: { name: 'idea', id: 'i-femi' }, file: 'BetIdeaScreen', story: 'IdeaFromX' },
   { id: 'BetIdeaDiscord', label: 'Bet idea · posted in Discord', route: { name: 'idea', id: 'i-cody' }, file: 'BetIdeaScreen', story: 'IdeaFromDiscord' },
   { id: 'Profile', label: 'Profile · Nick Kostos', route: { name: 'capper', id: 'kostos' }, file: 'ProfileScreen', story: 'ProfileTop' },
+  { id: 'ProfileKen', label: 'Profile · Ken Barkley (On the show)', route: { name: 'capper', id: 'kenbarkley' }, file: 'ProfileScreen', story: 'ProfileKenTop' },
   { id: 'Board', label: 'Board', route: { name: 'tab', tab: 'board' }, file: 'BoardScreen', story: 'Board' },
   { id: 'GameLive', label: 'Game · TB @ DAL live (replay)', route: { name: 'game', id: 'tb-dal-2026-10-08', live: true }, file: 'GameScreen', story: 'GameLive' },
   { id: 'GameFinal', label: 'Game · TB @ DAL final', route: { name: 'game', id: 'tb-dal-2026-10-08' }, file: 'GameScreen', story: 'GameFinal' },
