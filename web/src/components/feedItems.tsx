@@ -10,7 +10,7 @@ import YouTube from '@mui/icons-material/YouTube';
 import PushPinRounded from '@mui/icons-material/PushPinRounded';
 import type { BetIdea, Episode, Handicapper, Moment, Person } from '../domain/types';
 import { fmtCount } from '../domain/format';
-import { BetIdeaCard, TimestampLink, XPostLink } from './bet';
+import { BetIdeaCard, DiscordPostedIn, TimestampLink, XPostLink } from './bet';
 import { Byline, EngagementBar, PersonAvatar, Thread } from './social';
 import { HeartButton } from './save';
 
@@ -57,8 +57,10 @@ export function MomentPost({ moment, author, ideas, episode, videoAt, now, pinne
               <Typography variant="caption" color="text.secondary" noWrap>{episode?.title}</Typography>
               {videoAt && <TimestampLink t={moment.source.t} href={videoAt(moment.source.t)} />}
             </>
-          ) : (
+          ) : moment.source.kind === 'x' ? (
             <XPostLink url={moment.source.url} />
+          ) : (
+            <DiscordPostedIn channel={moment.source.channel} />
           )}
         </Stack>
         <Typography variant="body1" sx={!expanded && long ? { display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical', overflow: 'hidden' } : undefined}>

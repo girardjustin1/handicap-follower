@@ -214,6 +214,9 @@ describe('rowToMoment', () => {
   it('X posts use the post URL; malformed rows are skipped, not patched', () => {
     const x: MomentRow = { ...raw.moments[0], source_kind: 'x', episode_id: null, t_seconds: null, post_url: 'https://x.com/TheKostos/status/1' };
     expect(rowToMoment(x, slugOf)!.source).toEqual({ kind: 'x', url: 'https://x.com/TheKostos/status/1' });
+    const d: MomentRow = { ...raw.moments[0], source_kind: 'discord', episode_id: null, t_seconds: null, post_url: null, source_label: '#🏈-nfl-picks' };
+    expect(rowToMoment(d, slugOf)!.source).toEqual({ kind: 'discord', channel: 'nfl-picks' });
+    expect(rowToMoment({ ...d, source_label: null }, slugOf)!.source).toEqual({ kind: 'discord', channel: null });
     expect(rowToMoment({ ...x, post_url: null }, slugOf)).toBeNull();
   });
 });

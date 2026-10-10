@@ -679,9 +679,12 @@ async function selectIn<T>(table: string, col: string, ids: string[], select: st
 const countBy = (rows: Record<string, string>[], key: string) =>
   rows.reduce<Record<string, number>>((acc, r) => ((acc[r[key]] = (acc[r[key]] ?? 0) + 1), acc), {});
 
-/** Everything stored for one episode — or, with `{ post }`, for one X post's moment (x.ts). */
-export async function readExisting(episodeId: string | { post: string }): Promise<Existing> {
-  const where = typeof episodeId === 'string' ? `episode_id=eq.${episodeId}` : `source_kind=eq.x&external_id=eq.${encodeURIComponent(episodeId.post)}`;
+/**
+ * Everything stored for one episode — or, with `{ post }`, for one X post's moment (x.ts), or
+ * with `{ post, kind: 'discord' }` one captured Discord message's moment (discord-import.ts).
+ */
+export async function readExisting(episodeId: string | { post: string; kind?: 'x' | 'discord' }): Promise<Existing> {
+  const where = typeof episodeId === 'string' ? `episode_id=eq.${episodeId}` : `source_kind=eq.${episodeId.kind ?? 'x'}&external_id=eq.${encodeURIComponent(episodeId.post)}`;
   const moments = await selectAll<MomentRow>(`moments?${where}&select=id,handicapper_id,episode_id,t_seconds,posted_at,text&order=t_seconds`);
   const mids = moments.map((m) => m.id);
   const ideas = mids.length

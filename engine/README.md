@@ -320,6 +320,61 @@ Estimates: input tokens counted exactly (including the schema, ~1.5k); output = 
 ratio of past X batches, never below 4k tokens. The first real run (2026-10-09, last 3 days:
 32 + 31 posts, no bets in them) cost $0.047 — about $0.02–0.03 per account per run.
 
+### Picks posted in Discord (`src/discord-import.ts`)
+
+Discord channels the owner can read but doesn't run (Cody Brown's server, no bot possible)
+reach ROAR through **ROAR Capture**, a menu-bar app on the owner's Mac (`mac/RoarCapture`,
+see its README) that keeps the Discord notifications macOS already shows. It never logs in
+to Discord or calls its API. `pnpm discord-import` takes it from there:
+
+```bash
+pnpm discord-import --dry-run                 # what it would sync / extract / load, and the cost; writes nothing
+pnpm discord-import                           # free steps for real: sync rows, load stored extractions
+pnpm discord-import --spend --max-usd 0.5     # also extract new messages with Claude (cap; default $0.50)
+pnpm discord-import --db <file> --dry-run     # another SQLite file, e.g. the fixture below
+pnpm discord-import --since 3d                # window on captured_at (default 14d) …
+pnpm discord-import --cutoff 2026-09-28       # … never before this date (US Eastern; default DISCORD_CUTOFF)
+pnpm discord-import --host <slug>             # file unmapped authors under this handicapper (tests)
+```
+
+1. **Read** `~/Library/Application Support/ROAR Capture/messages.sqlite` read-only
+   (`node:sqlite`). Only rows whose channel name matches `DISCORD_CHANNELS` in
+   `src/discord-sources.ts` (Cody Brown's nfl / nba-wnba / mlb / soccer / other *picks*
+   channels, by name words — notifications show names, not ids), captured after the cutoff.
+   ROAR Capture's own test notifications are skipped. Every run prints each **raw author /
+   channel / server name** it saw and who it maps to, so the mapping can be checked.
+2. **Sync** each row into `captured_messages` (unique `hash` from the app; service role only;
+   migrations `discord_source_kind` + `captured_messages`). The engine keeps its own state there —
+   the app's database is never written.
+3. **Extract** (paid, `--spend`): one request for all new messages (≤ 60), x.ts's short-post
+   path — same model, settings and bet schema, a message id in place of a post id. The result
+   is stored on each row (`bets`, `image_check`), so a message is never sent twice. Slip
+   images are never in a notification; a message whose pick is only in its image is listed in
+   `image_check` and produces no bet.
+4. **Match** with `match.ts` (`out/discord/<batch>.matched.json`; stored on the row as `matched`).
+5. **Load** one moment per message with a bet: `source_kind 'discord'`, `external_id
+   'discord:<hash>'`, no post URL, `source_label` = `#channel`, `posted_at` = delivered time
+   (or captured time). Attribution (`discord-sources.ts`): an author mapped to a handicapper
+   ("Cody", "Cody Brown", "CodyBrownBets" → `codybrown`) is that handicapper's own bet; anyone
+   else is the channel host's (`codybrown`) **guest**, `guest_name` = the author. **Every
+   Discord idea starts `needs_review`.** A channel with no host and an unmapped author leaves
+   the row `needs_mapping` (extraction kept, nothing loaded). Re-runs are the same idempotent
+   upsert as X (0 changes when nothing is new). Grade, notify and push treat these ideas like
+   any other once reviewed.
+
+Cost: the fixture run (3 messages) was 2,785 input / 938 output tokens, **$0.03**. The
+estimate floors output at 4k tokens (~$0.09 for a small batch).
+
+Fixture (fake people and picks): `sqlite3 /tmp/roar-fixture.sqlite < src/fixtures/discord/messages.sql`.
+
+**In the scheduled script** (`~/Library/Application Support/ROAR/engine-run.sh`), after the
+ingest line (needs this commit in the runner worktree and both migrations — applied):
+
+```zsh
+echo "--- discord-import"
+pnpm -s discord-import --spend --max-usd 0.5 || echo "discord-import exited $?"
+```
+
 ### Turning on the schedule (owner)
 
 The workflow is `workflow_dispatch` only, and a **dry run** unless the repository variable

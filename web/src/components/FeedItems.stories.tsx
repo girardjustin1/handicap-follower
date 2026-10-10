@@ -33,6 +33,15 @@ export const XPost: Story = {
   },
 };
 
+/** A message captured from Discord (ROAR Capture): Discord mark and "Posted in #nfl-picks", no link. */
+export const DiscordPost: Story = {
+  name: 'Post from Discord',
+  render: () => {
+    const m = momentById('m-cody');
+    return <MomentPost moment={m} author={handicappers.find((h) => h.id === m.handicapperId)!} ideas={m.ideaIds.map(ideaById)} now={NOW} />;
+  },
+};
+
 export const Engine: Story = {
   render: () => <EngineNote engine={engine} text="Ravens +3.5 is gone at BetMGM (now +3). DraftKings, FanDuel and Caesars still have the hook." postedAt="2026-10-08T13:30:00Z" now={NOW} />,
 };
