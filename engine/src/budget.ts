@@ -4,9 +4,12 @@
  * `readPastRuns`, which only reads files.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { PRICE, claudeCost } from '../../supabase/functions/_shared/claude-core.ts';
+
+export { claudeCost };
 
 /** claude-opus-5-5, per million tokens (thinking is billed as output). Same as extract.ts. */
-export const CLAUDE_PRICE = { input: 4, output: 20 } as const;
+export const CLAUDE_PRICE = PRICE;
 /** OpenAI Whisper (whisper-1), per minute of audio. */
 export const WHISPER_USD_PER_MIN = 0.006;
 /** Default per-run cap in USD. */
@@ -33,8 +36,6 @@ export interface PastRun {
   durationSec: number | null;
 }
 
-export const claudeCost = (inputTokens: number, outputTokens: number) =>
-  (inputTokens / 1e6) * CLAUDE_PRICE.input + (outputTokens / 1e6) * CLAUDE_PRICE.output;
 
 export const whisperCost = (durationSec: number) => (Math.ceil(durationSec / 60) * WHISPER_USD_PER_MIN);
 

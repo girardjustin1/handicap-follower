@@ -13,6 +13,12 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.13.1',
+    releasedAt: '2026-10-10T18:18:00Z',
+    title: 'Faster picks from Cody',
+    items: ['Cody Brown’s X is checked every 15 minutes during the day (hourly mornings and evenings), from the cloud, so his picks and alerts arrive within minutes.'],
+  },
+  {
     version: '0.13.0',
     releasedAt: '2026-10-10T15:04:00Z',
     title: 'Ken Barkley joins',
