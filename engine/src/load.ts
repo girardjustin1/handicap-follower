@@ -49,7 +49,7 @@ export const CHANNELS: { match: RegExp; slug: string; hosts: string[] }[] = [
   { match: /all in sports/i, slug: 'allin', hosts: ['Million Dollar Marco', 'Tony Sharp'] },
 ];
 
-const SPORTS = ['NFL', 'NCAAF', 'MLB', 'NBA', 'NHL'];
+const SPORTS = ['NFL', 'NCAAF', 'MLB', 'NBA', 'WNBA', 'NHL'];
 const ATTRIBUTIONS = ['own', 'guest', 'lean'];
 const BET_TYPES = ['spread', 'moneyline', 'total', 'player_prop', 'anytime_td', 'teaser', 'parlay'];
 const BOOKS = ['draftkings', 'fanduel', 'betmgm', 'caesars'];

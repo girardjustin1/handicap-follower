@@ -25,7 +25,8 @@ let datapoints = 0;
 export const datapointsUsed = () => datapoints;
 
 // TheRundown ids (from /api/v2/sports, /affiliates, /markets).
-const SPORTS: Record<string, number[]> = { NFL: [2], NCAAF: [1], MLB: [31, 3], NBA: [4], NHL: [6] };
+// TheRundown sport ids. NBA includes preseason (23) and playoffs (24); WNBA is 8.
+const SPORTS: Record<string, number[]> = { NFL: [2], NCAAF: [1], MLB: [31, 3], NBA: [4, 23, 24], WNBA: [8], NHL: [6] };
 export const BOOKS = { draftkings: 19, fanduel: 23, betmgm: 22, caesars: 35 } as const;
 export const MARKET: Record<string, number> = { moneyline: 1, spread: 2, teaser: 2, total: 3, anytime_td: 55 };
 export const PROP_MARKETS: [RegExp, number][] = [
