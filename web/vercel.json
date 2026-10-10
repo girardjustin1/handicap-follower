@@ -1,5 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/og/idea.ts": { "includeFiles": "api/_fonts/**" }
+  },
   "rewrites": [
     { "source": "/s/idea/:id", "destination": "/api/share/idea?id=:id" },
     { "source": "/api/og/idea/:id", "destination": "/api/og/idea?id=:id" }

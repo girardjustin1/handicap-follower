@@ -7,7 +7,7 @@
     "types": ["node", "vite/client"],
     "skipLibCheck": true,
 
-    /* Bundler mode: Vercel bundles each api/ function (Edge runtime) with esbuild. */
+    /* Type-check only: Vercel compiles each api/ function for its Node.js runtime. */
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,

@@ -4,6 +4,7 @@
  * Uses the publishable key the app already ships (VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY,
  * set in Vercel for every environment). No service-role key: anon can read no table, only
  * this RPC, and it answers only for a confirmed idea. `_lib` is not a function (leading _).
+ * Both functions run on Vercel's Node.js runtime (Fluid compute) with web-standard handlers.
  */
 import { fromRpc, isUuid, type ShareCardData } from '../../src/share/card';
 
