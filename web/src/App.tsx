@@ -887,6 +887,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
           key={route.id}
           root={root}
           replies={s.replies.filter((r) => r.parent.kind === ref.kind && r.parent.id === ref.id)}
+          viewerId={s.me}
           reactions={root.kind === 'take' ? root.take.reactions : (s.momentReactions[route.id] ?? {})}
           people={people}
           now={s.now}
@@ -924,6 +925,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
         videoAt={ep ? (t) => videoAt(ep, t) : undefined}
         // Public takes, plus your own once you've said something.
         takes={s.takes.filter((t) => t.ideaId === idea.id && (t.authorId === s.me ? !!t.text : !t.private))}
+        viewerId={s.me}
         replyCount={(id) => count({ kind: 'take', id })}
         people={people}
         now={s.now}

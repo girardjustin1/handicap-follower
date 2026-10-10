@@ -13,8 +13,18 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.11.0',
+    releasedAt: null,
+    title: 'Better comment box',
+    items: [
+      'Type @ (or tap it) to mention someone in the conversation: the handicapper and everyone who took a side or replied.',
+      'The $ button is gone.',
+      'Tapping a comment box no longer zooms the page on iPhone.',
+    ],
+  },
+  {
     version: '0.10.0',
-    releasedAt: '2026-10-10T10:42:11Z',
+    releasedAt: '2026-10-10T10:45:01Z',
     title: 'See who you follow',
     items: ['Feed and profiles: a blue ✓ on a handicapper’s avatar means you follow them; + means you don’t yet.'],
   },
