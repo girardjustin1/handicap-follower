@@ -1,6 +1,6 @@
 /**
  * Every icon the app uses (MUI Rounded, plus Outlined line icons in Account &
- * settings, and the X and YouTube marks).
+ * settings, and the X, YouTube and Discord marks — Discord's is our own SVG, as MUI has none).
  * The sync test fails if this list and the icons imported in src/ disagree.
  */
 import AccountCircleRounded from '@mui/icons-material/AccountCircleRounded';
@@ -44,6 +44,13 @@ import LogoutRounded from '@mui/icons-material/LogoutRounded';
 import MailOutlineRounded from '@mui/icons-material/MailOutlineRounded';
 import MoreHorizRounded from '@mui/icons-material/MoreHorizRounded';
 import NewspaperRounded from '@mui/icons-material/NewspaperRounded';
+import NotificationsActiveOutlined from '@mui/icons-material/NotificationsActiveOutlined';
+import NotificationsOffOutlined from '@mui/icons-material/NotificationsOffOutlined';
+import NotificationsOutlined from '@mui/icons-material/NotificationsOutlined';
+import RecordVoiceOverOutlined from '@mui/icons-material/RecordVoiceOverOutlined';
+import ShowChartOutlined from '@mui/icons-material/ShowChartOutlined';
+import SportsScoreOutlined from '@mui/icons-material/SportsScoreOutlined';
+import TodayOutlined from '@mui/icons-material/TodayOutlined';
 import NotificationsRounded from '@mui/icons-material/NotificationsRounded';
 import OpenInNewRounded from '@mui/icons-material/OpenInNewRounded';
 import PauseRounded from '@mui/icons-material/PauseRounded';
@@ -82,6 +89,7 @@ import VerifiedRounded from '@mui/icons-material/VerifiedRounded';
 import VisibilityOutlined from '@mui/icons-material/VisibilityOutlined';
 import X from '@mui/icons-material/X';
 import YouTube from '@mui/icons-material/YouTube';
+import { DiscordMark } from '../components/bet';
 
 export const ICONS = {
   AccountCircleRounded,
@@ -125,6 +133,13 @@ export const ICONS = {
   MailOutlineRounded,
   MoreHorizRounded,
   NewspaperRounded,
+  NotificationsActiveOutlined,
+  NotificationsOffOutlined,
+  NotificationsOutlined,
+  RecordVoiceOverOutlined,
+  ShowChartOutlined,
+  SportsScoreOutlined,
+  TodayOutlined,
   NotificationsRounded,
   OpenInNewRounded,
   PauseRounded,
@@ -163,4 +178,5 @@ export const ICONS = {
   VisibilityOutlined,
   X,
   YouTube,
+  DiscordMark,
 };

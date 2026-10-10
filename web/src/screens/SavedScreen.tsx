@@ -12,7 +12,7 @@ import { stateAt, type GameFeed } from '../domain/game';
 import { fmtKickoff, fmtTimestamp, teamShort } from '../domain/format';
 import { ideaTitle } from '../domain/derive';
 import { PillTabs, Screen } from '../components/chrome';
-import { BetRow, Matchup } from '../components/bet';
+import { BetRow, DiscordMark, Matchup } from '../components/bet';
 import { Byline, PersonAvatar } from '../components/social';
 import { BackButton, BigTitle } from '../components/settings';
 import type { SaveKind } from '../components/save';
@@ -91,9 +91,9 @@ export function SavedScreen({ items, ideas, moments, handicappers, games, realGa
               <Byline person={h} postedAt={m.postedAt} now={now} />
               <Typography variant="body2" sx={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{m.text}</Typography>
               <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center', mt: 0.25, color: 'text.secondary' }}>
-                {m.source.kind === 'youtube' ? <YouTube sx={{ fontSize: 15, color: '#FF0033' }} /> : <XIcon sx={{ fontSize: 12 }} />}
+                {m.source.kind === 'youtube' ? <YouTube sx={{ fontSize: 15, color: '#FF0033' }} /> : m.source.kind === 'x' ? <XIcon sx={{ fontSize: 12 }} /> : <DiscordMark sx={{ fontSize: 13, color: '#5865F2' }} />}
                 <Typography variant="caption">
-                  {m.source.kind === 'youtube' ? `From the show · ${fmtTimestamp(m.source.t)}` : 'Posted on X'}
+                  {m.source.kind === 'youtube' ? `From the show · ${fmtTimestamp(m.source.t)}` : m.source.kind === 'x' ? 'Posted on X' : m.source.channel ? `Posted in #${m.source.channel}` : 'Posted in Discord'}
                   {m.ideaIds.length > 0 && ` · ${m.ideaIds.length} bet${m.ideaIds.length > 1 ? 's' : ''}`}
                 </Typography>
               </Stack>

@@ -49,7 +49,7 @@ export const CHANNELS: { match: RegExp; slug: string; hosts: string[] }[] = [
   { match: /all in sports/i, slug: 'allin', hosts: ['Million Dollar Marco', 'Tony Sharp'] },
 ];
 
-const SPORTS = ['NFL', 'NCAAF', 'MLB', 'NBA', 'NHL'];
+const SPORTS = ['NFL', 'NCAAF', 'MLB', 'NBA', 'WNBA', 'NHL'];
 const ATTRIBUTIONS = ['own', 'guest', 'lean'];
 const BET_TYPES = ['spread', 'moneyline', 'total', 'player_prop', 'anytime_td', 'teaser', 'parlay'];
 const BOOKS = ['draftkings', 'fanduel', 'betmgm', 'caesars'];
@@ -679,8 +679,13 @@ async function selectIn<T>(table: string, col: string, ids: string[], select: st
 const countBy = (rows: Record<string, string>[], key: string) =>
   rows.reduce<Record<string, number>>((acc, r) => ((acc[r[key]] = (acc[r[key]] ?? 0) + 1), acc), {});
 
-export async function readExisting(episodeId: string): Promise<Existing> {
-  const moments = await selectAll<MomentRow>(`moments?episode_id=eq.${episodeId}&select=id,handicapper_id,episode_id,t_seconds,posted_at,text&order=t_seconds`);
+/**
+ * Everything stored for one episode — or, with `{ post }`, for one X post's moment (x.ts), or
+ * with `{ post, kind: 'discord' }` one captured Discord message's moment (discord-import.ts).
+ */
+export async function readExisting(episodeId: string | { post: string; kind?: 'x' | 'discord' }): Promise<Existing> {
+  const where = typeof episodeId === 'string' ? `episode_id=eq.${episodeId}` : `source_kind=eq.${episodeId.kind ?? 'x'}&external_id=eq.${encodeURIComponent(episodeId.post)}`;
+  const moments = await selectAll<MomentRow>(`moments?${where}&select=id,handicapper_id,episode_id,t_seconds,posted_at,text&order=t_seconds`);
   const mids = moments.map((m) => m.id);
   const ideas = mids.length
     ? await selectIn<IdeaRow>('bet_ideas', 'moment_id', mids, 'id,handicapper_id,moment_id,attribution,guest_name,guest_handicapper_id,bet_type,teaser_points,stated_price,match_status,market_label,review_status,extraction_confidence,result,graded_at,created_at', '&order=created_at,id')
@@ -711,10 +716,16 @@ const insertRows = async (table: string, rows: object[]) => {
   for (const c of chunks(rows, 500)) await rest('POST', table, c);
 };
 
-/** Run a plan: parents before children, deletes last. Records the ids it creates (for cleanup). */
-export async function applyPlan(p: Plan, created: { moments: string[]; ideas: string[] }) {
+/**
+ * Run a plan: parents before children, deletes last. Records the ids it creates (for cleanup).
+ * `momentRow` shapes a new moment for its table (x.ts makes X-post moments).
+ */
+export async function applyPlan(
+  p: Plan, created: { moments: string[]; ideas: string[] },
+  momentRow: (m: MomentRow) => object = (m) => ({ ...m, source_kind: 'youtube' }),
+) {
   created.moments.push(...p.momentInserts.map((m) => m.id));
-  await insertRows('moments', p.momentInserts.map((m) => ({ ...m, source_kind: 'youtube' })));
+  await insertRows('moments', p.momentInserts.map(momentRow));
   for (const u of p.momentUpdates) await rest('PATCH', `moments?id=eq.${u.id}`, u.patch);
   created.ideas.push(...p.ideaInserts.map((i) => i.id));
   await insertRows('bet_ideas', p.ideaInserts);

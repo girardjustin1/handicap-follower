@@ -10,6 +10,7 @@ import ForumOutlined from '@mui/icons-material/ForumOutlined';
 import InstallMobileOutlined from '@mui/icons-material/InstallMobileOutlined';
 import KeyboardArrowDownRounded from '@mui/icons-material/KeyboardArrowDownRounded';
 import LogoutRounded from '@mui/icons-material/LogoutRounded';
+import NotificationsOutlined from '@mui/icons-material/NotificationsOutlined';
 import PrivacyTipOutlined from '@mui/icons-material/PrivacyTipOutlined';
 import RateReviewOutlined from '@mui/icons-material/RateReviewOutlined';
 import ShieldOutlined from '@mui/icons-material/ShieldOutlined';
@@ -31,7 +32,7 @@ import { BottomNav, FeedTopBar, type NavKey } from '../components/chrome';
  * settings list (each pushed from here). Everything here is real in the hosted
  * app (Clerk + Supabase); Storybook and the demo use fixtures.
  */
-export function AccountScreen({ account, initialNotice = null, savedCount, onNavigate, onOpenSaved, onShare, onPhoto, onEditHandle, onEditProfile, onOpenPersonal, onOpenSecurity, onOpenPrivacy, onOpenFavorites, onOpenReview, reviewCount, onOpenFeedbackList, onInstall, onFeedback, onSignOut }: {
+export function AccountScreen({ account, initialNotice = null, savedCount, onNavigate, onOpenSaved, onShare, onPhoto, onEditHandle, onEditProfile, onOpenPersonal, onOpenSecurity, onOpenNotifications, onOpenPrivacy, onOpenFavorites, onOpenReview, reviewCount, onOpenFeedbackList, onInstall, onFeedback, onSignOut }: {
   account: AccountSnapshot;
   initialNotice?: string | null;
   /** How many things are saved (bets, moments, games, handicappers). */
@@ -45,6 +46,8 @@ export function AccountScreen({ account, initialNotice = null, savedCount, onNav
   onEditProfile?: () => void;
   onOpenPersonal?: () => void;
   onOpenSecurity?: () => void;
+  /** Lock-screen alerts (Web Push) on this device. */
+  onOpenNotifications?: () => void;
   onOpenPrivacy?: () => void;
   onOpenFavorites?: () => void;
   /** Admins only: opens the review queue. The row is hidden without it. */
@@ -130,6 +133,7 @@ export function AccountScreen({ account, initialNotice = null, savedCount, onNav
       <Typography component="h2" sx={{ fontSize: 26, fontWeight: 800, letterSpacing: '-0.03em', mb: 0.5 }}>Account &amp; settings</Typography>
       <SettingsRow icon={<BadgeOutlined />} label="Personal information" chevron onClick={onOpenPersonal} />
       <SettingsRow icon={<ShieldOutlined />} label="Security" chevron onClick={onOpenSecurity} />
+      <SettingsRow icon={<NotificationsOutlined />} label="Notifications" chevron onClick={onOpenNotifications} />
       <SettingsRow icon={<PrivacyTipOutlined />} label="Privacy" chevron onClick={onOpenPrivacy} />
       <SettingsRow icon={<StarOutlineRounded />} label="Favorites" value={account.favorites.length || undefined} chevron onClick={onOpenFavorites} />
       {onOpenReview && (

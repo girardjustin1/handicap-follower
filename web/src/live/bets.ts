@@ -116,11 +116,12 @@ function latestPerBook(rows: LineRow[]): { lines: Line[]; asOf: string | null } 
   return { lines: kept.map(rowToLine).filter((l): l is Line => !!l), asOf };
 }
 
-/** A youtube moment needs its episode and offset; an X moment needs its post URL. Anything else is skipped. */
+/** A youtube moment needs its episode and offset; an X moment needs its post URL; a Discord moment needs nothing more. Anything else is skipped. */
 export function rowToMoment(r: MomentRow, slugOf: SlugOf): Moment | null {
   let source: Moment['source'];
   if (r.source_kind === 'youtube' && r.episode_id && r.t_seconds !== null) source = { kind: 'youtube', episodeId: r.episode_id, t: r.t_seconds };
   else if (r.source_kind === 'x' && r.post_url) source = { kind: 'x', url: r.post_url };
+  else if (r.source_kind === 'discord') source = { kind: 'discord', channel: discordChannel(r.source_label) };
   else return null;
   const ideas = [...(r.bet_ideas ?? [])].sort(ideaOrder);
   return { id: r.id, handicapperId: slugOf(r.handicapper_id), source, postedAt: r.posted_at, text: r.text, ideaIds: ideas.map((i) => i.id) };
@@ -289,7 +290,13 @@ function fail(what: string, e: PgError): never {
 
 // ---- queries --------------------------------------------------------------------------
 
-const MOMENT_COLS = 'id, handicapper_id, source_kind, episode_id, t_seconds, post_url, posted_at, text';
+const MOMENT_COLS = 'id, handicapper_id, source_kind, episode_id, t_seconds, post_url, source_label, posted_at, text';
+
+/** "#🏈-nfl-picks" → "nfl-picks": the channel as people say it (emoji and "#" dropped). */
+export function discordChannel(label: string | null | undefined): string | null {
+  const t = (label ?? '').replace(/^#/, '').replace(/^[^\p{L}\p{N}]+/u, '').trim();
+  return t || null;
+}
 const LEG_COLS = 'id, position, sport, away, home, away_abbr, home_abbr, starts_at, selection, stated_line, result';
 const IDEA_COLS =
   'id, handicapper_id, moment_id, attribution, guest_name, guest_handicapper_id, bet_type, teaser_points, stated_price, ' +

@@ -13,6 +13,7 @@ import { Matchup, ResultBadge, SportTag } from '../components/bet';
 import { GameStatusChip } from '../components/game';
 import type { LiveChip } from '../live/games';
 import { useState } from 'react';
+import { LiveDot } from '../components/feedItems';
 
 export type BoardView = 'games' | 'mine';
 
@@ -29,18 +30,26 @@ interface Props {
   onOpenGame?: (g: Game) => void;
   hasGame?: (g: Game) => boolean;
   onNavigate?: (k: NavKey) => void;
-  /** Splits upcoming games (soonest first) from earlier ones (latest first). Omit: one list, soonest first. */
+  /** The clock for Upcoming / Live / Final (defaults to now). */
   now?: number;
-  /** The live score / final for a game (live/games.ts liveChip), when the engine has one. */
-  statusOf?: (g: Game) => LiveChip | null;
+  /** Storybook: which status pill starts selected. */
+  initialStatus?: GameStatus;
+  /** Pull down to refresh (touch). `refreshing` keeps the spinner up while it reloads. */
+  onRefresh?: () => void;
+  refreshing?: boolean;
+  /** The engine's live score / final for a game (live/games.ts liveChip). When there is one it also decides Live vs Final. */
+  scoreOf?: (g: Game) => LiveChip | null;
 }
 
-/** A game that kicked off this long ago counts as earlier, not upcoming. */
+/** A game that kicked off this long ago (and isn't graded yet) still counts as live. */
 const GAME_WINDOW_MS = 4 * 60 * 60 * 1000;
 
+export type GameStatus = 'upcoming' | 'live' | 'final';
+
 /** Every game that has a bet idea on it, soonest first — or, under "My bets", the bets you tailed. */
-export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onViewChange, handicappers, onOpenIdea, onOpenGame, hasGame = () => false, onNavigate, now, statusOf }: Props) {
+export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onViewChange, handicappers, onOpenIdea, onOpenGame, hasGame = () => false, onNavigate, now, onRefresh, refreshing, initialStatus = 'upcoming', scoreOf }: Props) {
   const [sport, setSport] = useState('all');
+  const [status, setStatus] = useState<GameStatus>(initialStatus);
   const [ownView, setOwnView] = useState<BoardView>(viewProp);
   const view = onViewChange ? viewProp : ownView;
   const setView = onViewChange ?? setOwnView;
@@ -48,18 +57,46 @@ export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onVi
   const sports = [...new Set([...games.values()].map((g) => g.game.sport))];
   const all = [...games.values()].filter((g) => sport === 'all' || g.game.sport === sport);
   const t = (g: { game: Game }) => Date.parse(g.game.startsAt);
-  const upcoming = (now === undefined ? all : all.filter((g) => t(g) >= now - GAME_WINDOW_MS)).sort((a, b) => t(a) - t(b));
-  const earlier = now === undefined ? [] : all.filter((g) => t(g) < now - GAME_WINDOW_MS).sort((a, b) => t(b) - t(a));
-  const list = [...upcoming, ...earlier];
-  const firstEarlier = earlier[0];
+  const clock = now ?? Date.now();
+  // The engine's score row, when it has one, says live or final. Otherwise — Upcoming: not
+  // kicked off. Live: kicked off, still ungraded, within the game window. Final: the rest.
+  const statusOf = (g: { game: Game; ideas: BetIdea[] }): GameStatus => {
+    const chip = scoreOf?.(g.game);
+    if (chip) return chip.kind;
+    return t(g) > clock ? 'upcoming' : t(g) + GAME_WINDOW_MS > clock && g.ideas.some((i) => i.result === 'pending') ? 'live' : 'final';
+  };
+  const byStatus: Record<GameStatus, typeof all> = { upcoming: [], live: [], final: [] };
+  for (const g of all) byStatus[statusOf(g)].push(g);
+  byStatus.upcoming.sort((a, b) => t(a) - t(b));
+  byStatus.live.sort((a, b) => t(a) - t(b));
+  byStatus.final.sort((a, b) => t(b) - t(a));
+  const list = byStatus[status];
+  const EMPTY: Record<GameStatus, string> = {
+    upcoming: 'No upcoming games with calls yet.',
+    live: 'Nothing on right now. Games show up here from kickoff to the final whistle.',
+    final: 'No finished games yet.',
+  };
   const capper = (id: string) => handicappers.find((h) => h.id === id)!;
 
   return (
     <Screen
+      onRefresh={onRefresh}
+      refreshing={refreshing}
       top={
         <>
           <FeedTopBar title="Board" />
           <Segmented<BoardView> label="Board view" value={view} onChange={setView} options={[{ key: 'games', label: 'All games' }, { key: 'mine', label: 'My bets' }]} />
+          {view === 'games' && (
+            <PillTabs<GameStatus>
+              value={status}
+              onChange={setStatus}
+              tabs={[
+                { key: 'upcoming', label: `Upcoming · ${byStatus.upcoming.length}` },
+                { key: 'live', label: 'Live', badge: byStatus.live.length || undefined },
+                { key: 'final', label: `Final · ${byStatus.final.length}` },
+              ]}
+            />
+          )}
           {view === 'games' && <PillTabs value={sport} onChange={setSport} tabs={[{ key: 'all', label: 'All sports' }, ...sports.map((s) => ({ key: s, label: s }))]} />}
         </>
       }
@@ -67,16 +104,13 @@ export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onVi
     >
       {view === 'mine' && <MyBetsSection tailed={tailed} onOpenIdea={onOpenIdea} />}
       {view === 'games' && list.length === 0 && (
-        <Typography variant="body2" color="text.secondary" sx={{ px: 2.5, py: 3 }}>No games with bet ideas yet.</Typography>
+        <Typography variant="body2" sx={{ px: 2.5, py: 3, color: 'text.secondary' }}>{EMPTY[status]}</Typography>
       )}
       {view === 'games' && list.map((entry) => {
         const { game, ideas: gi } = entry;
-        const chip = statusOf?.(game) ?? null;
+        const chip = scoreOf?.(game) ?? null;
         return (
         <Box key={gameKey(game)}>
-        {entry === firstEarlier && (
-          <Typography variant="overline" color="text.secondary" component="div" sx={{ px: 2, pt: 2.5, pb: 0.5 }}>Earlier games</Typography>
-        )}
         <Box sx={{ px: 2, py: 1.75, borderBottom: 1, borderColor: 'divider' }}>
           <ButtonBase
             disabled={!onOpenGame || !hasGame(game)}
@@ -86,7 +120,14 @@ export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onVi
             <Matchup away={game.awayAbbr} home={game.homeAbbr} />
             <Box sx={{ flex: 1, minWidth: 0 }}>
               <Typography variant="subtitle2" noWrap>{teamShort(game.away, game.sport)} @ {teamShort(game.home, game.sport)}</Typography>
-              <Typography variant="caption" color="text.secondary"><SportTag sport={game.sport} /> · {fmtKickoff(game.startsAt)}</Typography>
+              <Typography variant="caption" component="div" noWrap sx={{ color: 'text.secondary', display: 'flex', alignItems: 'center', gap: 0.5, whiteSpace: 'nowrap' }}>
+                {status === 'live' && !chip && (
+                  <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, color: 'fade.main', fontWeight: 800, flexShrink: 0 }}><LiveDot /> LIVE</Box>
+                )}
+                {status === 'live' && !chip && '·'}
+                <SportTag sport={game.sport} /> · {fmtKickoff(game.startsAt)}
+              </Typography>
+              {/* The live score (period, clock) or the final, from the engine's games row. */}
               {chip && <Box sx={{ mt: 0.25 }}><GameStatusChip chip={chip} /></Box>}
             </Box>
             <Typography variant="caption" sx={{ fontWeight: 700, color: 'primary.main' }}>{gi.length} idea{gi.length > 1 ? 's' : ''}</Typography>
