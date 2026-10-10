@@ -19,14 +19,14 @@
 //          x-checks/index.ts, x-checks/handler.ts, _shared/x-check.ts, _shared/x-core.ts,
 //          _shared/claude-core.ts, _shared/load-core.ts, _shared/match-core.ts, _shared/props.ts,
 //          _shared/display-abbr.ts, _shared/notify-core.ts, _shared/sha256.ts, _shared/push-core.ts,
-//          _shared/live-core.ts, _shared/db.ts
+//          _shared/rundown-client.ts, _shared/db.ts
 //          (or: supabase functions deploy x-checks --no-verify-jwt --project-ref onrsnvfdrmdabdfpbmfv)
 // Tests:   deno test supabase/functions/x-checks · cd engine && pnpm test (x-checks.test.ts)
 
 import Anthropic from "npm:@anthropic-ai/sdk@0.133.0";
 import webpush from "npm:web-push@3.6.7";
 import type { Db } from "../_shared/db.ts";
-import { rundownClient } from "../_shared/live-core.ts";
+import { rundownClient } from "../_shared/rundown-client.ts";
 import { pushQueued, type Send } from "../_shared/push-core.ts";
 import { cloudAllowance, etClock, spentToday, xCheckPass, type PointedGet } from "../_shared/x-check.ts";
 import { createHandler } from "./handler.ts";
@@ -72,7 +72,7 @@ const keys = () => ({
   vapid: !!(env("VAPID_PUBLIC_KEY") && env("VAPID_PRIVATE_KEY") && env("VAPID_SUBJECT")),
 });
 
-// TheRundown with what each call cost (x-datapoints); live-core's client retries 429s.
+// TheRundown with what each call cost (x-datapoints); the shared client retries 429s.
 const rundownGet = rundownClient(env("THERUNDOWN_API_KEY") || undefined, fetch);
 const rundown: PointedGet = (path) => rundownGet(path);
 
