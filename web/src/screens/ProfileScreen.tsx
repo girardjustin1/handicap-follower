@@ -183,6 +183,7 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], v
               episode={ep}
               videoAt={ep && videoAt ? (t) => videoAt(ep, t) : undefined}
               now={now}
+              followed={isFollowing}
               onOpenIdea={onOpenIdea}
             />
           );

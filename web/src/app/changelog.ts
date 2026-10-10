@@ -13,8 +13,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.10.0',
+    releasedAt: '2026-10-10T10:42:11Z',
+    title: 'See who you follow',
+    items: ['Feed and profiles: a blue ✓ on a handicapper’s avatar means you follow them; + means you don’t yet.'],
+  },
+  {
     version: '0.9.1',
-    releasedAt: '2026-10-10T09:59:23Z',
+    releasedAt: '2026-10-10T10:02:34Z',
     title: 'Live scores from the cloud',
     items: [
       'Live scores keep updating every 2 minutes even when the owner’s Mac is asleep or off.',
