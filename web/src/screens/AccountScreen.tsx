@@ -15,8 +15,12 @@ import PrivacyTipOutlined from '@mui/icons-material/PrivacyTipOutlined';
 import RateReviewOutlined from '@mui/icons-material/RateReviewOutlined';
 import ShieldOutlined from '@mui/icons-material/ShieldOutlined';
 import StarOutlineRounded from '@mui/icons-material/StarOutlineRounded';
+import ButtonBase from '@mui/material/ButtonBase';
+import { APP_VERSION, versionLine, type AppVersion } from '../app/version';
+import { CHANGELOG, fmtReleased, type Release } from '../app/changelog';
 import {
   BigAvatar,
+  BottomSheet,
   PageState,
   Pill,
   SectionDivider,
@@ -32,7 +36,7 @@ import { BottomNav, FeedTopBar, type NavKey } from '../components/chrome';
  * settings list (each pushed from here). Everything here is real in the hosted
  * app (Clerk + Supabase); Storybook and the demo use fixtures.
  */
-export function AccountScreen({ account, initialNotice = null, savedCount, onNavigate, onOpenSaved, onShare, onPhoto, onEditHandle, onEditProfile, onOpenPersonal, onOpenSecurity, onOpenNotifications, onOpenPrivacy, onOpenFavorites, onOpenReview, reviewCount, onOpenFeedbackList, onInstall, onFeedback, onSignOut }: {
+export function AccountScreen({ account, initialNotice = null, savedCount, onNavigate, onOpenSaved, onShare, onPhoto, onEditHandle, onEditProfile, onOpenPersonal, onOpenSecurity, onOpenNotifications, onOpenPrivacy, onOpenFavorites, onOpenReview, reviewCount, onOpenFeedbackList, onInstall, onFeedback, onSignOut, appVersion = APP_VERSION, releases = CHANGELOG, initialWhatsNewOpen = false }: {
   account: AccountSnapshot;
   initialNotice?: string | null;
   /** How many things are saved (bets, moments, games, handicappers). */
@@ -60,8 +64,14 @@ export function AccountScreen({ account, initialNotice = null, savedCount, onNav
   onInstall?: () => void;
   onFeedback?: () => void;
   onSignOut?: () => void;
+  /** Which build this is (Storybook passes a fixed one). */
+  appVersion?: AppVersion;
+  releases?: Release[];
+  /** Storybook: open What's new. */
+  initialWhatsNewOpen?: boolean;
 }) {
   const [uploading, setUploading] = useState(false);
+  const [whatsNew, setWhatsNew] = useState(initialWhatsNewOpen);
   const [notice, setNotice] = useState<{ tone: 'ok' | 'error'; text: string } | null>(initialNotice ? { tone: 'ok', text: initialNotice } : null);
   const share = async () => {
     const r = await onShare?.();
@@ -145,6 +155,42 @@ export function AccountScreen({ account, initialNotice = null, savedCount, onNav
       {onInstall && <SettingsRow icon={<InstallMobileOutlined />} label="Add ROAR to your Home Screen" sub="Opens full screen, like an app" chevron onClick={onInstall} />}
       <SettingsRow icon={<RateReviewOutlined />} label="Feedback" sub="Tell us what’s confusing, missing or great" chevron onClick={onFeedback} />
       <SettingsRow icon={<LogoutRounded />} label="Sign out" tone="danger" onClick={onSignOut} sx={{ mt: 1 }} />
+
+      <ButtonBase onClick={() => setWhatsNew(true)} aria-label={`${versionLine(appVersion)}. What's new`} sx={{ display: 'block', width: '100%', textAlign: 'center', mt: 3, mb: 1, py: 1, borderRadius: 2 }}>
+        <Typography variant="caption" component="div" sx={{ color: 'text.secondary', fontWeight: 600 }}>{versionLine(appVersion)}</Typography>
+        <Typography variant="caption" component="div" sx={{ color: 'primary.main', fontWeight: 700 }}>What’s new</Typography>
+      </ButtonBase>
+      <WhatsNewSheet open={whatsNew} releases={releases} current={appVersion.version} onClose={() => setWhatsNew(false)} />
     </>,
+  );
+}
+
+/** Every release, newest first; the one you're on is marked. */
+function WhatsNewSheet({ open, releases, current, onClose }: { open: boolean; releases: Release[]; current: string; onClose: () => void }) {
+  return (
+    <BottomSheet open={open} onClose={onClose} label="What’s new">
+      <Stack direction="row" sx={{ alignItems: 'baseline', justifyContent: 'space-between', mb: 1 }}>
+        <Typography variant="h6" component="h2">What’s new</Typography>
+        <ButtonBase onClick={onClose} sx={{ color: 'primary.main', fontWeight: 700, fontSize: 15, px: 1, py: 0.5, borderRadius: 1 }}>Done</ButtonBase>
+      </Stack>
+      <Box sx={{ maxHeight: '60vh', overflowY: 'auto', mx: -2.5, px: 2.5 }}>
+        {releases.map((r) => (
+          <Box key={r.version} component="section" aria-label={`Version ${r.version}`} sx={{ py: 1.5, borderTop: 1, borderColor: 'divider' }}>
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline' }}>
+              <Typography variant="subtitle2" component="h3">v{r.version} · {r.title}</Typography>
+              {r.version === current && (
+                <Box component="span" sx={{ px: 0.75, borderRadius: 1, bgcolor: 'primary.main', color: 'primary.contrastText', fontSize: 11, fontWeight: 800 }}>You’re on this</Box>
+              )}
+            </Stack>
+            <Typography variant="caption" component="div" sx={{ color: 'text.secondary', mb: 0.5 }}>
+              {r.releasedAt ? fmtReleased(r.releasedAt) : 'Coming next'}
+            </Typography>
+            <Box component="ul" sx={{ m: 0, pl: 2.5 }}>
+              {r.items.map((it) => <Typography key={it} component="li" variant="body2" sx={{ mb: 0.25 }}>{it}</Typography>)}
+            </Box>
+          </Box>
+        ))}
+      </Box>
+    </BottomSheet>
   );
 }

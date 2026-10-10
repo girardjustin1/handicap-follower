@@ -1,0 +1,73 @@
+/**
+ * What's new, one entry per Vercel deploy (newest first). Add an entry and bump
+ * web/package.json's version in the same PR as the feature: minor for features, patch for fixes.
+ * Set `releasedAt` to the merge time when it ships.
+ */
+export interface Release {
+  version: string;
+  /** When it went live (the merge to main), ISO UTC — shown in Eastern time. null = not released yet. */
+  releasedAt: string | null;
+  title: string;
+  items: string[];
+}
+
+export const CHANGELOG: Release[] = [
+  {
+    version: '0.6.0',
+    releasedAt: '2026-10-10T00:58:01Z',
+    title: 'Version tracking',
+    items: [
+      'Account shows which ROAR you’re on: version, build and date.',
+      'Tap it for What’s new — every release, newest first.',
+    ],
+  },
+  {
+    version: '0.5.0',
+    releasedAt: '2026-10-10T00:19:52Z',
+    title: 'Live board, open calls, Cody Brown',
+    items: [
+      'Board: Upcoming · Live · Final pills.',
+      'Feed shows calls with no outcome yet; Trending ranks them by engagement; new bets arrive live.',
+      'Pull to refresh on Feed and Board.',
+      'Profiles: tap Pending to see ungraded calls; Share opens your phone’s share sheet.',
+      'Cody Brown (@CodyBrownBets) joins, with his picks since Sep 28.',
+      'Push notifications (Account › Notifications), X posts, WNBA.',
+    ],
+  },
+  {
+    version: '0.4.0',
+    releasedAt: '2026-10-09T22:20:50Z',
+    title: 'Alerts, installable app, share banner',
+    items: [
+      'Inbox alerts for new calls, results, line moves and The Daily ROAR.',
+      'Add ROAR to your Home Screen with the R icon; a share banner on every link.',
+      'Saved items follow your account; votes lock at kickoff; feedback is saved.',
+    ],
+  },
+  {
+    version: '0.3.0',
+    releasedAt: '2026-10-09T21:27:02Z',
+    title: 'ROAR',
+    items: [
+      'The ROAR brand, Welcome screen and voice.',
+      'Code-only login with email or phone, birthday 21+, @handle and a PIN.',
+      'Real bets, lines and grades for signed-in friends; Account & settings; new navigation.',
+    ],
+  },
+  {
+    version: '0.2.0',
+    releasedAt: '2026-10-09T17:43:08Z',
+    title: 'Game screen and real login',
+    items: ['Game screen with score, plays and line history.', 'First real Clerk login and the bet engine.'],
+  },
+  {
+    version: '0.1.0',
+    releasedAt: '2026-10-09T16:12:29Z',
+    title: 'First prototype',
+    items: ['Clickable prototype and Storybook, published together.'],
+  },
+];
+
+/** "Oct 9, 2026 · 8:19 PM ET" */
+export const fmtReleased = (iso: string) =>
+  `${new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' })} · ${new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' })} ET`;
