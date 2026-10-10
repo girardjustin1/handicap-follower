@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.12.0',
-    releasedAt: null,
+    releasedAt: '2026-10-10T13:58:00Z',
     title: 'Mention alerts',
     items: [
       'When someone @mentions you in a take or a reply, you get an alert in your Inbox, and on your phone if notifications are on.',
