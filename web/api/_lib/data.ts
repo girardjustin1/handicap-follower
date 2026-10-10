@@ -6,7 +6,7 @@
  * this RPC, and it answers only for a confirmed idea. `_lib` is not a function (leading _).
  * Both functions run on Vercel's Node.js runtime (Fluid compute) with web-standard handlers.
  */
-import { fromRpc, isUuid, type ShareCardData } from '../../src/share/card';
+import { fromRpc, isUuid, type ShareCardData } from '../../src/share/card.js';
 
 /** CDN cache for a bet: 5 minutes fresh, then served stale while it refreshes. */
 export const CACHE_HIT = 'public, max-age=0, s-maxage=300, stale-while-revalidate=3600';

@@ -12,9 +12,9 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ImageResponse } from '@vercel/og';
-import { OG_HEIGHT, OG_WIDTH, cardView } from '../../src/share/card';
-import { OG_FONT, OgCard } from '../../src/share/OgCard';
-import { CACHE_HIT, CACHE_MISS, idFrom, loadShareCard, originOf } from '../_lib/data';
+import { OG_HEIGHT, OG_WIDTH, cardView } from '../../src/share/card.js';
+import { OG_FONT, OgCard } from '../../src/share/OgCard.js';
+import { CACHE_HIT, CACHE_MISS, idFrom, loadShareCard, originOf } from '../_lib/data.js';
 
 // Inter, static weights (latin subset, OFL — see ../_fonts/LICENSE-Inter.txt). vercel.json's
 // `includeFiles` ships them with this function; they're read once per instance.

@@ -1,6 +1,6 @@
 import type { BetIdea, BetType, Episode, Game, Handicapper, Leg, Line, Notice, Sport } from './types';
-import { etDay, fmtDay, implied } from './format';
-import { isParlay, parlayHeadline } from './parlay';
+import { etDay, fmtDay, implied } from './format.js';
+import { isParlay, parlayHeadline } from './parlay.js';
 
 export type Movement = 'better' | 'same' | 'worse' | null;
 

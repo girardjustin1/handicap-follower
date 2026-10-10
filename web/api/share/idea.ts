@@ -5,9 +5,9 @@
  * redirect to /#/idea/<id> for people. Unknown, unconfirmed or rejected ids get the generic
  * ROAR tags and a redirect home.
  */
-import { OG_HEIGHT, OG_WIDTH, appIdeaPath, imageAlt, ogIdeaPath, shareDescription, shareIdeaUrl, shareTitle } from '../../src/share/card';
-import { genericMeta, sharePageHtml } from '../../src/share/page';
-import { CACHE_HIT, CACHE_MISS, idFrom, loadShareCard, originOf } from '../_lib/data';
+import { OG_HEIGHT, OG_WIDTH, appIdeaPath, imageAlt, ogIdeaPath, shareDescription, shareIdeaUrl, shareTitle } from '../../src/share/card.js';
+import { genericMeta, sharePageHtml } from '../../src/share/page.js';
+import { CACHE_HIT, CACHE_MISS, idFrom, loadShareCard, originOf } from '../_lib/data.js';
 
 async function handler(request: Request): Promise<Response> {
   const origin = originOf(request);

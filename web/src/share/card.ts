@@ -11,9 +11,9 @@
  * part of a card: the app hides it until you vote.
  */
 import type { BetIdea, BetType, BookId, Leg, Line, Person, Sport } from '../domain/types';
-import { BET_TYPE_LABEL, BOOKS, fmtLine, fmtPrice } from '../domain/format';
-import { bestLine, ideaTitle } from '../domain/derive';
-import { isSameGame, legChip } from '../domain/parlay';
+import { BET_TYPE_LABEL, BOOKS, fmtLine, fmtPrice } from '../domain/format.js';
+import { bestLine, ideaTitle } from '../domain/derive.js';
+import { isSameGame, legChip } from '../domain/parlay.js';
 
 export type ShareResult = 'pending' | 'won' | 'lost' | 'push';
 

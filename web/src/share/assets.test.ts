@@ -27,3 +27,25 @@ describe('share-card photos', () => {
     expect(vercel.functions['api/og/idea.ts'].includeFiles).toBe('api/_fonts/**');
   });
 });
+
+/**
+ * Vercel runs api/ as plain Node ESM (each file compiled, not bundled), where a relative
+ * import needs its extension. Walk every file the functions load and check.
+ */
+describe('the functions’ import graph', () => {
+  const seen = new Set<string>();
+  const walk = (file: string) => {
+    if (seen.has(file)) return;
+    seen.add(file);
+    const src = readFileSync(file, 'utf8');
+    for (const m of src.matchAll(/^(?:import|export) (?!type\b)[^;]*?from '(\.[^']+)'/gm)) {
+      const spec = m[1];
+      expect(spec, `${path.relative(web, file)} imports '${spec}' without .js`).toMatch(/\.js$/);
+      walk(path.resolve(path.dirname(file), spec.replace(/\.js$/, '.ts')));
+    }
+  };
+  it('every relative runtime import ends in .js', () => {
+    for (const f of ['api/og/idea.ts', 'api/share/idea.ts']) walk(path.join(web, f));
+    expect(seen.size).toBeGreaterThan(8);
+  });
+});
