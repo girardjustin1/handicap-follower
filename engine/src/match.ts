@@ -53,6 +53,9 @@ export function get<T = { events?: RundownEvent[] }>(path: string, opts: { persi
       if (opts.persist && existsSync(file)) return JSON.parse(readFileSync(file, 'utf8'));
       const key = process.env.THERUNDOWN_API_KEY;
       if (!key) throw new Error('THERUNDOWN_API_KEY is not set');
+      // A hard cap for this process (RUNDOWN_MAX_DATAPOINTS): no new call once it is spent.
+      const cap = Number(process.env.RUNDOWN_MAX_DATAPOINTS ?? 0);
+      if (cap > 0 && datapoints >= cap) throw new Error(`TheRundown data-point cap reached (${datapoints} of ${cap})`);
       // TheRundown rate-limits bursts (HTTP 429): back off and retry a few times.
       let res: Response;
       for (let attempt = 0; ; attempt++) {
@@ -169,6 +172,37 @@ async function findEvent(sport: string, away: string, home: string, gameDate: st
     }
   }
   return null;
+}
+
+/**
+ * Which of a day's games a player is in, from TheRundown's prop-market participants
+ * (pure, for the tests). Exactly one game → that game; none or several → null with why.
+ */
+export function resolveByPlayer(player: string, games: { ev: RundownEvent; names: string[] }[]): { ev: RundownEvent } | { ev: null; why: string } {
+  const hits = games.filter((g) => g.names.some((n) => samePlayer(n, player)));
+  if (hits.length === 1) return { ev: hits[0].ev };
+  const label = (e: RundownEvent) => e.teams.map((t) => t.abbreviation).join('@');
+  return { ev: null, why: hits.length ? `${player} is in ${hits.length} games that day (${hits.map((h) => label(h.ev)).join(', ')})` : `${player} is in no ${games.length ? '' : 'listed '}game's prop markets that day` };
+}
+
+/**
+ * Find a prop leg's game by the player when the extraction didn't name both teams (or named
+ * the wrong ones): the day's games (US Eastern date) whose markets list the player.
+ * TheRundown's rosters win over the extractor's team. `markets/participants` is free.
+ */
+async function findEventByPlayer(sport: string, player: string, gameDate: string, marketId: number) {
+  const games: { ev: RundownEvent; names: string[] }[] = [];
+  const markets = sport === 'NFL' && marketId !== 55 ? `${marketId},55` : String(marketId);
+  for (const sid of SPORTS[sport] ?? []) {
+    for (const d of [gameDate, nextDay(gameDate)]) {
+      for (const ev of await eventsOn(sid, d)) {
+        if (etDate(ev.event_date) !== gameDate || games.some((g) => g.ev.event_id === ev.event_id)) continue;
+        const body = await get<{ participants?: { participant_name: string }[] }>(`markets/participants?event_id=${ev.event_id}&market_ids=${markets}&participant_type=TYPE_PLAYER`);
+        games.push({ ev, names: (body.participants ?? []).map((p) => p.participant_name) });
+      }
+    }
+  }
+  return resolveByPlayer(player, games);
 }
 
 export interface Leg { sport: string; away: string; home: string; game_date: string; selection: string; stated_line: number | null }
@@ -347,15 +381,28 @@ async function main() {
   for (const bet of input.bets) {
     const legs = [];
     for (const leg of bet.legs) {
-      const found = await findEvent(leg.sport, leg.away, leg.home, leg.game_date);
+      const kind = legKind(bet, leg);
+      const marketId = marketOf(kind, leg);
+      const spec = kind === 'player_prop' || kind === 'anytime_td' ? parseProp(leg.selection, leg.sport) : null;
+      const byPlayer = !!spec && spec.players.length === 1 && marketId !== null;
+      // A prop with a team the extractor didn't know ("Unknown") is found by its player.
+      const unknownTeam = isPlaceholderTeam(leg.away) || isPlaceholderTeam(leg.home);
+      let found = unknownTeam && byPlayer ? null : await findEvent(leg.sport, leg.away, leg.home, leg.game_date);
+      let foundBy: 'teams' | 'player' = 'teams';
+      let why: string | null = null;
+      if (!found && byPlayer) {
+        const r = await findEventByPlayer(leg.sport, spec!.player, leg.game_date, marketId!);
+        if (r.ev) {
+          found = { ev: r.ev, flipped: false };
+          foundBy = 'player';
+        } else why = r.why;
+      }
       if (!found) {
-        legs.push({ ...leg, match: 'unmatched' as const });
+        legs.push({ ...leg, match: 'unmatched' as const, ...(why ? { unmatched_why: why } : {}) });
         continue;
       }
       const { ev, flipped } = found;
       const finished = new Date(ev.event_date).getTime() < now;
-      const kind = legKind(bet, leg);
-      const marketId = marketOf(kind, leg);
       let priced: { participant: string; participant_id: number; value: number | null; books: Record<string, BookLine | null> } | null = null;
       let marketName: string | null = null;
       if (marketId !== null) {
@@ -381,7 +428,7 @@ async function main() {
         starts_at: ev.event_date,
         home_away_corrected: flipped,
         match: priced ? ('matched' as const) : ('ambiguous' as const),
-        rundown: { event_id: ev.event_id, market_id: marketId, market: marketName, status: ev.score?.event_status, priced_from: finished ? 'closing' : 'current' },
+        rundown: { event_id: ev.event_id, market_id: marketId, market: marketName, status: ev.score?.event_status, priced_from: finished ? 'closing' : 'current', found_by: foundBy },
         priced,
       });
     }
@@ -405,7 +452,7 @@ async function main() {
             .filter(Boolean)
             .join(' ')
         : '';
-      console.log(`${l.match.padEnd(9)} ${b.attribution.padEnd(5)} ${l.selection.padEnd(38)} ${'away_abbr' in l ? `${l.away_abbr}@${l.home_abbr}` : ''}${'home_away_corrected' in l && l.home_away_corrected ? ' (home/away fixed)' : ''} ${p ? `· ${books}` : ''}`);
+      console.log(`${l.match.padEnd(9)} ${b.attribution.padEnd(5)} ${l.selection.padEnd(38)} ${'away_abbr' in l ? `${l.away_abbr}@${l.home_abbr}` : ''}${'home_away_corrected' in l && l.home_away_corrected ? ' (home/away fixed)' : ''}${'rundown' in l && l.rundown?.found_by === 'player' ? ' (game found by player)' : ''}${'unmatched_why' in l ? ` · ${l.unmatched_why}` : ''} ${p ? `· ${books}` : ''}`);
     }
   }
   console.log(`TheRundown data points: ${datapoints} · wrote ${dest}`);
