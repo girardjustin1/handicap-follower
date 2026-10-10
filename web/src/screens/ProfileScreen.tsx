@@ -14,11 +14,11 @@ import CheckRounded from '@mui/icons-material/CheckRounded';
 import VerifiedRounded from '@mui/icons-material/VerifiedRounded';
 import YouTube from '@mui/icons-material/YouTube';
 import XIcon from '@mui/icons-material/X';
-import type { BetIdea, Episode, Handicapper, Moment } from '../domain/types';
-import { BET_TYPE_LABEL, fmtCount } from '../domain/format';
-import { insights, ownPicks, pendingPicks, type PendingKind } from '../domain/derive';
+import type { Appearance, BetIdea, Episode, Handicapper, Moment } from '../domain/types';
+import { BET_TYPE_LABEL, fmtCount, fmtDay } from '../domain/format';
+import { guestCredits, insights, ownPicks, pendingPicks, type PendingKind } from '../domain/derive';
 import { BottomNav, HeadlineTabs, PillTabs, ProfileTopBar, Screen, type NavKey } from '../components/chrome';
-import { BetRow } from '../components/bet';
+import { BetRow, TimestampLink } from '../components/bet';
 import { MomentPost } from '../components/feedItems';
 import { PersonAvatar } from '../components/social';
 import { HeartButton } from '../components/save';
@@ -26,7 +26,7 @@ import { BottomSheet } from '../components/settings';
 import { appUrl, shareUrl } from '../account/types';
 import Snackbar from '@mui/material/Snackbar';
 
-export type ProfileTab = 'bets' | 'posts' | 'insights';
+export type ProfileTab = 'bets' | 'posts' | 'insights' | 'show';
 
 interface Props {
   handicapper: Handicapper;
@@ -46,6 +46,15 @@ interface Props {
   onNavigate?: (k: NavKey) => void;
   /** Storybook: open the Pending sheet on Insights. */
   initialPendingOpen?: boolean;
+  /**
+   * "On the show": moments this handicapper is on someone else's show, or talked about on it
+   * (handicapper_appearances). Null while loading. The tab is shown to handicappers without a
+   * YouTube show of their own — the people who turn up on other people's.
+   */
+  appearances?: Appearance[] | null;
+  appearancesError?: string | null;
+  /** The show an episode belongs to ("You Better You Bet"); defaults to its host's YouTube label. */
+  showName?: (episode: Episode) => string;
 }
 
 const PENDING_GROUPS: { kind: PendingKind; title: string; note: string }[] = [
@@ -68,7 +77,7 @@ function Bar({ label, count, pct }: { label: string; count: number; pct: number 
   );
 }
 
-export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], videoAt, now, isFollowing = false, initialTab = 'bets', collapsed = false, onBack, onFollow, onOpenIdea, onNavigate, initialPendingOpen = false }: Props) {
+export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], videoAt, now, isFollowing = false, initialTab = 'bets', collapsed = false, onBack, onFollow, onOpenIdea, onNavigate, initialPendingOpen = false, appearances, appearancesError = null, showName = () => 'the show' }: Props) {
   const [pendingOpen, setPendingOpen] = useState(initialPendingOpen);
   const [shareNote, setShareNote] = useState<string | null>(null);
   /** Native share sheet with this profile's link; on a laptop it copies the link instead. */
@@ -85,6 +94,15 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], v
   const filters = [{ key: 'all', label: 'All' }, ...stats.sports.map((s) => ({ key: s.key, label: s.key })), { key: 'guest', label: 'From guests' }];
   const rows = filter === 'all' ? own : filter === 'guest' ? mine.filter((i) => i.attribution === 'guest' && i.guestId !== h.id) : own.filter((i) => i.legs[0].game.sport === filter);
   const myMoments = moments.filter((m) => m.handicapperId === h.id).sort((a, b) => b.postedAt.localeCompare(a.postedAt));
+  // Bets said on someone else's show and credited here: where and when they were said.
+  const credited = new Set(guestCredits(ideas, h.id).map((i) => i.id));
+  const saidOn = (i: BetIdea) => {
+    const m = moments.find((x) => x.id === i.momentId);
+    const ep = m?.source.kind === 'youtube' ? episodes.find((e) => e.id === (m.source as { episodeId: string }).episodeId) : undefined;
+    return { m, ep, t: m?.source.kind === 'youtube' ? m.source.t : null };
+  };
+  const hasShowTab = !h.sources.some((src) => src.kind === 'youtube');
+  const first = h.name.split(' ')[0];
 
   const header = (
     <>
@@ -155,7 +173,7 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], v
       <HeadlineTabs<ProfileTab>
         value={tab}
         onChange={setTab}
-        tabs={[{ key: 'bets', label: 'Bets' }, { key: 'posts', label: 'Posts' }, { key: 'insights', label: 'Insights' }]}
+        tabs={[{ key: 'bets', label: 'Bets' }, { key: 'posts', label: 'Posts' }, { key: 'insights', label: 'Insights' }, ...(hasShowTab ? [{ key: 'show' as const, label: 'On the show' }] : [])]}
       />
 
       {tab === 'bets' && (
@@ -165,7 +183,21 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], v
             <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>Bet</Typography>
             <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>Best line now</Typography>
           </Stack>
-          {rows.length ? rows.map((i) => <BetRow key={i.id} idea={i} onOpen={() => onOpenIdea?.(i)} />) : (
+          {rows.length ? rows.map((i) => {
+            if (!credited.has(i.id)) return <BetRow key={i.id} idea={i} onOpen={() => onOpenIdea?.(i)} />;
+            const { ep, t } = saidOn(i);
+            return (
+              <Box key={i.id}>
+                <BetRow idea={i} onOpen={() => onOpenIdea?.(i)} />
+                <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', pl: 12, pr: 2.5, mt: -1, pb: 1.25 }}>
+                  <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
+                    Said on {ep ? showName(ep) : 'a show'}{ep ? ` · ${fmtDay(ep.startedAt, now)}` : ''}
+                  </Typography>
+                  {ep && t !== null && videoAt && <TimestampLink t={t} href={videoAt(ep, t)} />}
+                </Stack>
+              </Box>
+            );
+          }) : (
             <Typography variant="body2" color="text.secondary" sx={{ px: 2.5, py: 3 }}>No bets here yet.</Typography>
           )}
         </>
@@ -222,9 +254,14 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], v
           <Typography variant="subtitle2" sx={{ mt: 2.5, mb: 1.25 }}>Bet types</Typography>
           {stats.betTypes.map((s) => <Bar key={s.key} label={BET_TYPE_LABEL[s.key]} count={s.count} pct={s.pct} />)}
           <Typography variant="caption" color="text.secondary" component="p" sx={{ mt: 2 }}>
-            Counts only {h.name.split(' ')[0]}'s own bets — guest picks and leans are left out. Updates with every episode.
+            {credited.size
+              ? `Counts ${first}'s own bets, including ${credited.size} said as a guest on someone else's show — leans are left out. Updates with every episode.`
+              : `Counts only ${first}'s own bets — guest picks and leans are left out. Updates with every episode.`}
           </Typography>
         </Box>
+      )}
+      {tab === 'show' && (
+        <ShowClips name={first} appearances={appearances} error={appearancesError} showName={showName} videoAt={videoAt} now={now} />
       )}
       <Snackbar open={!!shareNote} autoHideDuration={2500} onClose={() => setShareNote(null)} message={shareNote} anchorOrigin={{ vertical: 'top', horizontal: 'center' }} sx={{ position: 'absolute' }} />
       <PendingSheet
@@ -268,5 +305,67 @@ function PendingSheet({ open, groups, total, onClose, onOpenIdea }: {
         ))}
       </Box>
     </BottomSheet>
+  );
+}
+
+/** "On You Better You Bet": every moment someone is on the show or talked about, newest show first. */
+function ShowClips({ name, appearances, error, showName, videoAt, now }: {
+  name: string;
+  appearances: Appearance[] | null | undefined;
+  error: string | null;
+  showName: (episode: Episode) => string;
+  videoAt?: (episode: Episode, t: number) => string;
+  now: number;
+}) {
+  const list = appearances ?? [];
+  const shows = [...new Set(list.map((a) => showName(a.episode)))];
+  const heading = shows.length === 1 ? `On ${shows[0]}` : 'On the show';
+  return (
+    <Box component="section" aria-label={heading} sx={{ px: 2.5, pb: 3 }}>
+      <Typography variant="subtitle1" component="h2">{heading}</Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+        Every time {name} is on air or talked about, from the show’s captions. Tap the time to watch from that second.
+      </Typography>
+      {error ? (
+        <Typography variant="body2" color="error" sx={{ py: 2 }}>{error}</Typography>
+      ) : appearances === null ? (
+        <Typography variant="body2" color="text.secondary" sx={{ py: 2 }}>Loading clips…</Typography>
+      ) : !list.length ? (
+        <Typography variant="body2" color="text.secondary" sx={{ py: 2 }}>
+          No clips yet. When {name} is on a show we follow, or the host brings {name} up, the moment shows up here.
+        </Typography>
+      ) : (
+        <Stack spacing={1.25}>
+          {list.map((a) => (
+            <Box key={a.id} component="article" sx={{ p: 1.5, borderRadius: 3, bgcolor: 'background.subtle' }}>
+              <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 0.5 }}>
+                <AppearanceChip kind={a.kind} />
+                <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, flex: 1, minWidth: 0 }} noWrap>
+                  {fmtDay(a.episode.startedAt, now)}
+                </Typography>
+                {videoAt && <TimestampLink t={a.t} href={videoAt(a.episode, a.t)} />}
+              </Stack>
+              <Typography variant="body2" sx={{ fontWeight: 700 }}>{a.episode.title}</Typography>
+              <Typography variant="body2" color="text.secondary" component="blockquote" sx={{ m: 0, mt: 0.5 }}>“{a.quote}”</Typography>
+            </Box>
+          ))}
+        </Stack>
+      )}
+    </Box>
+  );
+}
+
+function AppearanceChip({ kind }: { kind: Appearance['kind'] }) {
+  const onAir = kind === 'on_air';
+  return (
+    <Box
+      component="span"
+      sx={(t) => ({
+        display: 'inline-block', px: 1, py: 0.25, borderRadius: 99, fontSize: 11, fontWeight: 800, letterSpacing: '0.04em', textTransform: 'uppercase', flexShrink: 0,
+        color: onAir ? 'primary.main' : 'text.secondary', bgcolor: onAir ? alpha(t.palette.primary.main, 0.12) : 'background.default',
+      })}
+    >
+      {onAir ? 'On air' : 'Mentioned'}
+    </Box>
   );
 }
