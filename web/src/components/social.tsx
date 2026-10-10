@@ -105,9 +105,10 @@ export function Thread({ avatar, children, line = false, sx }: { avatar: ReactNo
 /** Comments · tailed · (`save`, a ♥) · share. */
 /**
  * A bet post's footer: comments · like · share on the left, the tail / fade counts grouped on
- * the right (green thumbs-up, red thumbs-down, numbers only).
+ * the right (green thumbs-up, red thumbs-down, numbers only). Like the bet page's split, the
+ * counts stay hidden (`revealed` false) until you've voted, or voting has closed.
  */
-export function EngagementBar({ idea, onComments, save }: { idea: Pick<BetIdea, 'comments' | 'tails' | 'fades'>; onComments?: () => void; save?: ReactNode }) {
+export function EngagementBar({ idea, onComments, save, revealed = true }: { idea: Pick<BetIdea, 'comments' | 'tails' | 'fades'>; onComments?: () => void; save?: ReactNode; revealed?: boolean }) {
   return (
     <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mt: 1.25, color: 'text.secondary' }}>
       <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
@@ -118,16 +119,24 @@ export function EngagementBar({ idea, onComments, save }: { idea: Pick<BetIdea, 
         {save}
         <ReplyRounded aria-hidden sx={{ fontSize: 22, transform: 'scaleX(-1)', color: 'text.secondary' }} />
       </Stack>
-      <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-        <Stack direction="row" spacing={0.5} aria-label={`${idea.tails} tails`} sx={{ alignItems: 'center' }}>
-          <ThumbUpRounded sx={{ fontSize: 16, color: 'tail.main' }} />
-          <Typography variant="caption" sx={{ fontWeight: 600 }}>{fmtCount(idea.tails)}</Typography>
+      {revealed ? (
+        <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+          <Stack direction="row" spacing={0.5} aria-label={`${idea.tails} tails`} sx={{ alignItems: 'center' }}>
+            <ThumbUpRounded sx={{ fontSize: 16, color: 'tail.main' }} />
+            <Typography variant="caption" sx={{ fontWeight: 600 }}>{fmtCount(idea.tails)}</Typography>
+          </Stack>
+          <Stack direction="row" spacing={0.5} aria-label={`${idea.fades} fades`} sx={{ alignItems: 'center' }}>
+            <ThumbDownRounded sx={{ fontSize: 16, color: 'fade.main' }} />
+            <Typography variant="caption" sx={{ fontWeight: 600 }}>{fmtCount(idea.fades)}</Typography>
+          </Stack>
         </Stack>
-        <Stack direction="row" spacing={0.5} aria-label={`${idea.fades} fades`} sx={{ alignItems: 'center' }}>
-          <ThumbDownRounded sx={{ fontSize: 16, color: 'fade.main' }} />
-          <Typography variant="caption" sx={{ fontWeight: 600 }}>{fmtCount(idea.fades)}</Typography>
+      ) : (
+        <Stack direction="row" spacing={0.5} aria-label="Vote to see tails and fades" sx={{ alignItems: 'center', flexShrink: 0 }}>
+          <Typography variant="caption" noWrap sx={{ fontWeight: 600, color: 'text.disabled', mr: 0.25 }}>Vote to see</Typography>
+          <ThumbUpRounded sx={{ fontSize: 16, color: 'tail.main', opacity: 0.5 }} />
+          <ThumbDownRounded sx={{ fontSize: 16, color: 'fade.main', opacity: 0.5 }} />
         </Stack>
-      </Stack>
+      )}
     </Stack>
   );
 }
