@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import * as core from '../../supabase/functions/_shared/live-core.ts';
 import {
-  CLOUD_HEALTHY_MS, CRON_SCHEDULE, LIVE_HOLD_MS, LIVE_INTERVAL_MS, RUN_CAP_MS, backupDecision, dropCopies, passOk, poll, toPlayRow,
+  CLOUD_HEALTHY_MS, CRON_SCHEDULE, LIVE_HOLD_MS, LIVE_INTERVAL_MS, REPUBLISH_MIN_COPIES, RUN_CAP_MS, backupDecision, dropCopies, passOk, poll, toPlayRow,
   type Db, type Get, type Holder, type PlayRow, type PollerRow, type RawEvent, type RawPlay, type StateRow,
 } from './live-games.ts';
 import * as engine from './live-games.ts';
@@ -354,7 +354,7 @@ describe('TheRundown republishing a finished game (FSU @ LOU, plays 173+ repeati
     assert.deepEqual(t.writes, [173]);
     assert.equal(t.plays.size, 173);
     assert.equal(lines.length, 1);
-    assert.match(lines[0], /FSU @ LOU: dropped 172 copies of stored plays .* kept 1 new$/);
+    assert.match(lines[0], /^FSU @ LOU: dropped 172 copies of stored plays \(TheRundown re-sent them\), kept 1 new$/);
     assert.ok(out.ran && 'results' in out);
     assert.equal(out.results[0].copies_dropped, 172);
     assert.equal(out.results[0].new_plays, 1);
@@ -363,7 +363,8 @@ describe('TheRundown republishing a finished game (FSU @ LOU, plays 173+ repeati
     assert.equal(t.state.get('ev1')!.plays_stopped_at, null);
   });
 
-  it('a fetch that is nothing but copies marks the game, and later passes fetch no plays for it', async () => {
+  it('a fetch of nothing but copies, at least REPUBLISH_MIN_COPIES of them, marks the game: later passes fetch no plays', async () => {
+    assert.equal(REPUBLISH_MIN_COPIES, 20);
     const clock = { now: KICK + 3 * 3600_000 };
     const copiesOnly = fsuRepublished().slice(1);
     const { db, t } = fakeDb(clock, { legs: [leg], games: [fsuGame('STATUS_IN_PROGRESS')], plays: fsuStored(), state: [fsuState({ event_at: iso(clock.now - 60_000) })] });
@@ -383,5 +384,44 @@ describe('TheRundown republishing a finished game (FSU @ LOU, plays 173+ repeati
     await poll(db, rd.get, { holder: 'cloud', runId: runIds(), haveKey: true, now: clock.now });
     assert.deepEqual(rd.paths.slice(before), ['events/ev1?affiliate_ids=0']);
     assert.ok(t.state.get('ev1')!.plays_stopped_at, 'the mark stays');
+  });
+});
+
+describe('a small re-send during a live game is not a republish', () => {
+  const liveFetch = async (copies: RawPlay[], status: string) => {
+    const clock = { now: KICK + 3 * 3600_000 };
+    const { db, t } = fakeDb(clock, { legs: [leg], games: [fsuGame('STATUS_IN_PROGRESS')], plays: fsuStored(), state: [fsuState({ event_at: iso(clock.now - 60_000) })] });
+    const rd = fakeRundown(copies, fsuEvent(status));
+    const lines: string[] = [];
+    await poll(db, rd.get, { holder: 'cloud', runId: runIds(), haveKey: true, now: clock.now, log: (l) => lines.push(l) });
+    return { clock, db, t, rd, lines };
+  };
+
+  it('1 copy, game live: dropped, not marked, and the next pass still fetches plays', async () => {
+    const { clock, db, t, rd, lines } = await liveFetch([{ ...fsuOriginal(171), sequence: 173 }], 'STATUS_IN_PROGRESS');
+    assert.deepEqual(t.writes, []);
+    assert.deepEqual(lines, ['FSU @ LOU: dropped 1 copy of stored plays (TheRundown re-sent them), kept 0 new']);
+    assert.equal(t.state.get('ev1')!.plays_stopped_at, null);
+    assert.equal(t.state.get('ev1')!.last_seq, 173);
+    const before = rd.paths.length;
+    clock.now += LIVE_INTERVAL_MS;
+    await poll(db, rd.get, { holder: 'cloud', runId: runIds(), haveKey: true, now: clock.now });
+    assert.deepEqual(rd.paths.slice(before), ['events/ev1/plays?limit=500&after_sequence=173']);
+  });
+
+  it('19 copies, game live: still polled; the same 19 on a final game do mark it', async () => {
+    const nineteen = Array.from({ length: REPUBLISH_MIN_COPIES - 1 }, (_, k) => ({ ...fsuOriginal(k + 1), sequence: 174 + k }));
+    const live = await liveFetch(nineteen, 'STATUS_IN_PROGRESS');
+    assert.equal(live.t.state.get('ev1')!.plays_stopped_at, null);
+    assert.doesNotMatch(live.lines[0], /no more plays fetches/);
+    const final = await liveFetch(nineteen, 'STATUS_FINAL');
+    assert.ok(final.t.state.get('ev1')!.plays_stopped_at);
+    assert.match(final.lines[0], /dropped 19 copies .* kept 0 new; no more plays fetches for this game$/);
+  });
+
+  it('copies mixed with a new play never mark the game, however many', async () => {
+    const { t } = await liveFetch(fsuRepublished(), 'STATUS_FINAL');
+    assert.deepEqual(t.writes, [173]);
+    assert.equal(t.state.get('ev1')!.plays_stopped_at, null);
   });
 });
