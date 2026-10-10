@@ -25,6 +25,7 @@ export const X_ACCOUNTS: Record<string, { userId: string; handle: string }> = {
   kostos: { userId: '19860307', handle: 'TheKostos' },
   abebefe: { userId: '1898745205', handle: 'FemiAbebefe' },
   codybrown: { userId: '1556995661408735233', handle: 'CodyBrownBets' },
+  kenbarkley: { userId: '752514584', handle: 'LockyLockerson' },
 };
 /** Posts read per account per run (one or more pages of up to 100); the Mac's X_MAX_POSTS can raise it for a backfill. */
 export const MAX_POSTS_DEFAULT = 100;
