@@ -26,6 +26,8 @@ interface Props {
   /** Reply count for a take's thread. */
   replyCount?: (takeId: string) => number;
   people: Person[];
+  /** You — left out of the @mention list. */
+  viewerId?: string;
   now: number;
   /** Tail / Fade closed (kickoff or graded). Default: worked out from `now`. */
   closed?: boolean;
@@ -44,7 +46,7 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
   return <Typography variant="overline" color="text.secondary" component="div" sx={{ px: 2, pt: 2.5, pb: 0.5 }}>{children}</Typography>;
 }
 
-export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, replyCount = () => 0, people, now, closed: closedProp, onBack, onVote, onPostTake, onOpenTake, onOpenAuthor, onOpenGame, hasGame = () => false }: Props) {
+export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, replyCount = () => 0, people, viewerId, now, closed: closedProp, onBack, onVote, onPostTake, onOpenTake, onOpenAuthor, onOpenGame, hasGame = () => false }: Props) {
   const [sort, setSort] = useState<'trending' | 'newest'>('trending');
   const closed = closedProp ?? votingClosed(idea, now);
   const sayingRef = useRef<HTMLDivElement>(null);
@@ -58,6 +60,8 @@ export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, r
   const person = (id: string) => people.find((p) => p.id === id)!;
   const t = moment.source.kind === 'youtube' ? moment.source.t : null;
   const heat = (tk: Take) => Object.values(tk.reactions).reduce((a, n) => a + n, 0) + replyCount(tk.id) * 2;
+  // @mentions: the handicapper who made the call and everyone who's taken a side here (not you).
+  const mentionables = [author, ...takes.map((tk) => people.find((p) => p.id === tk.authorId))].filter((p): p is Person => !!p && p.id !== viewerId);
   const visible = [...takes].sort((a, b) => (sort === 'newest' ? b.postedAt.localeCompare(a.postedAt) : heat(b) - heat(a)));
 
   return (
@@ -70,6 +74,7 @@ export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, r
             onSubmit={onPostTake}
             inputRef={composerRef}
             sample={SAMPLES.take}
+            mentionables={mentionables}
           />
         </Box>
       }
