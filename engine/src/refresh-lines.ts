@@ -6,6 +6,7 @@
  *   pnpm refresh-lines                  insert the changed prices; write out/line-moves-<time>.json
  *   pnpm refresh-lines --hours 24       window: games starting in the next N hours (default 72)
  *   pnpm refresh-lines --force          re-check games checked less than 2 hours ago too
+ *   pnpm refresh-lines --multi          only parlays and teasers (each leg priced at each book)
  *
  * Which bets: confirmed, ungraded ideas (and their ungraded legs) with a TheRundown event
  * whose game starts within the window. Pricing is match.ts's (the selected team's own
@@ -176,6 +177,7 @@ async function main() {
   const args = process.argv.slice(2);
   const dry = args.includes('--dry-run');
   const force = args.includes('--force');
+  const multi = args.includes('--multi');
   const hi = args.indexOf('--hours');
   const hours = hi >= 0 ? Number(args[hi + 1]) : 72;
   if (!Number.isFinite(hours) || hours <= 0) throw new Error('--hours must be a positive number');
@@ -186,6 +188,7 @@ async function main() {
   const legs = await selectAll<UpcomingLeg>(
     'bet_legs?select=id,idea_id,position,sport,away,home,away_abbr,home_abbr,starts_at,selection,stated_line,rundown_event_id,rundown_market_id,rundown_participant_id,' +
       `bet_ideas!inner(bet_type)&bet_ideas.review_status=eq.confirmed&bet_ideas.result=eq.pending&result=eq.pending` +
+      (multi ? '&bet_ideas.bet_type=in.(parlay,teaser)' : '') +
       `&rundown_event_id=not.is.null&starts_at=gt.${capturedAt}&starts_at=lt.${until}&order=starts_at,id`,
   );
   const stored: StoredSnap[] = [];
@@ -199,7 +202,7 @@ async function main() {
   const state = readJson<{ events: Record<string, string> }>(STATE, { events: {} });
   const { due, skipped } = dueEvents([...byEvent.keys()], state, started.getTime(), force);
   console.log(
-    `${new Set(legs.map((l) => l.idea_id)).size} confirmed ungraded ideas · ${legs.length} legs in the next ${hours}h · ${byEvent.size} games ` +
+    `${new Set(legs.map((l) => l.idea_id)).size} confirmed ungraded ${multi ? 'parlays and teasers' : 'ideas'} · ${legs.length} legs in the next ${hours}h · ${byEvent.size} games ` +
       `(${due.length} to check, ${skipped.length} checked < 2h ago)`,
   );
 

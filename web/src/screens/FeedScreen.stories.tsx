@@ -3,6 +3,7 @@ import { fn } from 'storybook/test';
 import { FeedScreen } from './FeedScreen';
 import { LIVE_NOW, NOW, feed, liveFeed } from '../fixtures';
 import { feedData, screenMeta } from './storyData';
+import { PARLAY_NOW } from '../fixtures/parlays';
 
 export default { title: 'Screens/Feed/Feed', ...screenMeta } satisfies Meta;
 type Story = StoryObj;
@@ -27,6 +28,12 @@ export const FeedTrending: Story = {
   name: 'Trending',
   render: () => <FeedScreen {...feedData} items={feed} now={NOW} initialTab="trending" onOpenIdea={fn()} />,
 };
+/** Following Cody Brown: his real 3-leg parlay as one card, leg chips and Show legs (Saturday Oct 10). */
+export const FeedParlay: Story = {
+  name: 'Following · a parlay',
+  render: () => <FeedScreen {...feedData} items={feed} now={PARLAY_NOW} following={['kostos', 'abebefe', 'codybrown']} />,
+};
+
 export const FeedNotFollowing: Story = {
   name: 'Not following anyone',
   render: () => <FeedScreen {...feedData} items={feed} now={NOW} following={[]} />,

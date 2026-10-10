@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { BOOKS, lineForBook, pickLine, priceBooks, resolveByPlayer, selectedTeam, type Market, type Participant, type Team } from './match.ts';
+import { BOOKS, bookLink, lineForBook, pickLine, priceBooks, resolveByPlayer, selectedTeam, type Market, type Participant, type Team } from './match.ts';
 
 const DK = BOOKS.draftkings;
 const FD = BOOKS.fanduel;
@@ -163,6 +163,34 @@ describe('priceBooks', () => {
       Object.fromEntries(Object.entries(books).map(([k, v]) => [k, v && [v.line, v.line_source]])),
       { draftkings: [3.5, 'main'], fanduel: [3.5, 'main'], betmgm: [-3, 'stated'], caesars: [3.5, 'main'] },
     );
+  });
+});
+
+describe('bookLink', () => {
+  const page = 'https://sportsbook.draftkings.com/event/34118176';
+  const price = { price: -105, source_id: '0HC84695609P150_1' };
+  it('DraftKings with an outcome id on a game page: the bet in the slip', () => {
+    assert.deepEqual(bookLink('draftkings', { affiliate_deep_links: { '19': page }, affiliate_deep_link_types: { '19': 'event' } }, price), {
+      depth: 'slip', url: `${page}?outcomes=0HC84695609P150_1`,
+    });
+  });
+  it('a catalog link is never a slip, even with an outcome id', () => {
+    const l = bookLink('draftkings', { affiliate_deep_links: { '19': 'https://sportsbook.draftkings.com/leagues/football/nfl' }, affiliate_deep_link_types: { '19': 'catalog' } }, price);
+    assert.equal(l.depth, 'none');
+    assert.ok(!String(l.url).includes('outcomes='));
+  });
+  it('a homepage is never a slip or a game page, whatever its type says', () => {
+    for (const home of ['https://sportsbook.draftkings.com/', 'https://sportsbook.draftkings.com']) {
+      for (const type of ['catalog', 'event', undefined]) {
+        const l = bookLink('draftkings', { affiliate_deep_links: { '19': home }, affiliate_deep_link_types: type ? { '19': type } : {} }, price);
+        assert.equal(l.depth, 'none', `${home} (${type})`);
+        assert.ok(!String(l.url).includes('outcomes='), `${home} (${type})`);
+      }
+    }
+  });
+  it('another book’s game page is an event link', () => {
+    const fd = 'https://sportsbook.fanduel.com/football/nfl/new-york-giants-@-washington-commanders-361326';
+    assert.deepEqual(bookLink('fanduel', { affiliate_deep_links: { '23': fd }, affiliate_deep_link_types: { '23': 'event' } }, price), { depth: 'event', url: fd });
   });
 });
 
