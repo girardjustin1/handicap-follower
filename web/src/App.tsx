@@ -57,6 +57,8 @@ import { PersonalInfoScreen } from './screens/PersonalInfoScreen';
 import { PinChangeScreen, SecurityScreen } from './screens/SecurityScreen';
 import { FavoritesScreen } from './screens/FavoritesScreen';
 import { PrivacyScreen } from './screens/PrivacyScreen';
+import { NotificationsScreen } from './screens/NotificationsScreen';
+import { useDemoPush, useLivePush } from './live/push';
 import { AccountSettingsContext, fullName, initials, shareLink } from './account/types';
 import { useDemoAccountSettings } from './account/demo';
 import { withAppPin } from './account/withAppPin';
@@ -142,6 +144,14 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [installOpen, setInstallOpen] = useState(false);
   const install = useInstall();
+  // Lock-screen alerts (Web Push): real for a signed-in account with a profile; in memory otherwise.
+  const livePush = useLivePush({ active: !!realSettings && live.active, userId: auth.user?.id ?? null });
+  const demoPush = useDemoPush();
+  const push = realSettings ? livePush : demoPush;
+  const forgetPushDevice = useRef(push.forgetDevice);
+  useEffect(() => {
+    forgetPushDevice.current = push.forgetDevice;
+  });
 
   // ---- Saved (♥) ---------------------------------------------------------------------------
   // Hearted handicappers ARE Favorites (Account & settings; Supabase in the real app), so the two
@@ -276,6 +286,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
 
   /** Log out and reset everything this tab remembers about the session. */
   const signOut = useCallback(async () => {
+    await forgetPushDevice.current(); // this device stops getting your alerts
     await auth.signOut();
     dispatch({ type: 'signOut' });
     setUnlocked(false);
@@ -342,7 +353,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
 
   // During a live replay (demo only) only the moments that have "aired" exist yet.
   const aired = s.live ? new Set(REPLAY.slice(0, s.live.index + 1).map((m) => m.id)) : null;
-  const visibleIdeas = sync.waiting ? [] : aired ? s.ideas.filter((i) => aired.has(i.momentId) || momentOf(i.momentId)?.source.kind === 'x') : s.ideas;
+  const visibleIdeas = sync.waiting ? [] : aired ? s.ideas.filter((i) => aired.has(i.momentId) || (momentOf(i.momentId)?.source.kind ?? 'youtube') !== 'youtube') : s.ideas;
   const count = (ref: ThreadRef) => replyCount(s, ref);
   // Live: social actions go to Supabase too (liveSync); fixtures: the reducer alone.
   /** Tail / Fade close at kickoff (the database refuses late votes too). Live data: the real clock. */
@@ -381,6 +392,20 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
   /** A pushed screen for something that isn't there (or isn't visible to friends). */
   const missing = (title: string, body: string, headline = `${title} not found`) => <MissingScreen title={title} headline={headline} body={body} onBack={back} />;
   const pending = (title: string) => <MissingScreen title={title} loading status={liveStatus} onBack={back} />;
+  /** Pull to refresh (Feed, Board): reload the real bets and alerts; the demo just re-renders. */
+  const [refreshAsked, setRefreshAsked] = useState(false);
+  const refresh = () => {
+    setRefreshAsked(true);
+    if (liveBets) {
+      sync.bets.reload();
+      sync.refreshNotices();
+    }
+  };
+  const refreshing = refreshAsked && liveBets && sync.bets.loading;
+  useEffect(() => {
+    if (refreshAsked && !sync.bets.loading) setRefreshAsked(false);
+  }, [refreshAsked, sync.bets.loading]);
+
   /** Board: "All games", or "My bets" (#/bets — it was the My Bets tab). The toggle swaps the URL in place. */
   const board = (view: 'games' | 'mine') => (
     <BoardScreen
@@ -393,7 +418,9 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
       onOpenGame={openGame}
       hasGame={hasGame}
       onNavigate={nav}
-      now={liveBets ? s.now : undefined}
+      now={s.now}
+      onRefresh={refresh}
+      refreshing={refreshing}
     />
   );
   const startLive = () => {
@@ -694,6 +721,19 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
       case 'privacy':
         screen = <PrivacyScreen account={a} onBack={back} onChange={settings.setPrivacy} />;
         break;
+      case 'notifications':
+        screen = (
+          <NotificationsScreen
+            state={push.state}
+            onBack={back}
+            onTurnOn={push.turnOn}
+            onTurnOff={push.turnOff}
+            onSetPref={push.setPref}
+            onSendTest={push.sendTest}
+            onInstall={() => setInstallOpen(true)}
+          />
+        );
+        break;
       default:
         screen = (
           <AccountScreen
@@ -707,6 +747,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
             onEditProfile={() => go({ name: 'account', page: 'personal' })}
             onOpenPersonal={() => go({ name: 'account', page: 'personal' })}
             onOpenSecurity={() => go({ name: 'account', page: 'security' })}
+            onOpenNotifications={() => go({ name: 'account', page: 'notifications' })}
             onOpenPrivacy={() => go({ name: 'account', page: 'privacy' })}
             onOpenFavorites={() => go({ name: 'account', page: 'favorites' })}
             onOpenReview={review.admin ? () => go({ name: 'review' }) : undefined}
@@ -889,7 +930,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
         key={h.id}
         handicapper={h}
         ideas={visibleIdeas}
-        moments={sync.waiting ? [] : s.moments.filter((m) => m.ideaIds.length > 0 && (!aired || aired.has(m.id) || m.source.kind === 'x'))}
+        moments={sync.waiting ? [] : s.moments.filter((m) => m.ideaIds.length > 0 && (!aired || aired.has(m.id) || m.source.kind !== 'youtube'))}
         episodes={s.episodes}
         videoAt={videoAt}
         now={s.now}
@@ -926,6 +967,8 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
             onOpenThread={openThread}
             onSearch={() => go({ name: 'search' })}
             onNavigate={nav}
+            onRefresh={refresh}
+            refreshing={refreshing}
           />
         );
         break;
