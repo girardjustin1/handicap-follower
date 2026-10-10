@@ -18,6 +18,8 @@ interface Props {
   root: ThreadRoot;
   replies: Reply[];
   people: Person[];
+  /** You — left out of the @mention list. */
+  viewerId?: string;
   now: number;
   /** Reactions on the root post. */
   reactions: Record<string, number>;
@@ -33,7 +35,7 @@ const stamp = (iso: string) =>
   new Date(iso).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit', timeZone: 'America/New_York' });
 
 /** The "Comments" screen from the reference: one post, its reactions, and the conversation under it. */
-export function ThreadScreen({ root, replies, people, now, reactions, onBack, onReply, onReact, onOpenIdea }: Props) {
+export function ThreadScreen({ root, replies, people, viewerId, now, reactions, onBack, onReply, onReact, onOpenIdea }: Props) {
   const person = (id: string) => people.find((p) => p.id === id)!;
   const endRef = useRef<HTMLDivElement>(null);
   const count = replies.length;
@@ -43,6 +45,13 @@ export function ThreadScreen({ root, replies, people, now, reactions, onBack, on
     endRef.current?.scrollIntoView({ block: 'end' });
   }, [count]);
 
+  // @mentions: whoever started this thread, the bet's handicapper, and everyone who replied (not you).
+  const byId = (id: string) => people.find((p) => p.id === id);
+  const mentionables = [
+    root.author,
+    ...(root.kind === 'take' ? [byId(root.idea.guestId ?? root.idea.handicapperId)] : []),
+    ...replies.map((r) => byId(r.authorId)),
+  ].filter((p): p is Person => !!p && p.id !== viewerId);
   const postedAt = root.kind === 'take' ? root.take.postedAt : root.moment.postedAt;
   const text = root.kind === 'take' ? root.take.text : root.moment.text;
 
@@ -52,7 +61,7 @@ export function ThreadScreen({ root, replies, people, now, reactions, onBack, on
       nav={
         <Box sx={{ flexShrink: 0, bgcolor: 'background.default' }}>
           <ReactionBar onReact={onReact} />
-          <Composer placeholder="Add a comment…" onSubmit={onReply} autoFocus />
+          <Composer placeholder="Add a comment…" onSubmit={onReply} autoFocus mentionables={mentionables} />
         </Box>
       }
     >
