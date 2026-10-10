@@ -13,6 +13,12 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.10.0',
+    releasedAt: null,
+    title: 'See who you follow',
+    items: ['Feed and profiles: a blue ✓ on a handicapper’s avatar means you follow them; + means you don’t yet.'],
+  },
+  {
     version: '0.9.1',
     releasedAt: '2026-10-10T09:59:23Z',
     title: 'Live scores from the cloud',
