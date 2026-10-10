@@ -9,7 +9,10 @@ export default { title: 'Screens/Account/Account', ...screenMeta } satisfies Met
 type Story = StoryObj;
 
 /** The screen on the demo account (no network): the camera badge really swaps the photo. */
-function Demo({ seed, notice, reviewCount, install }: { seed?: DemoAccountSeed; notice?: string; reviewCount?: number; install?: boolean }) {
+// A fixed build so stories look the same every time.
+const STORY_VERSION = { version: '0.6.0', commit: 'a1b2c3d', builtAt: '2026-10-10T14:00:00Z' };
+
+function Demo({ seed, notice, reviewCount, install, whatsNew }: { seed?: DemoAccountSeed; notice?: string; reviewCount?: number; install?: boolean; whatsNew?: boolean }) {
   const api = useDemoAccountSettings(seed);
   return (
     <AccountScreen
@@ -33,11 +36,14 @@ function Demo({ seed, notice, reviewCount, install }: { seed?: DemoAccountSeed; 
       onInstall={install ? fn() : undefined}
       onFeedback={fn()}
       onSignOut={fn()}
+      appVersion={STORY_VERSION}
+      initialWhatsNewOpen={whatsNew}
     />
   );
 }
 
 export const Initials: Story = { name: 'Initials (no photo)', render: () => <Demo /> };
+export const WhatsNew: Story = { name: 'What’s new (tap the version)', render: () => <Demo whatsNew /> };
 export const Photo: Story = { name: 'With a photo', render: () => <Demo seed={{ photoUrl: DEMO_PHOTO, favorites: ['kostos', 'abebefe', 'pizzola'] }} /> };
 export const LongName: Story = {
   name: 'Long name and handle',
