@@ -53,7 +53,7 @@ export function createHandler(deps: HandlerDeps): (req: Request) => Promise<Resp
 
     // Whether the TheRundown key is set — a boolean in the log, never the key.
     const key_present = deps.haveKey();
-    const out: PollOutcome = await poll(deps.db, deps.rundown, { holder: "cloud", runId: deps.runId(), only, force, haveKey: key_present });
+    const out: PollOutcome = await poll(deps.db, deps.rundown, { holder: "cloud", runId: deps.runId(), only, force, haveKey: key_present, log: (line) => log(`live-games: ${line}`) });
     if (!out.ran) {
       log("live-games: lease held elsewhere; skipped", { key_present, reason: out.reason });
       return json(200, { ran: false, reason: out.reason });
@@ -63,7 +63,7 @@ export function createHandler(deps: HandlerDeps): (req: Request) => Promise<Resp
       return json(500, { ran: true, ok: false, key_present, error: out.error });
     }
     const { summary, results } = out;
-    log("live-games: pass", { ...summary, ok: out.ok, key_present, games: results.map((r) => ({ matchup: r.matchup, points: r.points, new_plays: r.new_plays, event_read: r.event_read, status: r.status, ...(r.error ? { error: r.error } : {}) })) });
+    log("live-games: pass", { ...summary, ok: out.ok, key_present, games: results.map((r) => ({ matchup: r.matchup, points: r.points, new_plays: r.new_plays, copies_dropped: r.copies_dropped, event_read: r.event_read, status: r.status, ...(r.error ? { error: r.error } : {}) })) });
     return json(200, { ran: true, ok: out.ok, key_present, summary, results });
   };
 }

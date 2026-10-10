@@ -144,6 +144,13 @@ pnpm live-games --event <id> --force  # … even if already final here (≈ 3 po
   On the Mac, per-call costs go to `out/cache/rundown/ledger.jsonl`, per run to
   `out/live-games/runs.jsonl`, per game day to `out/live-games/day-YYYY-MM-DD.json`; in the
   cloud, each pass's summary is in the function log and `live_poller.last_pass`.
+- **Republished games:** after a game ends TheRundown can republish its whole play-by-play
+  under new sequence numbers (FSU @ LOU: 1–172 came back as 173–345; a forced re-read paid
+  176 points for copies). Now a forced re-read of a final reads the event only (3 points);
+  a new play repeating a stored one on (quarter, clock, team, type, text) is dropped, not
+  written, and logged ("dropped N copies"); a fetch of nothing but copies sets
+  `live_game_state.plays_stopped_at` and that game's plays are not fetched again (event
+  reads still move its score).
 - **State is in the database** (migration `20261010180000_cloud_live_scores.sql`, service role
   only): `live_game_state` per event (last play sequence, last event read, error backoff
   2 → 30 min) and `live_poller` (the lease, `heartbeat_at` = the cloud's last successful
