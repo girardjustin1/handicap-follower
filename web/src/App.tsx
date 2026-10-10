@@ -10,6 +10,7 @@ import PlayArrowRounded from '@mui/icons-material/PlayArrowRounded';
 import StopRounded from '@mui/icons-material/StopRounded';
 import { ChromeContext, PhoneFrame, type ChromeActions, type NavKey } from './components/chrome';
 import { SaveContext, type SaveApi, type SaveKind } from './components/save';
+import { ShareNoteContext } from './components/share';
 import { BookHandoffContext } from './components/bet';
 import { LegScoreContext } from './components/legScore';
 import { AutofillContext, SAMPLES } from './components/autofill';
@@ -115,6 +116,8 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
   const signedIn = auth.status === 'signedIn';
   const step = route.name === 'auth' ? route.step : null;
   const say = useCallback((title: string, msg: string) => dispatch({ type: 'toast', toast: toast(title, msg) }), [dispatch]);
+  /** The share arrow copied a bet's link (no share sheet, e.g. a laptop). */
+  const shareNote = useCallback(() => say('Link copied', 'Paste it into a text, a group chat or a post. The preview shows the bet.'), [say]);
 
   // With a real session and a saved profile, handicappers and follows are live (Supabase); otherwise fixtures.
   const live = useLiveCappers(auth, acct.complete, (msg) => say('Something went wrong', msg));
@@ -1024,6 +1027,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
     <AutofillContext.Provider value={demo}>
     <ChromeContext.Provider value={chrome}>
     <SaveContext.Provider value={saveApi}>
+    <ShareNoteContext.Provider value={shareNote}>
     <BookHandoffContext.Provider value={(line, selection) => dispatch({ type: 'handoff', line, selection })}>
     {/* Parlay legs read the live score of their game (real data only). */}
     <LegScoreContext.Provider value={liveBets ? scoreOf : null}>
@@ -1046,6 +1050,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
       {inApp && <WelcomeSheet live={live.active} onStartLive={live.active ? undefined : startLive} />}
     </LegScoreContext.Provider>
     </BookHandoffContext.Provider>
+    </ShareNoteContext.Provider>
     </SaveContext.Provider>
     </ChromeContext.Provider>
     </AutofillContext.Provider>

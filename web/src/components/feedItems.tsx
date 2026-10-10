@@ -13,6 +13,7 @@ import { fmtCount, shortName } from '../domain/format';
 import { BetIdeaCard, DiscordPostedIn, TimestampLink, XPostLink } from './bet';
 import { Byline, EngagementBar, PersonAvatar, Thread } from './social';
 import { HeartButton } from './save';
+import { postShareTarget } from '../share/link';
 import { ideaTitle, votingClosed } from '../domain/derive';
 
 const pulse = keyframes`0%{box-shadow:0 0 0 0 rgba(224,54,79,.5)}70%{box-shadow:0 0 0 8px rgba(224,54,79,0)}100%{box-shadow:0 0 0 0 rgba(224,54,79,0)}`;
@@ -83,6 +84,8 @@ export function MomentPost({ moment, author, ideas, episode, videoAt, now, pinne
           // Tail / fade counts show once you've voted on a bet here, or its voting has closed.
           revealed={!ideas.length || ideas.some((i) => !!i.myVote || votingClosed(i, now))}
           onComments={onOpenComments ?? (lead ? () => onOpenIdea?.(lead) : undefined)}
+          // One bet: its link. Several: the first confirmed one.
+          share={postShareTarget(ideas, author)}
           // One ♡ per post: a post with one bet saves that bet (Saved › Bets); otherwise the post.
           save={
             ideas.length === 1
