@@ -13,8 +13,8 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
-    version: '0.16.0',
-    releasedAt: null,
+    version: '0.15.0',
+    releasedAt: '2026-10-10T22:51:00Z',
     title: 'Parlays, leg by leg',
     items: [
       'A parlay is one card instead of one long title: the leg count and the price up top, each leg as a chip, and Show legs for the full list.',
