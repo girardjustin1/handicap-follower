@@ -1,4 +1,4 @@
-import { useState, type ReactNode, type Ref } from 'react';
+import { useRef, useState, type ReactNode, type Ref } from 'react';
 import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
@@ -316,56 +316,140 @@ export function ReactionBar({ onReact }: { onReact?: (r: string) => void }) {
   );
 }
 
+/** The "@partial" being typed at the end of the text, without the @; null when not mentioning. */
+export function mentionQuery(text: string): string | null {
+  const m = /(?:^|\s)@([\w.]*)$/.exec(text);
+  return m ? m[1] : null;
+}
+
+/** People whose name or @handle matches what's typed after @: handle/name prefixes first, at most `limit`. */
+export function mentionMatches(people: Person[], query: string, limit = 5): Person[] {
+  const q = query.toLowerCase();
+  const seen = new Set<string>();
+  const unique = people.filter((p) => p.kind !== 'engine' && !seen.has(p.id) && !!seen.add(p.id));
+  const score = (p: Person) => {
+    const h = p.handle.toLowerCase();
+    const n = p.name.toLowerCase();
+    if (!q) return 1;
+    if (h.startsWith(q) || n.split(/\s+/).some((w) => w.startsWith(q))) return 2;
+    return h.includes(q) || n.includes(q) ? 1 : 0;
+  };
+  return unique
+    .map((p) => [p, score(p)] as const)
+    .filter(([, sc]) => sc > 0)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, limit)
+    .map(([p]) => p);
+}
+
+/** Swap the trailing "@partial" for "@handle " (the mention the person picked). */
+export const insertMention = (text: string, handle: string) => text.replace(/@([\w.]*)$/, `@${handle} `);
+
+/** Add an "@" to start a mention, with a space first when the text doesn't end in one. */
+export const startMention = (text: string) => (text && !/\s$/.test(text) ? `${text} @` : `${text}@`);
+
 /**
- * The comment box. Empty: $ (tag a bet) and @ (mention) shortcuts. Typing:
- * the send button turns blue. Enter sends.
+ * The comment box. @ starts a mention: typing "@" (or tapping the @ button) lists the people
+ * in this conversation (`mentionables`), filtered as you type; tapping one inserts their @handle.
+ * Typing turns the send button blue. Enter sends (or picks the top match while mentioning).
+ * The field is 16px so iPhone Safari doesn't zoom the page when it's tapped.
  */
-export function Composer({ placeholder = 'Add a comment…', onSubmit, autoFocus, prefill, sample = SAMPLES.comment, inputRef }: {
+export function Composer({ placeholder = 'Add a comment…', onSubmit, autoFocus, prefill, sample = SAMPLES.comment, inputRef, mentionables = [] }: {
   placeholder?: string; onSubmit?: (text: string) => void; autoFocus?: boolean; prefill?: string;
   /** Lets a screen focus the box (e.g. tapping a comment count). */
   inputRef?: Ref<HTMLInputElement>;
   /** What autofill puts in when the field is tapped (prototype only). */
   sample?: string;
+  /** Who you can @mention here: the handicapper and everyone in the conversation (not you). */
+  mentionables?: Person[];
 }) {
   const [text, setText] = useState(prefill ?? '');
+  const own = useRef<HTMLInputElement | null>(null);
+  const setRefs = (el: HTMLInputElement | null) => {
+    own.current = el;
+    if (typeof inputRef === 'function') inputRef(el);
+    else if (inputRef) (inputRef as { current: HTMLInputElement | null }).current = el;
+  };
   const fill = useAutofill();
   const has = !!text.trim();
+  const query = mentionQuery(text);
+  const matches = query === null ? [] : mentionMatches(mentionables, query);
   const send = () => {
     if (!has) return;
     onSubmit?.(text.trim());
     setText('');
   };
+  const pick = (p: Person) => {
+    setText((v) => insertMention(v, p.handle));
+    own.current?.focus();
+  };
   const round = (t: Theme) => ({ width: 36, height: 36, borderRadius: 18, flexShrink: 0, display: 'grid', placeItems: 'center', bgcolor: alpha(t.palette.primary.main, 0.1), color: 'primary.main', fontWeight: 800, fontSize: 16 });
   return (
-    <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', px: 2, pb: 'calc(20px + env(safe-area-inset-bottom))', pt: 0.5, flexShrink: 0 }}>
-      {has ? (
-        <ButtonBase aria-label="Attach" sx={round}><AddRounded /></ButtonBase>
-      ) : (
-        <>
-          <ButtonBase aria-label="Tag a bet" onClick={() => setText((v) => `${v}$`)} sx={round}>$</ButtonBase>
-          <ButtonBase aria-label="Mention someone" onClick={() => setText((v) => `${v}@`)} sx={round}>@</ButtonBase>
-        </>
+    <Box sx={{ flexShrink: 0 }}>
+      {matches.length > 0 && (
+        <Box role="listbox" aria-label="Mention someone in this conversation" sx={{ mx: 2, mb: 0.75, py: 0.5, borderRadius: 3, border: 1, borderColor: 'divider', bgcolor: 'background.paper', boxShadow: '0 6px 24px rgba(15,20,40,.08)' }}>
+          {matches.map((p) => (
+            <ButtonBase
+              key={p.id}
+              role="option"
+              aria-selected={false}
+              // Keep the keyboard up: pick on press, before the field loses focus.
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => pick(p)}
+              sx={{ width: '100%', justifyContent: 'flex-start', gap: 1.25, px: 1.5, py: 0.75, textAlign: 'left' }}
+            >
+              <PersonAvatar person={p} size={32} />
+              <Box sx={{ minWidth: 0 }}>
+                <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
+                  <Typography variant="body2" noWrap sx={{ fontWeight: 700 }}>{p.name}</Typography>
+                  {p.verified && <VerifiedRounded sx={{ fontSize: 14, color: 'primary.main' }} />}
+                </Stack>
+                <Typography variant="caption" noWrap sx={{ color: 'text.secondary', display: 'block' }}>@{p.handle}</Typography>
+              </Box>
+            </ButtonBase>
+          ))}
+        </Box>
       )}
-      <InputBase
-        placeholder={placeholder}
-        value={text}
-        autoFocus={autoFocus}
-        inputRef={inputRef}
-        onChange={(e) => setText(e.target.value)}
-        onFocus={fill(text, setText, sample)}
-        onKeyDown={(e) => e.key === 'Enter' && send()}
-        inputProps={{ 'aria-label': placeholder }}
-        sx={{ flex: 1, minWidth: 0, px: 1.75, py: 0.75, borderRadius: 99, border: 1, borderColor: 'divider', fontSize: 15, '& input': { textOverflow: 'ellipsis' }, '& input::placeholder': { fontSize: 14 } }}
-      />
-      <ButtonBase
-        aria-label="Send"
-        onClick={send}
-        disabled={!has}
-        sx={{ width: 36, height: 36, borderRadius: 18, flexShrink: 0, bgcolor: has ? 'primary.main' : 'transparent', color: has ? '#fff' : 'text.disabled', transition: 'background-color .15s' }}
-      >
-        <SendRounded sx={{ fontSize: 18 }} />
-      </ButtonBase>
-    </Stack>
+      <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', px: 2, pb: 'calc(20px + env(safe-area-inset-bottom))', pt: 0.5 }}>
+        <ButtonBase
+          aria-label="Mention someone"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => {
+            setText((v) => (mentionQuery(v) !== null ? v : startMention(v)));
+            // Focus after the "@" is in, so the prototype's autofill sees a non-empty field.
+            requestAnimationFrame(() => own.current?.focus());
+          }}
+          sx={round}
+        >
+          @
+        </ButtonBase>
+        <InputBase
+          placeholder={placeholder}
+          value={text}
+          autoFocus={autoFocus}
+          inputRef={setRefs}
+          onChange={(e) => setText(e.target.value)}
+          onFocus={fill(text, setText, sample)}
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter') return;
+            if (matches.length) {
+              e.preventDefault();
+              pick(matches[0]);
+            } else send();
+          }}
+          inputProps={{ 'aria-label': placeholder, autoCapitalize: 'sentences' }}
+          sx={{ flex: 1, minWidth: 0, px: 1.75, py: 0.75, borderRadius: 99, border: 1, borderColor: 'divider', fontSize: 16, '& input': { textOverflow: 'ellipsis' }, '& input::placeholder': { fontSize: 15 } }}
+        />
+        <ButtonBase
+          aria-label="Send"
+          onClick={send}
+          disabled={!has}
+          sx={{ width: 36, height: 36, borderRadius: 18, flexShrink: 0, bgcolor: has ? 'primary.main' : 'transparent', color: has ? '#fff' : 'text.disabled', transition: 'background-color .15s' }}
+        >
+          <SendRounded sx={{ fontSize: 18 }} />
+        </ButtonBase>
+      </Stack>
+    </Box>
   );
 }
 

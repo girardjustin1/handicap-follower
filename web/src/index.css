@@ -1,2 +1,8 @@
 html, body, #root { margin: 0; min-height: 100%; }
 body { overscroll-behavior: none; }
+
+/* iPhone Safari zooms the page when a field under 16px gets focus (and the page then looks shifted).
+   Every text field is at least 16px on touch screens; bigger ones keep their size. */
+@media (pointer: coarse) {
+  input, textarea, select { font-size: max(16px, 1em) !important; }
+}
