@@ -13,7 +13,7 @@ import { fmtCount } from '../domain/format';
 import { BetIdeaCard, DiscordPostedIn, TimestampLink, XPostLink } from './bet';
 import { Byline, EngagementBar, PersonAvatar, Thread } from './social';
 import { HeartButton } from './save';
-import { ideaTitle } from '../domain/derive';
+import { ideaTitle, votingClosed } from '../domain/derive';
 
 const pulse = keyframes`0%{box-shadow:0 0 0 0 rgba(224,54,79,.5)}70%{box-shadow:0 0 0 8px rgba(224,54,79,0)}100%{box-shadow:0 0 0 0 rgba(224,54,79,0)}`;
 
@@ -80,6 +80,8 @@ export function MomentPost({ moment, author, ideas, episode, videoAt, now, pinne
         {ideas.map((i) => <BetIdeaCard key={i.id} idea={i} saveable={false} onOpen={() => onOpenIdea?.(i)} />)}
         <EngagementBar
           idea={{ ...totals, comments: replies ?? totals.comments }}
+          // Tail / fade counts show once you've voted on a bet here, or its voting has closed.
+          revealed={!ideas.length || ideas.some((i) => !!i.myVote || votingClosed(i, now))}
           onComments={onOpenComments ?? (lead ? () => onOpenIdea?.(lead) : undefined)}
           // One ♡ per post: a post with one bet saves that bet (Saved › Bets); otherwise the post.
           save={

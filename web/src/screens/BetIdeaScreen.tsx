@@ -124,7 +124,7 @@ export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, r
         <Box sx={{ mt: 1 }}><MatchStatus idea={idea} /></Box>
 
         <TailFadeVote idea={idea} onVote={onVote} closed={closed} closesLabel={idea.result !== 'pending' ? 'graded' : 'closes at kickoff'} />
-        <EngagementBar idea={idea} onComments={jumpToConversation} />
+        <EngagementBar idea={idea} onComments={jumpToConversation} revealed={!!idea.myVote || closed} />
       </Box>
 
       <SectionLabel>The call</SectionLabel>
