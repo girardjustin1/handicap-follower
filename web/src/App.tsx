@@ -353,7 +353,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
 
   // During a live replay (demo only) only the moments that have "aired" exist yet.
   const aired = s.live ? new Set(REPLAY.slice(0, s.live.index + 1).map((m) => m.id)) : null;
-  const visibleIdeas = sync.waiting ? [] : aired ? s.ideas.filter((i) => aired.has(i.momentId) || momentOf(i.momentId)?.source.kind === 'x') : s.ideas;
+  const visibleIdeas = sync.waiting ? [] : aired ? s.ideas.filter((i) => aired.has(i.momentId) || (momentOf(i.momentId)?.source.kind ?? 'youtube') !== 'youtube') : s.ideas;
   const count = (ref: ThreadRef) => replyCount(s, ref);
   // Live: social actions go to Supabase too (liveSync); fixtures: the reducer alone.
   /** Tail / Fade close at kickoff (the database refuses late votes too). Live data: the real clock. */
@@ -930,7 +930,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
         key={h.id}
         handicapper={h}
         ideas={visibleIdeas}
-        moments={sync.waiting ? [] : s.moments.filter((m) => m.ideaIds.length > 0 && (!aired || aired.has(m.id) || m.source.kind === 'x'))}
+        moments={sync.waiting ? [] : s.moments.filter((m) => m.ideaIds.length > 0 && (!aired || aired.has(m.id) || m.source.kind !== 'youtube'))}
         episodes={s.episodes}
         videoAt={videoAt}
         now={s.now}

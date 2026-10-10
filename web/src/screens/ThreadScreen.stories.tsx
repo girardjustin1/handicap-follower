@@ -102,6 +102,25 @@ export const ThreadXPost: Story = {
     );
   },
 };
+/** Comments on a Discord message: the Discord mark and its channel, no link (a notification has none). */
+export const ThreadDiscordPost: Story = {
+  name: 'On Cody’s Discord message',
+  render: () => {
+    const m = momentById('m-cody');
+    return (
+      <ThreadScreen
+        root={{ kind: 'moment', moment: m, author: handicappers.find((h) => h.id === m.handicapperId)!, ideas: m.ideaIds.map(ideaById) }}
+        replies={[]}
+        reactions={{}}
+        people={people}
+        now={NOW}
+        onBack={fn()}
+        onReply={fn()}
+        onReact={fn()}
+      />
+    );
+  },
+};
 export const ThreadEmpty: Story = {
   name: 'Empty',
   render: () => (
