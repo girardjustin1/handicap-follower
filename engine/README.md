@@ -148,9 +148,10 @@ pnpm live-games --event <id> --force  # … even if already final here (≈ 3 po
   under new sequence numbers (FSU @ LOU: 1–172 came back as 173–345; a forced re-read paid
   176 points for copies). Now a forced re-read of a final reads the event only (3 points);
   a new play repeating a stored one on (quarter, clock, team, type, text) is dropped, not
-  written, and logged ("dropped N copies"); a fetch of nothing but copies sets
-  `live_game_state.plays_stopped_at` and that game's plays are not fetched again (event
-  reads still move its score).
+  written, and logged ("dropped N copies"); a fetch of nothing but copies — of a final game, or at least
+  `REPUBLISH_MIN_COPIES` (20) of them — sets `live_game_state.plays_stopped_at` and that
+  game's plays are not fetched again (event reads still move its score). A smaller re-send
+  during a live game is dropped and plays keep being polled.
 - **State is in the database** (migration `20261010180000_cloud_live_scores.sql`, service role
   only): `live_game_state` per event (last play sequence, last event read, error backoff
   2 → 30 min) and `live_poller` (the lease, `heartbeat_at` = the cloud's last successful

@@ -29,8 +29,10 @@
  *     and never fetches plays;
  *   * a new play that repeats one already stored for the event — same (q, clock, team,
  *     type, text) — is a copy: dropped, not written, and counted in the log;
- *   * a fetch that was nothing but copies marks the game (live_game_state.plays_stopped_at)
- *     and later passes stop fetching its plays (event reads still update the score).
+ *   * a fetch that was nothing but copies, of a game that is final or with at least
+ *     REPUBLISH_MIN_COPIES of them, marks the game (live_game_state.plays_stopped_at) and
+ *     later passes stop fetching its plays (event reads still update the score). A small
+ *     re-send during a live game just has its copies dropped; plays keep being fetched.
  *
  * State lives in the database, so either poller can pick up where the other stopped:
  *   * live_game_state  per event: last stored play seq, last event read, period, status,
@@ -69,6 +71,11 @@ export const PRE_MS = 30 * 60 * 1000;
 export const MAX_GAME_MS = 8 * 3600 * 1000;
 /** Re-read the event (status, clock, quarter scores) at least this often while live. */
 export const HEARTBEAT_MS = 10 * 60 * 1000;
+/**
+ * A fetch of nothing but copies stops a live game's plays fetches only when it held at
+ * least this many (a republished game); fewer is a re-send, dropped and polled on.
+ */
+export const REPUBLISH_MIN_COPIES = 20;
 /** Forget a game's state this long after its last event read (finals are in `games`). */
 export const FORGET_MS = 3 * 86400 * 1000;
 export const API = 'https://therundown.io/api/v2';
@@ -549,7 +556,6 @@ export async function pass(db: Db, rundown: Get, opts: PassOptions): Promise<{ s
         : [];
       const { kept: plays, copies, allCopies } = football ? dropCopies(fetched, storedKeys) : { kept: fetched, copies: 0, allCopies: false };
       res.copies_dropped = copies;
-      if (copies) opts.log?.(`${res.matchup}: dropped ${copies} cop${copies === 1 ? 'y' : 'ies'} of stored plays (TheRundown republished them), kept ${plays.length} new${allCopies ? '; no more plays fetches for this game' : ''}`);
       // Outside football only the newest play is fetched, for the score: it is not stored
       // (a one-play "play-by-play" would mislead), but its sequence is remembered.
       const stored = football ? plays : [];
@@ -560,6 +566,10 @@ export async function pass(db: Db, rundown: Get, opts: PassOptions): Promise<{ s
         // A play newer than the event's clock: keep the event's status but the play's score.
         if (!isDone(row.status)) row = { ...row, score_away: Math.max(row.score_away ?? 0, last.score_away), score_home: Math.max(row.score_home ?? 0, last.score_home) };
       }
+      // Stop fetching plays only for a real republish: no new plays, and the game is final
+      // or the copies are many. A small re-send mid-game is dropped and polling goes on.
+      const stopPlays = allCopies && (isDone(row.status) || copies >= REPUBLISH_MIN_COPIES);
+      if (copies) opts.log?.(`${res.matchup}: dropped ${copies} cop${copies === 1 ? 'y' : 'ies'} of stored plays (TheRundown re-sent them), kept ${plays.length} new${stopPlays ? '; no more plays fetches for this game' : ''}`);
       res.new_plays = plays.length;
       res.status = row.status;
       res.score = `${row.away_abbr} ${row.score_away ?? '-'}–${row.score_home ?? '-'} ${row.home_abbr}`;
@@ -578,7 +588,7 @@ export async function pass(db: Db, rundown: Get, opts: PassOptions): Promise<{ s
         errors: 0,
         retry_at: null,
         teams: ab?.away && ab.home ? { [String(ab.away.id)]: ab.away.abbr, [String(ab.home.id)]: ab.home.abbr } : st.teams,
-        ...(allCopies || st.plays_stopped_at ? { plays_stopped_at: st.plays_stopped_at ?? nowIso } : {}),
+        ...(stopPlays || st.plays_stopped_at ? { plays_stopped_at: st.plays_stopped_at ?? nowIso } : {}),
       };
     } catch (e) {
       res.error = e instanceof Error ? e.message : String(e);
