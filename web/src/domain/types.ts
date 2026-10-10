@@ -3,7 +3,7 @@
  * posts into these shapes; the app renders them. Fixtures mirror them.
  */
 
-export type Sport = 'NFL' | 'NCAAF' | 'MLB' | 'NBA' | 'NHL';
+export type Sport = 'NFL' | 'NCAAF' | 'MLB' | 'NBA' | 'WNBA' | 'NHL';
 
 export type BetType = 'spread' | 'moneyline' | 'total' | 'player_prop' | 'anytime_td' | 'teaser' | 'parlay';
 

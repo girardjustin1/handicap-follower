@@ -24,7 +24,7 @@ import { HeartButton } from './save';
  */
 export const BookHandoffContext = createContext<((line: Line, selection: string) => void) | null>(null);
 
-const SPORT_EMOJI: Record<Sport, string> = { NFL: '🏈', NCAAF: '🏈', MLB: '⚾️', NBA: '🏀', NHL: '🏒' };
+const SPORT_EMOJI: Record<Sport, string> = { NFL: '🏈', NCAAF: '🏈', MLB: '⚾️', NBA: '🏀', WNBA: '🏀', NHL: '🏒' };
 
 export function SportTag({ sport, label }: { sport: Sport; label?: string }) {
   return (

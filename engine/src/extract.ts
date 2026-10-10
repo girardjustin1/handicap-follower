@@ -39,7 +39,7 @@ export const BET_SCHEMA = {
               additionalProperties: false,
               required: ['sport', 'away', 'home', 'game_date', 'selection', 'stated_line'],
               properties: {
-                sport: { type: 'string', enum: ['NFL', 'NCAAF', 'MLB', 'NBA', 'NHL'] },
+                sport: { type: 'string', enum: ['NFL', 'NCAAF', 'MLB', 'NBA', 'WNBA', 'NHL'] },
                 away: { type: 'string', description: 'Away team full name, e.g. "Baltimore Ravens".' },
                 home: { type: 'string', description: 'Home team full name.' },
                 game_date: { type: 'string', description: 'YYYY-MM-DD the game is played, from the show context.' },
