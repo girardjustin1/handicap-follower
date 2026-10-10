@@ -14,11 +14,12 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.8.0',
-    releasedAt: null,
+    releasedAt: '2026-10-10T01:29:04Z',
     title: 'Player props',
     items: [
       'Prop calls (receptions, yards, touchdowns, strikeouts, points and more) now show book prices and get graded.',
       'Cody Brown’s record fills in: most of his prop calls are now graded.',
+      'Discord picks find the right game by player name, even when the team isn’t named.',
     ],
   },
   {
