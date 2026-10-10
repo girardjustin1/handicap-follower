@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import sample from './__fixtures__/games.sample.json';
-import { feedFromRows, liveChip, mergeRows, rowFor, rowToPlay, type GamePlayRow, type GameRow } from './games';
+import { feedFromRows, liveChip, mergeRows, rowFor, rowToPlay, watchResume, type GamePlayRow, type GameRow } from './games';
 import { stateAt, trackIdea } from '../domain/game';
 import { gameFeeds } from '../fixtures/games';
 import { gamesOf } from '../domain/derive';
@@ -92,5 +92,38 @@ describe('matching rows to the Board', () => {
     const older = (a: GameRow, b: GameRow) => Date.parse(a.updated_at) < Date.parse(b.updated_at);
     expect(mergeRows([newer], [tbDal], (r) => r.rundown_event_id, older)[0].score_away).toBe(31);
     expect(mergeRows([tbDal], [newer], (r) => r.rundown_event_id, older)[0].score_away).toBe(31);
+  });
+});
+
+describe('watchResume (a phone pauses Realtime in the background and never replays what it missed)', () => {
+  const setup = () => {
+    const doc = Object.assign(new EventTarget(), { hidden: true });
+    const win = new EventTarget();
+    let bumps = 0;
+    const stop = watchResume(doc as unknown as Document, win as unknown as Window, () => bumps++);
+    return { doc, win, stop, bumps: () => bumps };
+  };
+  it('refetches when the app is visible again, not when it hides', () => {
+    const t = setup();
+    t.doc.dispatchEvent(new Event('visibilitychange'));
+    expect(t.bumps()).toBe(0);
+    t.doc.hidden = false;
+    t.doc.dispatchEvent(new Event('visibilitychange'));
+    expect(t.bumps()).toBe(1);
+  });
+  it('refetches when the network returns and when the page comes back from the back/forward cache', () => {
+    const t = setup();
+    t.win.dispatchEvent(new Event('online'));
+    t.win.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: false }));
+    t.win.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
+    expect(t.bumps()).toBe(2);
+  });
+  it('stops listening on cleanup', () => {
+    const t = setup();
+    t.stop();
+    t.doc.hidden = false;
+    t.doc.dispatchEvent(new Event('visibilitychange'));
+    t.win.dispatchEvent(new Event('online'));
+    expect(t.bumps()).toBe(0);
   });
 });

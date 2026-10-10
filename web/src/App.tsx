@@ -381,10 +381,12 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
   const takeFallback = useLiveTakeFallback(sync, routeTakeId, haveRouteTake, review.admin, useMemo(() => s.ideas.map((i) => i.id), [s.ideas]), dispatch);
 
   // Live scores (engine → Supabase `games` / `game_plays`, followed by Realtime) on live data only.
-  const liveGames = useLiveGames(liveBets);
+  const [gamesRefresh, setGamesRefresh] = useState(0);
+  // Opening a game refetches too: its plays load fresh, so its score must not be hours older.
+  const liveGames = useLiveGames(liveBets, `${gamesRefresh}:${route.name === 'game' ? route.id : ''}`);
   const routeReal = liveBets && route.name === 'game' && !fx.gameFeeds[route.id] ? gamesOf(visibleIdeas).get(route.id) : undefined;
   const routeRow = routeReal ? rowFor(routeReal.game, liveGames.rows) : undefined;
-  const routePlays = useLivePlays(routeRow && PLAY_BY_PLAY_SPORTS.has(routeRow.sport) ? routeRow.rundown_event_id : null);
+  const routePlays = useLivePlays(routeRow && PLAY_BY_PLAY_SPORTS.has(routeRow.sport) ? routeRow.rundown_event_id : null, gamesRefresh);
   const scoreOf = (g: Game) => liveChip(rowFor(g, liveGames.rows));
 
   const openIdea = (id: string) => go({ name: 'idea', id });
@@ -404,6 +406,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
   const [refreshAsked, setRefreshAsked] = useState(false);
   const refresh = () => {
     setRefreshAsked(true);
+    setGamesRefresh((n) => n + 1);
     if (liveBets) {
       sync.bets.reload();
       sync.refreshNotices();
