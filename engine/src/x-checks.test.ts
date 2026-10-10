@@ -17,6 +17,7 @@ import {
 import type { ClaudeClient } from '../../supabase/functions/_shared/claude-core.ts';
 import type { Db } from '../../supabase/functions/_shared/db.ts';
 import { sha256Hex } from '../../supabase/functions/_shared/sha256.ts';
+import { X_ACCOUNTS } from '../../supabase/functions/_shared/x-core.ts';
 import { groupKey } from './notify.ts';
 import { Budget } from './budget.ts';
 import { ingestX } from './x.ts';
@@ -44,6 +45,8 @@ describe('x-checks — schedule (US Eastern)', () => {
     assert.deepEqual(CLOUD_X_ACCOUNTS, ['codybrown']);
     assert.deepEqual(dailySlots('abebefe'), []);
     assert.deepEqual(dailySlots('kostos'), []);
+    assert.deepEqual(dailySlots('kenbarkley'), [], 'Ken stays on the Mac\'s nine runs');
+    assert.ok('kenbarkley' in X_ACCOUNTS && !CLOUD_X_ACCOUNTS.includes('kenbarkley'));
   });
 
   it('the slot is the latest :03/:18/:33/:48 — a late cron call still counts for its slot', () => {

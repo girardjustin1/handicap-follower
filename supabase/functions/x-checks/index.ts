@@ -131,10 +131,11 @@ Deno.serve(
     push: async ({ dry }) => {
       if (!keys().vapid) return { skipped: "VAPID keys not set: the Mac's pnpm push sends" };
       const broken = await pushSelfTest();
-      if (broken) return { skipped: `push can't run here (${broken}): the Mac's pnpm push sends` };
+      log("x-checks: push self-test", { self_test: broken ? "failed" : "passed", ...(broken ? { why: broken } : {}) });
+      if (broken) return { self_test: "failed", skipped: `push can't run here (${broken}): the Mac's pnpm push sends` };
       const lines: string[] = [];
       const r = await pushQueued(db, send, { cutoff: new Date(Date.now() - 6 * 3600_000), dryRun: dry, log: (s) => lines.push(s) });
-      return { ...r, lines: lines.slice(0, 25) };
+      return { self_test: "passed", ...r, lines: lines.slice(0, 25) };
     },
     now: () => new Date(),
     runId: () => crypto.randomUUID(),
