@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.9.0',
-    releasedAt: null,
+    releasedAt: '2026-10-10T09:27:28Z',
     title: 'Fresher times and scores',
     items: [
       'Inbox: new-call alerts show when the handicapper published the pick (the stream moment, X post or Discord message), not when the alert went out.',
@@ -23,13 +23,13 @@ export const CHANGELOG: Release[] = [
   },
   {
     version: '0.8.2',
-    releasedAt: '2026-10-10T01:57:39Z',
+    releasedAt: '2026-10-10T02:00:08Z',
     title: 'No more sideways scrolling',
     items: ['Game screen no longer scrolls left and right on phones.'],
   },
   {
     version: '0.8.1',
-    releasedAt: '2026-10-10T01:47:15Z',
+    releasedAt: '2026-10-10T01:49:44Z',
     title: 'Small fixes',
     items: ['What’s new shows the right release time for v0.8.0.'],
   },
