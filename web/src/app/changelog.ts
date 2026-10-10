@@ -17,7 +17,7 @@ export const CHANGELOG: Release[] = [
     releasedAt: null,
     title: 'Fresher times and scores',
     items: [
-      'Inbox: new-call alerts show when ROAR found the bets, not when the alert went out.',
+      'Inbox: new-call alerts show when the handicapper published the pick (the stream moment, X post or Discord message), not when the alert went out.',
       'Scores refresh when you come back to the app, open a game or pull to refresh, so a finished game shows Final.',
     ],
   },
