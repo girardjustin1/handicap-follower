@@ -4,6 +4,7 @@
  * screen shows about the game itself is derived from this — nothing is made up.
  */
 import type { BetIdea, BetType, Leg } from './types';
+import { firstTdScorer, inPlays, nflStat, parseProp, samePlayer, touchdowns, UNIT, type PropSpec } from './props.ts';
 
 export interface Play {
   seq: number;
@@ -213,6 +214,53 @@ const signed = (n: number) => `${n > 0 ? '+' : ''}${n}`;
 const linesFor = (stated: number | null, bookLines: number[]) => (stated !== null ? [stated] : [...new Set(bookLines)]);
 
 /**
+ * A player prop read by props.ts (the engine's parser, copied byte for byte): receptions,
+ * "N+" ladders, rush + rec yards, longest reception / completion, attempts, N+ TDs, first
+ * TD, "A or B Anytime TD". Same rules as engine/src/grade.ts `gradeProp`. Only NFL props
+ * are tracked here (from the plays); MLB / basketball props are graded from box scores.
+ */
+function trackProp(spec: PropSpec, g: GameState, statedLine: number | null, bookLines: number[]): Track | null {
+  if (spec.sport !== 'NFL') return null;
+  const final = g.phase === 'final';
+  const plays = g.plays;
+  const noTd: Track = { status: final ? 'lost' : 'behind', label: final ? 'No touchdown' : 'No TD yet' };
+  const absent: Track = { status: 'pending', label: 'Not in the play-by-play' };
+  if (spec.players.length > 1) {
+    const scorer = spec.players.find((p) => touchdowns(plays, p) >= (spec.value ?? 1));
+    if (scorer) return { status: 'won', label: `${scorer} scored a TD` };
+    return final && spec.players.some((p) => !inPlays(plays, p)) ? absent : noTd;
+  }
+  // A player who never shows up by the final whistle may have been inactive: not graded.
+  if (final && !inPlays(plays, spec.player)) return absent;
+  if (spec.stat === 'first td') {
+    const first = firstTdScorer(plays);
+    if (!first) return noTd;
+    return samePlayer(first, spec.player) ? { status: 'won', label: 'Scored the first TD' } : { status: 'lost', label: `First TD: ${first}` };
+  }
+  const value = nflStat(plays, spec.player, spec.stat);
+  if (value === null) return null;
+  if (spec.stat === 'tds' && spec.value === 1) return value >= 1 ? { status: 'won', label: 'Scored a TD' } : noTd;
+  const unit = UNIT[spec.stat];
+  if (spec.op === 'atLeast') {
+    const n = spec.value ?? 1;
+    const hit = value >= n;
+    return { status: hit ? 'won' : final ? 'lost' : 'behind', label: hit || final ? `${value} ${unit}` : `${n - value} to go`, meter: { value, target: n, unit } };
+  }
+  const lines = linesFor(statedLine ?? spec.value, bookLines);
+  if (!lines.length) return null;
+  const over = spec.op === 'over';
+  const at = (line: number): TrackStatus => {
+    const diff = over ? value - line : line - value;
+    return final ? settle(diff, true) : over ? (diff > 0 ? 'won' : 'behind') : diff < 0 ? 'lost' : 'ahead';
+  };
+  const statuses = new Set(lines.map(at));
+  if (statuses.size > 1) return { status: 'pending', label: `${value} ${unit} · depends on the line (${lines.join(' / ')})` };
+  const line = lines[0];
+  const label = over && !final && value <= line ? `${Math.ceil(line - value)} to go` : `${value} ${unit}`;
+  return { status: [...statuses][0], label, ...(lines.length === 1 ? { meter: { value, target: line, unit } } : {}) };
+}
+
+/**
  * Where one leg stands right now, from the plays so far. `bookLines` are the
  * books' stored lines for this leg, used only when no line was said on air.
  * Null when the leg can't be tracked (unknown team, period bet, unsupported prop…).
@@ -221,6 +269,11 @@ export function trackLeg(leg: Leg, betType: BetType, g: GameState, bookLines: nu
   const final = g.phase === 'final';
   const sel = leg.selection;
   if (PERIOD.test(sel)) return null;
+  // Player props first (the engine's legKind: a parlay leg it can read as a prop is one).
+  const spec = parseProp(sel, leg.game.sport);
+  if (spec && (betType === 'parlay' || !['spread', 'teaser', 'moneyline', 'total'].includes(betType))) {
+    return g.phase === 'pre' ? (spec.sport === 'NFL' ? { status: 'pending', label: 'Not started' } : null) : trackProp(spec, g, leg.statedLine, bookLines);
+  }
   const kind = legKind(betType, sel);
   if (kind === 'unsupported') return null;
   if (g.phase === 'pre') return { status: 'pending', label: 'Not started' };

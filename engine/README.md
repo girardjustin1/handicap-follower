@@ -21,7 +21,8 @@ pnpm load  out/<videoId>.bets.json --dry-run   # what a (re)load would change; w
   transcript had it backwards) and prices it at DraftKings, FanDuel, BetMGM and Caesars:
   closing prices for finished games, current main lines otherwise. Parlay legs are priced
   by the market their selection implies (ML / spread / total / prop). It retries on HTTP 429.
-  Props without a mapped market (receptions, sacks, first TD…) stay `ambiguous`.
+  Player props are read by `src/props.ts` (see *Player props* below); a prop no market
+  prices (sacks, "most receiving yards", a longest completion, an either/or) stays `ambiguous`.
 - **load** (`src/load.ts`) writes `episodes`, `moments` (one per distinct `t`),
   `bet_ideas`, `bet_legs`, `idea_reasons`, `line_snapshots` and one `ingest_jobs` row.
   - Teams: TheRundown's names, with display abbreviations (`DISPLAY_ABBR` in `match.ts`:
@@ -124,16 +125,19 @@ pnpm grade --dry-run   # TheRundown scores + play-by-play → what each idea wou
 pnpm grade             # writes bet_legs.result, bet_ideas.result / graded_at (only rows that change)
 pnpm rematch --dry-run # stored spread/total lines the old matcher got wrong, and their fix
 pnpm rematch           # re-prices only those book lines (replaces those line_snapshots rows)
+pnpm rematch --props --dry-run   # never-priced props (receptions, N+ ladders, 2+ TDs…) it can price now
+pnpm rematch --props             # price them (see Player props)
 pnpm test              # unit tests (node --test)
 ```
 
 - **grade** (`src/grade.ts`) uses the same rules as the app's live tracker
   (`web/src/domain/game.ts`): spread / total at the stated line (push on the number),
   moneyline (tie = push), rec / rush / pass yards from counted plays, anytime TD = the
-  player is `scorer` on a touchdown play. Teasers and parlays: any lost leg loses; a
-  pushed or void leg drops out. Anything it can't grade for certain stays `pending` and
-  the reason is printed (period bets, team totals, receptions, a player missing from the
-  play-by-play, no stated line with books on different numbers…).
+  player is `scorer` on a touchdown play, and every prop in *Player props* below. Teasers
+  and parlays: any lost leg loses; a pushed or void leg drops out. Anything it can't grade
+  for certain stays `pending` and the reason is printed (period bets, team totals, sacks, a
+  player missing from the play-by-play or box score, no stated line with books on
+  different numbers…).
 - **rematch** (`src/rematch.ts`) finds two kinds of bad stored line: *wrong side* (the
   stated line with its sign flipped, or the opposite sign of every other book when no
   line was said) and *off market* (an alternate more than 3 points from most other
@@ -144,6 +148,73 @@ pnpm test              # unit tests (node --test)
   other books' main.
 - Closing lines and finished games are cached in `out/cache/rundown/` (re-runs cost no
   data points); `ledger.jsonl` there records each call's data points.
+
+## Player props (`src/props.ts`)
+
+One parser for the engine and the app: `web/src/domain/props.ts` is a byte-for-byte copy
+(`props.test.ts` fails if they differ — edit the engine's and `cp` it). `parseProp(selection,
+sport)` → `{ player, players, stat, op: over | under | atLeast, value, market, sport }`.
+
+| Selection (real examples) | Stat | TheRundown market |
+| --- | --- | --- |
+| "CeeDee Lamb Over 5.5 Receptions", "DeVonta Smith 5+ Receptions" | receptions | 58 `player_receptions` |
+| "Chris Olave 70+ Receiving Yards" | rec yds | 57 `player_receiving_yards` |
+| "Jalen Hurts 20+ Rushing Yards" | rush yds | 53 `rushing_yards` |
+| "… Over 266.5 Passing Yards" | pass yds | 51 `passing_yards` |
+| "Jaylen Warren 100+ Rushing + Receiving Yards" | rush + rec yds | 299 `player_rushing_receiving_yards` |
+| "Rome Odunze 20+ Yard Longest Reception" | longest reception | 962 `player_longest_reception` |
+| "Aaron Rodgers Under 35.5 Longest Completion" | longest completion | — no market (graded only) |
+| "Tyler Shough Over 35.5 Pass Attempts", completions, "Braelon Allen Over Rushing Attempts" | attempts | 300 / 296 / 959 |
+| "Dak Prescott Over 1.5 Passing TDs" | passing TDs | 52 `passing_touchdowns` |
+| "Sean Tucker Anytime TD" | TDs ≥ 1 | 55 `touchdowns` (yes-market) |
+| "Derrick Henry To Score 2+ Touchdowns" (3+, 4+) | TDs ≥ N | 286 / 287 / 1543 (yes-markets) |
+| "Kyle Pitts First Touchdown Scorer" | first TD | 49 `first_touchdown` (yes-market) |
+| "D'Andre Swift or DeVonta Smith Anytime TD" | either scores | — no market (graded only) |
+| "Nick Pivetta Over 4.5 Strikeouts" (MLB) | pitcher Ks | 19 `pitcher_strikeouts` |
+| "Manny Machado 1+ Hits + Runs + RBIs" (MLB) | H + R + RBI | 966 `hits_runs_rbis` (hits 12, runs 17, RBIs 18, total bases 11) |
+| "Paige Bueckers 15+ Points", "Angel Reese 12+ Rebounds" (NBA / WNBA) | points / rebounds | 29 / 35 (assists 39, 3-pointers 38, PRA 93, P+R 297, P+A 99, R+A 298, blocks 98, steals 34, turnovers 33) |
+
+Not priceable (no TheRundown market): sacks ("Will Anderson Jr. Over Sacks" — only the
+yes/no 1542 `player_to_record_a_sack`), "Most Receiving Yards in Game", longest completion,
+either/or TDs.
+
+**How TheRundown expresses them** (checked on real NFL, MLB and WNBA events, 2026-09-28 →
+10-11, `GET /events/{id}/markets` and `/closing`): a player prop's participant is the player
+(`TYPE_PLAYER`, joined on `participant.id`), and each line's value carries the side, `"Over
+5.5"` / `"Under 5.5"`. The closing snapshot keeps every rung each book posted — main lines
+(`is_main_line`) and the ladder. **"N+" is the `Over (N − 0.5)` rung of the same market**
+(DeVonta Smith 5+ receptions = `Over 4.5`, Chris Olave 70+ = `Over 69.5`); there are no
+separate milestone markets except the touchdown ones (286 / 287 / 1543), which are
+yes-markets: one line with no value, the price is the bet. Ladder rungs are mostly at
+FanDuel and Caesars; DraftKings and BetMGM often post only main lines.
+
+**Pricing.** Over / Under: that side at the stated number, else the book's main line
+(`line_source: 'main'`, as for spreads). "N+": **only** the `Over (N − 0.5)` rung — a book
+without it stays unpriced, never priced at another rung (`propTarget`, `lineForBook(…, exact)`).
+Yes-markets: their one line. Player names match without accents, dots or Jr./III
+("Jeremy Pena" = "Jeremy Peña", "Luther Burden" = "Luther Burden III").
+
+**Grading.** NFL from the play-by-play, counted plays only (a play wiped out by a penalty is
+type `penalty`): receptions = `pass_reception` / `passing_touchdown` plays with the player as
+`receiver`; longest reception / completion = the most yards on one of those (as receiver /
+passer); rush + rec = both yardages; pass attempts also count `pass_incompletion` and
+interceptions (sacks don't); N+ TDs = touchdown plays with the player as `scorer`; first TD =
+the scorer of the game's first touchdown play. MLB and NBA / WNBA from TheRundown's player
+box score, `GET /api/v2/events/{id}/players/stats?stats_ids=…&player_ids=…` (our key has
+game, history and live stats access; filtered to the props' stats and players it costs a few
+data points; final, complete boxes are cached on disk). "N+" wins at N or more (no push);
+Over / Under push on the number; no line said → graded only when every stored book line
+agrees. A player not in the play-by-play / box score, or a missing box-score row, stays
+`pending` (never read as a zero).
+
+**Backfilling old bets: `pnpm rematch --props [--dry-run]`.** Legs of `ambiguous` ideas that
+were never priced and that props.ts can now price: one call per game and market (closing
+prices once started — cached on disk, so a dry run then a real run pays once; current prices
+otherwise), first `line_snapshots` rows inserted, the leg's market and participant ids set,
+the idea `matched` once every leg has a price. `load` keeps a market id (and market label)
+found this way when a reload's file has none. The first run (2026-10-09, 54 legs over 24
+games) priced 49 legs (168 book lines) for 4,468 (dry run) + 901 (real run, current prices
+again) data points; `pnpm grade` then graded 52 legs for 808.
 
 ## Alerts: `pnpm notify`
 
