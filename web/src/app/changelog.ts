@@ -13,8 +13,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.13.0',
+    releasedAt: null,
+    title: 'Ken Barkley joins',
+    items: ['Ken Barkley (@LockyLockerson), pro bettor and You Better You Bet co-founder, is on Cappers — his X posts are checked for picks.'],
+  },
+  {
     version: '0.12.0',
-    releasedAt: '2026-10-10T13:58:00Z',
+    releasedAt: '2026-10-10T13:57:00Z',
     title: 'Mention alerts',
     items: [
       'When someone @mentions you in a take or a reply, you get an alert in your Inbox, and on your phone if notifications are on.',
