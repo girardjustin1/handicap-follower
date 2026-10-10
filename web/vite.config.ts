@@ -20,9 +20,10 @@ function muiImports(): string[] {
   return [...found];
 }
 
-/** The commit this build is from (feedback notes carry it): CI's GITHUB_SHA, else git, else 'dev'. */
+/** The commit this build is from (feedback notes and Account › version carry it): Vercel's or CI's SHA, else git, else 'dev'. */
 function commit(): string {
-  if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA.slice(0, 7);
+  const ci = process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA;
+  if (ci) return ci.slice(0, 7);
   try {
     return execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: dirname, encoding: 'utf8' }).trim() || 'dev';
   } catch {
@@ -39,7 +40,12 @@ export default defineConfig({
   // GitHub Pages serves the site under /<repo>/ — the workflow sets VITE_BASE.
   base: process.env.VITE_BASE || '/',
   plugins: [react()],
-  define: { 'import.meta.env.VITE_APP_COMMIT': JSON.stringify(commit()) },
+  define: {
+    'import.meta.env.VITE_APP_COMMIT': JSON.stringify(commit()),
+    // ROAR's version (web/package.json): bump the minor for every feature deploy, the patch for fixes-only.
+    'import.meta.env.VITE_APP_VERSION': JSON.stringify(JSON.parse(readFileSync(path.join(dirname, 'package.json'), 'utf8')).version),
+    'import.meta.env.VITE_APP_BUILT_AT': JSON.stringify(new Date().toISOString()),
+  },
   // Pre-bundle MUI's deep imports up front. Without this, a cold run (like CI)
   // discovers them mid-test, re-optimizes, and the first story file fails to load.
   optimizeDeps: { include: [...muiImports(), '@emotion/react', '@emotion/styled', '@supabase/supabase-js'] },
