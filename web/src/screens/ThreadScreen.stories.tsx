@@ -3,6 +3,7 @@ import { fn } from 'storybook/test';
 import { ThreadScreen } from './ThreadScreen';
 import { LIVE_NOW, NOW, episode, handicappers, ideaById, momentById, takeById, videoAt } from '../fixtures';
 import { nick, people, repliesTo, screenMeta } from './storyData';
+import { MentionLinks } from '../components/mentionText';
 
 export default { title: 'Screens/Feed/Comments', ...screenMeta } satisfies Meta;
 type Story = StoryObj;
@@ -23,6 +24,29 @@ export const ThreadTake: Story = {
         onReact={fn()}
         onOpenIdea={fn()}
       />
+    );
+  },
+};
+/** Where a mention alert lands: @mentions highlighted in the take and its replies; @TheKostos opens his profile. */
+export const ThreadMentions: Story = {
+  name: 'On a take · @mentions',
+  render: () => {
+    const take = { ...takeById('t-sam'), text: 'Got +3.5 at -110 before it dipped. @TheKostos had it first, @fadequeen.' };
+    return (
+      <MentionLinks handicappers={handicappers} onOpen={fn()}>
+        <ThreadScreen
+          root={{ kind: 'take', take, idea: ideaById(take.ideaId), author: people.find((p) => p.id === take.authorId)! }}
+          replies={repliesTo({ kind: 'take', id: take.id })}
+          reactions={take.reactions}
+          people={people}
+          viewerId="me"
+          now={NOW}
+          onBack={fn()}
+          onReply={fn()}
+          onReact={fn()}
+          onOpenIdea={fn()}
+        />
+      </MentionLinks>
     );
   },
 };

@@ -4,7 +4,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
-import { calledAtOf, loadCalledAt, markAllNoticesRead, markNoticeRead, noticeTime, rowToNotice, type NotificationRow } from './notifications';
+import { calledAtOf, loadCalledAt, markAllNoticesRead, markNoticeRead, noticeTime, parseThread, rowToNotice, type NotificationRow } from './notifications';
 import { initialState, reducer } from '../prototype/store';
 import { noticesByDay } from '../domain/derive';
 import { fmtDay } from '../domain/format';
@@ -30,7 +30,16 @@ describe('rowToNotice', () => {
   });
   it('drops kinds this app doesn’t know (the enum keeps old values)', () => {
     expect(rowToNotice(row({ kind: 'reply' }), slugOf)).toBeNull();
-    for (const k of ['new_call', 'line_moved', 'result', 'daily']) expect(rowToNotice(row({ kind: k }), slugOf)?.kind).toBe(k);
+    for (const k of ['new_call', 'line_moved', 'result', 'daily', 'mention']) expect(rowToNotice(row({ kind: k }), slugOf)?.kind).toBe(k);
+  });
+  it('a mention carries the conversation it opens', () => {
+    const take = '7c1e1a52-1d0b-4c7e-9a43-2f3d7b0f1a11';
+    const n = rowToNotice(row({ kind: 'mention', title: '@tony mentioned you', body: '@girardjustin agreed', handicapper_id: null, thread: `take:${take}` }), slugOf)!;
+    expect(n).toEqual({ id: 'n1', kind: 'mention', title: '@tony mentioned you', body: '@girardjustin agreed', postedAt: '2026-10-08T14:00:00Z', ideaId: 'idea-1', thread: { kind: 'take', id: take } });
+    expect(rowToNotice(row({ kind: 'mention', thread: null }), slugOf)!.thread).toBeUndefined();
+    expect(rowToNotice(row({ kind: 'new_call', thread: `take:${take}` }), slugOf)!.thread).toBeUndefined();
+    expect(parseThread(`moment:${take}`)).toEqual({ kind: 'moment', id: take });
+    expect(parseThread('reply:x')).toBeUndefined();
   });
 });
 

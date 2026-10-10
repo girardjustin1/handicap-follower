@@ -41,6 +41,7 @@ import { LoadState } from './components/feedItems';
 import { MissingScreen } from './components/chrome';
 import { useRoute, type AuthStep, type Route } from './prototype/router';
 import { ToastBanner, HandoffSheet } from './prototype/overlays';
+import { MentionLinks } from './components/mentionText';
 import { ControlPanel } from './prototype/ControlPanel';
 import { FeedbackButton, FeedbackSheet, InstallSheet, WelcomeSheet, type SendFeedback } from './prototype/Welcome';
 import { useInstall } from './prototype/install';
@@ -839,7 +840,8 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
         onMarkAllRead={sync.readAllNotices}
         onOpen={(n) => {
           sync.readNotice(n.id);
-          if (n.ideaId) openIdea(n.ideaId);
+          if (n.thread) openThread(n.thread);
+          else if (n.ideaId) openIdea(n.ideaId);
           else if (n.handicapperId) go({ name: 'capper', id: n.handicapperId });
           else if (n.kind === 'result') go({ name: 'bets' });
           else go({ name: 'tab', tab: 'board' });
@@ -1016,13 +1018,16 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
     <ChromeContext.Provider value={chrome}>
     <SaveContext.Provider value={saveApi}>
     <BookHandoffContext.Provider value={(line, selection) => dispatch({ type: 'handoff', line, selection })}>
+    <MentionLinks handicappers={cappers} onOpen={(id) => go({ name: 'capper', id })}>
       {screen}
+    </MentionLinks>
       <ToastBanner
         toast={s.toast}
         onClose={() => dispatch({ type: 'dismissToast' })}
         onOpen={(t) => {
           dispatch({ type: 'dismissToast' });
-          if (t.ideaId) openIdea(t.ideaId);
+          if (t.thread) openThread(t.thread);
+          else if (t.ideaId) openIdea(t.ideaId);
         }}
       />
       <HandoffSheet handoff={s.handoff} sample={!liveBets} onClose={() => dispatch({ type: 'closeHandoff' })} />

@@ -51,6 +51,7 @@ import RecordVoiceOverOutlined from '@mui/icons-material/RecordVoiceOverOutlined
 import ShowChartOutlined from '@mui/icons-material/ShowChartOutlined';
 import SportsScoreOutlined from '@mui/icons-material/SportsScoreOutlined';
 import TodayOutlined from '@mui/icons-material/TodayOutlined';
+import AlternateEmailOutlined from '@mui/icons-material/AlternateEmailOutlined';
 import NotificationsRounded from '@mui/icons-material/NotificationsRounded';
 import OpenInNewRounded from '@mui/icons-material/OpenInNewRounded';
 import PauseRounded from '@mui/icons-material/PauseRounded';
@@ -140,6 +141,7 @@ export const ICONS = {
   ShowChartOutlined,
   SportsScoreOutlined,
   TodayOutlined,
+  AlternateEmailOutlined,
   NotificationsRounded,
   OpenInNewRounded,
   PauseRounded,

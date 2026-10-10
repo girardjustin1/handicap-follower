@@ -7,6 +7,7 @@ import {
 } from './social';
 import { NOW, engine, handicappers, ideaById, personById, replies, takes, users } from '../fixtures';
 import { Label, componentMeta, pad } from './componentMeta';
+import { MentionLinks } from './mentionText';
 
 /** Social pieces from `social.tsx`: people, tail/fade, takes, replies, reactions. */
 export default { title: 'Components/Social', ...componentMeta } satisfies Meta;
@@ -50,6 +51,31 @@ export const Replies: Story = {
         <ReplyRow key={r.id} reply={r} author={personById(r.authorId)} now={NOW} line={i < a.length - 1} />
       ))}
     </>
+  ),
+};
+
+const mentionTake = { ...takes[0], id: 't-mention', text: 'Hook matters here, @fadequeen. @TheKostos had +3.5 first, and @tailgatetony grabbed it.' };
+const mentionReply = replies.find((r) => r.id === 'r5')!;
+
+/** @mentions highlighted in primary, bold. @TheKostos is a handicapper, so it opens his profile; ROAR users' handles are only highlighted. */
+export const MentionsInTake: Story = {
+  name: 'Mentions · in a take',
+  render: () => (
+    <MentionLinks handicappers={handicappers} onOpen={fn()}>
+      <TakeCard take={mentionTake} author={personById(mentionTake.authorId)} idea={ideaById(mentionTake.ideaId)} replies={3} now={NOW} onOpenThread={fn()} onOpenIdea={fn()} />
+      <Label>No handicapper mentioned: the whole text opens the thread</Label>
+      <TakeCard take={{ ...mentionTake, id: 't-mention-2', text: 'Agree with @fadequeen on this one.' }} author={personById('tony')} idea={ideaById(mentionTake.ideaId)} replies={0} now={NOW} onOpenThread={fn()} />
+    </MentionLinks>
+  ),
+};
+
+export const MentionsInReply: Story = {
+  name: 'Mentions · in a reply',
+  render: () => (
+    <MentionLinks handicappers={handicappers} onOpen={fn()}>
+      <ReplyRow reply={mentionReply} author={personById(mentionReply.authorId)} now={NOW} line />
+      <ReplyRow reply={{ ...mentionReply, id: 'r-mention-2', authorId: 'dana', text: 'Fair, @sharpsidesam. Still fading. (me@home.com isn’t a mention.)' }} author={personById('dana')} now={NOW} />
+    </MentionLinks>
   ),
 };
 

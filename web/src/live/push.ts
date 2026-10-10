@@ -28,12 +28,14 @@ export interface PushPrefs {
   lineMoves: boolean;
   /** The Daily ROAR. */
   daily: boolean;
+  /** Someone @mentions you in a take or a reply. */
+  mentions: boolean;
 }
 
 /** profile_settings defaults (missing row = these). */
-export const DEFAULT_PUSH_PREFS: PushPrefs = { newCall: true, results: true, lineMoves: true, daily: false };
+export const DEFAULT_PUSH_PREFS: PushPrefs = { newCall: true, results: true, lineMoves: true, daily: false, mentions: true };
 
-const COLUMN: Record<keyof PushPrefs, string> = { newCall: 'push_new_call', results: 'push_results', lineMoves: 'push_line_moves', daily: 'push_daily' };
+const COLUMN: Record<keyof PushPrefs, string> = { newCall: 'push_new_call', results: 'push_results', lineMoves: 'push_line_moves', daily: 'push_daily', mentions: 'push_mentions' };
 
 /**
  * What this device can do:
@@ -147,7 +149,7 @@ export function prefsToRow(patch: Partial<PushPrefs>): Record<string, boolean> {
 /** The sample alert "Send me a test" shows. */
 export const TEST_ALERT = {
   title: 'You’re set for ROAR alerts',
-  body: 'New calls, results and line moves land here, like this.',
+  body: 'New calls, results, line moves and mentions land here, like this.',
   hash: '#/account/notifications',
 };
 
@@ -239,7 +241,7 @@ export function useLivePush({ active, userId, env = browserEnv }: { active: bool
       const support = pushSupport(e);
       const permission: PushPermission = e.notification ? (Notification.permission as PushPermission) : 'default';
       const sb = supabase();
-      const st = await sb.from('profile_settings').select('push_new_call, push_results, push_line_moves, push_daily').eq('user_id', userId).maybeSingle();
+      const st = await sb.from('profile_settings').select('push_new_call, push_results, push_line_moves, push_daily, push_mentions').eq('user_id', userId).maybeSingle();
       let on = false;
       if (support === 'ok' && permission === 'granted') {
         const reg = await registration(false).catch(() => null);
