@@ -189,6 +189,28 @@ export function lastActive(iso: string, now = Date.now()) {
   return `Active ${days} day${days === 1 ? '' : 's'} ago`;
 }
 
+/**
+ * Open the phone's native share sheet for a link (iPhone/Android, and browsers that have one),
+ * else copy it. Resolves with a note for the user when the link was copied, '' when the sheet
+ * handled it, or null when it was dismissed or failed.
+ */
+export async function shareUrl({ url, title, text }: { url: string; title: string; text?: string }): Promise<string | null> {
+  try {
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      await navigator.share({ title, text, url });
+      return '';
+    }
+    await navigator.clipboard.writeText(url);
+    return 'Link copied.';
+  } catch {
+    return null;
+  }
+}
+
+/** The app's address for a route, e.g. https://www.roarbet.app/#/capper/kostos. */
+export const appUrl = (hash: string) =>
+  typeof window === 'undefined' ? hash : `${window.location.origin}${window.location.pathname.replace(/iframe\.html$/, '')}${hash}`;
+
 /** Share a link with the phone's share sheet, or copy it on a laptop. Resolves with what to tell the user (null: dismissed). */
 export async function shareLink(url: string, title = 'Join me on ROAR'): Promise<string | null> {
   try {

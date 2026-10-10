@@ -9,7 +9,6 @@ import Typography from '@mui/material/Typography';
 import { alpha } from '@mui/material/styles';
 import ChevronLeftRounded from '@mui/icons-material/ChevronLeftRounded';
 import IosShareRounded from '@mui/icons-material/IosShareRounded';
-import MoreHorizRounded from '@mui/icons-material/MoreHorizRounded';
 import PersonAddAlt1Rounded from '@mui/icons-material/PersonAddAlt1Rounded';
 import CheckRounded from '@mui/icons-material/CheckRounded';
 import VerifiedRounded from '@mui/icons-material/VerifiedRounded';
@@ -24,6 +23,8 @@ import { MomentPost } from '../components/feedItems';
 import { PersonAvatar } from '../components/social';
 import { HeartButton } from '../components/save';
 import { BottomSheet } from '../components/settings';
+import { appUrl, shareUrl } from '../account/types';
+import Snackbar from '@mui/material/Snackbar';
 
 export type ProfileTab = 'bets' | 'posts' | 'insights';
 
@@ -69,6 +70,12 @@ function Bar({ label, count, pct }: { label: string; count: number; pct: number 
 
 export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], videoAt, now, isFollowing = false, initialTab = 'bets', collapsed = false, onBack, onFollow, onOpenIdea, onNavigate, initialPendingOpen = false }: Props) {
   const [pendingOpen, setPendingOpen] = useState(initialPendingOpen);
+  const [shareNote, setShareNote] = useState<string | null>(null);
+  /** Native share sheet with this profile's link; on a laptop it copies the link instead. */
+  const share = () =>
+    void shareUrl({ url: appUrl(`#/capper/${h.id}`), title: `${h.name} on ROAR`, text: `${h.name} (@${h.handle}): every call, the current line and the record. Follow the call on ROAR.` }).then((note) => {
+      if (note) setShareNote(note);
+    });
   const [tab, setTab] = useState<ProfileTab>(initialTab);
   const [filter, setFilter] = useState<string>('all');
   const mine = ideas.filter((i) => i.handicapperId === h.id || i.guestId === h.id);
@@ -94,8 +101,7 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], v
           <IconButton aria-label="Back" onClick={onBack} sx={{ color: '#fff', bgcolor: 'rgba(0,0,0,0.25) !important' }}><ChevronLeftRounded /></IconButton>
           <Stack direction="row" spacing={1}>
             <HeartButton kind="capper" id={h.id} label={h.name} variant="image" />
-            <IconButton aria-label="Share" sx={{ color: '#fff', bgcolor: 'rgba(0,0,0,0.25) !important' }}><IosShareRounded fontSize="small" /></IconButton>
-            <IconButton aria-label="More" sx={{ color: '#fff', bgcolor: 'rgba(0,0,0,0.25) !important' }}><MoreHorizRounded /></IconButton>
+            <IconButton aria-label={`Share ${h.name}'s profile`} onClick={share} sx={{ color: '#fff', bgcolor: 'rgba(0,0,0,0.25) !important' }}><IosShareRounded fontSize="small" /></IconButton>
           </Stack>
         </Stack>
         <Box sx={{ position: 'absolute', right: 20, bottom: -36, borderRadius: 99, border: 4, borderColor: 'background.default' }}>
@@ -142,7 +148,7 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], v
 
   return (
     <Screen
-      top={collapsed ? <ProfileTopBar person={h} subtitle={h.tagline} onBack={onBack} actions={<HeartButton kind="capper" id={h.id} label={h.name} variant="round" />} /> : undefined}
+      top={collapsed ? <ProfileTopBar person={h} subtitle={h.tagline} onBack={onBack} actions={<HeartButton kind="capper" id={h.id} label={h.name} variant="round" />} onShare={share} /> : undefined}
       nav={<BottomNav value="cappers" onChange={onNavigate} />}
     >
       {!collapsed && header}
@@ -219,6 +225,7 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], v
           </Typography>
         </Box>
       )}
+      <Snackbar open={!!shareNote} autoHideDuration={2500} onClose={() => setShareNote(null)} message={shareNote} anchorOrigin={{ vertical: 'top', horizontal: 'center' }} sx={{ position: 'absolute' }} />
       <PendingSheet
         open={pendingOpen}
         groups={pendingPicks(ideas, h.id, now)}
