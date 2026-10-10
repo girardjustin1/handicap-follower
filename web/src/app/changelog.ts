@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.16.0',
-    releasedAt: null,
+    releasedAt: '2026-10-10T23:10:00Z',
     title: 'Share a bet',
     items: [
       'The share arrow under a bet post works: it opens your phone’s share sheet with a link to that bet. On a laptop it copies the link.',
