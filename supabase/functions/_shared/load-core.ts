@@ -208,6 +208,26 @@ export interface DesiredIdea { t: number; idea: NewIdea; legs: { leg: NewLeg; sn
 export interface Desired { moments: { t: number; text: string; posted_at: string }[]; ideas: DesiredIdea[] }
 export interface Context { handicapperId: string; hosts: string[]; byName: Map<string, string>; startedAt: Date; now?: string }
 
+/** A name as `byName` keys it: trimmed, lower-case, single spaces. */
+export const nameKey = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase();
+
+/**
+ * Guest name → handicapper id: every handicapper's own name, plus their `attribution` aliases
+ * (handicapper_aliases, e.g. "Locky" → Ken Barkley). Whole names only, case-insensitive. The
+ * show's own handicapper (`selfId`) is left out, so a host is never credited as their own guest.
+ * A real name wins over an alias that happens to be spelled the same.
+ */
+export function guestIndex(
+  handicappers: { id: string; name: string }[],
+  aliases: { handicapper_id: string; alias: string; match?: string }[],
+  selfId: string,
+): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const a of aliases) if ((a.match ?? 'attribution') === 'attribution' && a.handicapper_id !== selfId) out.set(nameKey(a.alias), a.handicapper_id);
+  for (const h of handicappers) if (h.id !== selfId) out.set(nameKey(h.name), h.id);
+  return out;
+}
+
 export function buildDesired(input: BetsFile, matched: MatchedFile, ctx: Context): Desired {
   const now = ctx.now ?? new Date().toISOString();
   // Moments: one per distinct timestamp; bets said in the same breath share it.
@@ -231,7 +251,7 @@ export function buildDesired(input: BetsFile, matched: MatchedFile, ctx: Context
         attribution: b.attribution,
         // Guests always carry their name; so does a guest's lean, so it is not shown as the host's.
         guest_name: b.attribution === 'guest' || !isHost ? b.who.trim() : null,
-        guest_handicapper_id: ctx.byName.get(b.who.trim().toLowerCase()) ?? null,
+        guest_handicapper_id: ctx.byName.get(nameKey(b.who)) ?? null,
         bet_type: b.bet_type,
         teaser_points: b.teaser_points,
         stated_price: b.stated_price,
@@ -520,6 +540,11 @@ export function planLoad(existing: Existing, desired: Desired, opts: PlanOptions
       market_label: d.idea.market_label ?? cur.market_label,
     };
     if (gained || material) want.match_status = d.idea.match_status;
+    // A guest who has since got a profile (or an alias) is linked without a re-review: same
+    // name as loaded, only the link is new. An existing link is never changed or cleared here.
+    if (!material && !cur.guest_handicapper_id && d.idea.guest_handicapper_id && nameKey(cur.guest_name ?? '') === nameKey(d.idea.guest_name ?? '')) {
+      want.guest_handicapper_id = d.idea.guest_handicapper_id;
+    }
     if (material) {
       Object.assign(want, {
         bet_type: d.idea.bet_type, attribution: d.idea.attribution, guest_name: d.idea.guest_name,

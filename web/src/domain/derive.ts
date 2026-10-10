@@ -1,4 +1,4 @@
-import type { BetIdea, BetType, Game, Leg, Line, Notice, Sport } from './types';
+import type { BetIdea, BetType, Episode, Game, Handicapper, Leg, Line, Notice, Sport } from './types';
 import { etDay, fmtDay, implied } from './format';
 
 export type Movement = 'better' | 'same' | 'worse' | null;
@@ -54,9 +54,23 @@ function shares<K extends string>(keys: K[]): Share<K>[] {
     .sort((a, b) => b.count - a.count);
 }
 
-/** A handicapper's own picks — including ones made as a guest on someone else's show. */
+/**
+ * A handicapper's own picks — including bets made as a guest on someone else's show (credited
+ * to them by guestId, e.g. Ken Barkley's calls on You Better You Bet). Leans are left out
+ * either way: an opinion said as a guest isn't a bet any more than the host's is.
+ */
 export const ownPicks = (ideas: BetIdea[], handicapperId: string) =>
-  ideas.filter((i) => (i.handicapperId === handicapperId && i.attribution === 'own') || i.guestId === handicapperId);
+  ideas.filter((i) => (i.handicapperId === handicapperId && i.attribution === 'own') || (i.guestId === handicapperId && i.attribution !== 'lean'));
+
+/** The show an episode is from: its host's YouTube channel label ("You Better You Bet"), else the host's name. */
+export function showNameOf(handicappers: Handicapper[], episode: Pick<Episode, 'handicapperId'>): string {
+  const host = handicappers.find((h) => h.id === episode.handicapperId);
+  return host?.sources.find((s) => s.kind === 'youtube')?.label ?? host?.name ?? 'the show';
+}
+
+/** Picks credited to this handicapper that were said on someone else's show. */
+export const guestCredits = (ideas: BetIdea[], handicapperId: string) =>
+  ideas.filter((i) => i.guestId === handicapperId && i.handicapperId !== handicapperId && i.attribution !== 'lean');
 
 /** What a handicapper bets on — from their own picks only. */
 export function insights(ideas: BetIdea[], handicapperId?: string) {
