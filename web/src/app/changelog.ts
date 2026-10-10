@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.8.1',
-    releasedAt: null,
+    releasedAt: '2026-10-10T01:47:15Z',
     title: 'Small fixes',
     items: ['What’s new shows the right release time for v0.8.0.'],
   },
