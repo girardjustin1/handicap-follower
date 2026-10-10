@@ -7,7 +7,9 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { alpha } from '@mui/material/styles';
 import type { BetIdea, Episode, Game, Handicapper, Moment, Person, Take } from '../domain/types';
-import { BET_TYPE_LABEL, fmtKickoff, fmtPrice } from '../domain/format';
+import { BET_TYPE_LABEL, fmtKickoff, fmtPrice, shortName } from '../domain/format';
+import { isParlay, isSameGame, pricedLegs } from '../domain/parlay';
+import { ParlayCard, ParlayPriceTable } from '../components/parlay';
 import { ideaTitle, votingClosed } from '../domain/derive';
 import { ProfileTopBar, Screen } from '../components/chrome';
 import { DiscordPostedIn, LinesList, MatchStatus, ResultBadge, SportTag, TimestampLink, XPostLink } from '../components/bet';
@@ -57,6 +59,7 @@ export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, r
     composerRef.current?.focus({ preventScroll: true });
   };
   const leg = idea.legs[0];
+  const parlay = isParlay(idea);
   const person = (id: string) => people.find((p) => p.id === id)!;
   const t = moment.source.kind === 'youtube' ? moment.source.t : null;
   const heat = (tk: Take) => Object.values(tk.reactions).reduce((a, n) => a + n, 0) + replyCount(tk.id) * 2;
@@ -90,37 +93,50 @@ export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, r
           </Box>
         </Stack>
 
-        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mt: 2 }}>
-          <SportTag sport={leg.game.sport} label={BET_TYPE_LABEL[idea.betType]} />
-          {idea.attribution !== 'own' && (
-            <Typography variant="caption" sx={{ fontWeight: 700, color: 'secondary.main' }}>
-              · {idea.attribution === 'guest' ? `Guest pick · ${idea.guestName}` : 'Lean, not a bet'}
-            </Typography>
-          )}
-        </Stack>
-        <Typography variant="h5" sx={{ mt: 0.5 }}>{ideaTitle(idea)}</Typography>
-        {idea.result !== 'pending' && (
-          <Stack direction="row" spacing={1} sx={{ alignItems: 'center', my: 0.5 }}>
-            <ResultBadge result={idea.result} />
-            <Typography variant="caption" color="text.secondary">Graded{idea.legs.length > 1 ? ` · ${idea.legs.filter((l) => l.result === 'won').length} of ${idea.legs.length} legs won` : ''}</Typography>
+        {parlay ? (
+          <>
+            {idea.attribution !== 'own' && (
+              <Typography variant="caption" component="div" sx={{ fontWeight: 700, color: 'secondary.main', mt: 2 }}>
+                {idea.attribution === 'guest' ? `Guest pick · ${idea.guestName}` : 'Lean, not a bet'}
+              </Typography>
+            )}
+            <ParlayCard idea={idea} now={now} variant="page" capper={shortName(author.name)} moment={moment} onOpenGame={onOpenGame} hasGame={hasGame} />
+          </>
+        ) : (
+          <>
+          <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mt: 2 }}>
+            <SportTag sport={leg.game.sport} label={BET_TYPE_LABEL[idea.betType]} />
+            {idea.attribution !== 'own' && (
+              <Typography variant="caption" sx={{ fontWeight: 700, color: 'secondary.main' }}>
+                · {idea.attribution === 'guest' ? `Guest pick · ${idea.guestName}` : 'Lean, not a bet'}
+              </Typography>
+            )}
           </Stack>
+          <Typography variant="h5" sx={{ mt: 0.5 }}>{ideaTitle(idea)}</Typography>
+          {idea.result !== 'pending' && (
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'center', my: 0.5 }}>
+              <ResultBadge result={idea.result} />
+              <Typography variant="caption" color="text.secondary">Graded{idea.legs.length > 1 ? ` · ${idea.legs.filter((l) => l.result === 'won').length} of ${idea.legs.length} legs won` : ''}</Typography>
+            </Stack>
+          )}
+          {idea.legs.map((l) =>
+            onOpenGame && hasGame(l.game) ? (
+              <ButtonBase key={l.selection} onClick={() => onOpenGame(l.game)} sx={{ display: 'flex', width: '100%', justifyContent: 'space-between', textAlign: 'left', gap: 0.5, fontSize: 14, color: 'primary.main', fontWeight: 700 }}>
+                <span>{l.game.away} @ {l.game.home} · {fmtKickoff(l.game.startsAt)}</span>
+                <ChevronRightRounded sx={{ fontSize: 18, flexShrink: 0 }} />
+              </ButtonBase>
+            ) : (
+              <Typography key={l.selection} variant="body2" color="text.secondary">
+                {l.game.away} @ {l.game.home} · {fmtKickoff(l.game.startsAt)}
+              </Typography>
+            ),
+          )}
+          <Typography variant="body2" color="text.secondary">
+            {moment.source.kind === 'youtube' ? 'Said on air' : 'Posted'}: <b>{idea.legs.map((l) => l.selection).join(' + ')}</b>
+            {idea.statedPrice !== null && ` at ${fmtPrice(idea.statedPrice)}`}
+          </Typography>
+          </>
         )}
-        {idea.legs.map((l) =>
-          onOpenGame && hasGame(l.game) ? (
-            <ButtonBase key={l.selection} onClick={() => onOpenGame(l.game)} sx={{ display: 'flex', width: '100%', justifyContent: 'space-between', textAlign: 'left', gap: 0.5, fontSize: 14, color: 'primary.main', fontWeight: 700 }}>
-              <span>{l.game.away} @ {l.game.home} · {fmtKickoff(l.game.startsAt)}</span>
-              <ChevronRightRounded sx={{ fontSize: 18, flexShrink: 0 }} />
-            </ButtonBase>
-          ) : (
-            <Typography key={l.selection} variant="body2" color="text.secondary">
-              {l.game.away} @ {l.game.home} · {fmtKickoff(l.game.startsAt)}
-            </Typography>
-          ),
-        )}
-        <Typography variant="body2" color="text.secondary">
-          {moment.source.kind === 'youtube' ? 'Said on air' : 'Posted'}: <b>{idea.legs.map((l) => l.selection).join(' + ')}</b>
-          {idea.statedPrice !== null && ` at ${fmtPrice(idea.statedPrice)}`}
-        </Typography>
         <Box sx={{ mt: 1 }}><MatchStatus idea={idea} /></Box>
 
         <TailFadeVote idea={idea} onVote={onVote} closed={closed} closesLabel={idea.result !== 'pending' ? 'graded' : 'closes at kickoff'} />
@@ -150,6 +166,17 @@ export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, r
           ))}
         </Stack>
       </Box>
+
+      {parlay && pricedLegs(idea) > 0 && (
+        <>
+          <SectionLabel>The price</SectionLabel>
+          <Typography variant="caption" component="div" sx={{ color: 'text.secondary', px: 2, pb: 1 }}>
+            Each leg at each book (TheRundown); amber is the book’s line where it moved from the call. Multiplied assumes the legs are independent
+            {isSameGame(idea.legs) ? '; these are all one game, so the book’s same-game price will differ' : ''}.
+          </Typography>
+          <ParlayPriceTable idea={idea} />
+        </>
+      )}
 
       <SectionLabel>The line</SectionLabel>
       {idea.betType === 'teaser' && idea.lines.length > 0 && (

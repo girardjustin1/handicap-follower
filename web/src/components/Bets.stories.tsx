@@ -6,6 +6,9 @@ import { realConfirmed, realIdea, withGrades } from '../live/sampleData';
 import { gradedSamples, ideaById, videoAt } from '../fixtures';
 import { ideaTitle } from '../domain/derive';
 import { Label, componentMeta, pad } from './componentMeta';
+import { ParlayCard, ParlayPriceTable } from './parlay';
+import { LegScoreContext } from './legScore';
+import { PARLAY_LIVE_NOW, PARLAY_NOW, allInSix, codyMnf, codyMnfMoment, codyRbs, codyRbsMoment, codyTdsNone, codyTnfWon, codyTnfMoment, liveScores } from '../fixtures/parlays';
 
 /** Bet pieces from `bet.tsx`: the idea card, lines by book, book buttons, rows. */
 export default { title: 'Components/Bets', ...componentMeta } satisfies Meta;
@@ -134,3 +137,58 @@ export const Results: Story = {
 };
 
 export const RealBetRows: Story = { name: 'Bet row · real data, graded', render: () => <>{realConfirmed.map((i) => <BetRow key={i.id} idea={i} />)}</> };
+
+// ---- parlays ------------------------------------------------------------------------
+
+/**
+ * The parlay card (`parlay.tsx`): one line, leg chips, "Show legs" opens the rail. Real
+ * parlays; sample votes. In the feed it starts closed; on the Bet idea page, open.
+ */
+export const ParlayCards: Story = {
+  name: 'Parlay card',
+  render: () => pad(
+    <>
+      <Label first>Before kickoff · Cody’s bet link</Label>
+      <ParlayCard idea={codyRbs} now={PARLAY_NOW} variant="feed" capper="Cody" moment={codyRbsMoment} onOpen={fn()} />
+      <Label>Six legs, one won</Label>
+      <ParlayCard idea={allInSix} now={PARLAY_NOW} variant="feed" capper="All In" onOpen={fn()} />
+      <Label>Lost by 1 leg</Label>
+      <ParlayCard idea={codyMnf} now={PARLAY_NOW} variant="feed" capper="Cody" moment={codyMnfMoment} onOpen={fn()} />
+      <Label>All legs hit</Label>
+      <ParlayCard idea={codyTnfWon} now={PARLAY_NOW} variant="feed" capper="Cody" moment={codyTnfMoment} onOpen={fn()} />
+      <Label>No legs hit (sample results)</Label>
+      <ParlayCard idea={codyTdsNone} now={PARLAY_NOW} variant="feed" capper="Cody" onOpen={fn()} />
+    </>,
+  ),
+};
+
+export const ParlayCardOpen: Story = {
+  name: 'Parlay card · open (the leg rail)',
+  render: () => pad(
+    <>
+      <Label first>Six legs, prices at the best book</Label>
+      <ParlayCard idea={allInSix} now={PARLAY_NOW} variant="page" capper="All In" />
+      <Label>Lost by 1 leg</Label>
+      <ParlayCard idea={codyMnf} now={PARLAY_NOW} variant="page" capper="Cody" />
+      <Label>Before kickoff</Label>
+      <ParlayCard idea={codyRbs} now={PARLAY_NOW} variant="page" capper="Cody" moment={codyRbsMoment} />
+    </>,
+  ),
+};
+
+/** Sample live scores from the games feed: legs on a game in play pulse and show the score. */
+export const ParlayCardLive: Story = {
+  name: 'Parlay card · live (sample scores)',
+  render: () => (
+    <LegScoreContext.Provider value={(g) => liveScores[`${g.awayAbbr}@${g.homeAbbr}`] ?? null}>
+      {pad(
+        <>
+          <ParlayCard idea={codyRbs} now={PARLAY_LIVE_NOW} variant="feed" capper="Cody" moment={codyRbsMoment} onOpen={fn()} />
+          <ParlayCard idea={codyRbs} now={PARLAY_LIVE_NOW} variant="page" capper="Cody" moment={codyRbsMoment} />
+        </>,
+      )}
+    </LegScoreContext.Provider>
+  ),
+};
+
+export const ParlayPrices: Story = { name: 'Parlay · price per book, multiplied', render: () => <ParlayPriceTable idea={allInSix} /> };

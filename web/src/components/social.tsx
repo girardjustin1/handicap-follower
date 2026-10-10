@@ -22,7 +22,7 @@ import TrendingUpRounded from '@mui/icons-material/TrendingUpRounded';
 import type { BetIdea, Person, Reply, Take } from '../domain/types';
 import { fmtAgo, fmtCount } from '../domain/format';
 import { SAMPLES, useAutofill } from './autofill';
-import { ideaTitle, tailShare } from '../domain/derive';
+import { ideaHeadline, tailShare } from '../domain/derive';
 import { MentionText } from './mentionText';
 import { useHasMentionLink } from './mentionLinks';
 
@@ -258,7 +258,7 @@ export function TakeChip({ action, idea, onClick }: { action?: 'tail' | 'fade'; 
       })}
     >
       <Typography variant="body2" sx={{ fontWeight: 600, textAlign: 'left' }} noWrap>
-        {action === 'tail' ? 'Tailed ' : action === 'fade' ? 'Faded ' : 'On '}<b>{ideaTitle(idea)}</b>
+        {action === 'tail' ? 'Tailed ' : action === 'fade' ? 'Faded ' : 'On '}<b>{ideaHeadline(idea)}</b>
       </Typography>
       <TrendingUpRounded fontSize="small" />
     </ButtonBase>

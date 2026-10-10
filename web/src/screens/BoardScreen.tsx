@@ -7,6 +7,7 @@ import ChevronRightRounded from '@mui/icons-material/ChevronRightRounded';
 import type { BetIdea, Game, Handicapper } from '../domain/types';
 import { fmtKickoff, shortName, teamShort } from '../domain/format';
 import { gameKey, gamesOf, ideaTitle } from '../domain/derive';
+import { isParlay, isSameGame, legChip } from '../domain/parlay';
 import { BottomNav, FeedTopBar, PillTabs, Screen, Segmented, type NavKey } from '../components/chrome';
 import { MyBetsSection } from '../components/myBets';
 import { Matchup, ResultBadge, SportTag } from '../components/bet';
@@ -140,9 +141,13 @@ export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onVi
                 onClick={() => onOpenIdea?.(i)}
                 sx={(t) => ({ justifyContent: 'space-between', px: 1.25, py: 0.9, borderRadius: 2, bgcolor: alpha(t.palette.primary.main, i.attribution === 'own' ? 0.06 : 0.025), gap: 1 })}
               >
-                <Typography variant="body2" sx={{ fontWeight: 700 }} noWrap>{ideaTitle(i)}</Typography>
+                <Typography variant="body2" sx={{ fontWeight: 700 }} noWrap>
+                  {/* A parlay under a game: just its leg(s) on this game, in short; "Parlay" says the rest. */}
+                  {isParlay(i) ? i.legs.filter((l) => gameKey(l.game) === gameKey(game)).map((l) => legChip(l.selection)).join(' + ') : ideaTitle(i)}
+                </Typography>
                 <Typography variant="caption" color="text.secondary" noWrap sx={{ flexShrink: 0 }}>
                   {i.result !== 'pending' && <><ResultBadge result={i.result} size="sm" />{' '}</>}
+                  {isParlay(i) && `${isSameGame(i.legs) ? 'SGP' : 'Parlay'} · `}
                   {i.attribution === 'guest' ? i.guestName : shortName(capper(i.handicapperId)?.name ?? '')}
                   {i.attribution === 'lean' && ' · lean'}
                   {` · ${i.tails} tails`}

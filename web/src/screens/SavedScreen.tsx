@@ -10,7 +10,7 @@ import XIcon from '@mui/icons-material/X';
 import type { BetIdea, Game, Handicapper, Moment } from '../domain/types';
 import { stateAt, type GameFeed } from '../domain/game';
 import { fmtKickoff, fmtTimestamp, teamShort } from '../domain/format';
-import { ideaTitle } from '../domain/derive';
+import { ideaHeadline } from '../domain/derive';
 import { PillTabs, Screen } from '../components/chrome';
 import { BetRow, DiscordMark, Matchup } from '../components/bet';
 import { Byline, PersonAvatar } from '../components/social';
@@ -78,7 +78,7 @@ export function SavedScreen({ items, ideas, moments, handicappers, games, realGa
     switch (e.kind) {
       case 'idea': {
         const i = ideas.find((x) => x.id === e.id);
-        return i ? { title: ideaTitle(i), node: <BetRow idea={i} onOpen={() => onOpen?.(e)} /> } : null;
+        return i ? { title: ideaHeadline(i), node: <BetRow idea={i} onOpen={() => onOpen?.(e)} /> } : null;
       }
       case 'moment': {
         const m = moments.find((x) => x.id === e.id);
