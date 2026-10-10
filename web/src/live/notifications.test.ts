@@ -4,7 +4,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
-import { loadFoundAt, markAllNoticesRead, markNoticeRead, noticeTime, rowToNotice, type NotificationRow } from './notifications';
+import { calledAtOf, loadCalledAt, markAllNoticesRead, markNoticeRead, noticeTime, rowToNotice, type NotificationRow } from './notifications';
 import { initialState, reducer } from '../prototype/store';
 import { noticesByDay } from '../domain/derive';
 import { fmtDay } from '../domain/format';
@@ -34,16 +34,16 @@ describe('rowToNotice', () => {
   });
 });
 
-describe('when an alert shows (new calls: when ROAR found the bet)', () => {
+describe('when an alert shows (new calls: when the handicapper published the pick)', () => {
   const found = new Map([
     ['idea-1', '2026-10-08T12:30:00Z'],
     ['idea-2', '2026-10-08T11:05:00Z'],
     ['idea-3', '2026-10-08T13:00:00Z'],
   ]);
-  it('a single call shows its bet’s found time, not the alert’s', () => {
+  it('a single call shows when its pick was published, not the alert’s time', () => {
     expect(rowToNotice(row(), slugOf, found)?.postedAt).toBe('2026-10-08T12:30:00Z');
   });
-  it('a grouped “called 3 bets” shows the earliest found time it covers', () => {
+  it('a grouped “called 3 bets” shows the earliest pick it covers', () => {
     expect(noticeTime(row({ idea_id: null, covers: ['idea-1', 'idea-2', 'idea-3'] }), found)).toBe('2026-10-08T11:05:00Z');
   });
   it('falls back to the alert’s time when the bets aren’t readable (or none are known)', () => {
@@ -53,18 +53,25 @@ describe('when an alert shows (new calls: when ROAR found the bet)', () => {
   it('results, line moves and The Daily ROAR keep their own time', () => {
     for (const kind of ['result', 'line_moved', 'daily']) expect(noticeTime(row({ kind, covers: ['idea-2'] }), found)).toBe('2026-10-08T14:00:00Z');
   });
-  it('reads found times for new-call ideas only, once each, 100 ids a request', async () => {
+  it('a pick’s time is its moment’s posted_at (stream moment, X post, Discord message), else when ROAR found it', () => {
+    expect(calledAtOf({ id: 'a', created_at: '2026-10-09T17:13:51Z', moment: { posted_at: '2026-10-08T14:31:28Z' } })).toBe('2026-10-08T14:31:28Z');
+    expect(calledAtOf({ id: 'a', created_at: '2026-10-09T17:13:51Z', moment: [{ posted_at: '2026-10-08T14:31:28Z' }] })).toBe('2026-10-08T14:31:28Z');
+    expect(calledAtOf({ id: 'a', created_at: '2026-10-09T17:13:51Z', moment: { posted_at: null } })).toBe('2026-10-09T17:13:51Z');
+    expect(calledAtOf({ id: 'a', created_at: '2026-10-09T17:13:51Z', moment: null })).toBe('2026-10-09T17:13:51Z');
+  });
+  it('reads published times for new-call ideas only, once each, 100 ids a request', async () => {
     const asked: string[][] = [];
     const sb = {
       from: (t: string) => {
         expect(t).toBe('bet_ideas');
-        return { select: (c: string) => { expect(c).toBe('id, created_at'); return { in: async (_: string, ids: string[]) => { asked.push(ids); return { data: ids.map((id) => ({ id, created_at: '2026-10-08T10:00:00Z' })) }; } }; } };
+        return { select: (c: string) => { expect(c).toBe('id, created_at, moment:moments(posted_at)'); return { in: async (_: string, ids: string[]) => { asked.push(ids); return { data: ids.map((id) => ({ id, created_at: '2026-10-08T10:00:00Z', moment: { posted_at: '2026-10-08T09:00:00Z' } })) }; } }; } };
       },
     } as unknown as SupabaseClient;
     const many = Array.from({ length: 150 }, (_, i) => `i${i}`);
-    const got = await loadFoundAt(sb, [row({ idea_id: 'i0', covers: many }), row({ kind: 'result', idea_id: 'other' })]);
+    const got = await loadCalledAt(sb, [row({ idea_id: 'i0', covers: many }), row({ kind: 'result', idea_id: 'other' })]);
     expect(asked.map((a) => a.length)).toEqual([100, 50]);
     expect(got.size).toBe(150);
+    expect(got.get('i7')).toBe('2026-10-08T09:00:00Z');
     expect(got.has('other')).toBe(false);
   });
 });
