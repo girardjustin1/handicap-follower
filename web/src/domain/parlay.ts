@@ -10,7 +10,7 @@
  * assumes the legs are independent; same-game legs aren't, so a book's SGP price differs.
  */
 import type { BetIdea, BookId, Game, Leg, Line, Moment } from './types';
-import { fmtKickoff } from './format';
+import { fmtKickoff } from './format.js';
 
 /** The live-score chip for a game (live/games.ts `liveChip`): "Q3 7:12" + "DET 17–14 ARI", or the final. */
 export type LegScore = { kind: 'live' | 'final'; label: string; score: string };

@@ -8,8 +8,8 @@
  * are inline, images carry width/height. Text is already cut to fit by `cardView`.
  */
 import { createElement as h, type ReactElement } from 'react';
-import { ROAR_PATHS, ROAR_VIEWBOX, ROAR_ASPECT } from '../assets/brand/roarWordmark';
-import { OG_HEIGHT, OG_WIDTH, TAGLINE, type CardView, type ShareResult } from './card';
+import { ROAR_PATHS, ROAR_VIEWBOX, ROAR_ASPECT } from '../assets/brand/roarWordmark.js';
+import { OG_HEIGHT, OG_WIDTH, TAGLINE, type CardView, type ShareResult } from './card.js';
 
 export { OG_HEIGHT, OG_WIDTH };
 

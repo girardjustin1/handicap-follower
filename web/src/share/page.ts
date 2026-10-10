@@ -6,7 +6,7 @@
  * Every value is escaped: titles and alt text carry the handicapper's own words, so a bet
  * named `"><script>…` must stay text inside an attribute.
  */
-import { TAGLINE } from './card';
+import { TAGLINE } from './card.js';
 
 /** Text → safe inside an HTML attribute or element. */
 export function escapeHtml(s: string): string {
