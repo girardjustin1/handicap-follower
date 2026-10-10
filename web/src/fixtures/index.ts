@@ -385,6 +385,23 @@ export const ideas: BetIdea[] = [
     comments: 1,
     result: 'pending',
   },
+  {
+    id: 'i-cody',
+    handicapperId: 'codybrown',
+    momentId: 'm-cody',
+    attribution: 'own',
+    betType: 'spread',
+    legs: [{ game: SF_SEA, selection: '49ers +2.5', statedLine: 2.5 }],
+    statedPrice: -110,
+    reasons: [{ text: '[Sample reason for design only.]' }],
+    match: { status: 'matched', market: 'Spread · full game' },
+    lines: [L('draftkings', 2.5, -110), L('fanduel', 2.5, -112)],
+    linesAreSample: true,
+    tails: 11,
+    fades: 4,
+    comments: 0,
+    result: 'pending',
+  },
 ];
 
 export const ideaById = (id: string) => ideas.find((i) => i.id === id)!;
@@ -423,6 +440,16 @@ export const moments: Moment[] = [
     postedAt: '2026-10-08T15:30:00Z',
     text: '[Sample post for design only — not a real post from this account.]',
     ideaIds: ['i-femi'],
+    isSample: true,
+  },
+  {
+    // Captured from a Discord notification on the owner's Mac (ROAR Capture): no link to the message.
+    id: 'm-cody',
+    handicapperId: 'codybrown',
+    source: { kind: 'discord', channel: 'nfl-picks' },
+    postedAt: '2026-10-08T21:05:00Z',
+    text: '[Sample Discord message for design only — not a real post.] 49ers +2.5 (-110) 2u. Bet link: https://tail.link/…',
+    ideaIds: ['i-cody'],
     isSample: true,
   },
 ];
