@@ -4,6 +4,8 @@ import { BoardScreen } from './BoardScreen';
 import { feedIdFor, gradedSamples, handicappers, ideaById, ideas } from '../fixtures';
 import { screenMeta } from './storyData';
 import { realConfirmed } from '../live/sampleData';
+import { sampleGameRows } from '../live/sampleGames';
+import { liveChip, rowFor } from '../live/games';
 
 export default { title: 'Screens/Board/Board', ...screenMeta } satisfies Meta;
 type Story = StoryObj;
@@ -31,4 +33,21 @@ export const BoardReal: Story = {
 export const BoardRefreshing: Story = {
   name: 'All games · pull to refresh (refreshing)',
   render: () => <BoardScreen ideas={ideas} tailed={tailed} view="games" handicappers={handicappers} onOpenIdea={fn()} onOpenGame={fn()} hasGame={(g) => !!feedIdFor(g)} onNavigate={fn()} onRefresh={fn()} refreshing />,
+};
+
+/** Live scores on the Board: TB @ DAL final from the `games` rows the engine wrote. */
+export const BoardRealLive: Story = {
+  name: 'All games · real data · Final pill with the engine’s final score',
+  render: () => (
+    <BoardScreen ideas={realConfirmed} view="games" handicappers={handicappers} onOpenIdea={fn()} onOpenGame={fn()} hasGame={() => true} onNavigate={fn()} now={Date.parse('2026-10-09T02:00:00Z')} initialStatus="final"
+      scoreOf={(g) => liveChip(rowFor(g, sampleGameRows))} />
+  ),
+};
+/** A game in progress on the Board (the TB @ DAL row as it read at halftime). */
+export const BoardLiveGame: Story = {
+  name: 'All games · real data · Live pill with the live score',
+  render: () => (
+    <BoardScreen ideas={realConfirmed} view="games" handicappers={handicappers} onOpenIdea={fn()} onOpenGame={fn()} hasGame={() => true} onNavigate={fn()} now={Date.parse('2026-10-09T01:40:00Z')} initialStatus="live"
+      scoreOf={(g) => liveChip(rowFor(g, sampleGameRows.map((r) => (r.away_abbr === 'TB' ? { ...r, status: 'STATUS_HALFTIME', score_away: 7, score_home: 10, period: 2, clock: '0:00' } : r))))} />
+  ),
 };

@@ -18,6 +18,7 @@
     "grade": "node src/grade.ts",
     "notify": "node src/notify.ts",
     "ingest": "node src/ingest.ts",
+    "live-games": "node src/live-games.ts",
     "push": "node src/push.ts",
     "discord-import": "node src/discord-import.ts"
   },
