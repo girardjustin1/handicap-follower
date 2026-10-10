@@ -17,7 +17,7 @@ import ShieldOutlined from '@mui/icons-material/ShieldOutlined';
 import StarOutlineRounded from '@mui/icons-material/StarOutlineRounded';
 import ButtonBase from '@mui/material/ButtonBase';
 import { APP_VERSION, versionLine, type AppVersion } from '../app/version';
-import { CHANGELOG, type Release } from '../app/changelog';
+import { CHANGELOG, fmtReleased, type Release } from '../app/changelog';
 import {
   BigAvatar,
   BottomSheet,
@@ -183,7 +183,7 @@ function WhatsNewSheet({ open, releases, current, onClose }: { open: boolean; re
               )}
             </Stack>
             <Typography variant="caption" component="div" sx={{ color: 'text.secondary', mb: 0.5 }}>
-              {new Date(`${r.date}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+              {r.releasedAt ? fmtReleased(r.releasedAt) : 'Coming next'}
             </Typography>
             <Box component="ul" sx={{ m: 0, pl: 2.5 }}>
               {r.items.map((it) => <Typography key={it} component="li" variant="body2" sx={{ mb: 0.25 }}>{it}</Typography>)}
