@@ -13,8 +13,17 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.9.1',
+    releasedAt: '2026-10-10T09:59:23Z',
+    title: 'Live scores from the cloud',
+    items: [
+      'Live scores keep updating every 2 minutes even when the owner’s Mac is asleep or off.',
+      'Finished games no longer show their plays twice.',
+    ],
+  },
+  {
     version: '0.9.0',
-    releasedAt: '2026-10-10T09:27:28Z',
+    releasedAt: '2026-10-10T09:30:18Z',
     title: 'Fresher times and scores',
     items: [
       'Inbox: new-call alerts show when the handicapper published the pick (the stream moment, X post or Discord message), not when the alert went out.',
