@@ -13,6 +13,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.9.0',
+    releasedAt: null,
+    title: 'Fresher times and scores',
+    items: [
+      'Inbox: new-call alerts show when ROAR found the bets, not when the alert went out.',
+      'Scores refresh when you come back to the app, open a game or pull to refresh, so a finished game shows Final.',
+    ],
+  },
+  {
     version: '0.8.2',
     releasedAt: '2026-10-10T01:57:39Z',
     title: 'No more sideways scrolling',
