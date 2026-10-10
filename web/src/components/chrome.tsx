@@ -13,7 +13,6 @@ import SearchRounded from '@mui/icons-material/SearchRounded';
 import AccountCircleRounded from '@mui/icons-material/AccountCircleRounded';
 import ChevronLeftRounded from '@mui/icons-material/ChevronLeftRounded';
 import IosShareRounded from '@mui/icons-material/IosShareRounded';
-import MoreHorizRounded from '@mui/icons-material/MoreHorizRounded';
 import ScoreboardRounded from '@mui/icons-material/ScoreboardRounded';
 import PeopleAltRounded from '@mui/icons-material/PeopleAltRounded';
 import NotificationsRounded from '@mui/icons-material/NotificationsRounded';
@@ -199,8 +198,8 @@ export function FeedTopBar({ title = 'Feed', onInbox, onSearch, unread: unreadPr
   );
 }
 
-/** Pushed screens: Back · person or title · `actions` (a ♥, say) · Share/More for a person. */
-export function ProfileTopBar({ person, onBack, subtitle, actions }: { person?: Person; onBack?: () => void; subtitle?: string; actions?: ReactNode }) {
+/** Pushed screens: Back · person or title · `actions` (a ♥, say) · Share for a person (with `onShare`). */
+export function ProfileTopBar({ person, onBack, subtitle, actions, onShare }: { person?: Person; onBack?: () => void; subtitle?: string; actions?: ReactNode; onShare?: () => void }) {
   return (
     <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center', px: 2, py: 1 }}>
       <IconButton aria-label="Back" size="medium" onClick={onBack}><ChevronLeftRounded /></IconButton>
@@ -218,11 +217,8 @@ export function ProfileTopBar({ person, onBack, subtitle, actions }: { person?: 
         <Typography variant="subtitle1" sx={{ flex: 1, textAlign: 'center', mr: actions ? 0 : 5 }}>{subtitle}</Typography>
       )}
       {actions}
-      {person && (
-        <>
-          <IconButton aria-label="Share" size="medium"><IosShareRounded fontSize="small" /></IconButton>
-          <IconButton aria-label="More" size="medium"><MoreHorizRounded /></IconButton>
-        </>
+      {person && onShare && (
+        <IconButton aria-label={`Share ${person.name}'s profile`} size="medium" onClick={onShare}><IosShareRounded fontSize="small" /></IconButton>
       )}
     </Stack>
   );
