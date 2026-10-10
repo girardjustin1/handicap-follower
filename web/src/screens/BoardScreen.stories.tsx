@@ -9,11 +9,15 @@ export default { title: 'Screens/Board/Board', ...screenMeta } satisfies Meta;
 type Story = StoryObj;
 
 const tailed = [ideaById('i-teaser'), ideaById('i-ravens'), ideaById('i-ferguson'), ...gradedSamples];
-const board = (view: 'games' | 'mine', mine = tailed) => () => (
-  <BoardScreen ideas={ideas} tailed={mine} view={view} handicappers={handicappers} onOpenIdea={fn()} onOpenGame={fn()} hasGame={(g) => !!feedIdFor(g)} onNavigate={fn()} />
+// Sunday Oct 11, 2 PM ET: Thursday's TB @ DAL is final, HOU @ TEN is on, the night games are to come.
+const SUNDAY = new Date('2026-10-11T18:00:00Z').getTime();
+const board = (view: 'games' | 'mine', mine = tailed, status: 'upcoming' | 'live' | 'final' = 'upcoming') => () => (
+  <BoardScreen ideas={ideas} tailed={mine} view={view} handicappers={handicappers} onOpenIdea={fn()} onOpenGame={fn()} hasGame={(g) => !!feedIdFor(g)} onNavigate={fn()} now={SUNDAY} initialStatus={status} />
 );
 
-export const Board: Story = { name: 'All games', render: board('games') };
+export const Board: Story = { name: 'All games · Upcoming', render: board('games') };
+export const BoardLive: Story = { name: 'All games · Live (games on now)', render: board('games', tailed, 'live') };
+export const BoardFinal: Story = { name: 'All games · Final (graded)', render: board('games', tailed, 'final') };
 export const BoardMyBets: Story = { name: 'My bets (tailing 3, 2 settled)', render: board('mine') };
 export const BoardMyBetsEmpty: Story = { name: 'My bets (none yet)', render: board('mine', []) };
 

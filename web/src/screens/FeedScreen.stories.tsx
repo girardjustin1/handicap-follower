@@ -38,7 +38,7 @@ const SUNDAY = new Date('2026-10-11T18:00:00Z').getTime();
 // A week later every sample game is over: nothing open.
 const NEXT_WEEK = new Date('2026-10-20T18:00:00Z').getTime();
 export const FeedFollowingSunday: Story = {
-  name: 'Following · Sunday (finished calls drop out)',
+  name: 'Following · Sunday (graded calls drop out)',
   render: () => <FeedScreen {...feedData} items={feed} now={SUNDAY} onOpenIdea={fn()} />,
 };
 export const FeedBetIdeasSunday: Story = {
