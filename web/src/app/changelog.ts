@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.14.0',
-    releasedAt: null,
+    releasedAt: '2026-10-10T22:06:00Z',
     title: 'Ken Barkley on the show',
     items: [
       'Ken Barkley’s profile has an On the show tab: every time he’s on You Better You Bet or Nick talks about him, with what was said and a tap to watch from that second.',
