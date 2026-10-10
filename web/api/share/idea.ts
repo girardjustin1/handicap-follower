@@ -9,9 +9,7 @@ import { OG_HEIGHT, OG_WIDTH, appIdeaPath, imageAlt, ogIdeaPath, shareDescriptio
 import { genericMeta, sharePageHtml } from '../../src/share/page';
 import { CACHE_HIT, CACHE_MISS, idFrom, loadShareCard, originOf } from '../_lib/data';
 
-export const config = { runtime: 'edge' };
-
-export default async function handler(request: Request): Promise<Response> {
+async function handler(request: Request): Promise<Response> {
   const origin = originOf(request);
   const id = idFrom(request);
   const { card, error } = id ? await loadShareCard(id) : { card: null };
@@ -42,3 +40,6 @@ export default async function handler(request: Request): Promise<Response> {
     },
   });
 }
+
+/** A Node.js Vercel Function with the web-standard fetch handler. */
+export default { fetch: handler };

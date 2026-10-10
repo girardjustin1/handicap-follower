@@ -8,21 +8,26 @@
  *
  * Unknown, unconfirmed or rejected ids redirect to the generic banner (/og/roar-share.jpg).
  */
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { ImageResponse } from '@vercel/og';
 import { OG_HEIGHT, OG_WIDTH, cardView } from '../../src/share/card';
 import { OG_FONT, OgCard } from '../../src/share/OgCard';
 import { CACHE_HIT, CACHE_MISS, idFrom, loadShareCard, originOf } from '../_lib/data';
 
-export const config = { runtime: 'edge' };
-
-// Inter, static weights (latin subset, OFL — see ../_fonts/LICENSE-Inter.txt), bundled with the function.
-const font = (file: string) => fetch(new URL(`../_fonts/${file}`, import.meta.url)).then((r) => r.arrayBuffer());
-const FONTS = Promise.all([
-  font('inter-latin-500-normal.woff').then((data) => ({ name: OG_FONT, data, weight: 500 as const, style: 'normal' as const })),
-  font('inter-latin-600-normal.woff').then((data) => ({ name: OG_FONT, data, weight: 600 as const, style: 'normal' as const })),
-  font('inter-latin-700-normal.woff').then((data) => ({ name: OG_FONT, data, weight: 700 as const, style: 'normal' as const })),
-  font('inter-latin-800-normal.woff').then((data) => ({ name: OG_FONT, data, weight: 800 as const, style: 'normal' as const })),
-]);
+// Inter, static weights (latin subset, OFL — see ../_fonts/LICENSE-Inter.txt). vercel.json's
+// `includeFiles` ships them with this function; they're read once per instance.
+// Vercel runs this on Node and compiles it to CommonJS (no import.meta.url there), hence both.
+const here = typeof __dirname === 'string' ? __dirname : path.dirname(fileURLToPath(import.meta.url));
+const font = async (file: string) => {
+  const b = await readFile(path.join(here, '../_fonts', file));
+  return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
+};
+let fontsOnce: ReturnType<typeof loadFonts> | null = null;
+function loadFonts() {
+  return Promise.all(([500, 600, 700, 800] as const).map(async (weight) => ({ name: OG_FONT, data: await font(`inter-latin-${weight}-normal.woff`), weight, style: 'normal' as const })));
+}
 
 function base64(buf: ArrayBuffer): string {
   const bytes = new Uint8Array(buf);
@@ -56,7 +61,7 @@ async function photo(origin: string, slug: string): Promise<string | undefined> 
   }
 }
 
-export default async function handler(request: Request): Promise<Response> {
+async function handler(request: Request): Promise<Response> {
   const origin = originOf(request);
   const id = idFrom(request);
   const { card, error } = id ? await loadShareCard(id) : { card: null };
@@ -64,7 +69,7 @@ export default async function handler(request: Request): Promise<Response> {
   if (!card) {
     return new Response(null, { status: 307, headers: { Location: `${origin}/og/roar-share.jpg`, 'Cache-Control': CACHE_MISS } });
   }
-  const [fonts, photoSrc] = await Promise.all([FONTS, photo(origin, card.who.slug)]);
+  const [fonts, photoSrc] = await Promise.all([(fontsOnce ??= loadFonts()), photo(origin, card.who.slug)]);
   return new ImageResponse(OgCard({ view: cardView(card), photoSrc }), {
     width: OG_WIDTH,
     height: OG_HEIGHT,
@@ -73,3 +78,6 @@ export default async function handler(request: Request): Promise<Response> {
     headers: { 'cache-control': CACHE_HIT, 'x-content-type-options': 'nosniff' },
   });
 }
+
+/** A Node.js Vercel Function with the web-standard fetch handler. */
+export default { fetch: handler };
