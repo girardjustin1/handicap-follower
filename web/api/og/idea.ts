@@ -17,7 +17,7 @@ import { OG_FONT, OgCard } from '../../src/share/OgCard.js';
 import { CACHE_HIT, CACHE_MISS, idFrom, loadShareCard, originOf } from '../_lib/data.js';
 
 // Inter, static weights (latin subset, OFL — see ../_fonts/LICENSE-Inter.txt). vercel.json's
-// `includeFiles` ships them with this function; they're read once per instance.
+// `includeFiles` ships them (and the capper photos) with this function; fonts are read once per instance.
 // Vercel runs this on Node and compiles it to CommonJS (no import.meta.url there), hence both.
 const here = typeof __dirname === 'string' ? __dirname : path.dirname(fileURLToPath(import.meta.url));
 const font = async (file: string) => {
@@ -29,20 +29,20 @@ function loadFonts() {
   return Promise.all(([500, 600, 700, 800] as const).map(async (weight) => ({ name: OG_FONT, data: await font(`inter-latin-${weight}-normal.woff`), weight, style: 'normal' as const })));
 }
 
-function base64(buf: ArrayBuffer): string {
-  const bytes = new Uint8Array(buf);
-  let bin = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(bin);
-}
-
 /**
- * The handicapper's photo from /og/cappers/<slug>.jpg on this same site, as a data URI.
- * On a protected preview the request carries the automation-bypass header when Vercel
- * provides one. No photo (new capper, or the fetch fails) → initials on their colour.
+ * The handicapper's photo, public/og/cappers/<slug>.jpg (also served at that stable URL), as a
+ * data URI. Read from disk first — vercel.json ships the folder with this function, and a
+ * protected preview would answer a fetch to itself with its login page. A photo added after
+ * this deploy is fetched by URL (with Vercel's automation-bypass header, when there is one).
+ * No photo → initials on the handicapper's colour.
  */
 async function photo(origin: string, slug: string): Promise<string | undefined> {
   if (!/^[a-z0-9-]+$/.test(slug)) return undefined;
+  try {
+    return `data:image/jpeg;base64,${(await readFile(path.join(here, '../../public/og/cappers', `${slug}.jpg`))).toString('base64')}`;
+  } catch {
+    // Not in this deploy's files: try the site.
+  }
   const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
   try {
     const res = await fetch(`${origin}/og/cappers/${slug}.jpg`, {
@@ -54,7 +54,7 @@ async function photo(origin: string, slug: string): Promise<string | undefined> 
       console.warn(`og photo ${slug}: ${res.status} ${type}`);
       return undefined;
     }
-    return `data:${type.split(';')[0]};base64,${base64(await res.arrayBuffer())}`;
+    return `data:${type.split(';')[0]};base64,${Buffer.from(await res.arrayBuffer()).toString('base64')}`;
   } catch (e) {
     console.warn(`og photo ${slug}: ${e instanceof Error ? e.message : String(e)}`);
     return undefined;
