@@ -1,5 +1,6 @@
 /**
- * Web Push: sends the Inbox rows `pnpm notify` wrote to the lock screens of the devices
+ * Web Push: sends the Inbox rows `pnpm notify` wrote (and the @mention rows the database's
+ * takes/replies triggers write) to the lock screens of the devices
  * that turned notifications on (public.push_subscriptions), honoring each person's
  * per-kind switches (profile_settings.push_*). Service role; idempotent — every row is
  * claimed (pushed_at) before it's sent, so a second run, or two runs at once, send nothing new.
@@ -24,7 +25,7 @@ import webpush from 'web-push';
 import { rest, selectAll } from './supabase.ts';
 import { parseSince } from './notify.ts';
 
-export type Kind = 'new_call' | 'line_moved' | 'result' | 'daily';
+export type Kind = 'new_call' | 'line_moved' | 'result' | 'daily' | 'mention';
 
 export interface Row {
   id: string;
@@ -34,6 +35,8 @@ export interface Row {
   body: string;
   idea_id: string | null;
   handicapper_id: string | null;
+  /** Mentions: the conversation, 'take:<uuid>' or 'moment:<uuid>'. Null for other kinds. */
+  thread: string | null;
   created_at: string;
 }
 
@@ -53,6 +56,7 @@ export interface Prefs {
   push_results: boolean;
   push_line_moves: boolean;
   push_daily: boolean;
+  push_mentions: boolean;
 }
 
 export interface Payload {
@@ -72,10 +76,10 @@ export interface Payload {
 // ---------------------------------------------------------------------------
 
 /** profile_settings defaults (a missing row means these). */
-export const DEFAULT_PREFS: Omit<Prefs, 'user_id'> = { push_new_call: true, push_results: true, push_line_moves: true, push_daily: false };
+export const DEFAULT_PREFS: Omit<Prefs, 'user_id'> = { push_new_call: true, push_results: true, push_line_moves: true, push_daily: false, push_mentions: true };
 
 const PREF_OF: Record<Kind, keyof Omit<Prefs, 'user_id'>> = {
-  new_call: 'push_new_call', result: 'push_results', line_moved: 'push_line_moves', daily: 'push_daily',
+  new_call: 'push_new_call', result: 'push_results', line_moved: 'push_line_moves', daily: 'push_daily', mention: 'push_mentions',
 };
 
 export const isKind = (k: string): k is Kind => k in PREF_OF;
@@ -87,14 +91,22 @@ export function wants(kind: string, prefs: Omit<Prefs, 'user_id'> | undefined): 
 }
 
 /** How long the push service should keep trying (seconds): a call is stale by kickoff, a result isn't. */
-export const TTL: Record<Kind, number> = { new_call: 6 * 3600, line_moved: 2 * 3600, result: 24 * 3600, daily: 12 * 3600 };
-export const URGENCY: Record<Kind, 'high' | 'normal'> = { new_call: 'high', line_moved: 'high', result: 'normal', daily: 'normal' };
+export const TTL: Record<Kind, number> = { new_call: 6 * 3600, line_moved: 2 * 3600, result: 24 * 3600, daily: 12 * 3600, mention: 12 * 3600 };
+export const URGENCY: Record<Kind, 'high' | 'normal'> = { new_call: 'high', line_moved: 'high', result: 'normal', daily: 'normal', mention: 'high' };
 
 /** Lock-screen titles drop the Inbox's closing period: "Kostos called Ravens +3.5". */
 export const pushTitle = (t: string) => t.trim().replace(/(?<!\.)\.$/, '');
 
-/** Where a tap goes — the same places the Inbox opens. */
-export function deepLink(r: Pick<Row, 'kind' | 'idea_id' | 'handicapper_id'>, slugOf: (id: string) => string | undefined): string {
+/** 'take:<uuid>' → the app's thread route, '#/thread/take/<uuid>' (web/src/prototype/router.ts). */
+export function threadHash(thread: string | null | undefined): string | null {
+  const m = /^(take|moment):([0-9a-f-]{36})$/.exec(thread ?? '');
+  return m ? `#/thread/${m[1]}/${m[2]}` : null;
+}
+
+/** Where a tap goes — the same places the Inbox opens. A mention opens its conversation. */
+export function deepLink(r: Pick<Row, 'kind' | 'idea_id' | 'handicapper_id'> & { thread?: string | null }, slugOf: (id: string) => string | undefined): string {
+  const thread = r.kind === 'mention' ? threadHash(r.thread) : null;
+  if (thread) return thread;
   if (r.idea_id) return `#/idea/${r.idea_id}`;
   const slug = r.handicapper_id ? slugOf(r.handicapper_id) : undefined;
   if (slug) return `#/capper/${slug}`;
@@ -104,6 +116,8 @@ export function deepLink(r: Pick<Row, 'kind' | 'idea_id' | 'handicapper_id'>, sl
 
 export function tagFor(r: Pick<Row, 'id' | 'kind' | 'idea_id'>): string {
   if (r.kind === 'daily') return 'daily';
+  // Every mention is its own alert: two people tagging you on the same bet are two pushes.
+  if (r.kind === 'mention') return `mention:${r.id}`;
   if (r.idea_id) return `${r.kind === 'line_moved' ? 'line' : r.kind === 'result' ? 'result' : 'call'}:${r.idea_id}`;
   return `${r.kind}:${r.id}`;
 }
@@ -183,7 +197,7 @@ export function parseArgs(argv: string[]): Args {
 
 export const TEST_PAYLOAD = (id: string): Payload => ({
   title: 'You’re set for ROAR alerts',
-  body: 'New calls, results and line moves land here, like this.',
+  body: 'New calls, results, line moves and mentions land here, like this.',
   hash: '#/account/notifications',
   tag: 'roar-test',
   kind: 'test',
@@ -251,7 +265,7 @@ async function subsFor(users: string[]): Promise<Sub[]> {
 async function prefsFor(users: string[]): Promise<Prefs[]> {
   const out: Prefs[] = [];
   for (const c of chunks([...new Set(users)], 80)) {
-    out.push(...(await selectAll<Prefs>(`profile_settings?select=user_id,push_new_call,push_results,push_line_moves,push_daily&user_id=in.${inList(c)}`)));
+    out.push(...(await selectAll<Prefs>(`profile_settings?select=user_id,push_new_call,push_results,push_line_moves,push_daily,push_mentions&user_id=in.${inList(c)}`)));
   }
   return out;
 }
@@ -287,7 +301,7 @@ export async function run(args: Args, now = Date.now()) {
   }
 
   const queued = await selectAll<Row>(
-    `notifications?select=id,user_id,kind,title,body,idea_id,handicapper_id,created_at&pushed_at=is.null&created_at=gte.${enc(cutoff)}${who}&order=created_at`,
+    `notifications?select=id,user_id,kind,title,body,idea_id,handicapper_id,thread,created_at&pushed_at=is.null&created_at=gte.${enc(cutoff)}${who}&order=created_at`,
   );
   const users = [...new Set(queued.map((r) => r.user_id))];
   const [subs, prefs, cappers] = users.length

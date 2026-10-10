@@ -302,6 +302,7 @@ pnpm notify --line-moves <file|dir>  # default: out/line-moves-*.json (refresh-l
 | `result` | everyone who tailed it, when it's graded | "Final whistle: Ravens +3.5 won." Several at once → "Final whistle. Here's how your calls finished." + counts |
 | `line_moved` | everyone who tailed it, from `out/line-moves-*.json` (optional) | "Line moved: Ravens +3.5 is +3 (-115) at BetMGM." / "It was +3.5 (-110). See the current line." |
 | `daily` | each user who follows someone, once per US-Eastern day, only if there's something to count | "The Daily ROAR" / "Yesterday: 12 calls from the handicappers you follow. 8 calls finished — 5 won, 3 lost." |
+| `mention` | **not written by notify**: a database trigger on `takes` / `replies` writes one row per ROAR user @mentioned in a public take or a reply (not the author), with `thread` = `take:<id>` / `moment:<id>` | "@tony mentioned you" / the post's first 140 characters |
 
 - **Idempotent.** Each row has a `dedupe_key` (unique per user + kind) and `covers` (every
   idea / move / date a grouped row speaks for); anything already covered is never sent
@@ -327,7 +328,9 @@ The runner checkout must include this commit (and the `alerts` migration must be
 Sends the Inbox rows `notify` just wrote as Web Push to every device that turned
 notifications on (app: Account › Notifications → `push_subscriptions`), honoring each
 person's switches (`profile_settings.push_new_call / push_results / push_line_moves /
-push_daily`; daily is off by default). Uses the `web-push` library with the VAPID keys in
+push_daily / push_mentions`; daily is off by default). It also sends the `mention` rows the
+database writes on its own; a mention opens its thread (`#/thread/take/<id>`), each one its
+own alert (tag `mention:<id>`). Uses the `web-push` library with the VAPID keys in
 the repo-root `.env` (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`); the app
 gets the public key as `VITE_VAPID_PUBLIC_KEY`.
 

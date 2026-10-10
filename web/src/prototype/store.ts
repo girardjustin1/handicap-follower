@@ -21,6 +21,8 @@ export interface Toast {
   title: string;
   body: string;
   ideaId?: string;
+  /** A mention: open its conversation instead of the idea. */
+  thread?: ThreadRef;
 }
 
 /** A bookmark on fixture content. Handicappers aren't here: they're account Favorites. */
@@ -131,10 +133,10 @@ export type Action =
 const iso = (ms: number) => new Date(ms).toISOString();
 export const toast = (title: string, body: string, ideaId?: string): Toast => ({ id: `t-${Date.now()}-${Math.random()}`, title, body, ideaId });
 
-/** One alert: its own words. Several at once: how many, naming the first two (final whistles first). */
-const ARRIVAL_ORDER: Notice['kind'][] = ['result', 'new_call', 'line_moved', 'daily'];
+/** One alert: its own words. Several at once: how many, naming the first two (mentions, then final whistles first). */
+const ARRIVAL_ORDER: Notice['kind'][] = ['mention', 'result', 'new_call', 'line_moved', 'daily'];
 export function arrivalToast(fresh: Notice[]): Toast {
-  if (fresh.length === 1) return toast(fresh[0].title, fresh[0].body, fresh[0].ideaId);
+  if (fresh.length === 1) return fresh[0].thread ? { ...toast(fresh[0].title, fresh[0].body, fresh[0].ideaId), thread: fresh[0].thread } : toast(fresh[0].title, fresh[0].body, fresh[0].ideaId);
   const named = [...fresh].sort((x, y) => ARRIVAL_ORDER.indexOf(x.kind) - ARRIVAL_ORDER.indexOf(y.kind)).slice(0, 2).map((n) => n.title);
   const rest = fresh.length - named.length;
   return toast(`${fresh.length} new alerts`, `${named.join(' ')}${rest ? ` And ${rest} more in your Inbox.` : ''}`);
