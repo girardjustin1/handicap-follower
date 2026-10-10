@@ -4,7 +4,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
-import { markAllNoticesRead, markNoticeRead, rowToNotice, type NotificationRow } from './notifications';
+import { loadFoundAt, markAllNoticesRead, markNoticeRead, noticeTime, rowToNotice, type NotificationRow } from './notifications';
 import { initialState, reducer } from '../prototype/store';
 import { noticesByDay } from '../domain/derive';
 import { fmtDay } from '../domain/format';
@@ -31,6 +31,41 @@ describe('rowToNotice', () => {
   it('drops kinds this app doesn’t know (the enum keeps old values)', () => {
     expect(rowToNotice(row({ kind: 'reply' }), slugOf)).toBeNull();
     for (const k of ['new_call', 'line_moved', 'result', 'daily']) expect(rowToNotice(row({ kind: k }), slugOf)?.kind).toBe(k);
+  });
+});
+
+describe('when an alert shows (new calls: when ROAR found the bet)', () => {
+  const found = new Map([
+    ['idea-1', '2026-10-08T12:30:00Z'],
+    ['idea-2', '2026-10-08T11:05:00Z'],
+    ['idea-3', '2026-10-08T13:00:00Z'],
+  ]);
+  it('a single call shows its bet’s found time, not the alert’s', () => {
+    expect(rowToNotice(row(), slugOf, found)?.postedAt).toBe('2026-10-08T12:30:00Z');
+  });
+  it('a grouped “called 3 bets” shows the earliest found time it covers', () => {
+    expect(noticeTime(row({ idea_id: null, covers: ['idea-1', 'idea-2', 'idea-3'] }), found)).toBe('2026-10-08T11:05:00Z');
+  });
+  it('falls back to the alert’s time when the bets aren’t readable (or none are known)', () => {
+    expect(noticeTime(row({ idea_id: null, covers: ['gone'] }), found)).toBe('2026-10-08T14:00:00Z');
+    expect(rowToNotice(row(), slugOf)?.postedAt).toBe('2026-10-08T14:00:00Z');
+  });
+  it('results, line moves and The Daily ROAR keep their own time', () => {
+    for (const kind of ['result', 'line_moved', 'daily']) expect(noticeTime(row({ kind, covers: ['idea-2'] }), found)).toBe('2026-10-08T14:00:00Z');
+  });
+  it('reads found times for new-call ideas only, once each, 100 ids a request', async () => {
+    const asked: string[][] = [];
+    const sb = {
+      from: (t: string) => {
+        expect(t).toBe('bet_ideas');
+        return { select: (c: string) => { expect(c).toBe('id, created_at'); return { in: async (_: string, ids: string[]) => { asked.push(ids); return { data: ids.map((id) => ({ id, created_at: '2026-10-08T10:00:00Z' })) }; } }; } };
+      },
+    } as unknown as SupabaseClient;
+    const many = Array.from({ length: 150 }, (_, i) => `i${i}`);
+    const got = await loadFoundAt(sb, [row({ idea_id: 'i0', covers: many }), row({ kind: 'result', idea_id: 'other' })]);
+    expect(asked.map((a) => a.length)).toEqual([100, 50]);
+    expect(got.size).toBe(150);
+    expect(got.has('other')).toBe(false);
   });
 });
 
