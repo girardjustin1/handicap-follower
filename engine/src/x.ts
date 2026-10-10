@@ -47,7 +47,8 @@ export const X_ACCOUNTS: Record<string, { userId: string; handle: string }> = {
   codybrown: { userId: '1556995661408735233', handle: 'CodyBrownBets' },
 };
 /** Posts read per account per run (one or more pages of up to 100). */
-export const MAX_POSTS = 100;
+// Backfills can read further back once: X_MAX_POSTS=400 pnpm ingest --sources x --since … (capped at 800).
+export const MAX_POSTS = Math.min(800, Number(process.env.X_MAX_POSTS ?? '') || 100);
 /** Photos sent to Claude per account per run (second request, only flagged posts). */
 export const MAX_IMAGES = 8;
 /** Tokens one photo is assumed to cost when the counter can't say (≈ a 1200×1200 image). */
