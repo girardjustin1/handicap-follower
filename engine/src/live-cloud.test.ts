@@ -8,8 +8,8 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import * as core from '../../supabase/functions/_shared/live-core.ts';
 import {
-  CLOUD_HEALTHY_MS, CRON_SCHEDULE, LIVE_HOLD_MS, LIVE_INTERVAL_MS, RUN_CAP_MS, backupDecision, passOk, poll,
-  type Db, type Get, type Holder, type PollerRow, type StateRow,
+  CLOUD_HEALTHY_MS, CRON_SCHEDULE, LIVE_HOLD_MS, LIVE_INTERVAL_MS, RUN_CAP_MS, backupDecision, dropCopies, passOk, poll, toPlayRow,
+  type Db, type Get, type Holder, type PlayRow, type PollerRow, type RawEvent, type RawPlay, type StateRow,
 } from './live-games.ts';
 import * as engine from './live-games.ts';
 
@@ -21,14 +21,17 @@ const iso = (t: number) => new Date(t).toISOString();
 
 interface Lease { holder: Holder | null; run_id: string | null; lease_until: number | null; run_until: number | null; heartbeat_at: number | null; mac_heartbeat_at: number | null; cloud_waiting_at: number | null; next_wake: string | null }
 
-function fakeDb(clock: { now: number }, seed: { legs?: object[]; games?: object[]; state?: StateRow[]; plays?: { event_id: string; seq: number }[] } = {}) {
+type StoredPlay = Partial<PlayRow> & { event_id: string; seq: number };
+function fakeDb(clock: { now: number }, seed: { legs?: object[]; games?: object[]; state?: StateRow[]; plays?: StoredPlay[] } = {}) {
   const t = {
     legs: seed.legs ?? [],
     games: new Map<string, Record<string, unknown>>((seed.games ?? []).map((g) => [(g as { rundown_event_id: string }).rundown_event_id, g as Record<string, unknown>])),
     state: new Map<string, StateRow>((seed.state ?? []).map((s) => [s.event_id, s])),
-    plays: new Map<string, { event_id: string; seq: number }>((seed.plays ?? []).map((p) => [`${p.event_id}:${p.seq}`, p])),
+    plays: new Map<string, StoredPlay>((seed.plays ?? []).map((p) => [`${p.event_id}:${p.seq}`, p])),
     lease: { holder: null, run_id: null, lease_until: null, run_until: null, heartbeat_at: null, mac_heartbeat_at: null, cloud_waiting_at: null, next_wake: null } as Lease,
     calls: [] as string[],
+    /** game_plays seqs written, in order. */
+    writes: [] as number[],
   };
   const inList = (path: string, col: string) => (new RegExp(`${col}=in\\.\\(([^)]*)\\)`).exec(path)?.[1] ?? '').split(',').filter(Boolean);
   const page = <T,>(path: string, rows: T[]) => (/offset=(\d+)/.exec(path)?.[1] === '0' || !/offset=/.test(path) ? rows : []);
@@ -40,11 +43,15 @@ function fakeDb(clock: { now: number }, seed: { legs?: object[]; games?: object[
     if (method === 'GET' && path.startsWith('live_game_state')) return page(path, inList(path, 'event_id').map((id) => t.state.get(id)).filter(Boolean)) as T;
     if (method === 'GET' && path.startsWith('game_plays')) {
       const id = /event_id=eq\.([^&]+)/.exec(path)![1];
-      const top = [...t.plays.values()].filter((p) => p.event_id === id).sort((a, b) => b.seq - a.seq)[0];
+      const mine = [...t.plays.values()].filter((p) => p.event_id === id).sort((a, b) => a.seq - b.seq);
+      if (path.includes('select=q,clock,team,type,text')) {
+        return page(path, mine.map((p) => ({ q: p.q, clock: p.clock ?? null, team: p.team ?? null, type: p.type, text: p.text ?? '' }))) as T;
+      }
+      const top = mine.at(-1);
       return (top ? [{ seq: top.seq }] : []) as T;
     }
     if (method === 'POST' && path.startsWith('games')) { for (const r of body as { rundown_event_id: string }[]) t.games.set(r.rundown_event_id, r as Record<string, unknown>); return null as T; }
-    if (method === 'POST' && path.startsWith('game_plays')) { for (const r of body as { event_id: string; seq: number }[]) t.plays.set(`${r.event_id}:${r.seq}`, r); return null as T; }
+    if (method === 'POST' && path.startsWith('game_plays')) { t.writes.push(...(body as StoredPlay[]).map((r) => r.seq)); for (const r of body as StoredPlay[]) t.plays.set(`${r.event_id}:${r.seq}`, r); return null as T; }
     if (method === 'POST' && path.startsWith('live_game_state')) { for (const r of body as StateRow[]) t.state.set(r.event_id, r); return null as T; }
     if (method === 'DELETE' && path.startsWith('live_game_state')) return null as T;
     // The SQL of live_poll_claim / live_poll_release (supabase/migrations/…_cloud_live_scores.sql).
@@ -78,7 +85,7 @@ function fakeDb(clock: { now: number }, seed: { legs?: object[]; games?: object[
 }
 
 /** A fake TheRundown that records every path and bills like the real one. */
-function fakeRundown(plays: { sequence: number; period: number; type: string; score_away_after: number; score_home_after: number }[] = []) {
+function fakeRundown(plays: RawPlay[] = [], event?: RawEvent) {
   const paths: string[] = [];
   const get: Get = async <T,>(path: string) => {
     paths.push(path);
@@ -87,7 +94,7 @@ function fakeRundown(plays: { sequence: number; period: number; type: string; sc
       const body = { plays: plays.filter((p) => p.sequence > after) };
       return { body: body as T, points: body.plays.length };
     }
-    const ev = { event_id: 'ev1', event_date: iso(KICK), score: { event_status: 'STATUS_IN_PROGRESS', score_away: 7, score_home: 0, game_period: 1 }, teams_normalized: [] };
+    const ev = event ?? { event_id: 'ev1', event_date: iso(KICK), score: { event_status: 'STATUS_IN_PROGRESS', score_away: 7, score_home: 0, game_period: 1 }, teams_normalized: [] };
     return { body: { events: [ev] } as T, points: 3 };
   };
   return { get, paths, points: () => paths.reduce((n, p) => n + (p.includes('/plays') ? plays.filter((x) => x.sequence > Number(/after_sequence=(\d+)/.exec(p)?.[1] ?? 0)).length : 3), 0) };
@@ -178,14 +185,14 @@ describe('one cloud pass', () => {
 
   it('a live game: plays after the stored sequence, state saved in the database, the next pass picks up from there', async () => {
     const clock = { now: KICK + 20 * 60_000 };
-    const plays = [1, 2, 3].map((s) => ({ sequence: s, period: 1, type: 'rush', score_away_after: 0, score_home_after: 0 }));
+    const plays: RawPlay[] = [1, 2, 3].map((s) => ({ sequence: s, period: 1, type: 'rush', description: `rush ${s}`, score_away_after: 0, score_home_after: 0 }));
     const { db, t } = fakeDb(clock, { legs: [leg] });
     const rd = fakeRundown(plays);
     await poll(db, rd.get, { holder: 'cloud', runId: runIds(), haveKey: true, now: clock.now });
     assert.deepEqual(rd.paths, ['events/ev1/plays?limit=500', 'events/ev1?affiliate_ids=0']);
     assert.equal(t.state.get('ev1')!.last_seq, 3);
     assert.equal(t.plays.size, 3);
-    plays.push({ sequence: 4, period: 1, type: 'pass', score_away_after: 7, score_home_after: 0 });
+    plays.push({ sequence: 4, period: 1, type: 'pass', description: 'pass 4, touchdown', score_away_after: 7, score_home_after: 0 });
     clock.now += LIVE_INTERVAL_MS;
     await poll(db, rd.get, { holder: 'cloud', runId: runIds(), haveKey: true, now: clock.now });
     // Only the new play is asked for (and billed); no event read inside the 10-minute heartbeat.
@@ -220,7 +227,7 @@ describe('one cloud pass', () => {
     assert.equal(row().heartbeat_at, null);
   });
 
-  it('a final is not polled again, unless forced for that one event (one event read)', async () => {
+  it('a final is not polled again; forced, it gets the event read only (3 points), never its plays', async () => {
     const clock = { now: KICK + 5 * 3600_000 };
     const game = { rundown_event_id: 'ev1', sport: 'NCAAF', status: 'STATUS_FINAL', away_abbr: 'FSU', home_abbr: 'LOU', score_away: 20, score_home: 44, by_period: { away: [], home: [] } };
     const { db, t } = fakeDb(clock, { legs: [leg], games: [game], plays: [{ event_id: 'ev1', seq: 172 }] });
@@ -229,9 +236,10 @@ describe('one cloud pass', () => {
     assert.deepEqual(rd.paths, []);
     clock.now += LIVE_INTERVAL_MS;
     await poll(db, rd.get, { holder: 'cloud', runId: runIds(), haveKey: true, only: 'ev1', force: true, now: clock.now });
-    // Lost state rebuilt from the newest stored play: plays after 172 (none), then the event.
-    assert.deepEqual(rd.paths, ['events/ev1/plays?limit=500&after_sequence=172', 'events/ev1?affiliate_ids=0']);
+    // Lost state rebuilt from the newest stored play; no plays call (TheRundown may have republished it).
+    assert.deepEqual(rd.paths, ['events/ev1?affiliate_ids=0']);
     assert.equal(t.state.get('ev1')!.last_seq, 172);
+    assert.deepEqual(t.writes, []);
   });
 });
 
@@ -276,5 +284,104 @@ describe('the lease: the two pollers never poll at once', () => {
     const cloud = await poll(db, rd.get, { holder: 'cloud', runId: runIds(), haveKey: true, now: clock.now });
     assert.equal(cloud.ran && cloud.ok, true);
     assert.equal(backupDecision(row(), clock.now + LIVE_INTERVAL_MS).poll, false);
+  });
+});
+
+// ---- TheRundown republishing a finished game -----------------------------------------
+
+/**
+ * Shaped like the real FSU @ LOU republish (2026-10-10): plays 1–172 stored, then
+ * TheRundown sent 173 (a coin-toss note never sent before) and 174–345 repeating 1–172
+ * — same quarter, clock, team, type and text, new sequence numbers.
+ */
+const FSU_TEAMS = { away: 151, home: 169 };
+const fsuOriginal = (i: number): RawPlay => ({
+  sequence: i, period: Math.min(4, 1 + Math.floor((i - 1) / 43)), team_id: i % 2 ? FSU_TEAMS.away : FSU_TEAMS.home,
+  type: i === 172 ? 'end_period' : i % 3 ? 'rush' : 'pass', description: i === 172 ? 'End of the 4th Quarter' : `${15 - (i % 15)}:00 — play ${i}`,
+  display_clock: i === 172 ? '0:00' : `${15 - (i % 15)}:00`, score_away_after: Math.floor(i / 9) * 1, score_home_after: Math.floor(i / 4) * 1,
+});
+const fsuToss: RawPlay = { sequence: 173, period: 1, type: 'coin_toss', description: 'louisville wins the toss, and defers.', display_clock: '15:00', score_away_after: 0, score_home_after: 0 };
+const fsuRepublished = (): RawPlay[] => [fsuToss, ...Array.from({ length: 172 }, (_, k) => ({ ...fsuOriginal(k + 1), sequence: 174 + k }))];
+const fsuEvent = (status: string): RawEvent => ({
+  event_id: 'ev1', event_date: iso(KICK), score: { event_status: status, score_away: 20, score_home: 44, game_period: 4 },
+  teams_normalized: [
+    { team_id: FSU_TEAMS.away, name: 'Florida State', mascot: 'Seminoles', abbreviation: 'FSU', is_away: true, is_home: false },
+    { team_id: FSU_TEAMS.home, name: 'Louisville', mascot: 'Cardinals', abbreviation: 'LOU', is_away: false, is_home: true },
+  ],
+});
+const abbr = (id?: number) => (id === FSU_TEAMS.away ? 'FSU' : id === FSU_TEAMS.home ? 'LOU' : null);
+const fsuStored = () => Array.from({ length: 172 }, (_, k) => toPlayRow('ev1', fsuOriginal(k + 1), abbr));
+const fsuGame = (status: string) => ({ rundown_event_id: 'ev1', sport: 'NCAAF', status, away_abbr: 'FSU', home_abbr: 'LOU', score_away: 20, score_home: 44, period: 4, by_period: { away: [], home: [] } });
+const fsuState = (o: Partial<StateRow> = {}): StateRow => ({ event_id: 'ev1', last_seq: 172, event_at: null, period: 4, status: 'STATUS_IN_PROGRESS', errors: 0, retry_at: null, teams: { '151': 'FSU', '169': 'LOU' }, ...o });
+
+describe('TheRundown republishing a finished game (FSU @ LOU, plays 173+ repeating 1–172)', () => {
+  it('drops copies matched on quarter, clock, team, type and text; keeps genuinely new plays', () => {
+    const stored = fsuStored();
+    const incoming = fsuRepublished().map((p) => toPlayRow('ev1', p, abbr));
+    const r = dropCopies(incoming, stored);
+    assert.equal(r.copies, 172);
+    assert.deepEqual(r.kept.map((p) => p.seq), [173]);
+    assert.equal(r.allCopies, false);
+    // A different text, clock, quarter, type or team is a different play.
+    const one = stored[0];
+    for (const change of [{ text: 'other' }, { clock: '9:59' }, { q: 2 }, { type: 'pass' }, { team: 'LOU' }]) {
+      assert.equal(dropCopies([{ ...one, seq: 999, ...change }], [one]).copies, 0, JSON.stringify(change));
+    }
+    // An unknown team (no event read yet) matches any team; a play repeated within one fetch is one play.
+    assert.equal(dropCopies([{ ...one, seq: 999, team: null }], [one]).copies, 1);
+    assert.deepEqual(dropCopies([{ ...one, seq: 5 }, { ...one, seq: 6 }], []).kept.map((p) => p.seq), [5]);
+    assert.deepEqual(dropCopies([], stored), { kept: [], copies: 0, allCopies: false });
+  });
+
+  it('a forced re-read of the final makes one event read and fetches no plays (the 176-point mistake)', async () => {
+    const clock = { now: KICK + 10 * 3600_000 };
+    const { db, t } = fakeDb(clock, { legs: [leg], games: [fsuGame('STATUS_FINAL')], plays: fsuStored() });
+    const rd = fakeRundown(fsuRepublished(), fsuEvent('STATUS_FINAL'));
+    const out = await poll(db, rd.get, { holder: 'cloud', runId: runIds(), haveKey: true, only: 'ev1', force: true, now: clock.now });
+    assert.deepEqual(rd.paths, ['events/ev1?affiliate_ids=0']);
+    assert.equal(out.ran && 'summary' in out && out.summary.event_reads, 1);
+    assert.deepEqual(t.writes, []);
+    assert.equal(t.plays.size, 172);
+  });
+
+  it('a live fetch that brings the republish: 172 copies dropped and not written, one log line, the new play kept', async () => {
+    const clock = { now: KICK + 3 * 3600_000 };
+    const { db, t } = fakeDb(clock, { legs: [leg], games: [fsuGame('STATUS_IN_PROGRESS')], plays: fsuStored(), state: [fsuState({ event_at: iso(clock.now - 60_000) })] });
+    const rd = fakeRundown(fsuRepublished(), fsuEvent('STATUS_IN_PROGRESS'));
+    const lines: string[] = [];
+    const out = await poll(db, rd.get, { holder: 'cloud', runId: runIds(), haveKey: true, now: clock.now, log: (l) => lines.push(l) });
+    assert.equal(rd.paths[0], 'events/ev1/plays?limit=500&after_sequence=172');
+    assert.deepEqual(t.writes, [173]);
+    assert.equal(t.plays.size, 173);
+    assert.equal(lines.length, 1);
+    assert.match(lines[0], /FSU @ LOU: dropped 172 copies of stored plays .* kept 1 new$/);
+    assert.ok(out.ran && 'results' in out);
+    assert.equal(out.results[0].copies_dropped, 172);
+    assert.equal(out.results[0].new_plays, 1);
+    // The next fetch starts after the copies, and the game is not marked (a new play came in).
+    assert.equal(t.state.get('ev1')!.last_seq, 345);
+    assert.equal(t.state.get('ev1')!.plays_stopped_at, null);
+  });
+
+  it('a fetch that is nothing but copies marks the game, and later passes fetch no plays for it', async () => {
+    const clock = { now: KICK + 3 * 3600_000 };
+    const copiesOnly = fsuRepublished().slice(1);
+    const { db, t } = fakeDb(clock, { legs: [leg], games: [fsuGame('STATUS_IN_PROGRESS')], plays: fsuStored(), state: [fsuState({ event_at: iso(clock.now - 60_000) })] });
+    const rd = fakeRundown(copiesOnly, fsuEvent('STATUS_IN_PROGRESS'));
+    const lines: string[] = [];
+    await poll(db, rd.get, { holder: 'cloud', runId: runIds(), haveKey: true, now: clock.now, log: (l) => lines.push(l) });
+    assert.deepEqual(t.writes, []);
+    assert.equal(lines.length, 1);
+    assert.match(lines[0], /dropped 172 copies .* kept 0 new; no more plays fetches for this game$/);
+    assert.equal(t.state.get('ev1')!.plays_stopped_at, iso(clock.now));
+    // Next pass (and after the 10-minute heartbeat): no plays call, only the event read.
+    const before = rd.paths.length;
+    clock.now += LIVE_INTERVAL_MS;
+    await poll(db, rd.get, { holder: 'cloud', runId: runIds(), haveKey: true, now: clock.now });
+    assert.deepEqual(rd.paths.slice(before), []);
+    clock.now += 10 * 60_000;
+    await poll(db, rd.get, { holder: 'cloud', runId: runIds(), haveKey: true, now: clock.now });
+    assert.deepEqual(rd.paths.slice(before), ['events/ev1?affiliate_ids=0']);
+    assert.ok(t.state.get('ev1')!.plays_stopped_at, 'the mark stays');
   });
 });

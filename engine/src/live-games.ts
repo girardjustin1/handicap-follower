@@ -115,7 +115,7 @@ async function main() {
 async function run(dry: boolean, only: string | undefined, force: boolean) {
   const before = datapoints;
   const get: Get = (p) => rundown(p);
-  const out = await poll(rest, get, { holder: 'mac', runId: randomUUID(), dry, only, force, haveKey: !!process.env.THERUNDOWN_API_KEY });
+  const out = await poll(rest, get, { holder: 'mac', runId: randomUUID(), dry, only, force, haveKey: !!process.env.THERUNDOWN_API_KEY, log: (line) => console.log(`  ${line}`) });
   if (!out.ran) {
     console.log(`${out.reason}; skipping`);
     return false;
@@ -132,7 +132,7 @@ async function run(dry: boolean, only: string | undefined, force: boolean) {
 
 function print(summary: PassSummary, results: PollResult[]) {
   for (const r of results) {
-    console.log(`  ${r.matchup.padEnd(12)} ${r.error ? `error: ${r.error}` : `${r.score.padEnd(18)} ${String(r.status ?? '').padEnd(20)} +${r.new_plays} plays${r.event_read ? ' · event read' : ''}`} · ${r.points} pts`);
+    console.log(`  ${r.matchup.padEnd(12)} ${r.error ? `error: ${r.error}` : `${r.score.padEnd(18)} ${String(r.status ?? '').padEnd(20)} +${r.new_plays} plays${r.copies_dropped ? ` (${r.copies_dropped} copies dropped)` : ''}${r.event_read ? ' · event read' : ''}`} · ${r.points} pts`);
   }
   console.log(`${summary.dry_run ? 'dry run · ' : ''}${summary.board_games} games on the board · ${summary.polled} polled · ${summary.new_plays} new plays · ${summary.event_reads} event reads · TheRundown data points: ${summary.datapoints} · next run needed ${summary.next_wake}`);
 }

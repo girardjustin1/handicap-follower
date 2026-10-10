@@ -23,6 +23,15 @@
  *     the first time, every 10 minutes, at a new period or an end-of-period / game play.
  *   * no game due → no TheRundown call at all.
  *
+ * Republished games: after a game ends TheRundown can republish its whole play-by-play
+ * under new sequence numbers (FSU @ LOU: plays 1–172 came back as 173–345). So
+ *   * a forced re-read of a game already final in `games` reads the event only (3 points)
+ *     and never fetches plays;
+ *   * a new play that repeats one already stored for the event — same (q, clock, team,
+ *     type, text) — is a copy: dropped, not written, and counted in the log;
+ *   * a fetch that was nothing but copies marks the game (live_game_state.plays_stopped_at)
+ *     and later passes stop fetching its plays (event reads still update the score).
+ *
  * State lives in the database, so either poller can pick up where the other stopped:
  *   * live_game_state  per event: last stored play seq, last event read, period, status,
  *                      error backoff, team ids → abbreviations.
@@ -158,17 +167,21 @@ export interface EventState {
   retry_at: string | null;
   /** TheRundown team id → display abbreviation, from the last event read. */
   teams?: Record<string, string>;
+  /** Set when a whole plays fetch was copies of stored plays: no more plays fetches. */
+  plays_stopped_at?: string | null;
 }
 export interface State { events: Record<string, EventState> }
 export const fresh = (): EventState => ({ last_seq: 0, event_at: null, period: null, status: null, errors: 0, retry_at: null });
 
 /** A live_game_state row ⇄ EventState. */
-export interface StateRow extends Omit<EventState, 'teams'> { event_id: string; teams: Record<string, string> | null; updated_at?: string }
+export interface StateRow extends Omit<EventState, 'teams' | 'plays_stopped_at'> { event_id: string; teams: Record<string, string> | null; plays_stopped_at?: string | null; updated_at?: string }
 export const stateFromRow = (r: StateRow): EventState => ({
   last_seq: r.last_seq, event_at: r.event_at, period: r.period, status: r.status, errors: r.errors, retry_at: r.retry_at, ...(r.teams ? { teams: r.teams } : {}),
+  ...(r.plays_stopped_at ? { plays_stopped_at: r.plays_stopped_at } : {}),
 });
 export const rowFromState = (event_id: string, s: EventState, now: string): StateRow => ({
-  event_id, last_seq: s.last_seq, event_at: s.event_at, period: s.period, status: s.status, errors: s.errors, retry_at: s.retry_at, teams: s.teams ?? null, updated_at: now,
+  event_id, last_seq: s.last_seq, event_at: s.event_at, period: s.period, status: s.status, errors: s.errors, retry_at: s.retry_at, teams: s.teams ?? null,
+  plays_stopped_at: s.plays_stopped_at ?? null, updated_at: now,
 });
 
 // ---- pure pieces (tested) ----------------------------------------------------------
@@ -313,6 +326,37 @@ export function rowFromPlays(prev: GameRow, plays: PlayRow[], now: string): Game
   };
 }
 
+/** What makes two plays the same play, whatever their sequence numbers. */
+export type PlayKey = Pick<PlayRow, 'q' | 'clock' | 'team' | 'type' | 'text'>;
+const keyOf = (p: PlayKey) => JSON.stringify([p.q, p.clock ?? null, p.type, p.text]);
+
+/**
+ * New plays minus copies: a play that repeats one already stored (or an earlier one in
+ * this fetch) on (q, clock, team, type, text) is dropped. A team not known on one side
+ * (null: no event read yet) matches any team. `allCopies`: the fetch had plays and every
+ * one was a copy — TheRundown republished the game.
+ */
+export function dropCopies(plays: PlayRow[], stored: PlayKey[]) {
+  const teams = new Map<string, Set<string | null>>();
+  const add = (p: PlayKey) => {
+    const k = keyOf(p);
+    if (!teams.has(k)) teams.set(k, new Set());
+    teams.get(k)!.add(p.team ?? null);
+  };
+  const isCopy = (p: PlayKey) => {
+    const t = teams.get(keyOf(p));
+    return !!t && (p.team == null || t.has(null) || t.has(p.team));
+  };
+  stored.forEach(add);
+  const kept: PlayRow[] = [];
+  for (const p of plays) {
+    if (isCopy(p)) continue;
+    add(p);
+    kept.push(p);
+  }
+  return { kept, copies: plays.length - kept.length, allCopies: plays.length > 0 && kept.length === 0 };
+}
+
 // ---- the lease and the Mac backup's decision (tested) ------------------------------
 
 /** The live_poller row, as the pollers read it. */
@@ -425,7 +469,7 @@ export async function boardGames(db: Db, now: number, only?: string): Promise<Bo
   return [...by.values()];
 }
 
-export interface PollResult { event_id: string; matchup: string; points: number; event_read: boolean; new_plays: number; status: string | null; score: string; error?: string }
+export interface PollResult { event_id: string; matchup: string; points: number; event_read: boolean; new_plays: number; copies_dropped: number; status: string | null; score: string; error?: string }
 export interface PassSummary {
   at: string; holder: Holder; dry_run: boolean; board_games: number; polled: number; errors: number; new_plays: number; event_reads: number; datapoints: number; next_wake: string;
 }
@@ -440,6 +484,8 @@ export interface PassOptions {
   /** Is the TheRundown key there? Without it a due game is not polled (and not backed off). */
   haveKey: boolean;
   now?: number;
+  /** One line per notable thing in a pass (copies dropped); the pollers print or log it. */
+  log?: (line: string) => void;
 }
 
 /** One pass, without the lease: what `live-games --once` did, state from the database. */
@@ -468,7 +514,7 @@ export async function pass(db: Db, rundown: Get, opts: PassOptions): Promise<{ s
     const prev = rows.get(g.event_id) ?? null;
     const football = FOOTBALL.has(g.sport);
     const kickoff = Date.parse(g.starts_at);
-    const res: PollResult = { event_id: g.event_id, matchup: `${g.away_abbr ?? '?'} @ ${g.home_abbr ?? '?'}`, points: 0, event_read: false, new_plays: 0, status: prev?.status ?? null, score: '' };
+    const res: PollResult = { event_id: g.event_id, matchup: `${g.away_abbr ?? '?'} @ ${g.home_abbr ?? '?'}`, points: 0, event_read: false, new_plays: 0, copies_dropped: 0, status: prev?.status ?? null, score: '' };
     let st = st0;
     try {
       // Lost state: start after the newest stored play, never from scratch.
@@ -481,7 +527,11 @@ export async function pass(db: Db, rundown: Get, opts: PassOptions): Promise<{ s
         res.points += r.points;
         return r.body;
       };
-      const raw = only || now >= kickoff - 5 * 60 * 1000 ? await newPlays(g.event_id, st.last_seq, football, get) : [];
+      // No plays fetch for a final re-read (TheRundown may have republished the game) or
+      // for a game whose last fetch was nothing but copies.
+      const finalReread = !!(only && opts.force && isDone(prev?.status));
+      const fetchPlays = !finalReread && !st.plays_stopped_at && (only || now >= kickoff - 5 * 60 * 1000);
+      const raw = fetchPlays ? await newPlays(g.event_id, st.last_seq, football, get) : [];
       let ev: RawEvent | null = null;
       if ((only && opts.force) || needsEvent(st, now, { kickoff, newPlays: raw, haveRow: !!prev })) {
         ev = (await get<{ events?: RawEvent[] }>(`events/${g.event_id}?affiliate_ids=0`)).events?.[0] ?? null;
@@ -492,7 +542,14 @@ export async function pass(db: Db, rundown: Get, opts: PassOptions): Promise<{ s
       const ab = ev ? abbrsFor(ev, g) : null;
       const abbrOf = (id?: number) => (ab && id !== undefined ? (id === ab.away?.id ? ab.away.abbr : id === ab.home?.id ? ab.home.abbr : null) : null);
       const known = st.teams ?? {};
-      const plays = raw.map((p) => toPlayRow(g.event_id, p, ev ? abbrOf : (id) => (id === undefined ? null : (known[String(id)] ?? null))));
+      const fetched = raw.map((p) => toPlayRow(g.event_id, p, ev ? abbrOf : (id) => (id === undefined ? null : (known[String(id)] ?? null))));
+      // Copies of plays already stored (a republished game) are dropped, never written.
+      const storedKeys = football && fetched.length && prev
+        ? await selectAll<PlayKey>(db, `game_plays?event_id=eq.${g.event_id}&select=q,clock,team,type,text`)
+        : [];
+      const { kept: plays, copies, allCopies } = football ? dropCopies(fetched, storedKeys) : { kept: fetched, copies: 0, allCopies: false };
+      res.copies_dropped = copies;
+      if (copies) opts.log?.(`${res.matchup}: dropped ${copies} cop${copies === 1 ? 'y' : 'ies'} of stored plays (TheRundown republished them), kept ${plays.length} new${allCopies ? '; no more plays fetches for this game' : ''}`);
       // Outside football only the newest play is fetched, for the score: it is not stored
       // (a one-play "play-by-play" would mislead), but its sequence is remembered.
       const stored = football ? plays : [];
@@ -513,13 +570,15 @@ export async function pass(db: Db, rundown: Get, opts: PassOptions): Promise<{ s
       }
       rows.set(g.event_id, row);
       st = {
-        last_seq: Math.max(st.last_seq, ...plays.map((p) => p.seq)),
+        // Past the copies too, so the next fetch doesn't pay for them again.
+        last_seq: Math.max(st.last_seq, ...fetched.map((p) => p.seq)),
         event_at: ev ? nowIso : st.event_at,
         period: row.period,
         status: row.status,
         errors: 0,
         retry_at: null,
         teams: ab?.away && ab.home ? { [String(ab.away.id)]: ab.away.abbr, [String(ab.home.id)]: ab.home.abbr } : st.teams,
+        ...(allCopies || st.plays_stopped_at ? { plays_stopped_at: st.plays_stopped_at ?? nowIso } : {}),
       };
     } catch (e) {
       res.error = e instanceof Error ? e.message : String(e);
