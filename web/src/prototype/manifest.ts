@@ -26,6 +26,7 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'BetIdea', label: 'Bet idea · Ravens +3.5', route: { name: 'idea', id: 'i-ravens' }, file: 'BetIdeaScreen', story: 'IdeaNotVoted' },
   { id: 'BetIdeaTeaser', label: 'Bet idea · Teaser', route: { name: 'idea', id: 'i-teaser' }, file: 'BetIdeaScreen', story: 'IdeaTeaser' },
   { id: 'BetIdeaX', label: 'Bet idea · posted on X', route: { name: 'idea', id: 'i-femi' }, file: 'BetIdeaScreen', story: 'IdeaFromX' },
+  { id: 'BetIdeaDiscord', label: 'Bet idea · posted in Discord', route: { name: 'idea', id: 'i-cody' }, file: 'BetIdeaScreen', story: 'IdeaFromDiscord' },
   { id: 'Profile', label: 'Profile · Nick Kostos', route: { name: 'capper', id: 'kostos' }, file: 'ProfileScreen', story: 'ProfileTop' },
   { id: 'Board', label: 'Board', route: { name: 'tab', tab: 'board' }, file: 'BoardScreen', story: 'Board' },
   { id: 'GameLive', label: 'Game · TB @ DAL live (replay)', route: { name: 'game', id: 'tb-dal-2026-10-08', live: true }, file: 'GameScreen', story: 'GameLive' },

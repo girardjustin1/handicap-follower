@@ -42,6 +42,7 @@ export const Feed = at('Feed');
 export const BetIdea = at('BetIdea');
 export const BetIdeaTeaser = at('BetIdeaTeaser');
 export const BetIdeaX = at('BetIdeaX');
+export const BetIdeaDiscord = at('BetIdeaDiscord');
 export const Profile = at('Profile');
 export const Board = at('Board');
 export const GameLive = at('GameLive');

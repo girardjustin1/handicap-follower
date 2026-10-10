@@ -6,7 +6,7 @@ import ReplyRounded from '@mui/icons-material/ReplyRounded';
 import YouTube from '@mui/icons-material/YouTube';
 import type { BetIdea, Episode, Handicapper, Moment, Person, Reply, Take } from '../domain/types';
 import { ProfileTopBar, Screen } from '../components/chrome';
-import { BetIdeaCard, TimestampLink, XPostLink } from '../components/bet';
+import { BetIdeaCard, DiscordPostedIn, TimestampLink, XPostLink } from '../components/bet';
 import { Byline, Composer, PersonAvatar, ReactionBar, ReactionSummary, ReplyRow, TakeChip } from '../components/social';
 
 /** What the thread is about. */
@@ -62,6 +62,7 @@ export function ThreadScreen({ root, replies, people, now, reactions, onBack, on
           <Box sx={{ minWidth: 0 }}>
             <Byline person={root.author} now={now} />
             {root.kind === 'moment' && root.moment.source.kind === 'x' && <XPostLink url={root.moment.source.url} />}
+            {root.kind === 'moment' && root.moment.source.kind === 'discord' && <DiscordPostedIn channel={root.moment.source.channel} />}
             {root.kind === 'moment' && root.moment.source.kind === 'youtube' && (
               <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center' }}>
                 <YouTube sx={{ fontSize: 15, color: '#FF0033' }} />
