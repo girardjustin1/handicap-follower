@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.7.0',
-    releasedAt: null,
+    releasedAt: '2026-10-10T01:09:03Z',
     title: 'Live scores',
     items: [
       'Board: Live and Final pills show the score.',
