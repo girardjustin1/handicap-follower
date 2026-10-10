@@ -23,6 +23,8 @@ import allinAvatar from '../assets/cappers/allin.jpg';
 import allinBanner from '../assets/cappers/allin-banner.jpg';
 import codyAvatar from '../assets/cappers/codybrown.jpg';
 import codyBanner from '../assets/cappers/codybrown-banner.jpg';
+import kenAvatar from '../assets/cappers/kenbarkley.jpg';
+import kenBanner from '../assets/cappers/kenbarkley-banner.jpg';
 
 export const handicappers: Handicapper[] = [
   {
@@ -86,6 +88,21 @@ export const handicappers: Handicapper[] = [
     followers: 0,
     following: 0,
     sources: [{ kind: 'x', label: '@CodyBrownBets', url: 'https://x.com/CodyBrownBets' }],
+  },
+  {
+    id: 'kenbarkley',
+    kind: 'handicapper',
+    name: 'Ken Barkley',
+    handle: 'LockyLockerson',
+    hue: '#8B1E1E',
+    avatarUrl: kenAvatar,
+    bannerUrl: kenBanner,
+    verified: false,
+    tagline: 'Pro sports bettor · co-founded You Better You Bet',
+    bio: 'Betting, and when motivated, writing about sports things he finds interesting. Started You Better You Bet with Nick Kostos.',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'x', label: '@LockyLockerson', url: 'https://x.com/LockyLockerson' }],
   },
   {
     id: 'pizzola',
