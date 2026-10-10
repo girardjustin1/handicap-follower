@@ -7,7 +7,6 @@ import { BottomNav, FeedTopBar, PillTabs, Screen, type NavKey } from '../compone
 import { EngineNote, LiveBanner, LoadMore, MomentPost, PersonalizeCard } from '../components/feedItems';
 import { Byline, PersonAvatar, TakeCard, Thread } from '../components/social';
 import { BetIdeaCard } from '../components/bet';
-import { pendingKind } from '../domain/derive';
 
 /** Live = shows streaming now. Following / Bet ideas / Trending = open calls only (see below). */
 export type FeedTab = 'live' | 'following' | 'ideas' | 'trending';
@@ -130,9 +129,9 @@ export function FeedScreen({ items, moments, ideas, handicappers, people, episod
       );
     });
 
-  // Following, Bet ideas and Trending show open calls only: not graded yet and the game isn't long
-  // over. Graded calls (and ones waiting on a ruling) live on profiles and in My bets.
-  const isOpen = (i: BetIdea) => i.result === 'pending' && pendingKind(i, now) !== 'ruling';
+  // Following, Bet ideas and Trending show calls with no outcome yet — upcoming, in play, or
+  // waiting on a ruling. Graded calls live on profiles and in My bets.
+  const isOpen = (i: BetIdea) => i.result === 'pending';
   const openIdeas = ideas.filter(isOpen);
   const openIds = new Set(openIdeas.map((i) => i.id));
   const followedItems = items.filter((it) => {
@@ -182,7 +181,7 @@ export function FeedScreen({ items, moments, ideas, handicappers, people, episod
             <Typography variant="body2" color="text.secondary">You Better You Bet airs weekday mornings. We'll ping you when it starts.</Typography>
           </Box>
         ))}
-      {!status && tab === 'following' && (!following.length ? <PersonalizeCard /> : followedItems.length ? followedItems.map(renderItem) : noOpen('New calls from people you follow show up here. Finished ones are on their profiles.'))}
+      {!status && tab === 'following' && (!following.length ? <PersonalizeCard /> : followedItems.length ? followedItems.map(renderItem) : noOpen('Calls from people you follow land here the moment they’re found, until they have a result.'))}
       {!status && tab === 'ideas' && (ideasNewest.length ? ideaList(ideasNewest) : noOpen('Every open bet from people you follow, newest first.'))}
       {!status && tab === 'trending' && (trending.length ? ideaList(trending) : noOpen('The open calls with the most tails, fades, comments and likes.'))}
       {!status && tab !== 'live' && onLoadMore && <LoadMore onClick={onLoadMore} busy={loadingMore} />}

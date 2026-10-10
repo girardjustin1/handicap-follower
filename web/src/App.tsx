@@ -418,7 +418,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
       onOpenGame={openGame}
       hasGame={hasGame}
       onNavigate={nav}
-      now={liveBets ? s.now : undefined}
+      now={s.now}
       onRefresh={refresh}
       refreshing={refreshing}
     />
