@@ -20,7 +20,8 @@
     "ingest": "node src/ingest.ts",
     "live-games": "node src/live-games.ts",
     "push": "node src/push.ts",
-    "discord-import": "node src/discord-import.ts"
+    "discord-import": "node src/discord-import.ts",
+    "appearances": "node src/appearances.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.133.0",

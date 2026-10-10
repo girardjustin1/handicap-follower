@@ -264,9 +264,10 @@ export function PillTabs<T extends string>({ tabs, value, onChange, dense = fals
 /** Big-word tabs, like "Portfolio  Posts" on the profile. */
 export function HeadlineTabs<T extends string>({ tabs, value, onChange }: { tabs: { key: T; label: string }[]; value: T; onChange?: (v: T) => void }) {
   return (
-    <Stack direction="row" spacing={2.5} sx={{ px: 2.5, py: 1.5 }}>
+    // Four tabs (a profile's "On the show") are set a little smaller, and scroll sideways if they still don't fit.
+    <Stack direction="row" spacing={tabs.length > 3 ? 2 : 2.5} sx={{ px: 2.5, py: 1.5, overflowX: 'auto', scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}>
       {tabs.map((t) => (
-        <ButtonBase key={t.key} onClick={() => onChange?.(t.key)} sx={{ fontSize: 28, fontWeight: 800, letterSpacing: '-0.02em', color: t.key === value ? 'text.primary' : 'text.disabled' }}>
+        <ButtonBase key={t.key} onClick={() => onChange?.(t.key)} sx={{ fontSize: tabs.length > 3 ? 22 : 28, fontWeight: 800, letterSpacing: '-0.02em', whiteSpace: 'nowrap', flexShrink: 0, color: t.key === value ? 'text.primary' : 'text.disabled' }}>
           {t.label}
         </ButtonBase>
       ))}
