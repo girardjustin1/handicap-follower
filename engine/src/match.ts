@@ -13,6 +13,7 @@
 import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseProp, playerKey, propTarget, samePlayer } from './props.ts';
+import { DISPLAY_ABBR, displayAbbr } from '../../supabase/functions/_shared/display-abbr.ts';
 
 try {
   process.loadEnvFile(new URL('../../.env', import.meta.url));
@@ -102,17 +103,9 @@ export interface RundownEvent {
   affiliate_deep_link_types?: Record<string, string>;
 }
 
-/**
- * TheRundown's abbreviations, as the app should show them. Most are fine as they come;
- * a few are odd (the Raiders are "LAS", Notre Dame "NDAME"). Keyed by sport, so a fix
- * for one league never renames a team in another. Applied by `match` (new files) and
- * `load` (older matched.json files), and by `pnpm fix-teams` for rows already stored.
- */
-export const DISPLAY_ABBR: Record<string, Record<string, string>> = {
-  NFL: { LAS: 'LV' },
-  NCAAF: { NDAME: 'ND', OHST: 'OSU', NC: 'UNC', MIAMI: 'MIA' },
-};
-export const displayAbbr = (sport: string, abbr: string) => DISPLAY_ABBR[sport]?.[abbr] ?? abbr;
+// TheRundown abbreviations → the app's (`DISPLAY_ABBR`, see the shared file): the
+// live-games Edge Function uses the same map.
+export { DISPLAY_ABBR, displayAbbr };
 
 /** Team names the extractor writes when it heard only one side ("Unknown", "TBD"). Not a team. */
 export const isPlaceholderTeam = (name: string | null | undefined) =>
