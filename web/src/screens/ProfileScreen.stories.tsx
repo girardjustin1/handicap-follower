@@ -1,8 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import { ProfileScreen } from './ProfileScreen';
-import { NOW, handicappers, ideas, moments } from '../fixtures';
-import { episodes, femi, nick, screenMeta, videoAtEp } from './storyData';
+import { NOW, appearances, handicappers, ideas, kenSample, moments, showEpisodes } from '../fixtures';
+import type { Appearance, Episode } from '../domain/types';
+import { showNameOf } from '../domain/derive';
+import { episodes, femi, nick, screenMeta, videoAtAny, videoAtEp } from './storyData';
 
 const allIn = handicappers.find((h) => h.id === 'allin')!;
 
@@ -40,3 +42,33 @@ export const ProfileAllIn: Story = { name: 'All In Sports (YouTube, no sample be
 const SUNDAY = new Date('2026-10-11T18:00:00Z').getTime();
 export const ProfilePending: Story = { name: 'Nick · Insights · Pending sheet', render: profile(nick, 'insights', true, true, { now: SUNDAY, initialPendingOpen: true }) };
 export const ProfilePendingUpcomingOnly: Story = { name: 'Nick · Insights · Pending (all upcoming)', render: profile(nick, 'insights', true, true, { initialPendingOpen: true }) };
+
+// ---- Ken Barkley: On You Better You Bet ---------------------------------------------------
+// The three real mentions (fixtures.appearances); the guest pick and its on-air clip are samples.
+
+const ken = handicappers.find((h) => h.id === 'kenbarkley')!;
+const showName = (ep: Episode) => showNameOf(handicappers, ep);
+const kenProfile = (tab: 'bets' | 'insights' | 'show', clips: Appearance[] | null, withPick = false) => () => (
+  <ProfileScreen
+    handicapper={ken}
+    ideas={withPick ? [...ideas, kenSample.idea] : [...ideas]}
+    moments={withPick ? [...moments, kenSample.moment] : moments}
+    episodes={[...episodes, ...showEpisodes]}
+    videoAt={videoAtAny}
+    showName={showName}
+    appearances={clips}
+    now={NOW}
+    initialTab={tab}
+    onBack={fn()}
+    onFollow={fn()}
+    onOpenIdea={fn()}
+  />
+);
+
+export const ProfileKenTop: Story = { name: 'Ken (top of profile, no picks yet)', render: kenProfile('bets', appearances) };
+export const ProfileKenOnTheShow: Story = { name: 'Ken · On the show (3 real mentions)', render: kenProfile('show', appearances) };
+export const ProfileKenNoClips: Story = { name: 'Ken · On the show · empty', render: kenProfile('show', []) };
+export const ProfileKenLoading: Story = { name: 'Ken · On the show · loading', render: kenProfile('show', null) };
+export const ProfileKenGuestPick: Story = { name: 'Ken · Bets · guest pick said on YBYB (sample)', render: kenProfile('bets', [kenSample.appearance, ...appearances], true) };
+export const ProfileKenGuestPickOnAir: Story = { name: 'Ken · On the show · on air (sample)', render: kenProfile('show', [kenSample.appearance, ...appearances], true) };
+export const ProfileKenGuestPickRecord: Story = { name: 'Ken · Insights · record counts the guest pick (sample)', render: kenProfile('insights', [kenSample.appearance, ...appearances], true) };

@@ -113,6 +113,16 @@ async function node(script: string, args: string[], env: Record<string, string> 
   }
 }
 
+/** `pnpm appearances --only <id>` (free). A failure is logged, never fails the video. */
+async function scanAppearances(id: string) {
+  try {
+    const out = await node('src/appearances.ts', ['--only', id, ...(writes ? [] : ['--dry-run'])]);
+    log(indent(out.split('\n').filter((l) => !l.startsWith('appearances ·')).join('\n')));
+  } catch (e) {
+    log(`  appearances: skipped (${(e as Error).message.slice(0, 160)})`);
+  }
+}
+
 const indent = (s: string) => s.trim().split('\n').filter(Boolean).map((l) => `    ${l}`).join('\n');
 
 /** extract --dry-run counts tokens with the Anthropic API (free) and prints them. */
@@ -200,6 +210,10 @@ async function processVideo(c: Candidate, est: ReturnType<typeof makeEstimator>,
       status = file ? 'local' : 'needs_whisper';
       log(file ? `  captions fetched → episodes/captions/${file.pathname.split('/').pop()}` : '  captions listed but none downloaded');
     }
+    // Who's on the show, or talked about (free): right after captions, so every new stream is
+    // scanned. Before the first load there's no episode row to attach clips to yet; the scan
+    // after the load (step 7) writes them.
+    if (file) await scanAppearances(v.id);
     const haveBets = existsSync(bets);
     if (status === 'waiting_for_captions' && !haveBets) {
       row.status = v.liveStatus === 'is_live' ? 'live now — waiting for captions' : 'waiting for captions';
@@ -290,6 +304,8 @@ async function processVideo(c: Candidate, est: ReturnType<typeof makeEstimator>,
     const out = await node('src/load.ts', [bets.pathname], jobId ? { INGEST_JOB_ID: jobId } : {});
     log(indent(out));
     if (spentHere) await patchJob(jobId, { cost_usd: Number(spentHere.toFixed(4)) });
+    // 7. Appearances again, now that the episode (and any bet credited to a guest) is stored.
+    await scanAppearances(v.id);
     row.status = 'loaded ✓';
     row.pending = false;
   } catch (e) {

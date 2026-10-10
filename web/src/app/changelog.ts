@@ -13,8 +13,18 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.14.0',
+    releasedAt: '2026-10-10T22:06:00Z',
+    title: 'Ken Barkley on the show',
+    items: [
+      'Ken Barkley’s profile has an On the show tab: every time he’s on You Better You Bet or Nick talks about him, with what was said and a tap to watch from that second.',
+      'When Ken calls a bet on Nick’s stream, it goes on Ken’s profile and record, marked “Said on You Better You Bet” with a link to the moment.',
+      'Leans said by a guest no longer count in that guest’s record, the same as the host’s leans.',
+    ],
+  },
+  {
     version: '0.13.1',
-    releasedAt: '2026-10-10T18:18:00Z',
+    releasedAt: '2026-10-10T18:16:51Z',
     title: 'Faster picks from Cody',
     items: ['Cody Brown’s X is checked every 15 minutes during the day (hourly mornings and evenings), from the cloud, so his picks and alerts arrive within minutes.'],
   },

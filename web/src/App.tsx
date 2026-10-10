@@ -31,7 +31,7 @@ import { HandleScreen } from './screens/HandleScreen';
 import { PinCreateScreen, PinUnlockScreen } from './screens/PinScreens';
 import { OnboardFollowScreen, SuccessScreen } from './screens/OnboardScreens';
 import { isOnGame } from './domain/game';
-import { gameKey, gamesOf, votingClosed } from './domain/derive';
+import { gameKey, gamesOf, showNameOf, votingClosed } from './domain/derive';
 import type { BetIdea, Episode, Game, Moment, Person, ThreadRef } from './domain/types';
 import * as fx from './fixtures';
 import { REPLAY, feedFor, replyCount, toast, usePersistedSaves, usePrototype } from './prototype/store';
@@ -53,6 +53,7 @@ import { DemoAccountContext } from './auth/account';
 import { gate as gateFor, SIGNED_OUT_STEPS } from './auth/gate';
 import { RELOCK_AFTER_MS, displayNameOf, maskIdentifier, phoneDigits, toIsoDate, type Identifier, type Ymd } from './auth/format';
 import { useLiveCappers } from './live/cappers';
+import { useAppearances } from './live/appearances';
 import { AccountScreen } from './screens/AccountScreen';
 import { PersonalInfoScreen } from './screens/PersonalInfoScreen';
 import { PinChangeScreen, SecurityScreen } from './screens/SecurityScreen';
@@ -393,6 +394,8 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
   const openIdea = (id: string) => go({ name: 'idea', id });
   const openThread = (ref: ThreadRef) => go({ name: 'thread', kind: ref.kind, id: ref.id });
   const capperById = (id: string) => cappers.find((h) => h.id === id);
+  // "On the show" clips for the profile being looked at (live with a real session, fixtures in the demo).
+  const showClips = useAppearances(route.name === 'capper' ? route.id : '', live.active && route.name === 'capper');
   const nav = (tab: NavKey) => go(tab === 'account' ? { name: 'account' } : { name: 'tab', tab });
   // Saved TheRundown games open their full page; on live data every other real game opens too (no score).
   const hasGame = (g: Game) => liveBets || !!fx.feedIdFor(g);
@@ -947,6 +950,9 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
       <ProfileScreen
         key={h.id}
         handicapper={h}
+        appearances={showClips.appearances}
+        appearancesError={showClips.error}
+        showName={(ep) => showNameOf(cappers, ep)}
         ideas={visibleIdeas}
         moments={sync.waiting ? [] : s.moments.filter((m) => m.ideaIds.length > 0 && (!aired || aired.has(m.id) || m.source.kind !== 'youtube'))}
         episodes={s.episodes}

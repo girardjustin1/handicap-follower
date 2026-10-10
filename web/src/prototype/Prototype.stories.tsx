@@ -44,6 +44,7 @@ export const BetIdeaTeaser = at('BetIdeaTeaser');
 export const BetIdeaX = at('BetIdeaX');
 export const BetIdeaDiscord = at('BetIdeaDiscord');
 export const Profile = at('Profile');
+export const ProfileKen = at('ProfileKen');
 export const Board = at('Board');
 export const GameLive = at('GameLive');
 export const GameFinal = at('GameFinal');
