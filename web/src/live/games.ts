@@ -201,9 +201,50 @@ export const subscribePlays = (sb: SupabaseClient, eventId: string, onRow: (r: G
 
 // ---- hooks ---------------------------------------------------------------------------
 
-/** Every recent `games` row, kept current by Realtime. Idle (no network) unless `active`. */
-export function useLiveGames(active: boolean) {
+/**
+ * Bumps when the app comes back: the tab is visible again, the page is restored from the back/forward
+ * cache, or the network returns. A phone pauses Realtime in the background and never replays what it
+ * missed, so the hooks below refetch (and rejoin) on every bump — a game that went final while the
+ * phone slept shows Final, not the score it had when you left.
+ */
+/** Calls `bump` when the app comes back (see useResumeTick). Returns the cleanup. */
+export function watchResume(
+  doc: Pick<Document, 'hidden' | 'addEventListener' | 'removeEventListener'>,
+  win: Pick<Window, 'addEventListener' | 'removeEventListener'>,
+  bump: () => void,
+): () => void {
+  const onVisible = () => {
+    if (!doc.hidden) bump();
+  };
+  const onShow = (e: Event) => {
+    if ((e as PageTransitionEvent).persisted) bump();
+  };
+  doc.addEventListener('visibilitychange', onVisible);
+  win.addEventListener('pageshow', onShow);
+  win.addEventListener('online', bump);
+  return () => {
+    doc.removeEventListener('visibilitychange', onVisible);
+    win.removeEventListener('pageshow', onShow);
+    win.removeEventListener('online', bump);
+  };
+}
+
+export function useResumeTick(): number {
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    return watchResume(document, window, () => setTick((t) => t + 1));
+  }, []);
+  return tick;
+}
+
+/**
+ * Every recent `games` row, kept current by Realtime. Idle (no network) unless `active`.
+ * Refetches when the app resumes and whenever `refreshKey` changes (pull to refresh, opening a game).
+ */
+export function useLiveGames(active: boolean, refreshKey: number | string = 0) {
   const on = active && supabaseConfigured;
+  const resumed = useResumeTick();
   const [rows, setRows] = useState<GameRow[]>([]);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -218,12 +259,13 @@ export function useLiveGames(active: boolean) {
       alive = false;
       stop();
     };
-  }, [on]);
+  }, [on, resumed, refreshKey]);
   return { rows: on ? rows : [], error };
 }
 
-/** One game's plays, kept current by Realtime. Idle without an event id. */
-export function useLivePlays(eventId: string | null) {
+/** One game's plays, kept current by Realtime. Idle without an event id. Refetches like useLiveGames. */
+export function useLivePlays(eventId: string | null, refreshKey = 0) {
+  const resumed = useResumeTick();
   const [state, setState] = useState<{ id: string | null; rows: GamePlayRow[]; loaded: boolean }>({ id: null, rows: [], loaded: false });
   useEffect(() => {
     if (!eventId || !supabaseConfigured) return;
@@ -240,7 +282,7 @@ export function useLivePlays(eventId: string | null) {
       alive = false;
       stop();
     };
-  }, [eventId]);
+  }, [eventId, resumed, refreshKey]);
   const rows = useMemo(() => (state.id === eventId ? state.rows : []), [state, eventId]);
   return { rows, loading: !!eventId && !(state.id === eventId && state.loaded) };
 }

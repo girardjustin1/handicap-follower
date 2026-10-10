@@ -3,6 +3,12 @@
  * `pnpm notify` (engine/src/notify.ts): new_call, result, line_moved and daily.
  * RLS: you read only your rows and may set only read_at; nobody but the service
  * role inserts. New rows arrive over Realtime while the app is open.
+ *
+ * A new_call alert shows when the handicapper published the pick — the moment's posted_at (the
+ * stream moment, the X post, the Discord message); the earliest one for a grouped "called 6 bets".
+ * If that's unknown, when ROAR found the bet (bet_ideas.created_at); else the alert's own time.
+ * Other kinds keep the alert's own time: a result, a line move or The Daily ROAR happens when the
+ * alert does.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Notice, NoticeKind } from '../domain/types';
@@ -17,16 +23,51 @@ export interface NotificationRow {
   handicapper_id: string | null;
   read_at: string | null;
   created_at: string;
+  /** Every target the alert speaks for; idea ids for new_call. */
+  covers?: string[] | null;
 }
 
-const COLS = 'id, kind, title, body, idea_id, handicapper_id, read_at, created_at';
+/** Idea id → when its pick was published (moment posted_at, else when ROAR found the bet). */
+export type CalledAt = ReadonlyMap<string, string>;
+
+const COLS = 'id, kind, title, body, idea_id, handicapper_id, read_at, created_at, covers';
 const KINDS: readonly NoticeKind[] = ['new_call', 'line_moved', 'result', 'daily'];
 export const isNoticeKind = (k: string): k is NoticeKind => (KINDS as readonly string[]).includes(k);
 
+/** The ideas a new_call alert is about (its covers, plus idea_id). Other kinds: none. */
+export const ideaIdsOf = (r: NotificationRow): string[] =>
+  r.kind === 'new_call' ? [...new Set([...(r.covers ?? []), ...(r.idea_id ? [r.idea_id] : [])])] : [];
+
+/** When the alert's picks were published: the earliest among its ideas; else the alert's own time. */
+export function noticeTime(r: NotificationRow, called: CalledAt): string {
+  const times = ideaIdsOf(r).map((id) => called.get(id)).filter((t): t is string => !!t);
+  if (!times.length) return r.created_at;
+  return times.reduce((a, b) => (Date.parse(b) < Date.parse(a) ? b : a));
+}
+
+type CalledRow = { id: string; created_at: string; moment: { posted_at: string | null } | { posted_at: string | null }[] | null };
+
+/** A bet's published time: its moment's posted_at, else when ROAR found it. */
+export const calledAtOf = (x: CalledRow): string => {
+  const m = Array.isArray(x.moment) ? x.moment[0] : x.moment;
+  return m?.posted_at ?? x.created_at;
+};
+
+/** Published times for these rows' ideas, read from bet_ideas + moments (ids the viewer can't read stay out). */
+export async function loadCalledAt(sb: SupabaseClient, rows: NotificationRow[]): Promise<CalledAt> {
+  const ids = [...new Set(rows.flatMap(ideaIdsOf))];
+  const out = new Map<string, string>();
+  for (let i = 0; i < ids.length; i += 100) {
+    const r = await sb.from('bet_ideas').select('id, created_at, moment:moments(posted_at)').in('id', ids.slice(i, i + 100));
+    for (const x of (r.data ?? []) as CalledRow[]) out.set(x.id, calledAtOf(x));
+  }
+  return out;
+}
+
 /** A row as the app's Notice; null for a kind this app version doesn't know (old enum values). */
-export function rowToNotice(r: NotificationRow, slugOf: SlugOf): Notice | null {
+export function rowToNotice(r: NotificationRow, slugOf: SlugOf, called: CalledAt = new Map()): Notice | null {
   if (!isNoticeKind(r.kind)) return null;
-  const n: Notice = { id: r.id, kind: r.kind, title: r.title, body: r.body, postedAt: r.created_at };
+  const n: Notice = { id: r.id, kind: r.kind, title: r.title, body: r.body, postedAt: noticeTime(r, called) };
   if (r.idea_id) n.ideaId = r.idea_id;
   if (r.handicapper_id) n.handicapperId = slugOf(r.handicapper_id);
   if (r.read_at) n.read = true;
@@ -39,14 +80,19 @@ async function slugMap(sb: SupabaseClient): Promise<SlugOf> {
   return (id) => slugs.get(id) ?? id;
 }
 
-/** Newest first, at most `limit`. */
+/** The newest `limit` alerts, newest first by the time each one shows. */
 export async function loadNotifications(sb: SupabaseClient, limit = 100): Promise<Notice[]> {
   const [n, slugOf] = await Promise.all([
     sb.from('notifications').select(COLS).order('created_at', { ascending: false }).limit(limit),
     slugMap(sb),
   ]);
   if (n.error) throw new Error(`Couldn’t load your inbox: ${n.error.message}`);
-  return ((n.data ?? []) as NotificationRow[]).map((r) => rowToNotice(r, slugOf)).filter((x): x is Notice => !!x);
+  const rows = (n.data ?? []) as NotificationRow[];
+  const called = await loadCalledAt(sb, rows);
+  return rows
+    .map((r) => rowToNotice(r, slugOf, called))
+    .filter((x): x is Notice => !!x)
+    .sort((a, b) => b.postedAt.localeCompare(a.postedAt));
 }
 
 export async function markNoticeRead(sb: SupabaseClient, id: string): Promise<{ error: string | null }> {
@@ -97,8 +143,9 @@ export function subscribeNotifications(
     .channel(`notifications:${userId}:${Math.random().toString(36).slice(2)}`)
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` }, (p) => {
       slugs ??= slugMap(sb);
-      void slugs.then((slugOf) => {
-        const n = rowToNotice(p.new as NotificationRow, slugOf);
+      const row = p.new as NotificationRow;
+      void Promise.all([slugs, loadCalledAt(sb, [row]).catch(() => new Map<string, string>())]).then(([slugOf, called]) => {
+        const n = rowToNotice(row, slugOf, called);
         if (n && !closed) handlers.onNotice(n);
       });
     });
