@@ -83,8 +83,19 @@ describe('trackLeg on DB rows, TB 24 @ DAL 16 final', () => {
     // Not tracked (the grader leaves these pending too).
     ['Cowboys Over 20.5', 20.5, 'total', [], null],
     ['Cowboys 1H -3.5', -3.5, 'spread', [], null],
-    ['Dak Prescott Over 1.5 Passing TDs', 1.5, 'player_prop', [], null],
     ['Garrett Wilson Most Receiving Yards in Game', null, 'player_prop', [], null],
+    // Props read by props.ts (the engine's parser): receptions, ladders, combos, longest, TDs.
+    ['Dak Prescott Over 1.5 Passing TDs', 1.5, 'player_prop', [], 'lost'],
+    ['CeeDee Lamb Over 5.5 Receptions', 5.5, 'player_prop', [], 'lost'],
+    ['George Pickens 9+ Receptions', 9, 'parlay', [], 'won'],
+    ['George Pickens 100+ Receiving Yards', 100, 'parlay', [], 'won'],
+    ['Bucky Irving 150+ Rushing + Receiving Yards', 150, 'parlay', [], 'won'],
+    ['George Pickens 30+ Yard Longest Reception', 30, 'player_prop', [], 'lost'],
+    ['Bucky Irving To Score 2+ Touchdowns', 2, 'parlay', [], 'won'],
+    ['Javonte Williams First Touchdown Scorer', null, 'player_prop', [], 'won'],
+    ['CeeDee Lamb or George Pickens Anytime TD', null, 'parlay', [], 'won'],
+    ['CeeDee Lamb Over Receptions', null, 'player_prop', [5.5, 6.5], 'lost'],
+    ['Nobody Real Over 3.5 Receptions', 3.5, 'player_prop', [], 'pending'],
   ];
   it.each(cases)('%s (%s, %s, books %j) → %s', (selection, statedLine, betType, books, status) => {
     expect(trackLeg(leg(selection, statedLine), betType, final, books)?.status ?? null).toBe(status);

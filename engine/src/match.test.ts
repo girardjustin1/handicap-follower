@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { BOOKS, lineForBook, pickLine, priceBooks, selectedTeam, type Market, type Participant, type Team } from './match.ts';
+import { BOOKS, lineForBook, pickLine, priceBooks, resolveByPlayer, selectedTeam, type Market, type Participant, type Team } from './match.ts';
 
 const DK = BOOKS.draftkings;
 const FD = BOOKS.fanduel;
@@ -163,5 +163,31 @@ describe('priceBooks', () => {
       Object.fromEntries(Object.entries(books).map(([k, v]) => [k, v && [v.line, v.line_source]])),
       { draftkings: [3.5, 'main'], fanduel: [3.5, 'main'], betmgm: [-3, 'stated'], caesars: [3.5, 'main'] },
     );
+  });
+});
+
+describe('resolveByPlayer — a prop whose opponent the extractor did not know', () => {
+  const ev = (id: string, away: string, home: string) => ({ event_id: id, sport_id: 2, event_date: '2026-10-11T17:00:00Z', teams: [
+    { name: away, mascot: away, abbreviation: away, is_away: true, is_home: false },
+    { name: home, mascot: home, abbreviation: home, is_away: false, is_home: true },
+  ] });
+  const day = [
+    { ev: ev('a', 'CHI', 'GB'), names: ['Rome Odunze', 'Cole Kmet', 'Romeo Doubs'] },
+    { ev: ev('b', 'MIN', 'NO'), names: ['Alvin Kamara', 'Justin Jefferson'] },
+    { ev: ev('c', 'LV', 'NE'), names: ['Romeo Doubs', 'Brock Bowers'] },
+  ];
+  it('the one game the player is in', () => {
+    assert.equal(resolveByPlayer('Alvin Kamara', day).ev?.event_id, 'b');
+    assert.equal(resolveByPlayer('Rome Odunze', day).ev?.event_id, 'a'); // whatever team the extractor guessed
+  });
+  it('no game: unmatched, with why', () => {
+    const r = resolveByPlayer('Carnell Tate', day);
+    assert.equal(r.ev, null);
+    assert.match('why' in r ? r.why : '', /no game/);
+  });
+  it('several games (a shared name, a stale market): unmatched, never a guess', () => {
+    const r = resolveByPlayer('Romeo Doubs', day);
+    assert.equal(r.ev, null);
+    assert.match('why' in r ? r.why : '', /2 games/);
   });
 });
