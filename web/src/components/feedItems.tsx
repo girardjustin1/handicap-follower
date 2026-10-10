@@ -9,7 +9,7 @@ import { alpha, keyframes } from '@mui/material/styles';
 import YouTube from '@mui/icons-material/YouTube';
 import PushPinRounded from '@mui/icons-material/PushPinRounded';
 import type { BetIdea, Episode, Handicapper, Moment, Person } from '../domain/types';
-import { fmtCount } from '../domain/format';
+import { fmtCount, shortName } from '../domain/format';
 import { BetIdeaCard, DiscordPostedIn, TimestampLink, XPostLink } from './bet';
 import { Byline, EngagementBar, PersonAvatar, Thread } from './social';
 import { HeartButton } from './save';
@@ -77,7 +77,7 @@ export function MomentPost({ moment, author, ideas, episode, videoAt, now, pinne
             Betting context · no bet named
           </Typography>
         )}
-        {ideas.map((i) => <BetIdeaCard key={i.id} idea={i} saveable={false} onOpen={() => onOpenIdea?.(i)} />)}
+        {ideas.map((i) => <BetIdeaCard key={i.id} idea={i} saveable={false} now={now} capper={shortName(author.name)} moment={moment} onOpen={() => onOpenIdea?.(i)} />)}
         <EngagementBar
           idea={{ ...totals, comments: replies ?? totals.comments }}
           // Tail / fade counts show once you've voted on a bet here, or its voting has closed.

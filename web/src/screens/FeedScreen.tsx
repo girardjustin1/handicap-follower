@@ -3,6 +3,7 @@ import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
 import Typography from '@mui/material/Typography';
 import type { BetIdea, Episode, FeedItem, Handicapper, Moment, Person, Take, ThreadRef } from '../domain/types';
+import { shortName } from '../domain/format';
 import { BottomNav, FeedTopBar, PillTabs, Screen, type NavKey } from '../components/chrome';
 import { EngineNote, LiveBanner, LoadMore, MomentPost, PersonalizeCard } from '../components/feedItems';
 import { Byline, PersonAvatar, TakeCard, Thread } from '../components/social';
@@ -124,7 +125,7 @@ export function FeedScreen({ items, moments, ideas, handicappers, people, episod
         <Box key={i.id} sx={{ pt: 2, borderBottom: 1, borderColor: 'divider' }}>
           <Thread avatar={<ButtonBase onClick={() => onOpenHandicapper?.(h)} aria-label={`${h.name}'s profile`} sx={{ borderRadius: 99 }}><PersonAvatar person={h} size={36} /></ButtonBase>}>
             <Byline person={h} postedAt={m.postedAt} now={now} onOpen={onOpenHandicapper ? () => onOpenHandicapper(h) : undefined} />
-            <BetIdeaCard idea={i} onOpen={() => onOpenIdea?.(i)} />
+            <BetIdeaCard idea={i} now={now} capper={shortName(h.name)} moment={m} onOpen={() => onOpenIdea?.(i)} />
           </Thread>
         </Box>
       );

@@ -9,7 +9,9 @@ import { LIVE_NOW, NOW, episode, feedIdFor, handicappers, ideaById, momentById, 
 import { people, replyCount, screenMeta } from './storyData';
 import { realEpisodeOf, realIdea, realMomentOf, withGrades } from '../live/sampleData';
 import { videoAt as liveVideoAt } from '../live/bets';
-import type { BetIdea } from '../domain/types';
+import type { BetIdea, Episode, Moment } from '../domain/types';
+import { LegScoreContext } from '../components/legScore';
+import { PARLAY_LIVE_NOW, PARLAY_NOW, allInEpisode, allInMoment, allInSix, codyMnf, codyMnfMoment, codyRbs, codyRbsMoment, codyTdsMoment, codyTdsNone, codyTnfMoment, codyTnfWon, liveScores } from '../fixtures/parlays';
 
 export default { title: 'Screens/Feed/Bet idea', ...screenMeta } satisfies Meta;
 type Story = StoryObj;
@@ -105,3 +107,38 @@ export const IdeaAmbiguousNoMarket: Story = {
   name: 'Ambiguous, no market named',
   render: realStory({ ...realIdea('9924069f'), reasons: realIdea('9924069f').reasons }),
 };
+
+// ---- parlays ------------------------------------------------------------------------
+// Real parlays (fixtures/parlays.ts): legs, games, prices, stated price and results from
+// Supabase. Votes, comments and the live scores are sample data.
+
+const parlayStory = (idea: BetIdea, moment: Moment, now: number, opts: { episode?: Episode; live?: boolean } = {}) => () => (
+  <LegScoreContext.Provider value={opts.live ? (g) => liveScores[`${g.awayAbbr}@${g.homeAbbr}`] ?? null : null}>
+    <BetIdeaScreen
+      idea={idea}
+      moment={moment}
+      author={handicappers.find((h) => h.id === idea.handicapperId)!}
+      episode={opts.episode}
+      videoAt={opts.episode ? (t) => `${opts.episode!.videoUrl}&t=${t}s` : undefined}
+      takes={[]}
+      people={people}
+      now={now}
+      onBack={fn()}
+      onVote={fn()}
+      onPostTake={fn()}
+      onOpenGame={fn()}
+      hasGame={() => true}
+      onOpenTake={fn()}
+    />
+  </LegScoreContext.Provider>
+);
+
+/** Cody's 3-leg running-back parlay, +19600, before kickoff: his FanDuel… bet link, no book prices yet. */
+export const IdeaParlay: Story = { name: 'Parlay · 3 legs, +19600 (before kickoff)', render: parlayStory(codyRbs, codyRbsMoment, PARLAY_NOW) };
+/** All In's six legs, one already won: each leg's price at each book, and the legs multiplied. */
+export const IdeaParlayLong: Story = { name: 'Parlay · 6 legs, 1 won (prices per book)', render: parlayStory(allInSix, allInMoment, PARLAY_NOW, { episode: allInEpisode }) };
+/** Sample live scores: two legs in play. */
+export const IdeaParlayLive: Story = { name: 'Parlay · live (sample scores)', render: parlayStory(codyRbs, codyRbsMoment, PARLAY_LIVE_NOW, { live: true }) };
+export const IdeaParlayMissedByOne: Story = { name: 'Parlay · lost by 1 leg (MNF SGP)', render: parlayStory(codyMnf, codyMnfMoment, PARLAY_NOW) };
+export const IdeaParlayWon: Story = { name: 'Parlay · all legs hit (TNF SGP)', render: parlayStory(codyTnfWon, codyTnfMoment, PARLAY_NOW) };
+export const IdeaParlayNoneHit: Story = { name: 'Parlay · no legs hit (sample results)', render: parlayStory(codyTdsNone, codyTdsMoment, PARLAY_NOW) };

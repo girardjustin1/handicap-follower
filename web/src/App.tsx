@@ -11,6 +11,7 @@ import StopRounded from '@mui/icons-material/StopRounded';
 import { ChromeContext, PhoneFrame, type ChromeActions, type NavKey } from './components/chrome';
 import { SaveContext, type SaveApi, type SaveKind } from './components/save';
 import { BookHandoffContext } from './components/bet';
+import { LegScoreContext } from './components/legScore';
 import { AutofillContext, SAMPLES } from './components/autofill';
 import { FeedScreen } from './screens/FeedScreen';
 import { BetIdeaScreen } from './screens/BetIdeaScreen';
@@ -1024,6 +1025,8 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
     <ChromeContext.Provider value={chrome}>
     <SaveContext.Provider value={saveApi}>
     <BookHandoffContext.Provider value={(line, selection) => dispatch({ type: 'handoff', line, selection })}>
+    {/* Parlay legs read the live score of their game (real data only). */}
+    <LegScoreContext.Provider value={liveBets ? scoreOf : null}>
     <MentionLinks handicappers={cappers} onOpen={(id) => go({ name: 'capper', id })}>
       {screen}
     </MentionLinks>
@@ -1041,6 +1044,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
       {inApp && <FeedbackSheet open={feedbackOpen} screenLabel={routeLabel(route)} onSend={sendFeedback} onClose={() => setFeedbackOpen(false)} />}
       {inApp && <InstallSheet open={installOpen} platform={install.platform} onInstall={install.prompt ?? undefined} onClose={() => setInstallOpen(false)} />}
       {inApp && <WelcomeSheet live={live.active} onStartLive={live.active ? undefined : startLive} />}
+    </LegScoreContext.Provider>
     </BookHandoffContext.Provider>
     </SaveContext.Provider>
     </ChromeContext.Provider>

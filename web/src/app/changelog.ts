@@ -13,8 +13,20 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.16.0',
+    releasedAt: null,
+    title: 'Parlays, leg by leg',
+    items: [
+      'A parlay is one card instead of one long title: the leg count and the price up top, each leg as a chip, and Show legs for the full list.',
+      'Each leg shows where it stands: won, lost, live with the game’s score, or still to play. “Lost by 1 leg” says when one leg cost the ticket.',
+      'The Bet idea page has each leg’s price at every book, and what the legs come to multiplied, always marked as an estimate. Same-game parlays say the book’s own price will differ.',
+      'When the handicapper posted a bet link with the parlay, the card has a button for it.',
+      'Lists like the Board, Saved and Search show a parlay in one short line.',
+    ],
+  },
+  {
     version: '0.14.1',
-    releasedAt: '2026-10-10T22:37:00Z',
+    releasedAt: '2026-10-10T22:36:31Z',
     title: 'Cleaner post footer',
     items: [
       'Under each post: comments, ♡ and share on the left; 👍 tails and 👎 fades together on the right.',
