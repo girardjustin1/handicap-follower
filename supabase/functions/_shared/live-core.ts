@@ -45,6 +45,8 @@
  * Postgres) and on finishing keeps it LIVE_HOLD_MS longer (`live_poll_release`), so the
  * other poller cannot poll within a minute of it. The same poller re-claims at once.
  */
+import { selectAll, type Db } from './db.ts';
+import { API, rundownClient, type Fetch, type Get } from './rundown-client.ts';
 import { displayAbbr } from './display-abbr.ts';
 
 /**
@@ -78,7 +80,7 @@ export const HEARTBEAT_MS = 10 * 60 * 1000;
 export const REPUBLISH_MIN_COPIES = 20;
 /** Forget a game's state this long after its last event read (finals are in `games`). */
 export const FORGET_MS = 3 * 86400 * 1000;
-export const API = 'https://therundown.io/api/v2';
+export { API };
 const FOOTBALL = new Set(['NFL', 'NCAAF']);
 const DONE = /^STATUS_(FINAL|CANCELED|CANCELLED|POSTPONED|ABANDONED|FORFEIT)/;
 export const isDone = (status: string | null | undefined) => !!status && DONE.test(status);
@@ -399,36 +401,10 @@ export const passOk = (polled: number, errors: number) => polled === 0 || errors
 
 // ---- clients the pollers pass in ---------------------------------------------------
 
-/** PostgREST with the service role: `rest(method, 'table?query', body, prefer)`. */
-export type Db = <T = unknown>(method: string, path: string, body?: unknown, prefer?: string) => Promise<T>;
-/** A TheRundown GET (path after /api/v2/), with what it cost. */
-export type Get = <T>(path: string) => Promise<{ body: T; points: number }>;
-export type Fetch = (url: string, init: { headers: Record<string, string>; signal?: AbortSignal }) => Promise<Response>;
-
-/**
- * The TheRundown client: retries 429s (Retry-After, else 1, 2, 4, 8 s), reports each
- * call's data points, and fails on other errors with the path only — never the key.
- */
-export function rundownClient(key: string | undefined, f: Fetch, opts: { sleep?: (ms: number) => Promise<void>; onCall?: (c: { path: string; status: number; points: number }) => void } = {}): Get {
-  const sleep = opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
-  return async <T,>(path: string) => {
-    if (!key) throw new Error('THERUNDOWN_API_KEY is not set');
-    let res: Response;
-    for (let attempt = 0; ; attempt++) {
-      res = await f(`${API}/${path}`, { headers: { 'X-TheRundown-Key': key }, signal: AbortSignal.timeout(20000) });
-      if (res.status !== 429 || attempt >= 4) break;
-      await res.body?.cancel();
-      await sleep(Number(res.headers.get('retry-after')) * 1000 || 1000 * 2 ** attempt);
-    }
-    const points = Number(res.headers.get('x-datapoints') ?? 0);
-    opts.onCall?.({ path, status: res.status, points });
-    if (!res.ok) {
-      await res.body?.cancel();
-      throw new Error(`${path.split('?')[0]}: HTTP ${res.status}`);
-    }
-    return { body: (await res.json()) as T, points };
-  };
-}
+/** PostgREST with the service role (see db.ts). */
+export type { Db };
+export { selectAll };
+export { rundownClient, type Fetch, type Get };
 
 /** New plays since `afterSeq`. Football pages back if more than 500 came in since the last poll. */
 export async function newPlays(eventId: string, afterSeq: number, football: boolean, get: <T>(p: string) => Promise<T>) {
@@ -448,15 +424,6 @@ export async function newPlays(eventId: string, afterSeq: number, football: bool
 }
 
 /** GET every row of a select, 1000 at a time. */
-export async function selectAll<T>(db: Db, path: string): Promise<T[]> {
-  const rows: T[] = [];
-  for (let from = 0; ; from += 1000) {
-    const sep = path.includes('?') ? '&' : '?';
-    const page = await db<T[]>('GET', `${path}${sep}limit=1000&offset=${from}`, undefined, '');
-    rows.push(...page);
-    if (page.length < 1000) return rows;
-  }
-}
 
 // ---- one pass ----------------------------------------------------------------------
 
