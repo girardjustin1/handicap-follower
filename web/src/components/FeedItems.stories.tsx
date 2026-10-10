@@ -5,6 +5,7 @@ import { fn } from 'storybook/test';
 import { EngineNote, LiveBanner, LiveDot, LoadMore, LoadState, MomentPost, PersonalizeCard } from './feedItems';
 import { NOW, engine, episode, handicappers, ideaById, momentById, videoAt } from '../fixtures';
 import { componentMeta, pad } from './componentMeta';
+import { PARLAY_NOW, allInEpisode, allInMoment, allInSix, codyRbs, codyRbsMoment } from '../fixtures/parlays';
 
 /** Feed items from `feedItems.tsx`: transcript moments, engine notes, the live banner. */
 export default { title: 'Components/Feed items', ...componentMeta } satisfies Meta;
@@ -27,6 +28,18 @@ export const FollowedMoment: Story = {
     const m = momentById('m-props');
     return <MomentPost moment={m} author={nick} ideas={m.ideaIds.map(ideaById)} episode={episode} videoAt={videoAt} now={NOW} followed />;
   },
+};
+
+/** A post with a parlay: the summary card, leg chips, Show legs. Cody's real post and bet link. */
+export const ParlayPost: Story = {
+  name: 'Post with a parlay',
+  render: () => <MomentPost moment={codyRbsMoment} author={handicappers.find((h) => h.id === 'codybrown')!} ideas={[codyRbs]} now={PARLAY_NOW} />,
+};
+
+/** A six-leg parlay said on a stream: the chips wrap; nothing scrolls sideways. */
+export const ParlayPostLong: Story = {
+  name: 'Post with a 6-leg parlay',
+  render: () => <MomentPost moment={allInMoment} author={handicappers.find((h) => h.id === 'allin')!} ideas={[allInSix]} episode={allInEpisode} videoAt={(t) => `${allInEpisode.videoUrl}&t=${t}s`} now={PARLAY_NOW} />,
 };
 
 export const ContextOnlyMoment: Story = {

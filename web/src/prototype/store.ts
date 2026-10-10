@@ -82,7 +82,8 @@ export const initialState = (): State => ({
   takes: fx.takes.map((t) => ({ ...t, reactions: { ...t.reactions } })),
   replies: fx.replies.map((r) => ({ ...r })),
   momentReactions: { 'm-props': { '🔥': 9, '💰': 4 }, 'm-ravens': { '🔒': 5 } },
-  following: ['kostos', 'abebefe'],
+  // Cody Brown too, so the demo feed has his real parlay.
+  following: ['kostos', 'abebefe', 'codybrown'],
   notices: [...fx.notices],
   toast: null,
   handoff: null,

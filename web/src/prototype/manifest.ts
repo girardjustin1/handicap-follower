@@ -26,6 +26,7 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'BetIdea', label: 'Bet idea · Ravens +3.5', route: { name: 'idea', id: 'i-ravens' }, file: 'BetIdeaScreen', story: 'IdeaNotVoted' },
   { id: 'BetIdeaTeaser', label: 'Bet idea · Teaser', route: { name: 'idea', id: 'i-teaser' }, file: 'BetIdeaScreen', story: 'IdeaTeaser' },
   { id: 'BetIdeaX', label: 'Bet idea · posted on X', route: { name: 'idea', id: 'i-femi' }, file: 'BetIdeaScreen', story: 'IdeaFromX' },
+  { id: 'BetIdeaParlay', label: 'Bet idea · Parlay', route: { name: 'idea', id: 'af04fcbc-eb2c-4390-b12b-76e60e0975cc' }, file: 'BetIdeaScreen', story: 'IdeaParlay' },
   { id: 'BetIdeaDiscord', label: 'Bet idea · posted in Discord', route: { name: 'idea', id: 'i-cody' }, file: 'BetIdeaScreen', story: 'IdeaFromDiscord' },
   { id: 'Profile', label: 'Profile · Nick Kostos', route: { name: 'capper', id: 'kostos' }, file: 'ProfileScreen', story: 'ProfileTop' },
   { id: 'ProfileKen', label: 'Profile · Ken Barkley (On the show)', route: { name: 'capper', id: 'kenbarkley' }, file: 'ProfileScreen', story: 'ProfileKenTop' },

@@ -224,11 +224,26 @@ export function lineForBook(p: Participant, aff: number, stated: number | null, 
   return { line: main, source: 'main' as const };
 }
 
+/** A book's front page ("https://sportsbook.draftkings.com/"), not a game: no path, or not a URL at all. */
+export function isHomepage(url: string) {
+  try {
+    return new URL(url).pathname.replace(/\/+$/, '') === '';
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * Where a book button goes. DraftKings with the price's own outcome id → the game page with
+ * that bet in the slip (`?outcomes=`). Any book's game page → depth 'event'. A "catalog" link
+ * or a homepage is neither: older feeds send DraftKings' front page as type `catalog`, and
+ * `https://sportsbook.draftkings.com/?outcomes=…` is not a bet slip.
+ */
 export function bookLink(book: keyof typeof BOOKS, ev: Pick<RundownEvent, 'affiliate_deep_links' | 'affiliate_deep_link_types'>, price?: Price) {
   const id = String(BOOKS[book]);
   const page = ev.affiliate_deep_links?.[id];
-  const isCatalog = ev.affiliate_deep_link_types?.[id] === 'catalog';
-  if (book === 'draftkings' && price?.source_id && page) {
+  const isCatalog = ev.affiliate_deep_link_types?.[id] === 'catalog' || (!!page && isHomepage(page));
+  if (book === 'draftkings' && price?.source_id && page && !isCatalog) {
     return { depth: 'slip', url: `${page}?outcomes=${encodeURIComponent(price.source_id)}` };
   }
   if (page && !isCatalog) return { depth: 'event', url: page };

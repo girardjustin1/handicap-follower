@@ -11,6 +11,7 @@
  *   - Femi Abebefe's post (marked isSample)
  */
 import type { Appearance, BetIdea, Episode, FeedItem, Game, Handicapper, Line, Moment, Notice, Person, Reply, Take } from '../domain/types';
+import { codyMnf, codyMnfMoment, codyRbs, codyRbsMoment } from './parlays';
 
 // ---- people -----------------------------------------------------------------
 
@@ -421,6 +422,9 @@ export const ideas: BetIdea[] = [
   },
 ];
 
+// Two of Cody Brown's real parlays (fixtures/parlays.ts): one to come, one graded.
+ideas.push(codyRbs, codyMnf);
+
 export const ideaById = (id: string) => ideas.find((i) => i.id === id)!;
 
 /** Graded copies, to design won/lost states. */
@@ -471,6 +475,8 @@ export const moments: Moment[] = [
   },
 ];
 
+moments.push(codyRbsMoment, codyMnfMoment);
+
 export const momentById = (id: string) => moments.find((x) => x.id === id)!;
 
 // ---- takes & replies (sample) -----------------------------------------------------------
@@ -498,6 +504,7 @@ export const takeById = (id: string) => takes.find((x) => x.id === id)!;
 export const feed: FeedItem[] = [
   { kind: 'moment', id: 'f-props', momentId: 'm-props', pinned: true },
   { kind: 'take', id: 'f-take-me', takeId: 't-me-teaser' },
+  { kind: 'moment', id: 'f-cody-rbs', momentId: 'pm-cody-rbs' },
   { kind: 'moment', id: 'f-teaser', momentId: 'm-teaser' },
   { kind: 'moment', id: 'f-whitesox', momentId: 'm-whitesox' },
   { kind: 'engine', id: 'f-eng-1', postedAt: '2026-10-08T13:30:00Z', text: 'Ravens +3.5 is gone at BetMGM (now +3). DraftKings, FanDuel and Caesars still have the hook.', ideaId: 'i-ravens' },

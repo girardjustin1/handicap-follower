@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import ButtonBase from '@mui/material/ButtonBase';
@@ -14,9 +14,11 @@ import LinkOffRounded from '@mui/icons-material/LinkOffRounded';
 import OpenInNewRounded from '@mui/icons-material/OpenInNewRounded';
 import FormatQuoteRounded from '@mui/icons-material/FormatQuoteRounded';
 import PlayArrowRounded from '@mui/icons-material/PlayArrowRounded';
-import type { BetIdea, Line, Sport } from '../domain/types';
+import type { BetIdea, Line, Moment, Sport } from '../domain/types';
 import { BET_TYPE_LABEL, BOOKS, fmtKickoff, fmtLine, fmtPrice, fmtTimestamp } from '../domain/format';
-import { bestLine, ideaTitle, movement } from '../domain/derive';
+import { bestLine, ideaHeadline, ideaTitle, movement } from '../domain/derive';
+import { isParlay, legMarket } from '../domain/parlay';
+import { ParlayCard } from './parlay';
 import { HeartButton } from './save';
 
 /**
@@ -113,9 +115,19 @@ export function ResultBadge({ result, size = 'md' }: { result: BetIdea['result']
   );
 }
 
-/** The card attached under a transcript moment. */
-/** A bet idea. `saveable` adds its own ♡; inside a post the post's footer heart saves it instead. */
-export function BetIdeaCard({ idea, onOpen, saveable = true }: { idea: BetIdea; onOpen?: () => void; saveable?: boolean }) {
+/**
+ * A bet idea. `saveable` adds its own ♡; inside a post the post's footer heart saves it instead.
+ * A parlay gets the leg-by-leg card (closed); `now`, `capper` and `moment` feed it (where each
+ * leg stands, "Cody's price", his bet link).
+ */
+export function BetIdeaCard({ idea, onOpen, saveable = true, now, capper, moment }: { idea: BetIdea; onOpen?: () => void; saveable?: boolean; now?: number; capper?: string; moment?: Moment }) {
+  // Where the caller has no clock: when this card first rendered.
+  const [mounted] = useState(() => Date.now());
+  if (isParlay(idea)) return <ParlayCard idea={idea} now={now ?? mounted} variant="feed" saveable={saveable} capper={capper} moment={moment} onOpen={onOpen} />;
+  return <SingleBetCard idea={idea} onOpen={onOpen} saveable={saveable} />;
+}
+
+function SingleBetCard({ idea, onOpen, saveable }: { idea: BetIdea; onOpen?: () => void; saveable: boolean }) {
   const leg = idea.legs[0];
   const best = bestLine(idea);
   const slips = idea.lines.filter((l) => l.book === 'draftkings' || l.book === 'fanduel');
@@ -205,8 +217,8 @@ function BookRow({ l, caption, captionColor = 'text.secondary', best = false, li
   );
 }
 
-/** A leg's line in its own terms: a total has no sign, a moneyline has no line. */
-const legLineText = (selection: string, line: number | null) => (line === null ? null : fmtLine(line, /\b(over|under)\b/i.test(selection) ? 'total' : 'spread'));
+/** A leg's line in its own terms: a spread has a sign; a total or a prop ("19.5" rush yds) doesn't; a moneyline has no line. */
+const legLineText = (selection: string, line: number | null) => (line === null ? null : fmtLine(line, legMarket(selection) === 'Spread' ? 'spread' : 'total'));
 
 /**
  * A teaser or parlay with no combined price: each leg's own price at each book,
@@ -281,7 +293,7 @@ export function BetRow({ idea, onOpen, status }: { idea: BetIdea; onOpen?: () =>
         <Box sx={{ width: 58, height: 36, borderRadius: 18, bgcolor: 'background.subtle', display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 800 }}>{idea.legs.length} legs</Box>
       )}
       <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Typography variant="body2" sx={{ fontWeight: 700 }} noWrap>{ideaTitle(idea)}</Typography>
+        <Typography variant="body2" sx={{ fontWeight: 700 }} noWrap>{ideaHeadline(idea)}</Typography>
         <Typography variant="caption" color="text.secondary" noWrap component="div">
           <SportTag sport={leg.game.sport} /> · {fmtKickoff(leg.game.startsAt)}
         </Typography>

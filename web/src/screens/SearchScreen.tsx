@@ -9,7 +9,7 @@ import { alpha } from '@mui/material/styles';
 import SearchRounded from '@mui/icons-material/SearchRounded';
 import CancelRounded from '@mui/icons-material/CancelRounded';
 import type { BetIdea, Handicapper, Person } from '../domain/types';
-import { ideaTitle } from '../domain/derive';
+import { ideaHeadline, ideaTitle } from '../domain/derive';
 import { fmtKickoff } from '../domain/format';
 import { Matchup, SportTag } from '../components/bet';
 import { PersonAvatar } from '../components/social';
@@ -132,7 +132,7 @@ export function SearchScreen({ handicappers, ideas, users, following, initialQue
           <ButtonBase key={i.id} onClick={() => onOpenIdea?.(i)} sx={{ width: '100%', textAlign: 'left', gap: 1.5, px: 2, py: 1.25, borderBottom: 1, borderColor: 'divider' }}>
             <Matchup away={leg.game.awayAbbr} home={leg.game.homeAbbr} />
             <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Typography variant="body2" sx={{ fontWeight: 700 }} noWrap>{ideaTitle(i)}</Typography>
+              <Typography variant="body2" sx={{ fontWeight: 700 }} noWrap>{ideaHeadline(i)}</Typography>
               <Typography variant="caption" color="text.secondary" component="div" noWrap>
                 <SportTag sport={leg.game.sport} /> · {who} · {fmtKickoff(leg.game.startsAt)}
               </Typography>

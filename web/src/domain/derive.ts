@@ -1,5 +1,6 @@
 import type { BetIdea, BetType, Episode, Game, Handicapper, Leg, Line, Notice, Sport } from './types';
 import { etDay, fmtDay, implied } from './format';
+import { isParlay, parlayHeadline } from './parlay';
 
 export type Movement = 'better' | 'same' | 'worse' | null;
 
@@ -39,6 +40,9 @@ export const ideaTitle = (i: BetIdea) =>
   i.legs.length > 1
     ? `${i.teaserPoints ? `${i.teaserPoints}-pt teaser` : 'Parlay'}: ${i.legs.map((l) => l.selection).join(' + ')}`
     : i.legs[0].selection;
+
+/** A bet in one line, for lists and chips: a parlay as "6-leg parlay: Saints +3 · Commanders ML · …". */
+export const ideaHeadline = (i: BetIdea) => (isParlay(i) ? parlayHeadline(i) : ideaTitle(i));
 
 export interface Share<K extends string> {
   key: K;
