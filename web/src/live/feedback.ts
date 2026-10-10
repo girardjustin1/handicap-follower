@@ -58,7 +58,7 @@ export class FeedbackError extends Error {
 }
 
 /** The build a note came from: web@<short commit> (set by vite.config.ts). */
-export const APP_VERSION = `web@${(import.meta.env.VITE_APP_COMMIT as string | undefined) || 'dev'}`;
+export const APP_VERSION = `web@${(import.meta.env.VITE_APP_VERSION as string | undefined) || '0.0.0'}+${(import.meta.env.VITE_APP_COMMIT as string | undefined) || 'dev'}`;
 
 const isMood = (m: unknown): m is Mood => (FEEDBACK_MOODS as readonly unknown[]).includes(m);
 
