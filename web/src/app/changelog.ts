@@ -13,8 +13,19 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.12.0',
+    releasedAt: null,
+    title: 'Mention alerts',
+    items: [
+      'When someone @mentions you in a take or a reply, you get an alert in your Inbox, and on your phone if notifications are on.',
+      'Tapping a mention alert opens the conversation.',
+      'Account → Notifications has a Mentions switch (on by default).',
+      '@handles in takes and replies stand out in blue. A handicapper’s @handle opens their profile.',
+    ],
+  },
+  {
     version: '0.11.0',
-    releasedAt: '2026-10-10T11:39:27Z',
+    releasedAt: '2026-10-10T11:42:18Z',
     title: 'Better comment box',
     items: [
       'Type @ (or tap it) to mention someone in the conversation: the handicapper and everyone who took a side or replied.',

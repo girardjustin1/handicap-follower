@@ -41,15 +41,17 @@ describe('VAPID key decoding', () => {
 });
 
 describe('per-kind switches ⇄ profile_settings', () => {
-  it('missing row = defaults (calls, results, line moves on; daily off)', () => {
+  it('missing row = defaults (calls, results, line moves, mentions on; daily off)', () => {
     expect(prefsFromRow(null)).toEqual(DEFAULT_PUSH_PREFS);
-    expect(DEFAULT_PUSH_PREFS).toEqual({ newCall: true, results: true, lineMoves: true, daily: false });
+    expect(DEFAULT_PUSH_PREFS).toEqual({ newCall: true, results: true, lineMoves: true, daily: false, mentions: true });
   });
   it('reads the push_* columns', () => {
-    expect(prefsFromRow({ push_new_call: false, push_results: true, push_line_moves: false, push_daily: true })).toEqual({ newCall: false, results: true, lineMoves: false, daily: true });
+    expect(prefsFromRow({ push_new_call: false, push_results: true, push_line_moves: false, push_daily: true })).toEqual({ newCall: false, results: true, lineMoves: false, daily: true, mentions: true });
+    expect(prefsFromRow({ push_mentions: false }).mentions).toBe(false);
   });
   it('writes only what changed', () => {
     expect(prefsToRow({ daily: true })).toEqual({ push_daily: true });
+    expect(prefsToRow({ mentions: false })).toEqual({ push_mentions: false });
     expect(prefsToRow({ newCall: false, lineMoves: true })).toEqual({ push_new_call: false, push_line_moves: true });
   });
 });

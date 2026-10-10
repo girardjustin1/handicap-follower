@@ -4,6 +4,7 @@ import Button from '@mui/material/Button';
 import ButtonBase from '@mui/material/ButtonBase';
 import Typography from '@mui/material/Typography';
 import { alpha } from '@mui/material/styles';
+import AlternateEmailRounded from '@mui/icons-material/AlternateEmailRounded';
 import BoltRounded from '@mui/icons-material/BoltRounded';
 import NewspaperRounded from '@mui/icons-material/NewspaperRounded';
 import ShowChartRounded from '@mui/icons-material/ShowChartRounded';
@@ -19,6 +20,7 @@ const ICON: Record<NoticeKind, { icon: ReactNode; color: 'primary' | 'pending' |
   line_moved: { icon: <ShowChartRounded />, color: 'pending', label: 'Line moved' },
   result: { icon: <SportsScoreRounded />, color: 'tail', label: 'Final whistle' },
   daily: { icon: <NewspaperRounded sx={{ fontSize: 20 }} />, color: 'secondary', label: 'The Daily ROAR' },
+  mention: { icon: <AlternateEmailRounded />, color: 'primary', label: 'Mention' },
 };
 
 interface Props {
@@ -33,7 +35,7 @@ interface Props {
 
 /**
  * New calls from the handicappers you follow, line moves and final whistles on the
- * bets you tailed, and The Daily ROAR — newest first, by day. Opened from the 🔔 in
+ * bets you tailed, @mentions in takes and replies, and The Daily ROAR — newest first, by day. Opened from the 🔔 in
  * the top bar (its red dot means unread): a pushed screen with Back.
  */
 export function InboxScreen({ notices, emptyNote, now, onOpen, onMarkAllRead, onBack }: Props) {
@@ -68,7 +70,7 @@ export function InboxScreen({ notices, emptyNote, now, onOpen, onMarkAllRead, on
         <Box sx={{ px: 3, py: 6, textAlign: 'center' }}>
           <Typography variant="subtitle1">You’re all caught up</Typography>
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-            New calls from the handicappers you follow, line moves and final whistles land here.
+            New calls from the handicappers you follow, line moves, final whistles and @mentions land here.
           </Typography>
           {emptyNote && (
             <Typography variant="caption" component="p" sx={{ color: 'text.secondary', mt: 1.5 }}>

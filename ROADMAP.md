@@ -25,6 +25,7 @@ project. Storybook stays on GitHub Pages.
 - [x] X posts from @TheKostos, @FemiAbebefe and @CodyBrownBets
 - [x] Discord picks through ROAR Capture (Mac menu-bar app) → `pnpm discord-import`
 - [x] Live in-game polling (`pnpm live-games`, every 2 min during games): Board and Game screen update live
+- [x] Live scores from the cloud: Supabase polls every 2 minutes, with the owner's Mac as backup
 - [x] Player props priced and graded (receptions, yards, TDs, MLB, NBA/WNBA); games found by player name
 - [x] Spend caps per run ($2 engine, $0.50 Discord, TheRundown data-point caps)
 - [ ] Daily cost log the owner can see (TheRundown data points, Claude, Whisper)
@@ -46,6 +47,7 @@ project. Storybook stays on GitHub Pages.
 - [x] Account & settings, Saved, new global nav
 - [x] In-app alerts for new calls, line moves, results and The Daily ROAR
 - [x] Push notifications to phones
+- [x] @mentions in takes and replies: pick from the conversation, highlighted in posts, alerts in the Inbox and on phones (Mentions switch)
 - [ ] Accessibility pass on every screen
 
 ## Not doing (public-launch only)

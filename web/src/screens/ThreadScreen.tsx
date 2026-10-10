@@ -8,6 +8,7 @@ import type { BetIdea, Episode, Handicapper, Moment, Person, Reply, Take } from 
 import { ProfileTopBar, Screen } from '../components/chrome';
 import { BetIdeaCard, DiscordPostedIn, TimestampLink, XPostLink } from '../components/bet';
 import { Byline, Composer, PersonAvatar, ReactionBar, ReactionSummary, ReplyRow, TakeChip } from '../components/social';
+import { MentionText } from '../components/mentionText';
 
 /** What the thread is about. */
 export type ThreadRoot =
@@ -85,7 +86,7 @@ export function ThreadScreen({ root, replies, people, viewerId, now, reactions, 
         </Stack>
 
         {root.kind === 'take' && <Box sx={{ mt: 1.5 }}><TakeChip action={root.take.action} idea={root.idea} onClick={() => onOpenIdea?.(root.idea)} /></Box>}
-        {text && <Typography variant="body1" sx={{ mt: 1.5, fontSize: 17 }}>{text}</Typography>}
+        {text && <Typography variant="body1" sx={{ mt: 1.5, fontSize: 17 }}>{root.kind === 'take' ? <MentionText text={text} /> : text}</Typography>}
         {root.kind === 'moment' && root.ideas.map((i) => <BetIdeaCard key={i.id} idea={i} onOpen={() => onOpenIdea?.(i)} />)}
 
         <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mt: 2 }}>

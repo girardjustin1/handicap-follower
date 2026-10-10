@@ -18,7 +18,7 @@ export function ToastBanner({ toast, onOpen, onClose }: { toast: Toast | null; o
       <Box sx={{ position: 'absolute', top: 44, left: 10, right: 10, zIndex: 20 }}>
         {toast && (
           <ButtonBase
-            onClick={() => (toast.ideaId ? onOpen?.(toast) : onClose())}
+            onClick={() => (toast.ideaId || toast.thread ? onOpen?.(toast) : onClose())}
             sx={{ width: '100%', textAlign: 'left', alignItems: 'flex-start', gap: 1.25, p: 1.5, borderRadius: 4, bgcolor: 'rgba(250,250,252,0.94)', backdropFilter: 'blur(16px)', boxShadow: '0 10px 30px rgba(14,18,32,0.18)', color: '#0E1220' }}
           >
             <AppMark size={36} decorative sx={{ borderRadius: '9px' }} />

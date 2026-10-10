@@ -471,6 +471,7 @@ export const replies: Reply[] = [
   { id: 'r2', parent: { kind: 'take', id: 't-sam' }, authorId: 'tony', postedAt: '2026-10-08T13:25:00Z', text: 'Grabbed +3.5 at FanDuel, thanks for the heads up.', reactions: {} },
   { id: 'r3', parent: { kind: 'moment', id: 'm-props' }, authorId: 'sam', postedAt: '2026-10-08T14:06:00Z', text: 'Winfield out is a real edge for Ferguson over the middle.', reactions: { '🧠': 2 } },
   { id: 'r4', parent: { kind: 'moment', id: 'm-ravens' }, authorId: 'pete', postedAt: '2026-10-08T12:40:00Z', text: 'Is the betting-minute pick his strongest of the day?', reactions: {} },
+  { id: 'r5', parent: { kind: 'take', id: 't-sam' }, authorId: 'sam', postedAt: '2026-10-08T14:03:00Z', text: '@you grab +3.5 before it’s gone. @TheKostos had it first.', reactions: {} },
 ];
 
 export const takeById = (id: string) => takes.find((x) => x.id === id)!;
@@ -508,10 +509,12 @@ export const NOW = new Date('2026-10-08T14:10:00Z').getTime();
 export const LIVE_NOW = new Date('2026-10-08T12:47:00Z').getTime();
 
 // ---- inbox (sample) -------------------------------------------------------------------
-// The four kinds `pnpm notify` writes (engine/src/notify.ts), in its words. Newest first;
+// The four kinds `pnpm notify` writes (engine/src/notify.ts), in its words, and a mention (the
+// database writes those when someone @mentions you: r5 above). Newest first;
 // today (Oct 8, US Eastern) and yesterday, so the Inbox shows its day groups.
 
 export const notices: Notice[] = [
+  { id: 'n0', kind: 'mention', title: '@sharpsidesam mentioned you', body: '@you grab +3.5 before it’s gone. @TheKostos had it first.', postedAt: '2026-10-08T14:03:00Z', ideaId: 'i-ravens', thread: { kind: 'take', id: 't-sam' } },
   { id: 'n1', kind: 'new_call', title: 'Kostos called 3 bets.', body: 'White Sox ML · 6-pt teaser: Cowboys -2.5 + Texans -1.5 · Jake Ferguson Over 27.5 Rec Yds. See the reasoning and current lines.', postedAt: '2026-10-08T14:00:00Z', handicapperId: 'kostos' },
   { id: 'n2', kind: 'new_call', title: 'Kostos called Ravens +3.5.', body: 'See the reasoning and current line.', postedAt: '2026-10-08T13:35:00Z', handicapperId: 'kostos', ideaId: 'i-ravens' },
   { id: 'n3', kind: 'line_moved', title: 'Line moved: Ravens +3.5 is +3 (-105) at BetMGM.', body: 'It was +3.5 (-110). See the current line.', postedAt: '2026-10-08T13:30:00Z', ideaId: 'i-ravens', handicapperId: 'kostos', read: true },
