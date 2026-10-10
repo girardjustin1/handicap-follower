@@ -41,7 +41,7 @@
 import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import {
-  applyInMemory, applyPlanWith, buildDesired, describePlan, diff, emptyExisting, nonEmpty, planChanges, planLoad, readExistingWith, validate,
+  applyInMemory, applyPlanWith, buildDesired, describePlan, diff, emptyExisting, guestIndex, nonEmpty, planChanges, planLoad, readExistingWith, validate,
   type BetsFile, type Existing, type MatchedFile, type MomentRow, type Plan,
 } from '../../supabase/functions/_shared/load-core.ts';
 import { rest } from './supabase.ts';
@@ -56,6 +56,12 @@ export const CHANNELS: { match: RegExp; slug: string; hosts: string[] }[] = [
   { match: /kostos/i, slug: 'kostos', hosts: ['Nick Kostos'] },
   { match: /all in sports/i, slug: 'allin', hosts: ['Million Dollar Marco', 'Tony Sharp'] },
 ];
+
+export interface AliasRow { handicapper_id: string; alias: string; match: 'attribution' | 'mention' }
+
+/** Every alias of one use (handicapper_aliases). */
+export const readAliases = (match: AliasRow['match'] = 'attribution') =>
+  rest<AliasRow[]>('GET', `handicapper_aliases?select=handicapper_id,alias,match&match=eq.${match}`, undefined, '');
 
 /** Everything stored for one episode (or one X post / Discord message) — see load-core's readExistingWith. */
 export const readExisting = (episodeId: string | { post: string; kind?: 'x' | 'discord' }): Promise<Existing> => readExistingWith(rest, episodeId);
@@ -110,8 +116,9 @@ async function main() {
   const handicappers = await rest<{ id: string; slug: string; name: string }[]>('GET', 'handicappers?select=id,slug,name', undefined, '');
   const show = handicappers.find((h) => h.slug === channel.slug);
   if (!show) throw new Error(`handicapper ${channel.slug} is not seeded`);
-  // A guest who is also a handicapper we follow (Pizzola, Kanell, Abebefe) is linked by exact name.
-  const byName = new Map(handicappers.filter((h) => h.id !== show.id).map((h) => [h.name.toLowerCase(), h.id]));
+  // A guest who is also a handicapper we follow (Pizzola, Kanell, Abebefe) is linked by exact name,
+  // or by one of their attribution aliases ("Locky" → Ken Barkley; handicapper_aliases).
+  const byName = guestIndex(handicappers, await readAliases(), show.id);
 
   // Run by ingest.ts, the job row already exists (INGEST_JOB_ID): update it rather than adding
   // another. ingest.ts owns that row's cost (Whisper + extract), so it is not overwritten here.

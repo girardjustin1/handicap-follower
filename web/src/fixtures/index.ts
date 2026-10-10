@@ -10,7 +10,7 @@
  *   - the whole social layer: users, follower counts, tails/fades, comments, activity
  *   - Femi Abebefe's post (marked isSample)
  */
-import type { BetIdea, Episode, FeedItem, Game, Handicapper, Line, Moment, Notice, Person, Reply, Take } from '../domain/types';
+import type { Appearance, BetIdea, Episode, FeedItem, Game, Handicapper, Line, Moment, Notice, Person, Reply, Take } from '../domain/types';
 
 // ---- people -----------------------------------------------------------------
 
@@ -521,6 +521,60 @@ export const liveFeed: FeedItem[] = [
 ];
 
 /** After the show, a few minutes past the last bet. */
+// ---- Ken Barkley on You Better You Bet ---------------------------------------------------
+// REAL: the three times Nick Kostos talks about Ken (co-founder, former co-host) across the
+// saved Sep 28 – Oct 9 captions, as `pnpm appearances` stored them: the episodes, the
+// seconds and the caption quotes. He wasn't on air on any of them.
+
+const ybyb = (id: string, videoId: string, title: string, startedAt: string, durationSec: number): Episode => ({
+  id, handicapperId: 'kostos', title, videoUrl: `https://www.youtube.com/watch?v=${videoId}`, startedAt, durationSec,
+});
+
+export const showEpisodes: Episode[] = [
+  ybyb('ep-092826', 'R1zXJfDubDk', 'You Better You Bet with Nick Kostos LIVE | September 28, 2026', '2026-09-28T12:43:19Z', 11789),
+  ybyb('ep-100526', 'UAbiEyhtMIk', 'You Better You Bet with Nick Kostos LIVE | October 5, 2026', '2026-10-05T12:56:05Z', 11029),
+  ybyb('ep-100626', 'pEKDT1T_cHU', 'You Better You Bet with Nick Kostos LIVE | October 6, 2026', '2026-10-06T12:54:57Z', 11091),
+];
+const showEp = (id: string) => showEpisodes.find((e) => e.id === id)!;
+
+export const appearances: Appearance[] = [
+  {
+    id: 'ap-ken-100626', handicapperId: 'kenbarkley', episode: showEp('ep-100626'), t: 4175, kind: 'mentioned',
+    quote: '…sport where Ken Barkley, our mutual friend, who used to do you better, you bet with me, right? Coined the phrase, and I don\'t know if he made it up or someone else made it up, the knife edge, right? When you get to the ends of these games and it\'s…',
+  },
+  {
+    id: 'ap-ken-100526', handicapperId: 'kenbarkley', episode: showEp('ep-100526'), t: 8010, kind: 'mentioned',
+    quote: '…mutual friend Ken Barkley, former co-host. I\'m trying to find it here. I texted Ken at 1:45 yesterday Eastern. Is there a world where where I win all my bets today at 1:45 because just just absolutely ridiculous. All right. Uh you better Joe Forenb on…',
+  },
+  {
+    id: 'ap-ken-092826', handicapperId: 'kenbarkley', episode: showEp('ep-092826'), t: 8885, kind: 'mentioned',
+    quote: '…our friend Ken Barkley yes last night about this former co-host on You Better You Bet. I was saying like and I bet the Chiefs yesterday just like why why did the Dolphins get like bet into oblivion? And Ken\'s right. He\'s like early in the season bad teams get bet.',
+  },
+];
+
+/**
+ * SAMPLE (design only — Ken hasn't called a bet on the show yet): a guest pick said on the
+ * Oct 8 show and credited to his profile, and the on-air clip it would come with. Not in
+ * `ideas` / `moments`, so the prototype's feed and records never show it.
+ */
+export const kenSample = {
+  moment: {
+    id: 'm-ken-sample', handicapperId: 'kostos', source: { kind: 'youtube', episodeId: episode.id, t: 9120 }, postedAt: at(9120),
+    text: '[Sample for design only — not something Ken said.] Ken Barkley: “I like the Texans laying the one and a half in Tennessee.”', ideaIds: ['i-ken-sample'], isSample: true,
+  } satisfies Moment,
+  idea: {
+    ...base, id: 'i-ken-sample', momentId: 'm-ken-sample', attribution: 'guest', guestName: 'Ken Barkley', guestId: 'kenbarkley', betType: 'spread',
+    legs: [{ game: HOU_TEN, selection: 'Texans -1.5', statedLine: -1.5 }], statedPrice: null,
+    reasons: [{ text: '[Sample reason for design only.]' }],
+    match: { status: 'matched', market: 'Spread · full game' }, lines: [L('draftkings', -1.5, -110), L('fanduel', -1.5, -112)],
+    tails: 0, fades: 0, comments: 0,
+  } satisfies BetIdea,
+  appearance: {
+    id: 'ap-ken-sample', handicapperId: 'kenbarkley', episode, t: 9100, kind: 'on_air',
+    quote: '[Sample for design only.] …joining us now, the co-founder of this very show, Ken Barkley. Ken, good morning. What do you like on Sunday?…',
+  } satisfies Appearance,
+};
+
 export const NOW = new Date('2026-10-08T14:10:00Z').getTime();
 /** During the show, right after the Alabama segment. */
 export const LIVE_NOW = new Date('2026-10-08T12:47:00Z').getTime();

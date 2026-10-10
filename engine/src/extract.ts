@@ -43,6 +43,34 @@ Rules:
 - quote must be copied from the transcript; t is the [second] of the line it starts on. reasons are short paraphrases of why, each with the [second] it came from.
 - Output one entry per bet. Do not merge different bets; do not repeat the same bet.`;
 
+/**
+ * "Other names people on these shows go by" for the prompt, from handicapper_aliases
+ * (attribution aliases), so a bet from "Locky" comes back as who: "Ken Barkley". Empty when
+ * there are none. The load step maps aliases to the handicapper either way; this only makes
+ * the extractor name the person consistently.
+ */
+export function aliasNote(people: { name: string; aliases: string[] }[]): string {
+  const lines = people
+    .map((p) => ({ name: p.name, other: [...new Set(p.aliases.filter((a) => a.toLowerCase() !== p.name.toLowerCase()))] }))
+    .filter((p) => p.other.length)
+    .map((p) => `- ${p.name}: also ${p.other.map((a) => `"${a}"`).join(', ')}`);
+  return lines.length ? `People who go by other names (use the full name in "who" when one of these people makes a bet):\n${lines.join('\n')}\n\n` : '';
+}
+
+/** The aliases from Supabase, grouped by person. Missing keys or a failed read: none (the prompt just goes without). */
+async function readAliasPeople(): Promise<{ name: string; aliases: string[] }[]> {
+  try {
+    const { rest } = await import('./supabase.ts');
+    const rows = await rest<{ alias: string; handicappers: { name: string } | null }[]>('GET', 'handicapper_aliases?select=alias,handicappers(name)&match=eq.attribution', undefined, '');
+    const by = new Map<string, string[]>();
+    for (const r of rows) if (r.handicappers) by.set(r.handicappers.name, [...(by.get(r.handicappers.name) ?? []), r.alias]);
+    return [...by].map(([name, aliases]) => ({ name, aliases }));
+  } catch (e) {
+    console.warn(`aliases unavailable (${(e as Error).message.slice(0, 120)}) — extracting without them`);
+    return [];
+  }
+}
+
 async function main() {
 const args = process.argv.slice(2);
 const file = args.find((a) => !a.startsWith('--'));
@@ -69,7 +97,7 @@ const user = `Show: ${tr.title}
 Air date: ${aired ?? 'unknown — infer from the title'}
 Host(s): ${host ?? "the show's host (the person the show is named after)"}. Bets from any host count as "own".
 
-Transcript (one line per segment, prefixed with its second into the video):
+${aliasNote(await readAliasPeople())}Transcript (one line per segment, prefixed with its second into the video):
 ${transcript}`;
 
 const client = new Anthropic();
