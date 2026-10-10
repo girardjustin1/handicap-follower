@@ -13,8 +13,17 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.8.0',
+    releasedAt: null,
+    title: 'Player props',
+    items: [
+      'Prop calls (receptions, yards, touchdowns, strikeouts, points and more) now show book prices and get graded.',
+      'Cody Brown’s record fills in: most of his prop calls are now graded.',
+    ],
+  },
+  {
     version: '0.7.0',
-    releasedAt: '2026-10-10T01:09:03Z',
+    releasedAt: '2026-10-10T01:11:57Z',
     title: 'Live scores',
     items: [
       'Board: Live and Final pills show the score.',
