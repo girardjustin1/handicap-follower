@@ -34,7 +34,7 @@ import { parseSince } from './discover.ts';
 import { DISCORD_CUTOFF, attributionFor, channelFor, type Attribution, type DiscordChannel } from './discord-sources.ts';
 import { callClaude, countInputTokens } from './extract.ts';
 import {
-  applyInMemory, applyPlan, buildDesired, describePlan, planChanges, planLoad, readExisting, validate,
+  applyInMemory, applyPlan, buildDesired, describePlan, dropBadBets, planChanges, planLoad, readExisting,
   type Bet, type BetsFile, type Existing, type MatchedFile, type MomentRow,
 } from './load.ts';
 import { Supabase } from './sources.ts';
@@ -181,16 +181,37 @@ export function planMessage(
     if (a.kind === 'mapped') return { ...b, who: b.attribution === 'guest' ? b.who : ctx.name, attribution: b.attribution };
     return { ...b, who: b.attribution === 'guest' ? b.who : a.guestName, attribution: b.attribution === 'lean' ? 'lean' : 'guest' };
   });
-  const input: BetsFile = { source: { title: `#${s.channel ?? '?'} on Discord`, videoUrl: `discord:#${s.channel ?? '?'}`, videoId: s.hash, aired: etDate(postedAt(s)) }, bets };
-  const matched: MatchedFile = { bets: (s.matched ?? []).map((m, i) => ({ ...m, t: 0, reasons: bets[i]?.reasons ?? [], who: bets[i]?.who ?? m.who, attribution: bets[i]?.attribution ?? m.attribution })) };
-  const problems = bets.length ? validate(input, matched) : [];
-  if (problems.length) throw new Error(`message ${s.hash.slice(0, 12)}: invalid input — ${problems.join('; ')}`);
+  const all: BetsFile = { source: { title: `#${s.channel ?? '?'} on Discord`, videoUrl: `discord:#${s.channel ?? '?'}`, videoId: s.hash, aired: etDate(postedAt(s)) }, bets };
+  const allMatched: MatchedFile = { bets: (s.matched ?? []).map((m, i) => ({ ...m, t: 0, reasons: bets[i]?.reasons ?? [], who: bets[i]?.who ?? m.who, attribution: bets[i]?.attribution ?? m.attribution })) };
+  // A bet that can't load (a leg with no team and no game found) is skipped; the rest load.
+  let input = all;
+  let matched = allMatched;
+  let skipped: ReturnType<typeof dropBadBets>['skipped'] = [];
+  if (bets.length) {
+    try {
+      ({ input, matched, skipped } = dropBadBets(all, allMatched));
+    } catch (e) {
+      throw new Error(`message ${s.hash.slice(0, 12)}: ${(e as Error).message}`);
+    }
+  }
   const desired = buildDesired(input, matched, { handicapperId: ctx.handicapperId, hosts: a.kind === 'mapped' ? [ctx.name] : [], byName: ctx.byName, startedAt: new Date(postedAt(s)), now: opts.now });
   desired.moments = desired.moments.map((m) => ({ ...m, text: s.body || m.text }));
   // Discord captures are read off notifications (possibly cut short): a person confirms every one.
   for (const d of desired.ideas) d.idea.review_status = 'needs_review';
   const plan = planLoad(asPlanned(existing), desired, { episodeId: '', newId: opts.newId });
-  return { plan, desired };
+  return { plan, desired, skipped };
+}
+
+/** Stored, not-yet-loaded messages with a leg TheRundown didn't place (match again: the matcher may know more now). */
+export const needsRematch = (s: Pick<Stored, 'status' | 'bets' | 'matched'>) =>
+  ['extracted', 'needs_mapping', 'failed'].includes(s.status) && !!s.bets?.length &&
+  (!s.matched?.length || s.matched.some((b) => b.legs.some((l) => l.match === 'unmatched')));
+
+/** A cautious TheRundown estimate for matching these legs: ~250 per prop/market call, ~80 per sport-day listing. */
+export function rematchEstimate(bets: MessageBet[]) {
+  const legs = bets.flatMap((b) => b.legs);
+  const days = new Set(legs.map((l) => `${l.sport}:${l.game_date}`));
+  return legs.length * 250 + days.size * 80;
 }
 
 /** The row a new Discord moment is inserted as. */
@@ -215,7 +236,7 @@ async function main() {
     // keys may come from the environment
   }
   const argv = process.argv.slice(2);
-  const OPTIONS = new Set(['--dry-run', '--spend', '--max-usd', '--db', '--since', '--cutoff', '--host', '--include-test']);
+  const OPTIONS = new Set(['--dry-run', '--spend', '--max-usd', '--max-datapoints', '--db', '--since', '--cutoff', '--host', '--include-test']);
   for (const a of argv) if (a.startsWith('--') && !OPTIONS.has(a)) throw new Error(`unknown option ${a}`);
   const flag = (n: string) => argv.includes(n);
   const opt = (n: string) => (argv.includes(n) ? argv[argv.indexOf(n) + 1] : undefined);
@@ -343,6 +364,37 @@ async function main() {
     }
   }
 
+  // 4b. Match again: stored messages (extraction already paid for) with a leg that didn't find
+  // its game — e.g. a prop whose opponent the extractor didn't know, now found by its player.
+  // Free of Claude; TheRundown capped by --max-datapoints (default 3,000).
+  const maxDp = opt('--max-datapoints') !== undefined ? Number(opt('--max-datapoints')) : 3000;
+  const again = kept.map((k) => stored.get(k.msg.hash)).filter((s): s is Stored => !!s && needsRematch(s) && !toExtract.some((k) => k.msg.hash === s.hash));
+  if (again.length) {
+    const bets = again.flatMap((s) => (s.bets ?? []).map((b) => ({ ...b, post_id: s.hash })));
+    const est = rematchEstimate(bets);
+    log(`match again ${again.length} stored message(s), ${bets.length} bet(s) (no Claude): ~${est.toLocaleString()} TheRundown data points (estimate; cap ${maxDp.toLocaleString()})`);
+    if (dry) log('  not matched: dry run');
+    else if (est > maxDp) log(`  not matched: estimate over the cap (--max-datapoints ${maxDp})`);
+    else {
+      mkdirSync(OUT, { recursive: true });
+      const file = new URL(`discord-rematch-${now.toISOString().replace(/[:.]/g, '-')}.bets.json`, OUT);
+      writeFileSync(file, JSON.stringify({ source: { kind: 'discord', batch: 'rematch', read_at: now.toISOString() }, bets }, null, 2));
+      try {
+        const { stdout } = await run(process.execPath, ['src/match.ts', file.pathname], { cwd: new URL('../', import.meta.url).pathname, env: { ...process.env, RUNDOWN_MAX_DATAPOINTS: String(maxDp) }, maxBuffer: 64 << 20, timeout: 20 * 60_000 });
+        for (const line of stdout.trim().split('\n')) log(`  ${line}`);
+        const m = JSON.parse(readFileSync(file.pathname.replace(/\.bets\.json$/, '.matched.json'), 'utf8')) as { bets: (MatchedFile['bets'][number] & { post_id: string })[] };
+        for (const s of again) {
+          const mine = m.bets.filter((b) => b.post_id === s.hash);
+          if (mine.length === (s.bets ?? []).length) await sb.rest('PATCH', `captured_messages?hash=eq.${s.hash}`, { matched: mine, ...(s.status === 'failed' ? { status: 'extracted', error: null } : {}) });
+        }
+      } catch (e) {
+        const err = e as { stderr?: string; message: string };
+        log(`  ✗ match failed: ${(err.stderr || err.message).trim().split('\n').slice(-3).join(' | ')}`);
+      }
+      stored = await fetchStored();
+    }
+  }
+
   // 5. Load every extracted + matched message not loaded yet
   const handicappers = await sb.get<{ id: string; slug: string; name: string }[]>('handicappers?select=id,slug,name');
   const bySlug = new Map(handicappers.map((h) => [h.slug, h]));
@@ -365,7 +417,16 @@ async function main() {
     }
     const ctx = { handicapperId: h.id, name: h.name, byName: new Map(handicappers.filter((x) => x.id !== h.id).map((x) => [x.name.toLowerCase(), x.id])) };
     const existing = s.moment_id ? await readExisting({ post: momentExternalId(s.hash), kind: 'discord' }) : emptyExisting();
-    const { plan } = planMessage(s, a, ctx, existing);
+    let planned: ReturnType<typeof planMessage>;
+    try {
+      planned = planMessage(s, a, ctx, existing);
+    } catch (e) {
+      log(`  ✗ ${s.hash.slice(0, 12)}: ${(e as Error).message}`);
+      if (!dry) await sb.rest('PATCH', `captured_messages?id=eq.${s.id}`, { error: (e as Error).message.slice(0, 2000) });
+      continue;
+    }
+    const { plan, skipped } = planned;
+    for (const k of skipped) log(`  skipped bet ${k.index} (${k.selection}): ${k.problems.join('; ')}`);
     if (plan.blocked.length) { log(`  ✗ ${s.hash.slice(0, 12)}: refused — ${plan.blocked.join('; ')}`); continue; }
     const after = applyInMemory(asPlanned(existing), plan);
     log(`  ${dry ? 'would load' : 'load'} #${s.channel} · ${s.author} → ${h.slug}${a.kind === 'guest' ? ` (guest "${a.guestName}")` : ''}: ${describePlan(plan).split('\n')[0]} · ${planChanges(plan)} change(s)`);
@@ -381,7 +442,8 @@ async function main() {
         continue;
       }
       const momentId = after.moments[0]?.id ?? null;
-      await sb.rest('PATCH', `captured_messages?id=eq.${s.id}`, { status: 'loaded', moment_id: momentId, handicapper_id: h.id, loaded_at: new Date().toISOString(), error: null });
+      const note = skipped.length ? `skipped ${skipped.length} bet(s): ${skipped.map((k) => `${k.selection} — ${k.problems.join('; ')}`).join(' | ')}`.slice(0, 2000) : null;
+      await sb.rest('PATCH', `captured_messages?id=eq.${s.id}`, { status: 'loaded', moment_id: momentId, handicapper_id: h.id, loaded_at: new Date().toISOString(), error: note });
     }
     loaded++;
     ideas += after.ideas.length;

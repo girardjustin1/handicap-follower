@@ -21,6 +21,10 @@ pnpm load  out/<videoId>.bets.json --dry-run   # what a (re)load would change; w
   transcript had it backwards) and prices it at DraftKings, FanDuel, BetMGM and Caesars:
   closing prices for finished games, current main lines otherwise. Parlay legs are priced
   by the market their selection implies (ML / spread / total / prop). It retries on HTTP 429.
+  A prop whose team or opponent the extractor didn't know ("Unknown") is found by its
+  player instead: the day's games whose prop markets (`markets/participants`, free) list
+  that player — exactly one game, or the leg stays unmatched (none / several are never
+  guessed). TheRundown's teams replace the extractor's (rosters change).
   Player props are read by `src/props.ts` (see *Player props* below); a prop no market
   prices (sacks, "most receiving yards", a longest completion, an either/or) stays `ambiguous`.
 - **load** (`src/load.ts`) writes `episodes`, `moments` (one per distinct `t`),
@@ -453,6 +457,10 @@ pnpm discord-import --host <slug>             # file unmapped authors under this
    images are never in a notification; a message whose pick is only in its image is listed in
    `image_check` and produces no bet.
 4. **Match** with `match.ts` (`out/discord/<batch>.matched.json`; stored on the row as `matched`).
+   A stored message that isn't loaded yet and has a leg that didn't find its game is
+   **matched again** on later runs from its stored extraction (no Claude), capped by
+   `--max-datapoints` (default 3,000; the estimate is printed first, and a dry run never
+   calls TheRundown).
 5. **Load** one moment per message with a bet: `source_kind 'discord'`, `external_id
    'discord:<hash>'`, no post URL, `source_label` = `#channel`, `posted_at` = delivered time
    (or captured time). Attribution (`discord-sources.ts`): an author mapped to a handicapper
@@ -461,7 +469,8 @@ pnpm discord-import --host <slug>             # file unmapped authors under this
    Discord idea starts `needs_review`.** A channel with no host and an unmapped author leaves
    the row `needs_mapping` (extraction kept, nothing loaded). Re-runs are the same idempotent
    upsert as X (0 changes when nothing is new). Grade, notify and push treat these ideas like
-   any other once reviewed.
+   any other once reviewed. A bet that can't load (a leg with no team and no game found) is
+   skipped and noted on the row's `error`; the message's other bets still load.
 
 Cost: the fixture run (3 messages) was 2,785 input / 938 output tokens, **$0.03**. The
 estimate floors output at 4k tokens (~$0.09 for a small batch).
