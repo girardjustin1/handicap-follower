@@ -65,8 +65,8 @@ export const codyRbsMoment: Moment = {
 export const codyRbsLive: ParlayIdea = {
   ...codyRbs,
   legs: [
-    { ...codyRbs.legs[0], live: { label: '1st half ✓ · 2nd half: 12 of 30 rush, 4 of 10 rec', progress: 0.4 } },
-    { ...codyRbs.legs[1], live: { label: '1st half ✓ · 2nd half: 3 of 30 rush, 11 of 10 rec ✓', progress: 0.1 } },
+    { ...codyRbs.legs[0], live: { label: '1st half ✓ · 2nd half: 12 of 30 rush, 4 of 10 rec', progress: 0.4 }, liveChip: 'Gibbs 12/30 rush · 2H', liveTrend: 'behind' },
+    { ...codyRbs.legs[1], live: { label: '1st half ✓ · 2nd half: 3 of 30 rush, 11 of 10 rec ✓', progress: 0.1 }, liveChip: 'CMC 3/30 rush · 2H', liveTrend: 'behind' },
     codyRbs.legs[2],
   ],
 };
@@ -112,6 +112,20 @@ export const allInSix: ParlayIdea = {
   fades: 140,
   comments: 23,
   result: 'pending',
+};
+
+/** SAMPLE live state: Sunday 2:40 PM ET. Eagles covered in the early game; the 1:00 games are in the 3rd. */
+export const PARLAY_SUNDAY_NOW = Date.parse('2026-10-11T18:40:00Z');
+export const allInLive: ParlayIdea = {
+  ...allInSix,
+  legs: [
+    { ...allInSix.legs[0], live: { label: 'Q3 6:02 · MIN 14–17 NO · covering' }, liveChip: 'NO 17–14 · Q3', liveTrend: 'ahead' },
+    { ...allInSix.legs[1], live: { label: 'Q3 8:45 · NYG 10–20 WSH · leading' }, liveChip: 'WSH 20–10 · Q3', liveTrend: 'ahead' },
+    { ...allInSix.legs[2], live: { label: 'Q3 3:30 · CHI 21–13 GB · down 8' }, liveChip: 'GB 13–21 · Q3', liveTrend: 'behind' },
+    { ...allInSix.legs[3], result: 'won' },
+    allInSix.legs[4],
+    { ...allInSix.legs[5], live: { label: 'Q3 1:12 · 34 points, needs under 51' }, liveChip: 'U 51 · 34 pts', liveTrend: 'ahead' },
+  ],
 };
 
 export const allInEpisode: Episode = {
@@ -173,4 +187,87 @@ export const codyMnfMoment: Moment = {
   postedAt: '2026-09-28T16:01:05Z',
   text: '🏟️ +431 Eagles @ Bears MNF SGP\n\nLet’s cash our fourth parlay this week!\n\n🔗 Tail on FanDuel: https://bit.ly/MNFWk3\n\nMake sure to use the 30% boost. 🤝\n\n21+, gamble responsibly.',
   ideaIds: [codyMnf.id],
+};
+
+// ---- result states -----------------------------------------------------------------
+
+const PIT_CLE = g('NFL', 'Pittsburgh Steelers', 'PIT', 'Cleveland Browns', 'CLE', '2026-10-02T00:15:00Z');
+
+/** REAL: every leg hit. Cody Brown's Steelers @ Browns TNF SGP, +359, graded won. */
+export const codyTnfWon: ParlayIdea = {
+  id: '4065c62c-293f-4880-a5a4-02ce31513013',
+  handicapperId: 'codybrown',
+  momentId: 'pm-cody-tnf',
+  attribution: 'own',
+  betType: 'parlay',
+  legs: [
+    { game: PIT_CLE, selection: 'Deshaun Watson 20+ Rushing Yards', statedLine: 20, result: 'won', short: 'Deshaun Watson 20+ Rush Yds', market: 'Deshaun Watson · rushing yds', chip: 'Watson 20+ rush' },
+    { game: PIT_CLE, selection: 'Roman Wilson 2+ Receptions', statedLine: 2, result: 'won', market: 'Roman Wilson · receptions', chip: 'Wilson 2+ rec' },
+    { game: PIT_CLE, selection: 'Jaylen Warren 100+ Rushing + Receiving Yards', statedLine: 100, result: 'won', short: 'Jaylen Warren 100+ Rush + Rec Yds', market: 'Jaylen Warren · rush + rec yds', chip: 'Warren 100+ yds' },
+  ],
+  statedPrice: 359,
+  reasons: [],
+  match: { status: 'matched', market: 'rushing_yards' },
+  lines: [],
+  legLines: [[L('caesars', 19.5, -325), L('fanduel', 19.5, -260)], [L('betmgm', 1.5, -165)], [L('draftkings', 99.5, -115)]],
+  tails: 52,
+  fades: 9,
+  comments: 11,
+  result: 'won',
+  capperLink: { book: 'fanduel', url: 'https://tail.link/TNFCB101' },
+};
+
+export const codyTnfMoment: Moment = {
+  id: 'pm-cody-tnf',
+  handicapperId: 'codybrown',
+  source: { kind: 'x', url: 'https://x.com/CodyBrownBets/status/2105696992059871701' },
+  postedAt: '2026-10-01T16:30:59Z',
+  text: '🏟️ +359 Steelers @ Browns SGP\n\nMake sure you opt in to Bet Protect + and use the 50% boost available on FanDuel.\n\n🔗 Tap to tail: https://tail.link/TNFCB101\n\n21+, gamble responsibly.',
+  ideaIds: [codyTnfWon.id],
+};
+
+const TEN_BAL = g('NFL', 'Tennessee Titans', 'TEN', 'Baltimore Ravens', 'BAL', '2026-10-04T17:00:00Z');
+const NE_BUF = g('NFL', 'New England Patriots', 'NE', 'Buffalo Bills', 'BUF', '2026-10-04T17:00:00Z');
+const LAC_SEA = g('NFL', 'Los Angeles Chargers', 'LAC', 'Seattle Seahawks', 'SEA', '2026-10-04T20:25:00Z');
+const KC_LV = g('NFL', 'Kansas City Chiefs', 'KC', 'Las Vegas Raiders', 'LV', '2026-10-04T20:25:00Z');
+const DET_CAR = g('NFL', 'Detroit Lions', 'DET', 'Carolina Panthers', 'CAR', '2026-10-05T00:20:00Z');
+const ATL_NO = g('NFL', 'Atlanta Falcons', 'ATL', 'New Orleans Saints', 'NO', '2026-10-06T00:15:00Z');
+const twoTd = (game: Game, player: string, chip: string) => ({ game, selection: `${player} To Score 2+ Touchdowns`, statedLine: 2, result: 'lost' as const, short: `${player} 2+ TDs`, market: `${player} · 2+ touchdowns`, chip });
+
+/**
+ * SAMPLE results on a real ticket: no legs hit. Cody Brown's six-leg "2+ TDs" parlay
+ * (+746565) really went 2 of 6; here every leg lost.
+ */
+export const codyTdsNone: ParlayIdea = {
+  id: 'daa214b8-b148-4476-8107-493a67edce3f',
+  handicapperId: 'codybrown',
+  momentId: 'pm-cody-tds',
+  attribution: 'own',
+  betType: 'parlay',
+  legs: [
+    twoTd(TEN_BAL, 'Derrick Henry', 'Henry 2+ TDs'),
+    twoTd(NE_BUF, 'Josh Allen', 'Allen 2+ TDs'),
+    twoTd(LAC_SEA, 'Jaxon Smith-Njigba', 'JSN 2+ TDs'),
+    twoTd(KC_LV, 'Kenneth Walker III', 'Walker 2+ TDs'),
+    twoTd(DET_CAR, 'Jahmyr Gibbs', 'Gibbs 2+ TDs'),
+    twoTd(ATL_NO, 'Bijan Robinson', 'Bijan 2+ TDs'),
+  ],
+  statedPrice: 746565,
+  reasons: [],
+  match: { status: 'matched', market: 'to_score_2_plus_touchdowns' },
+  lines: [],
+  legLines: [[], [], [], [], [], []],
+  tails: 230,
+  fades: 61,
+  comments: 47,
+  result: 'lost',
+};
+
+export const codyTdsMoment: Moment = {
+  id: 'pm-cody-tds',
+  handicapperId: 'codybrown',
+  source: { kind: 'x', url: 'https://x.com/CodyBrownBets/status/2105296753163485201' },
+  postedAt: '2026-09-30T14:00:35Z',
+  text: 'It couldn’t happen again… Could it?\n\n🔗 Place on FanDuel: https://bit.ly/2TDREPEAT\n\n$37k in the bank if it does. 👀\n\n21+ only.',
+  ideaIds: [codyTdsNone.id],
 };

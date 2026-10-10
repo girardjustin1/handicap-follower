@@ -16,9 +16,9 @@ import KeyboardArrowDownRounded from '@mui/icons-material/KeyboardArrowDownRound
 import { fmtKickoff } from '../../domain/format';
 import { LiveDot } from '../feedItems';
 import { ResultBadge, SportTag } from '../bet';
-import { firstKickoff, gameCount, isSameGame, legChip, legGame, legMarket, legShort, legState, tally, tallyText, type LegState, type ParlayLeg } from './model';
-import { LegProgress, LiveHint, LegPriceTag, ParlayCta, Price, StatusIcon, type CardProps, CardHeart } from './shared';
-import { cardSx, headline, legWhen, priceNote } from './labels';
+import { firstKickoff, gameCount, isSameGame, legChip, legState, tally, tallyText, type LegState, type ParlayLeg } from './model';
+import { LegProgress, ParlayCta, Price, type CardProps, CardHeart, LegRail } from './shared';
+import { cardSx, headline, priceNote } from './labels';
 
 /** Chips shown before "+N" in the feed. */
 const FEED_CHIPS = 6;
@@ -71,7 +71,7 @@ export function SummaryCard({ idea, now, variant, capper, onOpen, onCta }: CardP
         </Stack>
         <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', mt: 0.25 }}>
           {t.overall !== 'pending' && <ResultBadge result={t.overall} size="sm" />}
-          <Typography variant="caption" sx={{ color: 'text.secondary' }}>{status}</Typography>
+          <Typography variant="caption" sx={{ color: t.overall === 'lost' ? 'fade.main' : t.overall === 'won' ? 'tail.main' : 'text.secondary', fontWeight: t.overall === 'pending' ? 400 : 700 }}>{status}</Typography>
         </Stack>
         {!open && (
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mt: 1.25 }}>
@@ -86,22 +86,7 @@ export function SummaryCard({ idea, now, variant, capper, onOpen, onCta }: CardP
       </ButtonBase>
 
       <Collapse in={open} unmountOnExit>
-        <Box sx={{ mx: 1.5, mt: 1.25, borderTop: 1, borderColor: 'divider' }}>
-          {idea.legs.map((l, k) => {
-            const s = legState(l, now);
-            return (
-              <Stack key={k} direction="row" spacing={1.25} sx={{ alignItems: 'flex-start', py: 1, borderBottom: 1, borderColor: 'divider' }}>
-                <Box sx={{ pt: '1px' }}><StatusIcon state={s} /></Box>
-                <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <Typography variant="body2" sx={{ fontWeight: 700, lineHeight: 1.3 }}>{legShort(l)}</Typography>
-                  <Typography variant="caption" component="div" sx={{ color: 'text.secondary' }}>{legMarket(l)} · {legGame(l)} · {legWhen(l, now)}</Typography>
-                  {l.live && s === 'live' && <LiveHint live={l.live} />}
-                </Box>
-                <LegPriceTag idea={idea} k={k} />
-              </Stack>
-            );
-          })}
-        </Box>
+        <Box sx={{ mx: 1.5, mt: 1.5 }}><LegRail idea={idea} now={now} /></Box>
       </Collapse>
 
       <Box sx={{ px: 1.5, pt: 1.25, pb: 1.5 }}>

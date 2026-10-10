@@ -10,6 +10,7 @@ import Button from '@mui/material/Button';
 import ButtonBase from '@mui/material/ButtonBase';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import { alpha, keyframes } from '@mui/material/styles';
 import YouTube from '@mui/icons-material/YouTube';
 import CheckCircleRounded from '@mui/icons-material/CheckCircleRounded';
 import CancelRounded from '@mui/icons-material/CancelRounded';
@@ -26,8 +27,8 @@ import { DiscordPostedIn, TimestampLink, XPostLink } from '../bet';
 import { HeartButton } from '../save';
 import { Byline, EngagementBar, PersonAvatar, TailFadeVote, Thread } from '../social';
 import { MONO } from '../../theme/theme';
-import { isSameGame, lineKind, sameLine, legGame, legShort, legState, multiply, pickedSide, tally, toDecimal, type LegState, type ParlayIdea, type ParlayLeg } from './model';
-import { STATE_COLOR, legPrice, placeable } from './labels';
+import { isSameGame, legMarket, lineKind, sameLine, legGame, legShort, legState, multiply, pickedSide, tally, toDecimal, type LegState, type ParlayIdea, type ParlayLeg } from './model';
+import { STATE_COLOR, legPrice, legWhen, placeable } from './labels';
 
 export interface CardProps {
   idea: ParlayIdea;
@@ -290,3 +291,78 @@ export function LegPriceTag({ idea, k, size = 12.5 }: { idea: ParlayIdea; k: num
     </Box>
   );
 }
+
+/**
+ * The expanded leg list for the C family: one dot per leg on one unbroken line, no dividers.
+ * Dot: open = to come, pulsing = live, ✓ won, ✗ lost, grey = push. The line is tinted green
+ * between won legs and red into a lost one; grey otherwise.
+ */
+export function LegRail({ idea, now, lead, sub }: {
+  idea: ParlayIdea;
+  now: number;
+  /** Drawn before the leg's text (C2's team mark). */
+  lead?: (leg: ParlayLeg, state: LegState) => ReactNode;
+  /** The caption under the leg. Default: market · game · when. */
+  sub?: (leg: ParlayLeg, state: LegState) => ReactNode;
+}) {
+  const states = idea.legs.map((l) => legState(l, now));
+  return (
+    <Box sx={{ pt: 0.25 }}>
+      {idea.legs.map((l, k) => {
+        const s = states[k];
+        const last = k === idea.legs.length - 1;
+        const nextS = states[k + 1];
+        return (
+          <Stack key={k} direction="row" spacing={1.25} sx={{ alignItems: 'stretch' }}>
+            <Box sx={{ width: 20, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+              <Box sx={{ pt: '1px' }}><RailDot state={s} /></Box>
+              {!last && (
+                <Box
+                  sx={(th) => ({
+                    width: 2, flex: 1, minHeight: 10, borderRadius: 1, my: '2px',
+                    bgcolor: nextS === 'lost' ? alpha(th.palette.fade.main, 0.45) : s === 'won' && nextS === 'won' ? alpha(th.palette.tail.main, 0.45) : th.palette.divider,
+                  })}
+                />
+              )}
+            </Box>
+            <Stack direction="row" spacing={1} sx={{ flex: 1, minWidth: 0, pb: last ? 0.5 : 1.5, alignItems: 'flex-start' }}>
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Stack direction="row" spacing={0.75} sx={{ alignItems: 'flex-start' }}>
+                  {lead && <Box sx={{ pt: '1px' }}>{lead(l, s)}</Box>}
+                  <Typography variant="body2" sx={{ flex: 1, minWidth: 0, fontWeight: 700, lineHeight: 1.3, color: s === 'lost' ? 'fade.main' : 'text.primary' }}>{legShort(l)}</Typography>
+                </Stack>
+                <Typography variant="caption" component="div" sx={{ color: s === 'won' ? 'tail.main' : s === 'lost' ? 'fade.main' : 'text.secondary', fontWeight: s === 'won' || s === 'lost' ? 600 : 400 }}>
+                  {sub ? sub(l, s) : `${legMarket(l)} · ${legGame(l)} · ${legWhen(l, now)}`}
+                </Typography>
+                {l.live && s === 'live' && <LiveHint live={l.live} />}
+              </Box>
+              <LegPriceTag idea={idea} k={k} />
+            </Stack>
+          </Stack>
+        );
+      })}
+    </Box>
+  );
+}
+
+/** A rail node: the leg's state at a glance. */
+export function RailDot({ state }: { state: LegState }) {
+  const box = { width: 20, height: 20, display: 'grid', placeItems: 'center' } as const;
+  if (state === 'won') return <Box sx={box} role="img" aria-label="Won"><CheckCircleRounded sx={{ fontSize: 20, color: 'tail.main', display: 'block' }} /></Box>;
+  if (state === 'lost') return <Box sx={box} role="img" aria-label="Lost"><CancelRounded sx={{ fontSize: 20, color: 'fade.main', display: 'block' }} /></Box>;
+  if (state === 'push') return <Box sx={box} role="img" aria-label="Push"><Box sx={{ width: 14, height: 14, borderRadius: 7, bgcolor: 'text.disabled' }} /></Box>;
+  if (state === 'live') {
+    return (
+      <Box sx={box} role="img" aria-label="Live">
+        <Box sx={{ width: 14, height: 14, borderRadius: 7, bgcolor: 'fade.main', animation: `${railPulse} 1.6s infinite` }} />
+      </Box>
+    );
+  }
+  return (
+    <Box sx={box} role="img" aria-label={state === 'ruling' ? 'Awaiting a ruling' : 'Not started'}>
+      <Box sx={{ width: 14, height: 14, borderRadius: 7, border: 2, borderColor: state === 'ruling' ? 'pending.main' : 'text.disabled', bgcolor: 'background.default' }} />
+    </Box>
+  );
+}
+
+const railPulse = keyframes`0%{box-shadow:0 0 0 0 rgba(224,54,79,.5)}70%{box-shadow:0 0 0 7px rgba(224,54,79,0)}100%{box-shadow:0 0 0 0 rgba(224,54,79,0)}`;

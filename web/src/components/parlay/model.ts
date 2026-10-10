@@ -17,6 +17,10 @@ export interface ParlayLeg extends Leg {
   market?: string;
   /** SAMPLE live progress (stories only — ROAR has no live prop feed for these yet). */
   live?: { label: string; progress?: number };
+  /** SAMPLE live state in a few words, for a chip: "Gibbs 12/30 rush · 2H", "NO 17–14 · Q3". */
+  liveChip?: string;
+  /** SAMPLE: is the live leg on course (covering, ahead of the pace) or not? */
+  liveTrend?: 'ahead' | 'behind';
 }
 
 export interface ParlayIdea extends Omit<BetIdea, 'legs'> {
@@ -147,7 +151,7 @@ export function tallyText(idea: Pick<ParlayIdea, 'legs' | 'result'>, now: number
   const total = idea.legs.length;
   // Settled: the WON / LOST badge sits next to this, so no "Lost ·" here.
   if (t.overall === 'won') return `All ${total} legs hit`;
-  if (t.overall === 'lost' && t.live + t.open === 0) return `${t.won} of ${total} legs hit`;
+  if (t.overall === 'lost' && t.live + t.open === 0) return t.won === 0 ? `No legs hit · 0 of ${total}` : t.lost === 1 && !t.push ? `Lost by 1 leg · ${t.won} of ${total} hit` : `${t.won} of ${total} legs hit`;
   if (t.overall === 'lost') return `Leg ${idea.legs.findIndex((l) => legState(l, now) === 'lost') + 1} lost · ${t.live + t.open} still to play`;
   if (t.overall === 'push') return 'Every leg pushed';
   const parts = [t.won && `${t.won} won`, t.push && `${t.push} push`, t.live && `${t.live} live`, t.open && `${t.open} to play`].filter(Boolean);

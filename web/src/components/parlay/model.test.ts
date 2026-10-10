@@ -48,7 +48,7 @@ describe('parlay legs (exploration)', () => {
     expect(legState(allInSix.legs[4], PARLAY_NOW)).toBe('won');
     expect(legState(allInSix.legs[0], PARLAY_NOW)).toBe('upcoming');
     expect(tallyText(allInSix, PARLAY_NOW)).toBe('1 won · 5 to play');
-    expect(tallyText(codyMnf, PARLAY_NOW)).toBe('3 of 4 legs hit');
+    expect(tallyText(codyMnf, PARLAY_NOW)).toBe('Lost by 1 leg · 3 of 4 hit');
     expect(tallyText(codyRbsLive, PARLAY_LIVE_NOW)).toBe('2 live · 1 to play');
   });
 });
