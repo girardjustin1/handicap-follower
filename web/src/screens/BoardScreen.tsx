@@ -50,7 +50,7 @@ export type GameStatus = 'upcoming' | 'live' | 'final';
 /** Every game that has a bet idea on it, soonest first — or, under "My bets", the bets you tailed. */
 export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onViewChange, handicappers, onOpenIdea, onOpenGame, hasGame = () => false, onNavigate, now, onRefresh, refreshing, initialStatus, scoreOf }: Props) {
   const [sport, setSport] = useState('all');
-  // Until you pick one: Live while anything is being played, else Upcoming (the next tab over).
+  // Until you pick one: Live while anything is being played, else Upcoming (Live isn't shown then).
   const [picked, setStatus] = useState<GameStatus | null>(initialStatus ?? null);
   const [ownView, setOwnView] = useState<BoardView>(viewProp);
   const view = onViewChange ? viewProp : ownView;
@@ -72,7 +72,9 @@ export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onVi
   byStatus.upcoming.sort((a, b) => t(a) - t(b));
   byStatus.live.sort((a, b) => t(a) - t(b));
   byStatus.final.sort((a, b) => t(b) - t(a));
-  const status: GameStatus = picked ?? (byStatus.live.length ? 'live' : 'upcoming');
+  // Live is only offered while a game is in progress; a pick of it falls back once they're all over.
+  const hasLive = byStatus.live.length > 0;
+  const status: GameStatus = picked && (picked !== 'live' || hasLive) ? picked : hasLive ? 'live' : 'upcoming';
   const list = byStatus[status];
   const EMPTY: Record<GameStatus, string> = {
     upcoming: 'No upcoming games with calls yet.',
@@ -94,7 +96,7 @@ export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onVi
               value={status}
               onChange={setStatus}
               tabs={[
-                { key: 'live', label: 'Live', badge: byStatus.live.length || undefined },
+                ...(hasLive ? [{ key: 'live' as const, label: 'Live', badge: byStatus.live.length }] : []),
                 { key: 'upcoming', label: `Upcoming · ${byStatus.upcoming.length}` },
                 { key: 'final', label: `Final · ${byStatus.final.length}` },
               ]}

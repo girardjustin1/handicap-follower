@@ -11,7 +11,7 @@ import { BetIdeaCard } from '../components/bet';
 import { LiveBets } from '../components/liveBets';
 import type { LiveBet } from '../domain/liveBets';
 
-/** Live = shows streaming now and bets being played now. Following / Bet ideas / Trending = open calls only (see below). */
+/** Live = bets being played now (and a show on air with them); only there while games are on. Following / Bet ideas / Trending = open calls only (see below). */
 export type FeedTab = 'live' | 'following' | 'ideas' | 'trending';
 
 export interface FeedData {
@@ -64,7 +64,10 @@ export function FeedScreen({ items, moments, ideas, handicappers, people, episod
   const person = (id: string) => people.find((p) => p.id === id)!;
   const capper = (id: string) => handicappers.find((h) => h.id === id)!;
   const isLive = items.some((i) => i.kind === 'live');
-  const tab: FeedTab = picked ?? (isLive || liveBets.length ? 'live' : 'following');
+  // The Live tab exists only while a bet's game is in progress (and for half an hour after the
+  // last one ends, with how they finished) — a show on air alone doesn't bring it up.
+  const hasLive = liveBets.length > 0;
+  const tab: FeedTab = picked && (picked !== 'live' || hasLive) ? picked : hasLive ? 'live' : 'following';
   const episodeOf = (m: Moment) => (m.source.kind === 'youtube' ? episodes.find((e) => e.id === (m.source as { episodeId: string }).episodeId) : undefined);
 
   const renderItem = (it: FeedItem) => {
@@ -149,6 +152,8 @@ export function FeedScreen({ items, moments, ideas, handicappers, people, episod
   const openIdeas = ideas.filter(isOpen);
   const openIds = new Set(openIdeas.map((i) => i.id));
   const followedItems = items.filter((it) => {
+    // A show's on-air banner belongs on the Live tab only (and only while games are on).
+    if (it.kind === 'live') return false;
     if (it.kind !== 'moment') return true;
     const m = moment(it.momentId);
     return following.includes(m.handicapperId) && m.ideaIds.some((id) => openIds.has(id));
@@ -177,7 +182,7 @@ export function FeedScreen({ items, moments, ideas, handicappers, people, episod
             value={tab}
             onChange={setTab}
             tabs={[
-              { key: 'live', label: 'Live', badge: (isLive ? 1 : 0) + liveBets.length || undefined },
+              ...(hasLive ? [{ key: 'live' as const, label: 'Live', badge: liveBets.filter((b) => !b.outcome).length || undefined }] : []),
               { key: 'following', label: 'Following' },
               { key: 'ideas', label: 'Bet ideas' },
               { key: 'trending', label: 'Trending' },
@@ -192,18 +197,10 @@ export function FeedScreen({ items, moments, ideas, handicappers, people, episod
         <>
           {/* A show on air first (its banner), then the bets in play, then what's been said on the show. */}
           {isLive && items.filter((it) => it.kind === 'live').map(renderItem)}
-          {liveBets.length > 0 && isLive && <SectionLabel>Bets in play · {liveBets.length}</SectionLabel>}
-          {liveBets.length > 0 && <LiveBets bets={liveBets} onOpen={(b) => onOpenIdea?.(b.idea)} initialSheet={initialLiveSheet} />}
-          {isLive && liveBets.length > 0 && <SectionLabel>On the show</SectionLabel>}
+          {isLive && <SectionLabel>Bets in play · {liveBets.length}</SectionLabel>}
+          <LiveBets bets={liveBets} onOpen={(b) => onOpenIdea?.(b.idea)} initialSheet={initialLiveSheet} />
+          {isLive && <SectionLabel>On the show</SectionLabel>}
           {isLive && items.filter((it) => it.kind !== 'live').map(renderItem)}
-          {!isLive && !liveBets.length && (
-            <Box sx={{ px: 3, py: 6, textAlign: 'center' }}>
-              <Typography variant="subtitle1">Nothing live right now</Typography>
-              <Typography variant="body2" color="text.secondary">
-                Bets show up here while their games are on, with how close each one is. You Better You Bet airs weekday mornings — we'll ping you when it starts.
-              </Typography>
-            </Box>
-          )}
         </>
       )}
       {!status && tab === 'following' && (!following.length ? <PersonalizeCard /> : followedItems.length ? followedItems.map(renderItem) : noOpen('Calls from people you follow land here the moment they’re found, until they have a result.'))}
