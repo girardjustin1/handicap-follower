@@ -13,8 +13,19 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.21.0',
+    releasedAt: null,
+    title: 'Live: every bet being played',
+    items: [
+      'The Feed’s Live tab now lists every open bet whose game is on right now, each with a mini tracker of how close it is — not just the shows that are on air.',
+      'Rows are all the same size: who called it, the bet, the score and clock. A parlay shows the leg being played and “3-leg parlay” next to the name.',
+      'Tap a row for a quick look: a bet slides up its full tracker; a parlay shows every leg, how many have hit and which are still to play. “Open the bet” takes you to its page.',
+      'When a show is on, it stays at the top, with the bets in play under it.',
+    ],
+  },
+  {
     version: '0.20.0',
-    releasedAt: '2026-10-11T17:28:00Z',
+    releasedAt: '2026-10-11T17:27:21Z',
     title: 'Watch a bet play out',
     items: [
       'A football bet’s page now has a live tracker: the bet’s number through the game against its line — the player’s yards for a prop, the combined score for a total, the team’s margin for a spread or moneyline.',
