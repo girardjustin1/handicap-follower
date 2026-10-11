@@ -10,8 +10,8 @@ import phiJax from './games/phi-jax-2026-10-11.rows.json';
 export const PHI_JAX: Game = { sport: 'NFL', away: 'Philadelphia Eagles', awayAbbr: 'PHI', home: 'Jacksonville Jaguars', homeAbbr: 'JAX', startsAt: '2026-10-11T13:30:00Z' };
 
 /**
- * The game as the app reads it live: the engine's `games` row and its 185 `game_plays`, saved from
- * Supabase at Q4 1:31 (event f864e0397b2de889a051cfb8fe2ceaa3), through the same feedFromRows.
+ * The game as the app reads it: the engine's `games` row and its 200 `game_plays`, saved from Supabase
+ * after the final whistle (PHI 17–19 JAX, event f864e0397b2de889a051cfb8fe2ceaa3), through feedFromRows.
  */
 export const phiJaxFeed: GameFeed = feedFromRows(phiJax.row as GameRow, phiJax.plays as GamePlayRow[], PHI_JAX);
 

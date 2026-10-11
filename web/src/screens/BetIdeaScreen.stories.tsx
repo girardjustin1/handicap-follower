@@ -177,7 +177,7 @@ const sampleBet = (betType: BetIdea['betType'], selection: string, statedLine: n
 const fergusonMoment = momentById(ideaById('i-ferguson').momentId);
 const hurtsIdea = { ...hurts150, myVote: 'tail' as const };
 
-export const TrackerPropLive: Story = { name: 'Tracker · Hurts 150+ pass yds · live Q4, cleared (real)', render: trackerStory(hurtsIdea, hurts150Moment, phiJaxFeed) };
+export const TrackerPropLive: Story = { name: 'Tracker · Hurts 150+ pass yds · final, hit (real)', render: trackerStory(hurtsIdea, hurts150Moment, phiJaxFeed) };
 export const TrackerPropHalf: Story = { name: 'Tracker · Hurts 150+ pass yds · halftime, behind (real)', render: trackerStory(hurtsIdea, hurts150Moment, upTo(phiJaxFeed, firstOf(phiJaxFeed, 3))) };
 export const TrackerOverFinal: Story = { name: 'Tracker · Ferguson Over 27.5 rec yds · final, missed (real)', render: trackerStory(ideaById('i-ferguson'), fergusonMoment, tbDal) };
 export const TrackerOverLive: Story = { name: 'Tracker · Ferguson Over 27.5 rec yds · live Q3 (real)', render: trackerStory(ideaById('i-ferguson'), fergusonMoment, upTo(tbDal, firstOf(tbDal, 4) - 1)) };

@@ -7,30 +7,30 @@
   "away_abbr": "PHI",
   "home_abbr": "JAX",
   "starts_at": "2026-10-11T13:30:00+00:00",
-  "status": "STATUS_IN_PROGRESS",
-  "score_away": 14,
-  "score_home": 16,
+  "status": "STATUS_FINAL",
+  "score_away": 17,
+  "score_home": 19,
   "period": 4,
-  "clock": "1:31",
-  "situation": "2nd & 15 at PHI 33",
+  "clock": "0:00",
+  "situation": null,
   "by_period": {
    "away": [
     0,
     14,
     0,
-    0
+    3
    ],
    "home": [
     7,
     0,
     3,
-    6
+    9
    ]
   },
   "venue": "Tottenham Hotspur Stadium, London",
   "broadcast": "NFL Net",
   "spread_history": null,
-  "updated_at": "2026-10-11T17:04:00.31+00:00"
+  "updated_at": "2026-10-11T17:16:00.348+00:00"
  },
  "plays": [
   {
@@ -4743,6 +4743,396 @@
     {
      "name": "Jalen Hurts",
      "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 186,
+   "q": 4,
+   "clock": "1:31",
+   "team": "PHI",
+   "type": "penalty",
+   "text": "Penalty: PHI-M. Bell — False Start, 5 yards, enforced at PHI 38 — no play",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 16,
+   "at": "2026-10-11T17:03:29+00:00",
+   "yards": -5,
+   "situation": "2nd & 10 at PHI 38",
+   "players": [
+    {
+     "name": "Markel Bell",
+     "role": "penalized"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 187,
+   "q": 4,
+   "clock": "1:31",
+   "team": "PHI",
+   "type": "pass_reception",
+   "text": "from shotgun, J. Hurts throws short right to D. Wicks — out of bounds at PHI 43 for 10 yards (tackle: T. Hunter)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 16,
+   "at": "2026-10-11T17:04:17+00:00",
+   "yards": 10,
+   "situation": "2nd & 15 at PHI 33",
+   "players": [
+    {
+     "name": "Dontayvion Wicks",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    },
+    {
+     "name": "Travis Hunter",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 188,
+   "q": 4,
+   "clock": "1:27",
+   "team": "PHI",
+   "type": "pass_reception",
+   "text": "from shotgun, J. Hurts throws short left to D. Wicks — to PHI 49 for 6 yards (tackle: T. Hunter)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 16,
+   "at": "2026-10-11T17:04:57+00:00",
+   "yards": 6,
+   "situation": "3rd & 5 at PHI 43",
+   "players": [
+    {
+     "name": "Dontayvion Wicks",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    },
+    {
+     "name": "Travis Hunter",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 189,
+   "q": 4,
+   "clock": "1:04",
+   "team": "PHI",
+   "type": "pass_incompletion",
+   "text": "no huddle from shotgun, J. Hurts throws short — incomplete to left",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 16,
+   "at": "2026-10-11T17:05:20+00:00",
+   "yards": 0,
+   "situation": "1st & 10 at PHI 49",
+   "players": [
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 190,
+   "q": 4,
+   "clock": "1:00",
+   "team": "PHI",
+   "type": "pass_reception",
+   "text": "from shotgun, J. Hurts throws short middle to D. Goedert — to JAX 34 for 17 yards (tackles: R. Lane, F. Oluokun)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 16,
+   "at": "2026-10-11T17:06:02+00:00",
+   "yards": 17,
+   "situation": "2nd & 10 at PHI 49",
+   "players": [
+    {
+     "name": "Dallas Goedert",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 191,
+   "q": 4,
+   "clock": "0:25",
+   "team": "PHI",
+   "type": "timeout",
+   "text": "Timeout #2 — JAX, 00:25",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 16,
+   "at": "2026-10-11T17:06:42+00:00",
+   "yards": 0,
+   "situation": "1st & 10 at JAX 34",
+   "players": [
+    {
+     "role": "timeout_taker"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 192,
+   "q": 4,
+   "clock": "0:25",
+   "team": "PHI",
+   "type": "pass_incompletion",
+   "text": "from shotgun, J. Hurts throws short — incomplete to right",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 16,
+   "at": "2026-10-11T17:07:44+00:00",
+   "yards": 0,
+   "situation": "1st & 10 at JAX 34",
+   "players": [
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 193,
+   "q": 4,
+   "clock": "0:21",
+   "team": "PHI",
+   "type": "pass_reception",
+   "text": "from shotgun, J. Hurts throws short right to M. Lemon — out of bounds at JAX 27 for 7 yards (tackle: J. Lewis)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 16,
+   "at": "2026-10-11T17:08:28+00:00",
+   "yards": 7,
+   "situation": "2nd & 10 at JAX 34",
+   "players": [
+    {
+     "name": "Makai Lemon",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    },
+    {
+     "name": "Jourdan Lewis",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 194,
+   "q": 4,
+   "clock": "0:17",
+   "team": "PHI",
+   "type": "rush",
+   "text": "from shotgun, D. Pierce rushes up the middle to JAX 30 for -3 yards (tackle: T. Walker)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 16,
+   "at": "2026-10-11T17:09:06+00:00",
+   "yards": -3,
+   "situation": "3rd & 3 at JAX 27",
+   "players": [
+    {
+     "name": "Dameon Pierce",
+     "role": "rusher"
+    },
+    {
+     "name": "Travon Walker",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 195,
+   "q": 4,
+   "clock": "0:12",
+   "team": "PHI",
+   "type": "timeout",
+   "text": "Timeout #3 — JAX, 00:12",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 16,
+   "at": "2026-10-11T17:09:33+00:00",
+   "yards": 0,
+   "situation": "4th & 6 at JAX 30",
+   "players": [
+    {
+     "role": "timeout_taker"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 196,
+   "q": 4,
+   "clock": "0:08",
+   "team": "PHI",
+   "type": "field_goal_good",
+   "text": "J. Elliott — 48-yard field goal is good",
+   "scoring": true,
+   "score_away": 17,
+   "score_home": 16,
+   "at": "2026-10-11T17:10:13+00:00",
+   "yards": 48,
+   "situation": "4th & 6 at JAX 30",
+   "players": [
+    {
+     "name": "Jake Elliott",
+     "role": "field_goal_kicker"
+    },
+    {
+     "name": "Jake Elliott",
+     "role": "kicker"
+    },
+    {
+     "name": "Jake Elliott",
+     "role": "scorer"
+    },
+    {
+     "name": "Braden Mann",
+     "role": "holder"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 197,
+   "q": 4,
+   "clock": "0:08",
+   "team": "JAX",
+   "type": "kickoff",
+   "text": "J. Elliott kicks off 57 yards from PHI 35 to JAX 8 — A. Abdullah to PHI 39 for 53 yards (J. Jones)",
+   "scoring": false,
+   "score_away": 17,
+   "score_home": 16,
+   "at": "2026-10-11T17:11:51+00:00",
+   "yards": 53,
+   "situation": null,
+   "players": [
+    {
+     "name": "Ameer Abdullah",
+     "role": "kickoff_returner"
+    },
+    {
+     "name": "Jake Elliott",
+     "role": "kickoff_kicker"
+    },
+    {
+     "name": "Jake Elliott",
+     "role": "kicker"
+    },
+    {
+     "name": "Ameer Abdullah",
+     "role": "returner"
+    },
+    {
+     "name": "Jonathan Jones",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 198,
+   "q": 4,
+   "clock": "0:01",
+   "team": "JAX",
+   "type": "timeout",
+   "text": "Timeout #3 — PHI, 00:01",
+   "scoring": false,
+   "score_away": 17,
+   "score_home": 16,
+   "at": "2026-10-11T17:13:02+00:00",
+   "yards": 0,
+   "situation": "1st & 10 at PHI 39",
+   "players": [
+    {
+     "role": "timeout_taker"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 199,
+   "q": 4,
+   "clock": "0:00",
+   "team": "JAX",
+   "type": "field_goal_good",
+   "text": "C. Little — 57-yard field goal is good",
+   "scoring": true,
+   "score_away": 17,
+   "score_home": 19,
+   "at": "2026-10-11T17:13:41+00:00",
+   "yards": 57,
+   "situation": "1st & 10 at PHI 39",
+   "players": [
+    {
+     "name": "Cam Little",
+     "role": "field_goal_kicker"
+    },
+    {
+     "name": "Cam Little",
+     "role": "kicker"
+    },
+    {
+     "name": "Cam Little",
+     "role": "scorer"
+    },
+    {
+     "name": "DaVon Hamilton",
+     "role": "snapper"
+    },
+    {
+     "name": "Logan Cooke",
+     "role": "holder"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 200,
+   "q": 4,
+   "clock": "0:00",
+   "team": "JAX",
+   "type": "end_of_game",
+   "text": "Game over",
+   "scoring": false,
+   "score_away": 17,
+   "score_home": 19,
+   "at": "2026-10-11T17:13:41+00:00",
+   "yards": 0,
+   "situation": null,
+   "players": [
+    {
+     "role": "away_team"
+    },
+    {
+     "role": "home_team"
     }
    ]
   }

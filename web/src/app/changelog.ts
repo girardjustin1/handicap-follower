@@ -13,8 +13,19 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.22.0',
+    releasedAt: null,
+    title: 'Live first, and how bets finished',
+    items: [
+      'Live is the first tab on the Board and in the Feed, and both open on it while games are on. When nothing’s on, they open on the next tab over (Upcoming, Following).',
+      'A bet stays on the Feed’s Live tab for half an hour after its game ends, with its chart and a WON or LOST badge — so you see how it finished.',
+      'A spread with no number said on air now gets its tracker too: it’s drawn at the line most books have, and shows each one (“+9.5/+10”).',
+      'Long parlays fit: the preview keeps Done at the top and “Open the parlay” at the bottom, and the legs scroll in between. The Record and Pending sheets on a profile work the same way.',
+    ],
+  },
+  {
     version: '0.21.2',
-    releasedAt: '2026-10-11T20:05:00Z',
+    releasedAt: '2026-10-11T20:04:09Z',
     title: 'Fix: a finished game’s page going blank',
     items: [
       'Opening Eagles @ Jaguars after the final whistle showed a blank screen. TheRundown lists a few players in that game without a name, and the check for “did this player play?” tripped over them. Fixed — the page, its bet trackers and grading now skip a nameless entry.',

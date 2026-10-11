@@ -56,13 +56,15 @@ const SectionLabel = ({ children }: { children: ReactNode }) => (
   <Typography variant="overline" component="h2" sx={{ display: 'block', px: 2, pt: 2, pb: 0.25, color: 'text.secondary', lineHeight: 1.6 }}>{children}</Typography>
 );
 
-export function FeedScreen({ items, moments, ideas, handicappers, people, episodes, videoAt, takes, replyCount, now, status, onLoadMore, loadingMore, initialTab = 'following', following = ['kostos', 'abebefe'], onOpenIdea, onOpenHandicapper, onOpenThread, onSearch, onNavigate, onRefresh, refreshing, liveBets = [], initialLiveSheet = null }: Props) {
-  const [tab, setTab] = useState<FeedTab>(initialTab);
+export function FeedScreen({ items, moments, ideas, handicappers, people, episodes, videoAt, takes, replyCount, now, status, onLoadMore, loadingMore, initialTab, following = ['kostos', 'abebefe'], onOpenIdea, onOpenHandicapper, onOpenThread, onSearch, onNavigate, onRefresh, refreshing, liveBets = [], initialLiveSheet = null }: Props) {
+  // Until you pick one: Live while a show is on or a bet is being played, else Following.
+  const [picked, setTab] = useState<FeedTab | null>(initialTab ?? null);
   const moment = (id: string) => moments.find((m) => m.id === id)!;
   const idea = (id: string) => ideas.find((i) => i.id === id)!;
   const person = (id: string) => people.find((p) => p.id === id)!;
   const capper = (id: string) => handicappers.find((h) => h.id === id)!;
   const isLive = items.some((i) => i.kind === 'live');
+  const tab: FeedTab = picked ?? (isLive || liveBets.length ? 'live' : 'following');
   const episodeOf = (m: Moment) => (m.source.kind === 'youtube' ? episodes.find((e) => e.id === (m.source as { episodeId: string }).episodeId) : undefined);
 
   const renderItem = (it: FeedItem) => {
