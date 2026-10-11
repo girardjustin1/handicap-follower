@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
 import KeyboardArrowDownRounded from '@mui/icons-material/KeyboardArrowDownRounded';
@@ -17,6 +17,9 @@ import { SAMPLES } from '../components/autofill';
 import { HeartButton } from '../components/save';
 import { Byline, Composer, EngagementBar, PersonAvatar, TailFadeVote, TakeCard } from '../components/social';
 import { ideaShareTarget } from '../share/link';
+import { BetTracker } from '../components/betTracker';
+import { raceOf } from '../domain/race';
+import { stateAt, type GameFeed } from '../domain/game';
 
 interface Props {
   idea: BetIdea;
@@ -43,13 +46,15 @@ interface Props {
   /** Open a leg's game page, when it has one. */
   onOpenGame?: (game: Game) => void;
   hasGame?: (game: Game) => boolean;
+  /** The leg's game with its plays (live or saved), for the bet tracker. Football single bets only. */
+  feed?: GameFeed;
 }
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return <Typography variant="overline" color="text.secondary" component="div" sx={{ px: 2, pt: 2.5, pb: 0.5 }}>{children}</Typography>;
 }
 
-export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, replyCount = () => 0, people, viewerId, now, closed: closedProp, onBack, onVote, onPostTake, onOpenTake, onOpenAuthor, onOpenGame, hasGame = () => false }: Props) {
+export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, replyCount = () => 0, people, viewerId, now, closed: closedProp, onBack, onVote, onPostTake, onOpenTake, onOpenAuthor, onOpenGame, hasGame = () => false, feed }: Props) {
   const [sort, setSort] = useState<'trending' | 'newest'>('trending');
   const closed = closedProp ?? votingClosed(idea, now);
   const sayingRef = useRef<HTMLDivElement>(null);
@@ -61,6 +66,11 @@ export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, r
   };
   const leg = idea.legs[0];
   const parlay = isParlay(idea);
+  // How close the bet is, play by play (domain/race.ts): one leg, football, a line we can read.
+  const race = useMemo(
+    () => (feed && !parlay && idea.legs.length === 1 ? raceOf(leg, idea.betType, stateAt(feed), idea.lines.map((l) => l.line).filter((n): n is number => n !== null)) : null),
+    [feed, parlay, idea, leg],
+  );
   const person = (id: string) => people.find((p) => p.id === id)!;
   // A guest pick shares under the guest's own profile when they have one.
   const guest = idea.guestId ? people.find((p) => p.id === idea.guestId) : undefined;
@@ -141,6 +151,7 @@ export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, r
           </>
         )}
         <Box sx={{ mt: 1 }}><MatchStatus idea={idea} /></Box>
+        {race && <BetTracker race={race} />}
 
         <TailFadeVote idea={idea} onVote={onVote} closed={closed} closesLabel={idea.result !== 'pending' ? 'graded' : 'closes at kickoff'} />
         <EngagementBar idea={idea} onComments={jumpToConversation} share={ideaShareTarget(idea, author, guest)} revealed={!!idea.myVote || closed} />

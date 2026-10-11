@@ -13,6 +13,17 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.20.0',
+    releasedAt: null,
+    title: 'Watch a bet play out',
+    items: [
+      'A football bet’s page now has a live tracker: the bet’s number through the game against its line — the player’s yards for a prop, the combined score for a total, the team’s margin for a spread or moneyline.',
+      'The tail’s side of the line is green and the fade’s is red, so you can see at a glance who’s winning right now. Touchdowns are marked on the line.',
+      'An over or “150+” shows Hit the moment it’s cleared (it can’t un-hit); the grade still comes at the final whistle. Live, it shows the clock and the pace.',
+      'It works for every single football bet on a game ROAR follows live — including the ones already on your feed from this weekend.',
+    ],
+  },
+  {
     version: '0.19.2',
     releasedAt: '2026-10-11T15:41:00Z',
     title: 'Femi on Kostos’s show',
