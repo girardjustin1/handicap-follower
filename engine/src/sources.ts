@@ -13,13 +13,21 @@ export const SUPABASE_PROJECT_REF = 'onrsnvfdrmdabdfpbmfv';
  *   tab    which channel tab holds the full episodes
  *   hosts  who hosts it (their bets are "own", not "guest"); passed to extract --host
  *   notes  printed once per run so nobody wonders why a tab is ignored
+ *   titleMatch  only videos whose title matches are ingested (a channel of opinion clips with one picks video a week)
  */
-export const YOUTUBE_SHOWS: Record<string, { tab: 'streams' | 'videos'; hosts: string[]; notes?: string[] }> = {
+export const YOUTUBE_SHOWS: Record<string, { tab: 'streams' | 'videos'; hosts: string[]; notes?: string[]; titleMatch?: RegExp }> = {
   kostos: { tab: 'streams', hosts: ['Nick Kostos'] },
   allin: {
     tab: 'videos',
     hosts: ['Million Dollar Marco', 'Tony Sharp'],
     notes: ['Shorts exist on this channel and are skipped for now (clips of the weekly show).'],
+  },
+  // FOX Sports' Herd channel posts a clip most days; the bets are the Friday "Blazin' 5" (five NFL picks ATS).
+  cowherd: {
+    tab: 'videos',
+    hosts: ['Colin Cowherd'],
+    titleMatch: /blazin['’]?g?\s*(5|five)\b|\bNFL Week \d+ Predictions\b/i,
+    notes: ['Only the weekly Blazin\' 5 videos are ingested; the rest of The Herd is opinion clips.'],
   },
 };
 
@@ -38,6 +46,7 @@ export interface YoutubeSource extends Source {
   listUrl: string;
   hosts: string[];
   notes: string[];
+  titleMatch: RegExp | null;
 }
 
 /** Channel-root URL → the tab that lists full episodes. Unknown shows default to /videos. */
@@ -50,8 +59,12 @@ export function youtubeSource(s: Source): YoutubeSource {
     listUrl: `${root}/${show?.tab ?? 'videos'}`,
     hosts: show?.hosts ?? [s.name],
     notes: show?.notes ?? [],
+    titleMatch: show?.titleMatch ?? null,
   };
 }
+
+/** Is this video one we follow on its channel? Shows without a titleMatch take every video. */
+export const wantsTitle = (s: Pick<YoutubeSource, 'titleMatch'>, title: string) => !s.titleMatch || s.titleMatch.test(title);
 
 /** "@TheKostos" from https://www.youtube.com/@TheKostos — used to match a video to its channel. */
 export const channelHandle = (url: string) => url.match(/youtube\.com\/(@[\w.-]+)/i)?.[1]?.toLowerCase() ?? null;

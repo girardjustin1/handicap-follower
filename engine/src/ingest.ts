@@ -37,7 +37,7 @@ import {
   MAX_ATTEMPTS, airedAt, airedOn, captionStatus, fetchAudio, fetchCaptions, latestJobs, listChannel, localCaptionFile,
   parseSince, skipReason, videoInfo, writeTsvRows, type CaptionStatus, type JobRow, type Known, type VideoInfo,
 } from './discover.ts';
-import { Supabase, channelHandle, readSources, youtubeSource, type YoutubeSource } from './sources.ts';
+import { Supabase, channelHandle, readSources, wantsTitle, youtubeSource, type YoutubeSource } from './sources.ts';
 import { ingestX } from './x.ts';
 import { transcribe } from './whisper.ts';
 
@@ -368,6 +368,7 @@ for (const src of youtube) {
   log(`${src.slug}: ${entries.length} latest on ${src.listUrl}`);
   for (const e of entries) {
     if (only && e.id !== only) continue;
+    if (!only && !wantsTitle(src, e.title ?? '')) continue;
     const skip = only ? (known.loaded.has(e.id) ? 'loaded' : null) : skipReason(e, since, known);
     if (skip === 'too old') continue;
     if (skip) {
