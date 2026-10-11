@@ -9,8 +9,6 @@ import Typography from '@mui/material/Typography';
 import { alpha } from '@mui/material/styles';
 import ChevronLeftRounded from '@mui/icons-material/ChevronLeftRounded';
 import { ShareIcon } from '../components/shareIcon';
-import PersonAddAlt1Rounded from '@mui/icons-material/PersonAddAlt1Rounded';
-import CheckRounded from '@mui/icons-material/CheckRounded';
 import VerifiedRounded from '@mui/icons-material/VerifiedRounded';
 import YouTube from '@mui/icons-material/YouTube';
 import XIcon from '@mui/icons-material/X';
@@ -150,13 +148,8 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], v
           Picks are pulled automatically from this handicapper's public shows and posts and are their opinions, not advice. Bet responsibly.
         </Typography>
         <Stack direction="row" spacing={1} sx={{ mt: 2 }}>
-          <Button
-            fullWidth
-            variant={isFollowing ? 'outlined' : 'contained'}
-            onClick={onFollow}
-            endIcon={isFollowing ? <CheckRounded /> : <PersonAddAlt1Rounded />}
-            sx={isFollowing ? undefined : (t) => ({ bgcolor: alpha(t.palette.primary.main, 0.1), color: 'primary.main', '&:hover': { bgcolor: alpha(t.palette.primary.main, 0.16) } })}
-          >
+          {/* Same as the Cappers list: solid Follow, outlined Following. */}
+          <Button fullWidth variant={isFollowing ? 'outlined' : 'contained'} onClick={onFollow}>
             {isFollowing ? 'Following' : 'Follow'}
           </Button>
           {h.sources.map((s) => (
