@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.19.0',
-    releasedAt: null,
+    releasedAt: '2026-10-11T12:42:00Z',
     title: 'Share a handicapper',
     items: [
       'The share button on a handicapper’s profile sends a link whose preview — in iMessage, Messenger, X, Slack and the rest — shows their photo, name and tagline, with their record, win % and number of calls.',
