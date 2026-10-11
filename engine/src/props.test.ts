@@ -4,9 +4,9 @@
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { describe, it } from 'node:test';
+import { describe, it, test } from 'node:test';
 import { lineForBook, pickLine, priceBooks, legKind, marketOf, type Market } from './match.ts';
-import { boxStat, nflStat, parseProp, playerKey, propTarget, samePlayer, settleProp } from './props.ts';
+import { boxStat, inPlays, nflStat, parseProp, playerKey, propTarget, samePlayer, settleProp } from './props.ts';
 
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/props/closing.json', import.meta.url), 'utf8')) as Record<string, Market[]>;
 const market = (game: string, id: number) => fixture[game].find((m) => m.market_id === id)!;
@@ -157,4 +157,16 @@ describe('the app uses the same parser', () => {
     const web = readFileSync(new URL('../../web/src/domain/props.ts', import.meta.url), 'utf8');
     assert.ok(engine === web, 'copy it: cp engine/src/props.ts web/src/domain/props.ts');
   });
+});
+
+test('a participant with no name (TheRundown sends some) never crashes the matching', () => {
+  const plays = [
+    { type: 'rush', yards: 7, players: [{ name: 'Jalen Hurts', role: 'rusher' }, { name: null, role: 'tackler' }] },
+    { type: 'kickoff', yards: null, players: [{ name: undefined as unknown as string, role: 'kicker' }] },
+  ];
+  assert.equal(samePlayer(undefined, 'Jalen Hurts'), false);
+  assert.equal(samePlayer(null, null), false);
+  assert.equal(inPlays(plays, 'Jalen Hurts'), true);
+  assert.equal(inPlays(plays, 'Will Shipley'), false);
+  assert.equal(nflStat(plays, 'Jalen Hurts', 'rush yds'), 7);
 });
