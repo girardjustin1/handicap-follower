@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import { FeedScreen } from './FeedScreen';
 import { LIVE_NOW, NOW, feed, liveFeed } from '../fixtures';
+import { liveSampleBets } from '../fixtures/liveBets';
 import { feedData, screenMeta } from './storyData';
 import { PARLAY_NOW } from '../fixtures/parlays';
 
@@ -64,4 +65,22 @@ export const FeedNoOpenCalls: Story = {
 export const FeedRefreshing: Story = {
   name: 'Following · pull to refresh (refreshing)',
   render: () => <FeedScreen {...feedData} items={feed} now={NOW} onOpenIdea={fn()} onRefresh={fn()} refreshing />,
+};
+
+// Bets in play (fixtures/liveBets.ts): two real games replayed mid-game, with real and SAMPLE bets.
+export const FeedLiveBets: Story = {
+  name: 'Live · bets in play (tap a row)',
+  render: () => <FeedScreen {...feedData} items={feed} now={NOW} initialTab="live" liveBets={liveSampleBets} onOpenIdea={fn()} />,
+};
+export const FeedLiveBetSheet: Story = {
+  name: 'Live · a bet’s preview (Hurts 150+)',
+  render: () => <FeedScreen {...feedData} items={feed} now={NOW} initialTab="live" liveBets={liveSampleBets} initialLiveSheet="77581600-1809-4d87-94bd-ab135fd4375a" onOpenIdea={fn()} />,
+};
+export const FeedLiveParlaySheet: Story = {
+  name: 'Live · a parlay’s preview (every leg)',
+  render: () => <FeedScreen {...feedData} items={feed} now={NOW} initialTab="live" liveBets={liveSampleBets} initialLiveSheet="sample-sgp" onOpenIdea={fn()} />,
+};
+export const FeedLiveShowAndBets: Story = {
+  name: 'Live · a show live and bets in play',
+  render: () => <FeedScreen {...feedData} items={liveFeed} now={LIVE_NOW} initialTab="live" liveBets={liveSampleBets} onOpenIdea={fn()} />,
 };

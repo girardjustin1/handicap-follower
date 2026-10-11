@@ -32,7 +32,7 @@ import { AgeStopScreen, BirthdayScreen } from './screens/BirthdayScreen';
 import { HandleScreen } from './screens/HandleScreen';
 import { PinCreateScreen, PinUnlockScreen } from './screens/PinScreens';
 import { OnboardFollowScreen, SuccessScreen } from './screens/OnboardScreens';
-import { isOnGame } from './domain/game';
+import { isOnGame, stateAt } from './domain/game';
 import { gameKey, gamesOf, showNameOf, votingClosed } from './domain/derive';
 import type { BetIdea, Episode, Game, Moment, Person, ThreadRef } from './domain/types';
 import * as fx from './fixtures';
@@ -72,7 +72,8 @@ import { useReview } from './live/review';
 import { FeedbackScreen } from './screens/FeedbackScreen';
 import { useFeedback, type Mood } from './live/feedback';
 import { useAccountSaves } from './live/saves';
-import { PLAY_BY_PLAY_SPORTS, feedFromRows, liveChip, rowFor, useLiveGames, useLivePlays } from './live/games';
+import { PLAY_BY_PLAY_SPORTS, feedFromRows, liveChip, rowFor, useLiveGames, useLivePlays, useLivePlaysFor } from './live/games';
+import { liveBetsOf, type LiveGameView } from './domain/liveBets';
 import { isParlay } from './domain/parlay';
 
 /** Someone whose profile hasn't loaded (or was deleted): a neutral stand-in, never a crash. */
@@ -400,6 +401,23 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
   const routePlays = useLivePlays(routeRow && PLAY_BY_PLAY_SPORTS.has(routeRow.sport) ? routeRow.rundown_event_id : null, gamesRefresh);
   const ideaFeed = trackedLeg ? (savedLegFeed ?? (routeRow && PLAY_BY_PLAY_SPORTS.has(routeRow.sport) ? feedFromRows(routeRow, routePlays.rows, trackedLeg.game) : undefined)) : undefined;
   const scoreOf = (g: Game) => liveChip(rowFor(g, liveGames.rows));
+  // The Feed's Live tab: every open bet on a game in progress, with each football game's plays
+  // for the trackers (followed only while the feed is open).
+  const onFeed = route.name === 'tab' && route.tab === 'feed';
+  const liveFootballIds = onFeed ? liveGames.rows.filter((r) => liveChip(r)?.kind === 'live' && PLAY_BY_PLAY_SPORTS.has(r.sport)).map((r) => r.rundown_event_id) : [];
+  const livePlays = useLivePlaysFor(liveFootballIds, gamesRefresh);
+  const liveBetRows = useMemo(() => {
+    if (!liveBets) return [];
+    const viewOf = (g: Game): LiveGameView | null => {
+      const row = rowFor(g, liveGames.rows);
+      if (!row) return null;
+      const chip = liveChip(row);
+      const state = stateAt(feedFromRows(row, livePlays[row.rundown_event_id] ?? [], g));
+      const clock = chip?.kind === 'live' ? (chip.label === 'Half' ? 'Halftime' : chip.label) : chip?.label ?? '';
+      return { info: { key: row.rundown_event_id, away: row.away_abbr, home: row.home_abbr, score: [row.score_away ?? 0, row.score_home ?? 0], clock, sport: row.sport }, state };
+    };
+    return liveBetsOf(visibleIdeas, viewOf, (id) => cappers.find((h) => h.id === id));
+  }, [liveBets, liveGames.rows, livePlays, visibleIdeas, cappers]);
 
   const openIdea = (id: string) => go({ name: 'idea', id });
   const openThread = (ref: ThreadRef) => go({ name: 'thread', kind: ref.kind, id: ref.id });
@@ -1004,6 +1022,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
             onNavigate={nav}
             onRefresh={refresh}
             refreshing={refreshing}
+            liveBets={liveBetRows}
           />
         );
         break;

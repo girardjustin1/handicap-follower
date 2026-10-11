@@ -286,3 +286,39 @@ export function useLivePlays(eventId: string | null, refreshKey = 0) {
   const rows = useMemo(() => (state.id === eventId ? state.rows : []), [state, eventId]);
   return { rows, loading: !!eventId && !(state.id === eventId && state.loaded) };
 }
+
+const subscribePlaysIn = (sb: SupabaseClient, eventIds: string[], onRow: (r: GamePlayRow) => void) =>
+  follow<GamePlayRow>(sb, 'game_plays', `event_id=in.(${eventIds.join(',')})`, onRow);
+
+/**
+ * Several games' plays at once — the Feed's Live tab, one entry per event id — kept current by
+ * Realtime and refetched like useLivePlays. Idle with no ids.
+ */
+export function useLivePlaysFor(eventIds: string[], refreshKey: number | string = 0): Record<string, GamePlayRow[]> {
+  const resumed = useResumeTick();
+  const key = [...new Set(eventIds)].sort().join(',');
+  const [byEvent, setByEvent] = useState<Record<string, GamePlayRow[]>>({});
+  useEffect(() => {
+    if (!key || !supabaseConfigured) return;
+    const ids = key.split(',');
+    const sb = supabase();
+    let alive = true;
+    const add = (rows: GamePlayRow[]) =>
+      setByEvent((cur) => {
+        const next: Record<string, GamePlayRow[]> = {};
+        for (const id of ids) next[id] = cur[id] ?? [];
+        for (const id of ids) {
+          const mine = rows.filter((r) => r.event_id === id);
+          if (mine.length) next[id] = mergeRows(next[id], mine, (r) => String(r.seq));
+        }
+        return next;
+      });
+    const stop = subscribePlaysIn(sb, ids, (r) => alive && add([r]));
+    void Promise.all(ids.map((id) => fetchPlays(sb, id).catch(() => [] as GamePlayRow[]))).then((all) => alive && add(all.flat()));
+    return () => {
+      alive = false;
+      stop();
+    };
+  }, [key, resumed, refreshKey]);
+  return useMemo(() => Object.fromEntries((key ? key.split(',') : []).map((id) => [id, byEvent[id] ?? []])), [byEvent, key]);
+}
