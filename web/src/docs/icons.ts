@@ -57,7 +57,6 @@ import NotificationsRounded from '@mui/icons-material/NotificationsRounded';
 import OpenInNewRounded from '@mui/icons-material/OpenInNewRounded';
 import PauseRounded from '@mui/icons-material/PauseRounded';
 import PeopleAltRounded from '@mui/icons-material/PeopleAltRounded';
-import PersonAddAlt1Rounded from '@mui/icons-material/PersonAddAlt1Rounded';
 import PersonOutlineRounded from '@mui/icons-material/PersonOutlineRounded';
 import PersonSearchOutlined from '@mui/icons-material/PersonSearchOutlined';
 import PhoneIphoneRounded from '@mui/icons-material/PhoneIphoneRounded';
@@ -147,7 +146,6 @@ export const ICONS = {
   OpenInNewRounded,
   PauseRounded,
   PeopleAltRounded,
-  PersonAddAlt1Rounded,
   PersonOutlineRounded,
   PersonSearchOutlined,
   PhoneIphoneRounded,
