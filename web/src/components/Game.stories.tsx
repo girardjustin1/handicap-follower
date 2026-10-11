@@ -79,6 +79,15 @@ export const PropMeters: Story = {
       {pad(<PropMeter value={41} target={27.5} status="won" />)}
       <Label>Lost · 12 of 27.5</Label>
       {pad(<PropMeter value={12} target={27.5} status="lost" />)}
+      {/* DET @ ARI, Sun Oct 11, Q2 12:22 — real values from the play-by-play. */}
+      <Label>Michael Wilson 5+ receptions · 1 of 5</Label>
+      {pad(<PropMeter value={1} target={5} status="behind" />)}
+      <Label>Sam LaPorta 40+ rec yds · 12 of 40</Label>
+      {pad(<PropMeter value={12} target={40} status="behind" />)}
+      <Label>Jacoby Brissett 225+ pass yds · 58 of 225</Label>
+      {pad(<PropMeter value={58} target={225} status="behind" />)}
+      <Label>Tyler Allgeier Over 25.5 rush yds · 0</Label>
+      {pad(<PropMeter value={0} target={25.5} status="behind" />)}
     </>
   ),
 };
