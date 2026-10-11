@@ -6,12 +6,12 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { alpha, useTheme } from '@mui/material/styles';
 import type { TrackStatus } from '../domain/game';
-import type { LiveBet, LiveGameInfo, LiveLeg } from '../domain/liveBets';
+import type { BetOutcome, LiveBet, LiveGameInfo, LiveLeg } from '../domain/liveBets';
 import { raceSide, type Race } from '../domain/race';
 import { ideaTitle } from '../domain/derive';
 import { fmtPrice } from '../domain/format';
 import { PersonAvatar } from './social';
-import { BottomSheet } from './settings';
+import { BottomSheet, SheetBody } from './settings';
 import { BetTracker } from './betTracker';
 import { srOnly } from './a11y';
 
@@ -29,7 +29,8 @@ const isTd = (l: LiveLeg) => !!l.race && /TD/.test(l.race.lineLabel);
 /** Short, for a row: "28 to go", "Up 7 · covering", "Down 14", "Hit". */
 function labelOf(l: LiveLeg) {
   const r = l.race;
-  if (!r) return l.label ?? (statusOf(l) === 'pending' ? 'Not started' : '');
+  // "New York Yankees lead by 2" → "Yankees lead by 2": the row has room for one line.
+  if (!r) return (l.label ?? (statusOf(l) === 'pending' ? 'Not started' : '')).replace(/^(.+?)\s(lead|trail|won|lost|tied)\b/, (_, team: string, v: string) => `${team.split(' ').at(-1)} ${v}`);
   if (r.track.status === 'won' && r.cleared) return 'Hit';
   if (r.signed) {
     const m = r.value === 0 ? 'Tied' : `${r.value > 0 ? 'Up' : 'Down'} ${Math.abs(r.value)}`;
@@ -130,6 +131,16 @@ function ParlayTag({ text }: { text: string }) {
 /** Every row the same height: three lines of text beside the mini tracker. */
 const ROW_HEIGHT = 92;
 
+/** WON / LOST / PUSH, once every game in the bet is over. */
+function OutcomeBadge({ outcome }: { outcome: BetOutcome }) {
+  const tone = outcome === 'won' ? 'tail.main' : outcome === 'lost' ? 'fade.main' : 'text.secondary';
+  return (
+    <Box component="span" sx={(t) => ({ display: 'inline-block', px: 0.75, mr: 0.75, borderRadius: 1, fontSize: 11, fontWeight: 800, letterSpacing: 0.6, lineHeight: '18px', verticalAlign: 1, color: outcome === 'push' ? 'text.secondary' : '#fff', bgcolor: outcome === 'push' ? t.palette.background.subtle : tone })}>
+      {outcome.toUpperCase()}
+    </Box>
+  );
+}
+
 const LiveDot = () => <Box component="span" sx={{ display: 'inline-block', width: 7, height: 7, borderRadius: 4, bgcolor: 'fade.main', mr: 0.6, verticalAlign: 1 }} />;
 const gameLine = (g: LiveGameInfo) => `${g.clock} · ${g.away} ${g.score[0]}–${g.score[1]} ${g.home}`;
 
@@ -159,7 +170,7 @@ function Row({ b, onOpen }: { b: LiveBet; onOpen: () => void }) {
   const title = parlay ? l.selection : ideaTitle(b.idea);
   return (
     <ButtonBase onClick={onOpen} aria-haspopup="dialog" sx={{ display: 'flex', alignItems: 'center', width: '100%', minHeight: ROW_HEIGHT, textAlign: 'left', px: 2, py: 1.25, borderBottom: 1, borderColor: 'divider' }}>
-      <Box sx={srOnly}>{`${b.author.name}: ${parlay ? `${b.legs.length}-leg parlay, leg ${k + 1}: ` : ''}${title}. ${gameLine(l.game)}. ${labelOf(l)}. ${parlay ? `${legTally(b)}. ` : ''}${side.text}.${parlay ? ' Opens every leg.' : ' Opens the tracker.'}`}</Box>
+      <Box sx={srOnly}>{`${b.author.name}: ${parlay ? `${b.legs.length}-leg parlay, leg ${k + 1}: ` : ''}${title}. ${gameLine(l.game)}. ${labelOf(l)}. ${parlay ? `${legTally(b)}. ` : ''}${b.outcome ? `Final: ${b.outcome}` : side.text}.${parlay ? ' Opens every leg.' : ' Opens the tracker.'}`}</Box>
       <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center', width: '100%' }} aria-hidden>
         <PersonAvatar person={b.author} size={36} />
         <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -168,7 +179,7 @@ function Row({ b, onOpen }: { b: LiveBet; onOpen: () => void }) {
             {b.author.name}{parlay && <Box component="span" sx={{ color: 'primary.main', fontWeight: 700 }}> · {b.legs.length}-leg parlay</Box>}
           </Typography>
           <Typography noWrap sx={{ fontWeight: 800, fontSize: 16, lineHeight: 1.25 }}>{title}</Typography>
-          <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}><LiveDot />{gameLine(l.game)}</Typography>
+          <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>{b.outcome ? <OutcomeBadge outcome={b.outcome} /> : <LiveDot />}{gameLine(l.game)}</Typography>
         </Box>
         <Box sx={{ width: 108, flexShrink: 0 }}><Tracker l={l} /></Box>
       </Stack>
@@ -188,12 +199,13 @@ export function ParlaySheet({ b, open, onClose, onOpenBet }: { b: LiveBet; open:
           <Typography variant="h6" component="h2" sx={{ mt: 0.5, lineHeight: 1.2 }}>
             {legTally(b)}{b.idea.statedPrice !== null ? <Box component="span" sx={{ color: 'text.secondary', fontWeight: 600 }}> · {fmtPrice(b.idea.statedPrice)}</Box> : null}
           </Typography>
-          <Box sx={{ mt: 0.5 }}><Chip side={side} /></Box>
+          <Box sx={{ mt: 0.5 }}>{b.outcome ? <OutcomeBadge outcome={b.outcome} /> : <Chip side={side} />}</Box>
         </Box>
         <Button onClick={onClose} sx={{ fontWeight: 700 }}>Done</Button>
       </Stack>
       <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mt: 1 }}>Every leg has to hit. One miss and the parlay loses.</Typography>
-      <Box sx={{ mx: -2.5, mt: 1, maxHeight: '52vh', overflowY: 'auto' }}>
+      <SheetBody>
+        <Box sx={{ mx: -2.5, mt: 1 }}>
         {b.legs.map((l, k) => (
           <Stack key={k} direction="row" spacing={1.25} sx={{ px: 2.5, py: 1.25, borderTop: 1, borderColor: 'divider', alignItems: 'flex-start' }}>
             <Box sx={{ width: 26, height: 26, borderRadius: 13, flexShrink: 0, display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 800, mt: 0.25, color: statusOf(l) === 'won' ? '#fff' : 'text.secondary', bgcolor: statusOf(l) === 'won' ? 'tail.main' : statusOf(l) === 'lost' ? 'fade.main' : 'background.subtle' }} aria-hidden>
@@ -210,8 +222,9 @@ export function ParlaySheet({ b, open, onClose, onOpenBet }: { b: LiveBet; open:
             <Box sx={{ width: 96, flexShrink: 0 }}><Tracker l={l} /></Box>
           </Stack>
         ))}
-      </Box>
-      {onOpenBet && <Button fullWidth variant="contained" onClick={onOpenBet} sx={{ mt: 2 }}>Open the parlay</Button>}
+        </Box>
+      </SheetBody>
+      {onOpenBet && <Button fullWidth variant="contained" onClick={onOpenBet} sx={{ mt: 1.5 }}>Open the parlay</Button>}
     </BottomSheet>
   );
 }
@@ -232,7 +245,8 @@ export function BetSheet({ b, open, onClose, onOpenBet }: { b: LiveBet; open: bo
         </Stack>
         <Button onClick={onClose} sx={{ fontWeight: 700, flexShrink: 0 }}>Done</Button>
       </Stack>
-      <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mt: 0.75 }}><LiveDot />{gameLine(l.game)}</Typography>
+      <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mt: 0.75 }}>{b.outcome ? <OutcomeBadge outcome={b.outcome} /> : <LiveDot />}{gameLine(l.game)}</Typography>
+      <SheetBody>
       {l.race ? (
         <BetTracker race={l.race} />
       ) : (
@@ -244,7 +258,8 @@ export function BetSheet({ b, open, onClose, onOpenBet }: { b: LiveBet; open: bo
           <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mt: 0.5 }}>The play-by-play tracker is football only; this one follows the score.</Typography>
         </Box>
       )}
-      {onOpenBet && <Button fullWidth variant="contained" onClick={onOpenBet} sx={{ mt: 2 }}>Open the bet</Button>}
+      </SheetBody>
+      {onOpenBet && <Button fullWidth variant="contained" onClick={onOpenBet} sx={{ mt: 1.5 }}>Open the bet</Button>}
     </BottomSheet>
   );
 }

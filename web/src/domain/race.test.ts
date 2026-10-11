@@ -71,10 +71,16 @@ describe('bet tracker (race)', () => {
     expect([r.lineLabel, r.line, r.value, r.track.status]).toEqual(['Anytime TD', 0.5, 0, 'lost']);
   });
 
-  it('nothing to draw: other sports, parlay-only shapes, no single line', () => {
+  it('no line said and the books split (−3 / −2.5): drawn at the most common, labelled with both', () => {
+    const leg: Leg = { game: TB_DAL, selection: 'Buccaneers', statedLine: null };
+    const r = raceOf(leg, 'spread', stateAt(tbDal), [10, 9.5, 10])!;
+    expect([r.line, r.lineLabel]).toEqual([-10, 'Buccaneers +9.5/+10']);
+    expect(r.track.status).toBe('won'); // won by 8: covers at both
+  });
+
+  it('nothing to draw: other sports, no line at all', () => {
     expect(raceOf({ ...hurts150.legs[0], game: { ...hurts150.legs[0].game, sport: 'MLB' } }, 'player_prop', stateAt(phiJaxFeed))).toBeNull();
-    const noLine: Leg = { game: TB_DAL, selection: 'Buccaneers', statedLine: null };
-    expect(raceOf(noLine, 'spread', stateAt(tbDal), [9.5, 10])).toBeNull();
+    expect(raceOf({ game: TB_DAL, selection: 'Buccaneers', statedLine: null }, 'spread', stateAt(tbDal), [])).toBeNull();
   });
 });
 

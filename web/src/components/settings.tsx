@@ -478,13 +478,20 @@ export function BottomSheet({ open, onClose, label, children }: { open: boolean;
         role="dialog"
         aria-modal="true"
         aria-label={label}
-        sx={{ position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 41, bgcolor: 'background.default', borderRadius: '24px 24px 0 0', px: 2.5, pt: 1.25, pb: 'calc(28px + env(safe-area-inset-bottom))' }}
+        // Never taller than the screen it covers (between the top bar and the nav): a sheet with
+        // long content scrolls its own middle (see `SheetBody`) instead of pushing its top off-screen.
+        sx={{ position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 41, maxHeight: 'calc(100% - 12px)', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', bgcolor: 'background.default', borderRadius: '24px 24px 0 0', px: 2.5, pt: 1.25, pb: 'calc(20px + env(safe-area-inset-bottom))', '& > *': { flexShrink: 0 } }}
       >
         <Box sx={{ width: 40, height: 5, borderRadius: 3, bgcolor: 'divider', mx: 'auto', mb: 2 }} />
         {children}
       </Box>
     </>
   );
+}
+
+/** The scrolling middle of a BottomSheet: takes what height is left between its header and footer. */
+export function SheetBody({ children }: { children: ReactNode }) {
+  return <Box sx={{ flex: '1 1 auto !important', minHeight: 0, overflowY: 'auto', mx: -2.5, px: 2.5, WebkitOverflowScrolling: 'touch' }}>{children}</Box>;
 }
 
 /** "Remove (201) 555-0188?" with a red confirm and Cancel. */

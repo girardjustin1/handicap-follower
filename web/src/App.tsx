@@ -414,7 +414,9 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
       const chip = liveChip(row);
       const state = stateAt(feedFromRows(row, livePlays[row.rundown_event_id] ?? [], g));
       const clock = chip?.kind === 'live' ? (chip.label === 'Half' ? 'Halftime' : chip.label) : chip?.label ?? '';
-      return { info: { key: row.rundown_event_id, away: row.away_abbr, home: row.home_abbr, score: [row.score_away ?? 0, row.score_home ?? 0], clock, sport: row.sport }, state };
+      // A final game's row was last written by the read that saw it end: close enough to when it ended.
+      const endedAt = state.phase === 'final' ? Date.parse(row.updated_at) : undefined;
+      return { info: { key: row.rundown_event_id, away: row.away_abbr, home: row.home_abbr, score: [row.score_away ?? 0, row.score_home ?? 0], clock, sport: row.sport }, state, endedAt };
     };
     return liveBetsOf(visibleIdeas, viewOf, (id) => cappers.find((h) => h.id === id));
   }, [liveBets, liveGames.rows, livePlays, visibleIdeas, cappers]);
@@ -1013,7 +1015,6 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
             status={liveStatus ?? undefined}
             onLoadMore={liveBets && sync.bets.hasMore ? sync.bets.loadMore : undefined}
             loadingMore={sync.bets.loading}
-            initialTab={s.live ? 'live' : 'following'}
             following={following}
             onOpenIdea={(i) => openIdea(i.id)}
             onOpenHandicapper={(h) => go({ name: 'capper', id: h.id })}

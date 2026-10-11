@@ -31,7 +31,7 @@ interface Props {
   onOpenGame?: (g: Game) => void;
   hasGame?: (g: Game) => boolean;
   onNavigate?: (k: NavKey) => void;
-  /** The clock for Upcoming / Live / Final (defaults to now). */
+  /** The clock for Live / Upcoming / Final (defaults to now). */
   now?: number;
   /** Storybook: which status pill starts selected. */
   initialStatus?: GameStatus;
@@ -48,9 +48,10 @@ const GAME_WINDOW_MS = 4 * 60 * 60 * 1000;
 export type GameStatus = 'upcoming' | 'live' | 'final';
 
 /** Every game that has a bet idea on it, soonest first — or, under "My bets", the bets you tailed. */
-export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onViewChange, handicappers, onOpenIdea, onOpenGame, hasGame = () => false, onNavigate, now, onRefresh, refreshing, initialStatus = 'upcoming', scoreOf }: Props) {
+export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onViewChange, handicappers, onOpenIdea, onOpenGame, hasGame = () => false, onNavigate, now, onRefresh, refreshing, initialStatus, scoreOf }: Props) {
   const [sport, setSport] = useState('all');
-  const [status, setStatus] = useState<GameStatus>(initialStatus);
+  // Until you pick one: Live while anything is being played, else Upcoming (the next tab over).
+  const [picked, setStatus] = useState<GameStatus | null>(initialStatus ?? null);
   const [ownView, setOwnView] = useState<BoardView>(viewProp);
   const view = onViewChange ? viewProp : ownView;
   const setView = onViewChange ?? setOwnView;
@@ -71,6 +72,7 @@ export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onVi
   byStatus.upcoming.sort((a, b) => t(a) - t(b));
   byStatus.live.sort((a, b) => t(a) - t(b));
   byStatus.final.sort((a, b) => t(b) - t(a));
+  const status: GameStatus = picked ?? (byStatus.live.length ? 'live' : 'upcoming');
   const list = byStatus[status];
   const EMPTY: Record<GameStatus, string> = {
     upcoming: 'No upcoming games with calls yet.',
@@ -92,8 +94,8 @@ export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onVi
               value={status}
               onChange={setStatus}
               tabs={[
-                { key: 'upcoming', label: `Upcoming · ${byStatus.upcoming.length}` },
                 { key: 'live', label: 'Live', badge: byStatus.live.length || undefined },
+                { key: 'upcoming', label: `Upcoming · ${byStatus.upcoming.length}` },
                 { key: 'final', label: `Final · ${byStatus.final.length}` },
               ]}
             />
