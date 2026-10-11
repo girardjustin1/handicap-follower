@@ -13,8 +13,17 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.22.1',
+    releasedAt: null,
+    title: 'Live only when it’s live',
+    items: [
+      'The Live tab on the Board and in the Feed only shows while a game is in progress. In the Feed it stays for half an hour after the last game ends, with how each bet finished.',
+      'With nothing on, the Board opens on Upcoming and the Feed on Following.',
+    ],
+  },
+  {
     version: '0.22.0',
-    releasedAt: '2026-10-11T20:20:00Z',
+    releasedAt: '2026-10-11T20:19:27Z',
     title: 'Live first, and how bets finished',
     items: [
       'Live is the first tab on the Board and in the Feed, and both open on it while games are on. When nothing’s on, they open on the next tab over (Upcoming, Following).',
