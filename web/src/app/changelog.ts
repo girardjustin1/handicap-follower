@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.20.0',
-    releasedAt: null,
+    releasedAt: '2026-10-11T17:28:00Z',
     title: 'Watch a bet play out',
     items: [
       'A football bet’s page now has a live tracker: the bet’s number through the game against its line — the player’s yards for a prop, the combined score for a total, the team’s margin for a spread or moneyline.',
