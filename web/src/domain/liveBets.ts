@@ -23,7 +23,14 @@ export interface LiveGameInfo {
 export interface LiveGameView {
   info: LiveGameInfo;
   state: GameState;
+  /** When a final game ended (epoch ms), for keeping its bets up a little while. */
+  endedAt?: number;
 }
+
+/** A bet stays on the Live tab this long after its last game ends, showing how it finished. */
+export const RECENT_FINAL_MS = 30 * 60 * 1000;
+
+export type BetOutcome = 'won' | 'lost' | 'push';
 
 /** One thing being tracked: a single bet, or one leg of a parlay. */
 export interface LiveLeg {
@@ -41,17 +48,36 @@ export interface LiveBet {
   author: Handicapper;
   /** One for a single bet; every leg for a parlay. */
   legs: LiveLeg[];
+  /** Every game is over: how the bet finished (the grade once it's in, else the final score's verdict). */
+  outcome: BetOutcome | null;
 }
 
 const notStarted = (g: Game): LiveGameInfo => ({ key: `${g.awayAbbr}@${g.homeAbbr}:${g.startsAt}`, away: g.awayAbbr, home: g.homeAbbr, score: [0, 0], clock: fmtKickoff(g.startsAt), sport: g.sport });
 
-/** Open bets with at least one leg on a game in progress, earliest kickoff first (furthest along). */
-export function liveBetsOf(ideas: BetIdea[], gameOf: (g: Game) => LiveGameView | null, capperOf: (id: string) => Handicapper | undefined): LiveBet[] {
-  const out: LiveBet[] = [];
+/** How a finished bet came out: the grade when it has one, else what its legs say. A parlay needs every leg. */
+function outcomeOf(idea: BetIdea, legs: LiveLeg[]): BetOutcome | null {
+  if (idea.result === 'won' || idea.result === 'lost' || idea.result === 'push') return idea.result;
+  const ss = legs.map((l) => l.race?.track.status ?? l.status ?? 'pending');
+  if (ss.includes('lost')) return 'lost';
+  if (ss.every((x) => x === 'won' || x === 'push')) return ss.every((x) => x === 'push') ? 'push' : 'won';
+  return null;
+}
+
+/**
+ * Bets with at least one leg on a game in progress, plus bets whose games all ended in the last
+ * RECENT_FINAL_MS (so you see how they finished). In play first, earliest kickoff first; then the
+ * just-finished, most recent first.
+ */
+export function liveBetsOf(ideas: BetIdea[], gameOf: (g: Game) => LiveGameView | null, capperOf: (id: string) => Handicapper | undefined, now = Date.now()): LiveBet[] {
+  const out: (LiveBet & { live: boolean; ended: number })[] = [];
   for (const idea of ideas) {
-    if (idea.result !== 'pending' || !idea.legs.length) continue;
+    if (!idea.legs.length) continue;
     const views = idea.legs.map((l) => gameOf(l.game));
-    if (!views.some((v) => v?.state.phase === 'live')) continue;
+    const live = views.some((v) => v?.state.phase === 'live');
+    const ended = views.every((v) => v?.state.phase === 'final') ? Math.max(...views.map((v) => v?.endedAt ?? 0)) : 0;
+    const recent = !live && ended > 0 && now - ended <= RECENT_FINAL_MS;
+    if (!live && !recent) continue;
+    if (live && idea.result !== 'pending') continue;
     const author = capperOf(idea.handicapperId);
     if (!author) continue;
     const single = idea.legs.length === 1;
@@ -65,8 +91,10 @@ export function liveBetsOf(ideas: BetIdea[], gameOf: (g: Game) => LiveGameView |
       const track = trackLeg(leg, betType, v.state, bookLines);
       return { selection: leg.selection, game: v.info, race: null, label: track?.label ?? (v.state.phase === 'final' ? 'Final' : 'In play'), status: track?.status ?? 'pending' };
     });
-    out.push({ idea, author, legs });
+    out.push({ idea, author, legs, outcome: live ? null : outcomeOf(idea, legs), live, ended });
   }
   const first = (b: LiveBet) => Math.min(...b.idea.legs.map((l) => Date.parse(l.game.startsAt)));
-  return out.sort((a, b) => first(a) - first(b));
+  return out
+    .sort((a, b) => Number(b.live) - Number(a.live) || (a.live ? first(a) - first(b) : b.ended - a.ended))
+    .map(({ live: _l, ended: _e, ...b }) => b);
 }

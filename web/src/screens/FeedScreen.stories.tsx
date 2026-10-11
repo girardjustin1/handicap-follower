@@ -84,3 +84,16 @@ export const FeedLiveShowAndBets: Story = {
   name: 'Live · a show live and bets in play',
   render: () => <FeedScreen {...feedData} items={liveFeed} now={LIVE_NOW} initialTab="live" liveBets={liveSampleBets} onOpenIdea={fn()} />,
 };
+export const FeedLiveSixLegs: Story = {
+  name: 'Live · a 6-leg parlay’s preview (the middle scrolls)',
+  render: () => <FeedScreen {...feedData} items={feed} now={NOW} initialTab="live" liveBets={liveSampleBets} initialLiveSheet="sample-six" onOpenIdea={fn()} />,
+};
+export const FeedLiveSixLegsSmall: Story = {
+  name: 'Live · 6-leg preview on a small phone (375×667)',
+  parameters: { phone: { width: 375, height: 667 } },
+  render: () => <FeedScreen {...feedData} items={feed} now={NOW} initialTab="live" liveBets={liveSampleBets} initialLiveSheet="sample-six" onOpenIdea={fn()} />,
+};
+export const FeedLiveAuto: Story = {
+  name: 'Live · opens on Live by itself while bets are in play',
+  render: () => <FeedScreen {...feedData} items={feed} now={NOW} liveBets={liveSampleBets} onOpenIdea={fn()} />,
+};
