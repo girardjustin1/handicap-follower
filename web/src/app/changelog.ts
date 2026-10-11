@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.19.1',
-    releasedAt: null,
+    releasedAt: '2026-10-11T13:04:00Z',
     title: 'One share icon',
     items: [
       'One share icon everywhere — an arrow up out of an open tray — under posts, replies and threads and at the top of a profile, instead of the curved arrow and the closed box.',
