@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.19.2',
-    releasedAt: null,
+    releasedAt: '2026-10-11T15:41:00Z',
     title: 'Femi on Kostos’s show',
     items: [
       'Femi Abebefe’s profile has an “On the show” tab: ten clips from Nick Kostos’s streams where he’s on air or talked about, each linking to that second of the video.',
