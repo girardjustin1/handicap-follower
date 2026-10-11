@@ -13,8 +13,17 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.19.2',
+    releasedAt: '2026-10-11T15:41:00Z',
+    title: 'Femi on Kostos’s show',
+    items: [
+      'Femi Abebefe’s profile has an “On the show” tab: ten clips from Nick Kostos’s streams where he’s on air or talked about, each linking to that second of the video.',
+      'His guest picks on Kostos’s show count on his own record — now also when the captions only say “Femi” or misspell him (“Fe Me”, “Femy”).',
+    ],
+  },
+  {
     version: '0.19.1',
-    releasedAt: '2026-10-11T13:04:00Z',
+    releasedAt: '2026-10-11T13:03:49Z',
     title: 'One share icon',
     items: [
       'One share icon everywhere — an arrow up out of an open tray — under posts, replies and threads and at the top of a profile, instead of the curved arrow and the closed box.',
