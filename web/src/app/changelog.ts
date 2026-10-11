@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.21.0',
-    releasedAt: null,
+    releasedAt: '2026-10-11T18:40:00Z',
     title: 'Live: every bet being played',
     items: [
       'The Feed’s Live tab now lists every open bet whose game is on right now, each with a mini tracker of how close it is — not just the shows that are on air.',
