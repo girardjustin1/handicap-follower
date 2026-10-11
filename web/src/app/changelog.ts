@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.22.2',
-    releasedAt: null,
+    releasedAt: '2026-10-11T21:19:00Z',
     title: 'Clearer prop meters',
     items: [
       'The progress bars under player props on a game’s page end at the line, so the fill is how far there the bet is (12 of 40 yards fills 30%), with the numbers beside it: “12 / 40”. Past the line the bar keeps going, with the line still marked.',
