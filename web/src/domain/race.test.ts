@@ -77,3 +77,13 @@ describe('bet tracker (race)', () => {
     expect(raceOf(noLine, 'spread', stateAt(tbDal), [9.5, 10])).toBeNull();
   });
 });
+
+describe('a final game with unnamed participants (PHI @ JAX: 17 plays list one)', () => {
+  const final = stateAt({ ...phiJaxFeed, status: 'STATUS_FINAL', live: undefined });
+  it('tracks every prop on it without crashing — the Game page used to go blank', () => {
+    for (const selection of ['Jalen Hurts 150+ Passing Yards', 'Will Shipley Under 36.5 Rushing Yards', 'Chris Rodriguez 30+ Rushing Yards', 'Bhayshul Tuten 50+ Rushing Yards']) {
+      expect(() => raceOf({ ...hurts150.legs[0], selection, statedLine: null }, 'player_prop', final)).not.toThrow();
+    }
+    expect(raceOf(hurts150.legs[0], 'player_prop', final)?.track.status).toBe('won');
+  });
+});

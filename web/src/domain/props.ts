@@ -154,9 +154,12 @@ export function propTarget(spec: PropSpec, stated: number | null): { side: 'over
 
 // ---- names -------------------------------------------------------------------------
 
-/** A player name for comparing: no accents, dots, apostrophes or Jr./Sr./II–V ("D.J. Moore" = "DJ Moore", "Harold Fannin Jr." = "Harold Fannin"). */
-export const playerKey = (name: string) =>
-  name
+/**
+ * A player name for comparing: no accents, dots, apostrophes or Jr./Sr./II–V ("D.J. Moore" = "DJ Moore",
+ * "Harold Fannin Jr." = "Harold Fannin"). TheRundown sometimes lists a participant with no name; that is "".
+ */
+export const playerKey = (name: string | null | undefined) =>
+  (name ?? '')
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
@@ -165,11 +168,12 @@ export const playerKey = (name: string) =>
     .replace(/\b(jr|sr|ii|iii|iv|v)\b/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-export const samePlayer = (a: string, b: string) => !!playerKey(a) && playerKey(a) === playerKey(b);
+export const samePlayer = (a: string | null | undefined, b: string | null | undefined) => !!playerKey(a) && playerKey(a) === playerKey(b);
 
 // ---- NFL: the stat from play-by-play ----------------------------------------------------
 
-export interface PlayLike { type: string; yards: number | null; players: { name: string; role: string }[] }
+/** `name` can be missing: TheRundown sometimes lists a participant without one. */
+export interface PlayLike { type: string; yards: number | null; players: { name: string | null; role: string }[] }
 
 // Counted plays only: a play wiped out by a penalty has type 'penalty', so it never counts.
 const CATCH = ['pass_reception', 'passing_touchdown'];
