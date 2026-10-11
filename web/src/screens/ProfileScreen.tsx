@@ -24,7 +24,8 @@ import { PersonAvatar } from '../components/social';
 import { HeartButton } from '../components/save';
 import { BottomSheet } from '../components/settings';
 import { RecordSheet } from '../components/record';
-import { appUrl, shareUrl } from '../account/types';
+import { shareUrl } from '../account/types';
+import { capperShareLink } from '../share/link';
 import Snackbar from '@mui/material/Snackbar';
 
 export type ProfileTab = 'bets' | 'posts' | 'insights' | 'show';
@@ -84,9 +85,9 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], v
   const [pendingOpen, setPendingOpen] = useState(initialPendingOpen);
   const [recordOpen, setRecordOpen] = useState(initialRecordOpen);
   const [shareNote, setShareNote] = useState<string | null>(null);
-  /** Native share sheet with this profile's link; on a laptop it copies the link instead. */
+  /** Native share sheet with this profile's link (its preview: photo + record); on a laptop it copies the link instead. */
   const share = () =>
-    void shareUrl({ url: appUrl(`#/capper/${h.id}`), title: `${h.name} on ROAR`, text: `${h.name} (@${h.handle}): every call, the current line and the record. Follow the call on ROAR.` }).then((note) => {
+    void shareUrl(capperShareLink(h, ideas)).then((note) => {
       if (note) setShareNote(note);
     });
   const [tab, setTab] = useState<ProfileTab>(initialTab);

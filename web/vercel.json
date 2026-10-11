@@ -3,6 +3,9 @@
   "functions": {
     "api/og/idea.ts": {
       "includeFiles": "{api/_fonts/**,public/og/cappers/**}"
+    },
+    "api/og/capper.ts": {
+      "includeFiles": "{api/_fonts/**,public/og/cappers/**}"
     }
   },
   "rewrites": [
@@ -13,6 +16,14 @@
     {
       "source": "/api/og/idea/:id",
       "destination": "/api/og/idea?id=:id"
+    },
+    {
+      "source": "/s/capper/:slug",
+      "destination": "/api/share/capper?slug=:slug"
+    },
+    {
+      "source": "/api/og/capper/:slug",
+      "destination": "/api/og/capper?slug=:slug"
     }
   ]
 }

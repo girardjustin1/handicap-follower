@@ -1,5 +1,6 @@
 /**
- * What the share functions read: one bet's public fields, from `public.share_card`, as anon.
+ * What the share functions read, as anon: one bet's public fields (`public.share_card`) or one
+ * handicapper's (`public.share_capper`).
  *
  * Uses the publishable key the app already ships (VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY,
  * set in Vercel for every environment). No service-role key: anon can read no table, only
@@ -7,6 +8,7 @@
  * Both functions run on Vercel's Node.js runtime (Fluid compute) with web-standard handlers.
  */
 import { fromRpc, isUuid, type ShareCardData } from '../../src/share/card.js';
+import { fromCapperRpc, isSlug, type CapperCardData } from '../../src/share/capper.js';
 
 /** CDN cache for a bet: 5 minutes fresh, then served stale while it refreshes. */
 export const CACHE_HIT = 'public, max-age=0, s-maxage=300, stale-while-revalidate=3600';
@@ -41,5 +43,30 @@ export async function loadShareCard(id: string): Promise<{ card: ShareCardData |
     return { card: fromRpc(await res.json()) };
   } catch (e) {
     return { card: null, error: `share_card failed: ${e instanceof Error ? e.message : String(e)}` };
+  }
+}
+
+/** The slug a rewrite put in `?slug=`, if it looks like one. */
+export function slugFrom(request: Request): string | null {
+  const slug = new URL(request.url).searchParams.get('slug')?.toLowerCase() ?? null;
+  return isSlug(slug) ? slug : null;
+}
+
+/** One handicapper's public card from `public.share_capper`, or null (unknown slug, or Supabase not answering). */
+export async function loadCapperCard(slug: string): Promise<{ card: CapperCardData | null; error?: string }> {
+  const url = process.env.VITE_SUPABASE_URL;
+  const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) return { card: null, error: 'Supabase env vars are missing' };
+  try {
+    const res = await fetch(`${url.replace(/\/+$/, '')}/rest/v1/rpc/share_capper`, {
+      method: 'POST',
+      headers: { apikey: key, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ p_slug: slug }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) return { card: null, error: `share_capper answered ${res.status}` };
+    return { card: fromCapperRpc(await res.json()) };
+  } catch (e) {
+    return { card: null, error: `share_capper failed: ${e instanceof Error ? e.message : String(e)}` };
   }
 }
