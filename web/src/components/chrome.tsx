@@ -12,7 +12,7 @@ import type { Theme } from '@mui/material/styles';
 import SearchRounded from '@mui/icons-material/SearchRounded';
 import AccountCircleRounded from '@mui/icons-material/AccountCircleRounded';
 import ChevronLeftRounded from '@mui/icons-material/ChevronLeftRounded';
-import IosShareRounded from '@mui/icons-material/IosShareRounded';
+import { ShareIcon } from './shareIcon';
 import ScoreboardRounded from '@mui/icons-material/ScoreboardRounded';
 import PeopleAltRounded from '@mui/icons-material/PeopleAltRounded';
 import NotificationsRounded from '@mui/icons-material/NotificationsRounded';
@@ -218,7 +218,7 @@ export function ProfileTopBar({ person, onBack, subtitle, actions, onShare }: { 
       )}
       {actions}
       {person && onShare && (
-        <IconButton aria-label={`Share ${person.name}'s profile`} size="medium" onClick={onShare}><IosShareRounded fontSize="small" /></IconButton>
+        <IconButton aria-label={`Share ${person.name}'s profile`} size="medium" onClick={onShare}><ShareIcon fontSize="small" /></IconButton>
       )}
     </Stack>
   );
