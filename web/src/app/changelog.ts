@@ -13,8 +13,18 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.17.0',
+    releasedAt: null,
+    title: 'Where the record comes from',
+    items: [
+      'Tap Record on a handicapper’s Insights to see it by league and by bet type.',
+      'Each row has a centre line: losses grow to the left in red, wins to the right in green, with the won-lost and win % beside it — so you can see a capper who wins spreads but gives it back on parlays.',
+      'Rows with fewer than 10 graded bets are faded and marked “small sample”. Pushes don’t count toward win %, and pending bets aren’t in the record yet.',
+    ],
+  },
+  {
     version: '0.16.0',
-    releasedAt: '2026-10-10T23:10:00Z',
+    releasedAt: '2026-10-10T23:08:38Z',
     title: 'Share a bet',
     items: [
       'The share arrow under a bet post works: it opens your phone’s share sheet with a link to that bet. On a laptop it copies the link.',
