@@ -13,8 +13,18 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.19.0',
+    releasedAt: null,
+    title: 'Share a handicapper',
+    items: [
+      'The share button on a handicapper’s profile sends a link whose preview — in iMessage, Messenger, X, Slack and the rest — shows their photo, name and tagline, with their record, win % and number of calls.',
+      'The record on the preview is the same one Insights shows, and it updates as picks are graded. Before anything is graded it shows a dash, never a guess.',
+      'Opening the link takes you straight to their profile in ROAR.',
+    ],
+  },
+  {
     version: '0.18.0',
-    releasedAt: '2026-10-11T12:28:00Z',
+    releasedAt: '2026-10-11T12:24:19Z',
     title: 'Colin Cowherd joins',
     items: [
       'Colin Cowherd is on ROAR. Every Friday on The Herd he makes five NFL picks against the spread — the Blazin’ 5 — and they show up on his profile and in the feed, with the best line at each book.',
