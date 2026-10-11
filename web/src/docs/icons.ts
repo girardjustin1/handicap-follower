@@ -1,6 +1,7 @@
 /**
  * Every icon the app uses (MUI Rounded, plus Outlined line icons in Account &
- * settings, and the X, YouTube and Discord marks — Discord's is our own SVG, as MUI has none).
+ * settings, and the X, YouTube and Discord marks — Discord's is our own SVG, as MUI has none — and
+ * our own ShareIcon).
  * The sync test fails if this list and the icons imported in src/ disagree.
  */
 import AccountCircleRounded from '@mui/icons-material/AccountCircleRounded';
@@ -70,7 +71,6 @@ import PushPinRounded from '@mui/icons-material/PushPinRounded';
 import RateReviewOutlined from '@mui/icons-material/RateReviewOutlined';
 import RateReviewRounded from '@mui/icons-material/RateReviewRounded';
 import RemoveCircleRounded from '@mui/icons-material/RemoveCircleRounded';
-import ReplyRounded from '@mui/icons-material/ReplyRounded';
 import RestartAltRounded from '@mui/icons-material/RestartAltRounded';
 import ScheduleRounded from '@mui/icons-material/ScheduleRounded';
 import ScoreboardRounded from '@mui/icons-material/ScoreboardRounded';
@@ -91,6 +91,7 @@ import VisibilityOutlined from '@mui/icons-material/VisibilityOutlined';
 import X from '@mui/icons-material/X';
 import YouTube from '@mui/icons-material/YouTube';
 import { DiscordMark } from '../components/bet';
+import { ShareIcon } from '../components/shareIcon';
 
 export const ICONS = {
   AccountCircleRounded,
@@ -160,7 +161,6 @@ export const ICONS = {
   RateReviewOutlined,
   RateReviewRounded,
   RemoveCircleRounded,
-  ReplyRounded,
   RestartAltRounded,
   ScheduleRounded,
   ScoreboardRounded,
@@ -181,4 +181,5 @@ export const ICONS = {
   X,
   YouTube,
   DiscordMark,
+  ShareIcon,
 };

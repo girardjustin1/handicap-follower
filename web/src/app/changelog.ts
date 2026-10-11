@@ -13,8 +13,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.19.1',
+    releasedAt: '2026-10-11T13:04:00Z',
+    title: 'One share icon',
+    items: [
+      'One share icon everywhere — an arrow up out of an open tray — under posts, replies and threads and at the top of a profile, instead of the curved arrow and the closed box.',
+    ],
+  },
+  {
     version: '0.19.0',
-    releasedAt: '2026-10-11T12:42:00Z',
+    releasedAt: '2026-10-11T12:40:47Z',
     title: 'Share a handicapper',
     items: [
       'The share button on a handicapper’s profile sends a link whose preview — in iMessage, Messenger, X, Slack and the rest — shows their photo, name and tagline, with their record, win % and number of calls.',
