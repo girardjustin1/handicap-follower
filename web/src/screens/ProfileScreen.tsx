@@ -20,7 +20,7 @@ import { BetRow, TimestampLink } from '../components/bet';
 import { MomentPost } from '../components/feedItems';
 import { PersonAvatar } from '../components/social';
 import { HeartButton } from '../components/save';
-import { BottomSheet } from '../components/settings';
+import { BottomSheet, SheetBody } from '../components/settings';
 import { RecordSheet } from '../components/record';
 import { shareUrl } from '../account/types';
 import { capperShareLink } from '../share/link';
@@ -293,7 +293,8 @@ function PendingSheet({ open, groups, total, onClose, onOpenIdea }: {
         <Button onClick={onClose} sx={{ fontWeight: 700 }}>Done</Button>
       </Stack>
       <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>Calls that don’t have a result yet, so they’re not in the record.</Typography>
-      <Box sx={{ maxHeight: '58vh', overflowY: 'auto', mx: -2.5 }}>
+      <SheetBody>
+      <Box sx={{ mx: -2.5 }}>
         {PENDING_GROUPS.filter((g) => groups[g.kind].length).map((g) => (
           <Box key={g.kind} component="section" aria-label={g.title} sx={{ pt: 1.5 }}>
             <Typography variant="overline" component="h3" sx={{ px: 2.5, color: 'text.secondary', lineHeight: 1.6 }}>
@@ -304,6 +305,7 @@ function PendingSheet({ open, groups, total, onClose, onOpenIdea }: {
           </Box>
         ))}
       </Box>
+      </SheetBody>
     </BottomSheet>
   );
 }

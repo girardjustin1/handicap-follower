@@ -4,7 +4,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import type { RecordBreakdown, RecordSlice } from '../domain/derive';
 import { BET_TYPE_LABEL } from '../domain/format';
-import { BottomSheet } from './settings';
+import { BottomSheet, SheetBody } from './settings';
 import { srOnly } from './a11y';
 
 /**
@@ -98,7 +98,7 @@ export function RecordSheet({ open, onClose, data, name }: { open: boolean; onCl
         <Typography variant="h6" component="h2">Record</Typography>
         <Button onClick={onClose} sx={{ fontWeight: 700 }}>Done</Button>
       </Stack>
-      <Box sx={{ maxHeight: '64vh', overflowY: 'auto', mx: -2.5, px: 2.5 }}>
+      <SheetBody>
         <Typography variant="mono" component="p" sx={{ fontSize: 34, lineHeight: '40px', fontWeight: 700 }}>{recordText(o)}</Typography>
         <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           {pctText(o)} wins · {o.graded} graded {o.graded === 1 ? 'bet' : 'bets'}{o.push ? ` · ${o.push} push` : ''}
@@ -109,7 +109,7 @@ export function RecordSheet({ open, onClose, data, name }: { open: boolean; onCl
         <Typography variant="caption" component="p" sx={{ color: 'text.secondary', mt: 2 }}>
           {name}'s own graded bets. Pushes don't count toward win %; pending bets aren't in the record yet. Rows under {SMALL_SAMPLE} bets are faded — too few to read much into.
         </Typography>
-      </Box>
+      </SheetBody>
     </BottomSheet>
   );
 }

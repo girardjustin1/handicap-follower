@@ -77,11 +77,18 @@ interface Metric {
 
 function metricOf(leg: Leg, betType: BetType, bookLines: number[]): Metric | null {
   const sel = leg.selection;
+  // No line said on air: the books' line. When they differ (−3 at one, −2.5 at another) the chart
+  // is drawn at the one most books have (ties: the harder one to beat) and the label names them all.
+  // The verdict stays trackLeg's, which says "depends on the line" when the books split it.
+  const distinct = [...new Set(bookLines)].sort((a, b) => a - b);
   const oneLine = (stated: number | null) => {
     if (stated !== null) return stated;
-    const set = [...new Set(bookLines)];
-    return set.length === 1 ? set[0] : null;
+    if (!distinct.length) return null;
+    const count = (n: number) => bookLines.filter((x) => x === n).length;
+    return [...distinct].sort((a, b) => count(b) - count(a) || a - b)[0];
   };
+  const several = leg.statedLine === null && distinct.length > 1;
+  const linesText = (fmt: (n: number) => string) => distinct.map(fmt).join('/');
   const isTd = (p: Play) => /touchdown/.test(p.type);
   const scoreTouch = (p: Play) => p.scoring;
 
@@ -100,7 +107,7 @@ function metricOf(leg: Leg, betType: BetType, bookLines: number[]): Metric | nul
     const line = target.line ?? oneLine(null);
     if (line === null || !target.side) return null;
     if (spec.op === 'atLeast') return { ...base, line: spec.value ?? line, tailWins: 'above', lineLabel: `${spec.value}+` };
-    return { ...base, line, tailWins: target.side === 'under' ? 'below' : 'above', lineLabel: `${target.side === 'under' ? 'Under' : 'Over'} ${line}` };
+    return { ...base, line, tailWins: target.side === 'under' ? 'below' : 'above', lineLabel: `${target.side === 'under' ? 'Under' : 'Over'} ${target.line === null && several ? linesText(String) : line}` };
   }
 
   const kind = legKind(betType, sel);
@@ -110,7 +117,7 @@ function metricOf(leg: Leg, betType: BetType, bookLines: number[]): Metric | nul
     const line = oneLine(leg.statedLine ?? (fromText ? Number(fromText[1]) : null));
     if (!ou || line === null) return null;
     return {
-      title: 'Total points', unit: 'pts', line, tailWins: ou === 'under' ? 'below' : 'above', lineLabel: `${ou === 'under' ? 'Under' : 'Over'} ${line}`,
+      title: 'Total points', unit: 'pts', line, tailWins: ou === 'under' ? 'below' : 'above', lineLabel: `${ou === 'under' ? 'Under' : 'Over'} ${leg.statedLine === null && !fromText && several ? linesText(String) : line}`,
       signed: false, counting: true, at: (_, p) => p.score[0] + p.score[1], touches: scoreTouch, td: isTd,
     };
   }
@@ -124,7 +131,7 @@ function metricOf(leg: Leg, betType: BetType, bookLines: number[]): Metric | nul
     const spread = oneLine(leg.statedLine);
     if (spread === null) return null;
     // Covering means margin + spread > 0: a −8.5 favourite needs to win by 9+, a +10 dog can lose by 9.
-    return { ...base, line: -spread, lineLabel: `${team} ${signedText(spread)}` };
+    return { ...base, line: -spread, lineLabel: `${team} ${several ? linesText(signedText) : signedText(spread)}` };
   }
   return null;
 }
