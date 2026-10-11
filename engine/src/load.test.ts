@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  applyInMemory, buildDesired, emptyExisting, ENGINE_ACTOR, planChanges, planLoad,
+  applyInMemory, buildDesired, CHANNELS, emptyExisting, ENGINE_ACTOR, planChanges, planLoad,
   type BetsFile, type Existing, type MatchedFile,
 } from './load.ts';
 
@@ -211,5 +211,15 @@ describe('load — reload', () => {
     assert.equal(plan.snapInserts.length, 2);
     assert.deepEqual(plan.ideaUpdates.map((u) => u.patch.match_status), ['matched']);
     assert.equal(plan.report.changed.length, 0, 'finding the game is not a change to the bet');
+  });
+});
+
+describe('CHANNELS', () => {
+  it('maps each followed YouTube channel name to its handicapper', () => {
+    const slug = (name: string) => CHANNELS.find((c) => c.match.test(name))?.slug;
+    assert.equal(slug('You Better You Bet with Nick Kostos'), 'kostos');
+    assert.equal(slug('All In Sports'), 'allin');
+    assert.equal(slug('The Herd with Colin Cowherd'), 'cowherd');
+    assert.equal(slug('Some Other Show'), undefined);
   });
 });

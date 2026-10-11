@@ -81,3 +81,6 @@ const codyRecord = (open: boolean, collapsed = true) => () => (
 );
 export const ProfileRecordTile: Story = { name: 'Cody · Insights · Record tile opens the breakdown (sample)', render: codyRecord(false) };
 export const ProfileRecordSheet: Story = { name: 'Cody · Record by league & bet type (sample)', render: codyRecord(true) };
+
+const cowherd = handicappers.find((h) => h.id === 'cowherd')!;
+export const ProfileCowherd: Story = { name: 'Colin Cowherd (top of profile, no picks yet)', render: profile(cowherd, 'bets', false, false) };

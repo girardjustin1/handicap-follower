@@ -13,8 +13,18 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
-    version: '0.17.0',
+    version: '0.18.0',
     releasedAt: null,
+    title: 'Colin Cowherd joins',
+    items: [
+      'Colin Cowherd is on ROAR. Every Friday on The Herd he makes five NFL picks against the spread — the Blazin’ 5 — and they show up on his profile and in the feed, with the best line at each book.',
+      'This week’s five are in: Bears -1.5, Giants +3.5, Steelers, 49ers +3 and Rams -3.5 (Monday night).',
+      'Only his Blazin’ 5 videos are read; the rest of The Herd is opinion, not bets.',
+    ],
+  },
+  {
+    version: '0.17.0',
+    releasedAt: '2026-10-11T12:09:02Z',
     title: 'Where the record comes from',
     items: [
       'Tap Record on a handicapper’s Insights to see it by league and by bet type.',
