@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.22.0',
-    releasedAt: null,
+    releasedAt: '2026-10-11T20:20:00Z',
     title: 'Live first, and how bets finished',
     items: [
       'Live is the first tab on the Board and in the Feed, and both open on it while games are on. When nothing’s on, they open on the next tab over (Upcoming, Following).',
