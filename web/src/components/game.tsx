@@ -246,17 +246,27 @@ export function StatusBadge({ status }: { status: TrackStatus }) {
 }
 
 /** Progress toward a yardage line. The tick is the line; the bar runs past it. */
+/**
+ * Progress toward a prop's line: the bar ends at the line, so the fill is how far there you are
+ * (12 of 40 rec yds fills 30%). Past the line the bar grows to the value and the line stays marked
+ * where it was. The numbers sit beside it: "12 / 40".
+ */
 export function PropMeter({ value, target, status }: { value: number; target: number; status: TrackStatus }) {
-  const max = Math.max(target * 1.25, value);
+  const v = Math.max(0, value);
+  const max = Math.max(target, v) || 1;
   const fill = status === 'won' ? 'tail.main' : status === 'lost' ? 'fade.main' : 'primary.main';
+  const lineAt = (target / max) * 100;
   return (
-    <Box sx={{ position: 'relative', height: 6, borderRadius: 3, bgcolor: 'background.subtle', mt: 1, mb: 2 }} aria-hidden>
-      <Box sx={{ position: 'absolute', inset: 0, right: 'auto', width: `${(Math.max(0, value) / max) * 100}%`, borderRadius: 3, bgcolor: fill, transition: 'width 400ms ease' }} />
-      <Box sx={{ position: 'absolute', top: -3, bottom: -3, left: `${(target / max) * 100}%`, width: 2, borderRadius: 1, bgcolor: 'text.primary' }} />
-      <Typography variant="caption" color="text.secondary" sx={{ position: 'absolute', top: 8, left: `${(target / max) * 100}%`, transform: 'translateX(-50%)', fontSize: 11 }}>
-        {target}
+    <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center', mt: 1 }}>
+      <Box sx={{ position: 'relative', flex: 1, height: 8, borderRadius: 4, bgcolor: 'background.subtle' }} aria-hidden>
+        <Box sx={{ position: 'absolute', inset: 0, right: 'auto', width: `${(v / max) * 100}%`, borderRadius: 4, bgcolor: fill, transition: 'width 400ms ease' }} />
+        {/* The line: the bar's end, or where it was once the value passed it. */}
+        <Box sx={{ position: 'absolute', top: -4, bottom: -4, left: `calc(${lineAt}% - ${lineAt >= 100 ? 2 : 1}px)`, width: 2, borderRadius: 1, bgcolor: 'text.primary' }} />
+      </Box>
+      <Typography variant="mono" sx={{ fontSize: 12.5, fontWeight: 700, whiteSpace: 'nowrap', minWidth: 56, textAlign: 'right' }}>
+        {value}<Box component="span" sx={{ color: 'text.secondary', fontWeight: 500 }}> / {target}</Box>
       </Typography>
-    </Box>
+    </Stack>
   );
 }
 
