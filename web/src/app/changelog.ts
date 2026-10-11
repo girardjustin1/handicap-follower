@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.21.2',
-    releasedAt: null,
+    releasedAt: '2026-10-11T20:05:00Z',
     title: 'Fix: a finished game’s page going blank',
     items: [
       'Opening Eagles @ Jaguars after the final whistle showed a blank screen. TheRundown lists a few players in that game without a name, and the check for “did this player play?” tripped over them. Fixed — the page, its bet trackers and grading now skip a nameless entry.',
