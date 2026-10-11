@@ -1,0 +1,4750 @@
+{
+ "row": {
+  "rundown_event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+  "sport": "NFL",
+  "away_name": "Philadelphia Eagles",
+  "home_name": "Jacksonville Jaguars",
+  "away_abbr": "PHI",
+  "home_abbr": "JAX",
+  "starts_at": "2026-10-11T13:30:00+00:00",
+  "status": "STATUS_IN_PROGRESS",
+  "score_away": 14,
+  "score_home": 16,
+  "period": 4,
+  "clock": "1:31",
+  "situation": "2nd & 15 at PHI 33",
+  "by_period": {
+   "away": [
+    0,
+    14,
+    0,
+    0
+   ],
+   "home": [
+    7,
+    0,
+    3,
+    6
+   ]
+  },
+  "venue": "Tottenham Hotspur Stadium, London",
+  "broadcast": "NFL Net",
+  "spread_history": null,
+  "updated_at": "2026-10-11T17:04:00.31+00:00"
+ },
+ "plays": [
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 1,
+   "q": 1,
+   "clock": null,
+   "team": "JAX",
+   "type": "coin_toss",
+   "text": "Game underway",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 0,
+   "at": "2026-10-11T13:32:57.321+00:00",
+   "yards": 0,
+   "situation": null,
+   "players": []
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 2,
+   "q": 1,
+   "clock": "15:00",
+   "team": "PHI",
+   "type": "penalty",
+   "text": "J. Elliott kicks off 55 yards from PHI 35 to JAX 10 — J. Cameron for 90 yards, TOUCHDOWN NULLIFIED by Penalty. Penalty on PHI, Illegal Formation, offsetting, enforced at PHI 35 - No Play. Penalty on JAX-B. Combs, Offensive Holding, offsetting. Penalty on JAX-Bry. Thomas, Disqualification, offsetting. Penalty on PHI-J. Trotter, Disqualification, offsetting",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 0,
+   "at": "2026-10-11T13:32:29+00:00",
+   "yards": 90,
+   "situation": null,
+   "players": [
+    {
+     "name": "Jake Elliott",
+     "role": "kicker"
+    },
+    {
+     "name": "Josh Cameron",
+     "role": "returner"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 3,
+   "q": 1,
+   "clock": "14:47",
+   "team": "JAX",
+   "type": "kickoff",
+   "text": "J. Elliott kicks off 54 yards from PHI 35 to JAX 11 — A. Abdullah to JAX 26 for 15 yards (A. Epenesa)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 0,
+   "at": "2026-10-11T13:38:22+00:00",
+   "yards": 15,
+   "situation": null,
+   "players": [
+    {
+     "name": "Ameer Abdullah",
+     "role": "kickoff_returner"
+    },
+    {
+     "name": "Jake Elliott",
+     "role": "kickoff_kicker"
+    },
+    {
+     "name": "Jake Elliott",
+     "role": "kicker"
+    },
+    {
+     "name": "Ameer Abdullah",
+     "role": "returner"
+    },
+    {
+     "name": "AJ Epenesa",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 4,
+   "q": 1,
+   "clock": "14:42",
+   "team": "JAX",
+   "type": "rush",
+   "text": "B. Tuten rushes left end to JAX 26 for no gain (tackles: Z. Baun, M. Carter)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 0,
+   "at": "2026-10-11T13:39:09+00:00",
+   "yards": 0,
+   "situation": "1st & 10 at JAX 26",
+   "players": [
+    {
+     "name": "Bhayshul Tuten",
+     "role": "rusher"
+    },
+    {
+     "name": "Zack Baun",
+     "role": "assistedBy"
+    },
+    {
+     "name": "Michael Carter II",
+     "role": "assistedBy"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 5,
+   "q": 1,
+   "clock": "14:03",
+   "team": "JAX",
+   "type": "pass_reception",
+   "text": "from shotgun, T. Lawrence throws short middle to N. Boerkircher — to JAX 38 for 12 yards (tackles: C. DeJean, M. Carter)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 0,
+   "at": "2026-10-11T13:39:50+00:00",
+   "yards": 12,
+   "situation": "2nd & 10 at JAX 26",
+   "players": [
+    {
+     "name": "Nate Boerkircher",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 6,
+   "q": 1,
+   "clock": "13:23",
+   "team": "JAX",
+   "type": "penalty",
+   "text": "T. Lawrence throws short middle to J. Meyers — to JAX 49 for 11 yards (tackle: A. Mukuba) — Penalty: JAX-E. Pregnon — Offensive Holding, 10 yards — no play",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 0,
+   "at": "2026-10-11T13:40:29+00:00",
+   "yards": -10,
+   "situation": "1st & 10 at JAX 38",
+   "players": [
+    {
+     "name": "Emmanuel Pregnon",
+     "role": "penalized"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    },
+    {
+     "name": "Jakobi Meyers",
+     "role": "receiver"
+    },
+    {
+     "name": "Andrew Mukuba",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 7,
+   "q": 1,
+   "clock": "12:43",
+   "team": "JAX",
+   "type": "fumble_recovery_(own)",
+   "text": "from shotgun, T. Lawrence is sacked at JAX 19 for -9 yards (tackle: J. Carter)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 0,
+   "at": "2026-10-11T13:41:32+00:00",
+   "yards": -15,
+   "situation": "1st & 20 at JAX 28",
+   "players": [
+    {
+     "name": "Robert Hainsey",
+     "role": "recoverer"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "fumbler"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    },
+    {
+     "name": "Jalen Carter",
+     "role": "forcedBy"
+    },
+    {
+     "name": "Jalen Carter",
+     "role": "sackedBy"
+    },
+    {
+     "name": "Jalen Carter",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 8,
+   "q": 1,
+   "clock": "11:54",
+   "team": "JAX",
+   "type": "penalty",
+   "text": "Penalty: JAX — Delay of Game, 5 yards, enforced at JAX 13 — no play",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 0,
+   "at": "2026-10-11T13:42:35+00:00",
+   "yards": -5,
+   "situation": "2nd & 35 at JAX 13",
+   "players": [
+    {
+     "role": "penalized"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 9,
+   "q": 1,
+   "clock": "11:38",
+   "team": "JAX",
+   "type": "pass_reception",
+   "text": "from shotgun, T. Lawrence throws short left to B. Strange — to JAX 11 for 3 yards (tackle: Q. Mitchell)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 0,
+   "at": "2026-10-11T13:43:04+00:00",
+   "yards": 3,
+   "situation": "2nd & 40 at JAX 8",
+   "players": [
+    {
+     "name": "Brenton Strange",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    },
+    {
+     "name": "Quinyon Mitchell",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 10,
+   "q": 1,
+   "clock": "10:57",
+   "team": "JAX",
+   "type": "pass_reception",
+   "text": "from shotgun, T. Lawrence throws short right to P. Washington — out of bounds at JAX 18 for 7 yards (tackle: T. Woolen)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 0,
+   "at": "2026-10-11T13:43:43+00:00",
+   "yards": 7,
+   "situation": "3rd & 37 at JAX 11",
+   "players": [
+    {
+     "name": "Parker Washington",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    },
+    {
+     "name": "Riq Woolen",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 11,
+   "q": 1,
+   "clock": "10:31",
+   "team": "PHI",
+   "type": "punt",
+   "text": "L. Cooke punts 58 yards to PHI 24 — B. Covey out of bounds at PHI 42 for 18 yards (J. Mcleod)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 0,
+   "at": "2026-10-11T13:44:19+00:00",
+   "yards": 18,
+   "situation": "4th & 30 at JAX 18",
+   "players": [
+    {
+     "name": "Britain Covey",
+     "role": "punt_returner"
+    },
+    {
+     "name": "Logan Cooke",
+     "role": "punter"
+    },
+    {
+     "name": "Britain Covey",
+     "role": "returner"
+    },
+    {
+     "name": "Jalen McLeod",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 12,
+   "q": 1,
+   "clock": "10:20",
+   "team": "PHI",
+   "type": "official_timeout",
+   "text": "Official timeout at 10:20",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 0,
+   "at": "2026-10-11T13:44:59+00:00",
+   "yards": 0,
+   "situation": "1st & 10 at PHI 42",
+   "players": []
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 13,
+   "q": 1,
+   "clock": "10:20",
+   "team": "PHI",
+   "type": "rush",
+   "text": "W. Shipley rushes up the middle to PHI 45 for 3 yards (tackle: F. Oluokun)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 0,
+   "at": "2026-10-11T13:47:36+00:00",
+   "yards": 3,
+   "situation": "1st & 10 at PHI 42",
+   "players": [
+    {
+     "name": "Will Shipley",
+     "role": "rusher"
+    },
+    {
+     "name": "Foyesade Oluokun",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 14,
+   "q": 1,
+   "clock": "9:38",
+   "team": "PHI",
+   "type": "pass_reception",
+   "text": "from shotgun, J. Hurts throws short middle to D. Goedert — to PHI 49 for 4 yards (tackles: F. Oluokun, V. Miller)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 0,
+   "at": "2026-10-11T13:48:18+00:00",
+   "yards": 4,
+   "situation": "2nd & 7 at PHI 45",
+   "players": [
+    {
+     "name": "Dallas Goedert",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 15,
+   "q": 1,
+   "clock": "8:59",
+   "team": "PHI",
+   "type": "pass_reception",
+   "text": "from shotgun, J. Hurts throws short left to D. Goedert — to JAX 46 for 5 yards (tackle: F. Oluokun)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 0,
+   "at": "2026-10-11T13:48:58+00:00",
+   "yards": 5,
+   "situation": "3rd & 3 at PHI 49",
+   "players": [
+    {
+     "name": "Dallas Goedert",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    },
+    {
+     "name": "Foyesade Oluokun",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 16,
+   "q": 1,
+   "clock": "8:23",
+   "team": "PHI",
+   "type": "pass_incompletion",
+   "text": "J. Hurts throws short left — incomplete to W. Shipley [pressure: D. Striggow]",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 0,
+   "at": "2026-10-11T13:49:34+00:00",
+   "yards": 0,
+   "situation": "1st & 10 at JAX 46",
+   "players": [
+    {
+     "name": "Will Shipley",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 17,
+   "q": 1,
+   "clock": "8:17",
+   "team": "PHI",
+   "type": "pass_reception",
+   "text": "from shotgun, J. Hurts throws short right to W. Shipley — out of bounds at JAX 39 for 7 yards (tackle: A. Johnson)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 0,
+   "at": "2026-10-11T13:50:20+00:00",
+   "yards": 7,
+   "situation": "2nd & 10 at JAX 46",
+   "players": [
+    {
+     "name": "Will Shipley",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    },
+    {
+     "name": "Antonio Johnson",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 18,
+   "q": 1,
+   "clock": "7:46",
+   "team": "PHI",
+   "type": "rush",
+   "text": "no huddle from shotgun, J. Hurts scrambles right end out of bounds at JAX 37 for 2 yards (tackle: V. Miller)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 0,
+   "at": "2026-10-11T13:50:58+00:00",
+   "yards": 2,
+   "situation": "3rd & 3 at JAX 39",
+   "players": [
+    {
+     "name": "Jalen Hurts",
+     "role": "rusher"
+    },
+    {
+     "name": "Ventrell Miller",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 19,
+   "q": 1,
+   "clock": "7:46",
+   "team": "PHI",
+   "type": "rush",
+   "text": "J. Hurts scrambles right end out of bounds at JAX 37 for 2 yards (tackle: V. Miller)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 0,
+   "at": "2026-10-11T13:50:58+00:00",
+   "yards": 2,
+   "situation": "3rd & 3 at JAX 39",
+   "players": [
+    {
+     "name": "Jalen Hurts",
+     "role": "rusher"
+    },
+    {
+     "name": "Ventrell Miller",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 20,
+   "q": 1,
+   "clock": "6:55",
+   "team": "JAX",
+   "type": "rush",
+   "text": "from shotgun, W. Shipley rushes right tackle to JAX 37 for no gain (tackles: V. Miller, D. Hamilton)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 0,
+   "at": "2026-10-11T13:52:46+00:00",
+   "yards": 0,
+   "situation": "4th & 1 at JAX 37",
+   "players": [
+    {
+     "name": "Will Shipley",
+     "role": "rusher"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 21,
+   "q": 1,
+   "clock": "6:52",
+   "team": "JAX",
+   "type": "rush",
+   "text": "B. Tuten rushes up the middle to JAX 40 for 3 yards (tackle: J. Hunt)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 0,
+   "at": "2026-10-11T13:57:20+00:00",
+   "yards": 3,
+   "situation": "1st & 10 at JAX 37",
+   "players": [
+    {
+     "name": "Bhayshul Tuten",
+     "role": "rusher"
+    },
+    {
+     "name": "Jalyx Hunt",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 22,
+   "q": 1,
+   "clock": "6:09",
+   "team": "JAX",
+   "type": "pass_reception",
+   "text": "from shotgun, T. Lawrence throws short right to T. Hunter — to JAX 49 for 9 yards (tackles: C. DeJean, Z. Baun)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 0,
+   "at": "2026-10-11T13:58:04+00:00",
+   "yards": 9,
+   "situation": "2nd & 7 at JAX 40",
+   "players": [
+    {
+     "name": "Travis Hunter",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 23,
+   "q": 1,
+   "clock": "5:26",
+   "team": "JAX",
+   "type": "passing_touchdown",
+   "text": "T. Lawrence pass short right to P. Washington for 51 yards, TOUCHDOWN. C. Little — extra point is good",
+   "scoring": true,
+   "score_away": 0,
+   "score_home": 7,
+   "at": "2026-10-11T13:58:37+00:00",
+   "yards": 51,
+   "situation": "1st & 10 at JAX 49",
+   "players": [
+    {
+     "name": "Parker Washington",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    },
+    {
+     "name": "Cam Little",
+     "role": "xp_kicker"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 24,
+   "q": 1,
+   "clock": "5:26",
+   "team": "JAX",
+   "type": "official_timeout",
+   "text": "Official timeout at 05:26",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 7,
+   "at": "2026-10-11T14:01:30+00:00",
+   "yards": 0,
+   "situation": null,
+   "players": []
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 25,
+   "q": 1,
+   "clock": "5:26",
+   "team": "PHI",
+   "type": "kickoff",
+   "text": "C. Little kicks off 58 yards from JAX 35 to PHI 7 — B. Covey to PHI 49 for 42 yards (L. Allen)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 7,
+   "at": "2026-10-11T14:02:39+00:00",
+   "yards": 42,
+   "situation": null,
+   "players": [
+    {
+     "name": "Britain Covey",
+     "role": "kickoff_returner"
+    },
+    {
+     "name": "Cam Little",
+     "role": "kickoff_kicker"
+    },
+    {
+     "name": "Cam Little",
+     "role": "kicker"
+    },
+    {
+     "name": "Britain Covey",
+     "role": "returner"
+    },
+    {
+     "name": "LeQuint Allen Jr.",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 26,
+   "q": 1,
+   "clock": "5:17",
+   "team": "PHI",
+   "type": "pass_reception",
+   "text": "J. Hurts throws short right to M. Lemon — to PHI 49 for no gain (tackle: Jar. Jones)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 7,
+   "at": "2026-10-11T14:03:36+00:00",
+   "yards": 0,
+   "situation": "1st & 10 at PHI 49",
+   "players": [
+    {
+     "name": "Makai Lemon",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    },
+    {
+     "name": "Jarrian Jones",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 27,
+   "q": 1,
+   "clock": "4:33",
+   "team": "PHI",
+   "type": "pass_incompletion",
+   "text": "from shotgun, J. Hurts throws short left — incomplete to D. Goedert",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 7,
+   "at": "2026-10-11T14:04:20+00:00",
+   "yards": 0,
+   "situation": "2nd & 10 at PHI 49",
+   "players": [
+    {
+     "name": "Dallas Goedert",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 28,
+   "q": 1,
+   "clock": "4:30",
+   "team": "PHI",
+   "type": "pass_incompletion",
+   "text": "from shotgun, J. Hurts throws short right — incomplete to Z. Ertz",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 7,
+   "at": "2026-10-11T14:05:03+00:00",
+   "yards": 0,
+   "situation": "3rd & 10 at PHI 49",
+   "players": [
+    {
+     "name": "Zach Ertz",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 29,
+   "q": 1,
+   "clock": "4:26",
+   "team": "JAX",
+   "type": "punt",
+   "text": "B. Mann punts 42 yards to JAX 9 — out of bounds",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 7,
+   "at": "2026-10-11T14:05:43+00:00",
+   "yards": 0,
+   "situation": "4th & 10 at PHI 49",
+   "players": [
+    {
+     "name": "Braden Mann",
+     "role": "punter"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 30,
+   "q": 1,
+   "clock": "4:19",
+   "team": "JAX",
+   "type": "official_timeout",
+   "text": "Official timeout at 04:19",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 7,
+   "at": "2026-10-11T14:06:22+00:00",
+   "yards": 0,
+   "situation": "1st & 10 at JAX 9",
+   "players": []
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 31,
+   "q": 1,
+   "clock": "4:19",
+   "team": "JAX",
+   "type": "rush",
+   "text": "B. Tuten rushes right tackle to JAX 18 for 9 yards (tackle: Z. Baun)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 7,
+   "at": "2026-10-11T14:08:56+00:00",
+   "yards": 9,
+   "situation": "1st & 10 at JAX 9",
+   "players": [
+    {
+     "name": "Bhayshul Tuten",
+     "role": "rusher"
+    },
+    {
+     "name": "Zack Baun",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 32,
+   "q": 1,
+   "clock": "3:38",
+   "team": "JAX",
+   "type": "rush",
+   "text": "B. Tuten rushes right tackle to JAX 22 for 4 yards (tackle: J. Hunt)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 7,
+   "at": "2026-10-11T14:09:37+00:00",
+   "yards": 4,
+   "situation": "2nd & 1 at JAX 18",
+   "players": [
+    {
+     "name": "Bhayshul Tuten",
+     "role": "rusher"
+    },
+    {
+     "name": "Jalyx Hunt",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 33,
+   "q": 1,
+   "clock": "3:02",
+   "team": "JAX",
+   "type": "pass_incompletion",
+   "text": "from shotgun, T. Lawrence throws short middle — incomplete to B. Strange",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 7,
+   "at": "2026-10-11T14:10:13+00:00",
+   "yards": 0,
+   "situation": "1st & 10 at JAX 22",
+   "players": [
+    {
+     "name": "Brenton Strange",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 34,
+   "q": 1,
+   "clock": "2:58",
+   "team": "JAX",
+   "type": "pass_reception",
+   "text": "from shotgun, T. Lawrence throws short left to B. Strange — to JAX 27 for 5 yards (tackles: C. DeJean, M. Carter)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 7,
+   "at": "2026-10-11T14:10:53+00:00",
+   "yards": 5,
+   "situation": "2nd & 10 at JAX 22",
+   "players": [
+    {
+     "name": "Brenton Strange",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 35,
+   "q": 1,
+   "clock": "2:30",
+   "team": "JAX",
+   "type": "penalty",
+   "text": "Penalty: JAX — False Start, 5 yards, enforced at JAX 27 — no play",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 7,
+   "at": "2026-10-11T14:11:26+00:00",
+   "yards": -5,
+   "situation": "3rd & 5 at JAX 27",
+   "players": [
+    {
+     "role": "penalized"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 36,
+   "q": 1,
+   "clock": "2:08",
+   "team": "JAX",
+   "type": "pass_reception",
+   "text": "from shotgun, T. Lawrence throws short left to B. Strange — to JAX 30 for 8 yards (tackles: Q. Mitchell, A. Mukuba)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 7,
+   "at": "2026-10-11T14:12:09+00:00",
+   "yards": 8,
+   "situation": "3rd & 10 at JAX 22",
+   "players": [
+    {
+     "name": "Brenton Strange",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 37,
+   "q": 1,
+   "clock": "1:25",
+   "team": "PHI",
+   "type": "punt",
+   "text": "L. Cooke punts 48 yards to PHI 22 — B. Covey out of bounds at PHI 36 for 14 yards (J. Cameron)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 7,
+   "at": "2026-10-11T14:12:52+00:00",
+   "yards": 14,
+   "situation": "4th & 2 at JAX 30",
+   "players": [
+    {
+     "name": "Britain Covey",
+     "role": "punt_returner"
+    },
+    {
+     "name": "Logan Cooke",
+     "role": "punter"
+    },
+    {
+     "name": "Britain Covey",
+     "role": "returner"
+    },
+    {
+     "name": "Josh Cameron",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 38,
+   "q": 1,
+   "clock": "1:13",
+   "team": "PHI",
+   "type": "official_timeout",
+   "text": "Official timeout at 01:13",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 7,
+   "at": "2026-10-11T14:13:46+00:00",
+   "yards": 0,
+   "situation": "1st & 10 at PHI 36",
+   "players": []
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 39,
+   "q": 1,
+   "clock": "1:13",
+   "team": "PHI",
+   "type": "pass_reception",
+   "text": "J. Hurts throws short middle to M. Lemon — to PHI 47 for 11 yards (tackle: F. Oluokun)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 7,
+   "at": "2026-10-11T14:16:26+00:00",
+   "yards": 11,
+   "situation": "1st & 10 at PHI 36",
+   "players": [
+    {
+     "name": "Makai Lemon",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    },
+    {
+     "name": "Foyesade Oluokun",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 40,
+   "q": 1,
+   "clock": "0:38",
+   "team": "PHI",
+   "type": "rush",
+   "text": "D. Pierce rushes left guard to JAX 47 for 6 yards (tackles: F. Oluokun, D. Gardeck)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 7,
+   "at": "2026-10-11T14:17:01+00:00",
+   "yards": 6,
+   "situation": "1st & 10 at PHI 47",
+   "players": [
+    {
+     "name": "Dameon Pierce",
+     "role": "rusher"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 41,
+   "q": 1,
+   "clock": "0:00",
+   "team": "PHI",
+   "type": "end_period",
+   "text": "End of Quarter 1",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 7,
+   "at": "2026-10-11T14:17:01+00:00",
+   "yards": 0,
+   "situation": null,
+   "players": [
+    {
+     "role": "away_team"
+    },
+    {
+     "role": "home_team"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 42,
+   "q": 2,
+   "clock": "15:00",
+   "team": "PHI",
+   "type": "pass_reception",
+   "text": "from shotgun, J. Hurts throws short right to D. Goedert — to JAX 39 for 8 yards (tackle: R. Lane)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 7,
+   "at": "2026-10-11T14:20:59+00:00",
+   "yards": 8,
+   "situation": "2nd & 4 at JAX 47",
+   "players": [
+    {
+     "name": "Dallas Goedert",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    },
+    {
+     "name": "Rayuan Lane III",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 43,
+   "q": 2,
+   "clock": "14:27",
+   "team": "PHI",
+   "type": "rush",
+   "text": "D. Pierce rushes left tackle to JAX 34 for 5 yards (tackles: R. Lane, T. Hunter)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 7,
+   "at": "2026-10-11T14:21:33+00:00",
+   "yards": 5,
+   "situation": "1st & 10 at JAX 39",
+   "players": [
+    {
+     "name": "Dameon Pierce",
+     "role": "rusher"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 44,
+   "q": 2,
+   "clock": "13:49",
+   "team": "PHI",
+   "type": "rush",
+   "text": "D. Pierce rushes left tackle to JAX 37 for -3 yards (tackle: J. Hines-Allen)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 7,
+   "at": "2026-10-11T14:22:11+00:00",
+   "yards": -3,
+   "situation": "2nd & 5 at JAX 34",
+   "players": [
+    {
+     "name": "Dameon Pierce",
+     "role": "rusher"
+    },
+    {
+     "name": "Josh Hines-Allen",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 45,
+   "q": 2,
+   "clock": "13:03",
+   "team": "PHI",
+   "type": "timeout",
+   "text": "Timeout #1 — PHI, 13:03",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 7,
+   "at": "2026-10-11T14:23:08+00:00",
+   "yards": 0,
+   "situation": "3rd & 8 at JAX 37",
+   "players": [
+    {
+     "role": "timeout_taker"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 46,
+   "q": 2,
+   "clock": "13:03",
+   "team": "PHI",
+   "type": "pass_reception",
+   "text": "from shotgun, J. Hurts throws short left to D. Wicks — to JAX 27 for 10 yards (tackle: Jar. Jones)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 7,
+   "at": "2026-10-11T14:23:59+00:00",
+   "yards": 10,
+   "situation": "3rd & 8 at JAX 37",
+   "players": [
+    {
+     "name": "Dontayvion Wicks",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    },
+    {
+     "name": "Jarrian Jones",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 47,
+   "q": 2,
+   "clock": "12:27",
+   "team": "PHI",
+   "type": "pass_reception",
+   "text": "from shotgun, J. Hurts throws short left to D. Goedert — to JAX 27 for no gain (tackle: J. Hines-Allen)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 7,
+   "at": "2026-10-11T14:24:35+00:00",
+   "yards": 0,
+   "situation": "1st & 10 at JAX 27",
+   "players": [
+    {
+     "name": "Dallas Goedert",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    },
+    {
+     "name": "Josh Hines-Allen",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 48,
+   "q": 2,
+   "clock": "11:45",
+   "team": "PHI",
+   "type": "pass_incompletion",
+   "text": "from shotgun, J. Hurts throws short middle — incomplete to Z. Ertz [pressure: J. Hines-Allen]",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 7,
+   "at": "2026-10-11T14:25:18+00:00",
+   "yards": 0,
+   "situation": "2nd & 10 at JAX 27",
+   "players": [
+    {
+     "name": "Zach Ertz",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 49,
+   "q": 2,
+   "clock": "11:41",
+   "team": "PHI",
+   "type": "pass_reception",
+   "text": "from shotgun, J. Hurts throws short left to D. Wicks — to JAX 9 for 18 yards (tackle: K. Merriweather)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 7,
+   "at": "2026-10-11T14:25:59+00:00",
+   "yards": 18,
+   "situation": "3rd & 10 at JAX 27",
+   "players": [
+    {
+     "name": "Dontayvion Wicks",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    },
+    {
+     "name": "Kaevon Merriweather",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 50,
+   "q": 2,
+   "clock": "11:01",
+   "team": "PHI",
+   "type": "fumble_recovery_(own)",
+   "text": "(shotgun) J.Hurts FUMBLES (Aborted) at JAX 14, recovered by PHI-D.Pierce at JAX 14",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 7,
+   "at": "2026-10-11T14:26:40+00:00",
+   "yards": -5,
+   "situation": "1st & Goal at JAX 9",
+   "players": [
+    {
+     "name": "Dameon Pierce",
+     "role": "recoverer"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "fumbler"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "rusher"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 51,
+   "q": 2,
+   "clock": "10:13",
+   "team": "PHI",
+   "type": "pass_reception",
+   "text": "J. Hurts throws short right to D. Pierce — to JAX 17 for -3 yards (tackles: F. Oluokun, V. Miller)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 7,
+   "at": "2026-10-11T14:27:28+00:00",
+   "yards": -3,
+   "situation": "2nd & Goal at JAX 14",
+   "players": [
+    {
+     "name": "Dameon Pierce",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 52,
+   "q": 2,
+   "clock": "9:33",
+   "team": "PHI",
+   "type": "penalty",
+   "text": "from shotgun, J. Hurts throws deep left — incomplete to D. Wicks. PENALTY on JAX-T. Hunter, Defensive Pass Interference, 14 yards, enforced at JAX 17 - No Play — Penalty: JAX-T. Hunter — Defensive Pass Interference, 14 yards",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 7,
+   "at": "2026-10-11T14:28:07+00:00",
+   "yards": 14,
+   "situation": "3rd & Goal at JAX 17",
+   "players": [
+    {
+     "name": "Travis Hunter",
+     "role": "penalized"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 53,
+   "q": 2,
+   "clock": "9:29",
+   "team": "PHI",
+   "type": "rush",
+   "text": "W. Shipley rushes left guard to JAX 2 for 1 yard (tackles: F. Oluokun, J. Lewis)",
+   "scoring": false,
+   "score_away": 0,
+   "score_home": 7,
+   "at": "2026-10-11T14:29:04+00:00",
+   "yards": 1,
+   "situation": "1st & Goal at JAX 3",
+   "players": [
+    {
+     "name": "Will Shipley",
+     "role": "rusher"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 54,
+   "q": 2,
+   "clock": "8:46",
+   "team": "PHI",
+   "type": "rushing_touchdown",
+   "text": "W. Shipley up the middle for 2 yards, TOUCHDOWN. J. Elliott — extra point is good",
+   "scoring": true,
+   "score_away": 7,
+   "score_home": 7,
+   "at": "2026-10-11T14:29:44+00:00",
+   "yards": 2,
+   "situation": "2nd & Goal at JAX 2",
+   "players": [
+    {
+     "name": "Will Shipley",
+     "role": "rusher"
+    },
+    {
+     "name": "Jake Elliott",
+     "role": "xp_kicker"
+    },
+    {
+     "name": "Will Shipley",
+     "role": "scorer"
+    },
+    {
+     "name": "Jake Elliott",
+     "role": "kicker"
+    },
+    {
+     "name": "Jake Elliott",
+     "role": "patScorer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 55,
+   "q": 2,
+   "clock": "8:46",
+   "team": "PHI",
+   "type": "official_timeout",
+   "text": "Official timeout at 08:46",
+   "scoring": false,
+   "score_away": 7,
+   "score_home": 7,
+   "at": "2026-10-11T14:30:40+00:00",
+   "yards": 0,
+   "situation": null,
+   "players": []
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 56,
+   "q": 2,
+   "clock": "8:46",
+   "team": "JAX",
+   "type": "kickoff",
+   "text": "J. Elliott kicks off 60 yards from PHI 35 to JAX 5 — A. Abdullah to JAX 35 for 30 yards (S. Mondon)",
+   "scoring": false,
+   "score_away": 7,
+   "score_home": 7,
+   "at": "2026-10-11T14:33:32+00:00",
+   "yards": 30,
+   "situation": null,
+   "players": [
+    {
+     "name": "Ameer Abdullah",
+     "role": "kickoff_returner"
+    },
+    {
+     "name": "Jake Elliott",
+     "role": "kickoff_kicker"
+    },
+    {
+     "name": "Jake Elliott",
+     "role": "kicker"
+    },
+    {
+     "name": "Ameer Abdullah",
+     "role": "returner"
+    },
+    {
+     "name": "Smael Mondon Jr.",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 57,
+   "q": 2,
+   "clock": "8:38",
+   "team": "JAX",
+   "type": "rush",
+   "text": "C. Rodriguez rushes right guard to JAX 47 for 12 yards (tackles: M. Carter, T. Woolen) — Penalty: JAX-J. Meyers — Offensive Holding, 10 yards",
+   "scoring": false,
+   "score_away": 7,
+   "score_home": 7,
+   "at": "2026-10-11T14:34:23+00:00",
+   "yards": -15,
+   "situation": "1st & 10 at JAX 35",
+   "players": [
+    {
+     "name": "Chris Rodriguez Jr.",
+     "role": "rusher"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 58,
+   "q": 2,
+   "clock": "8:24",
+   "team": "JAX",
+   "type": "pass_reception",
+   "text": "from shotgun, T. Lawrence throws short right to B. Strange — to JAX 34 for 4 yards (tackle: T. Woolen)",
+   "scoring": false,
+   "score_away": 7,
+   "score_home": 7,
+   "at": "2026-10-11T14:35:18+00:00",
+   "yards": 4,
+   "situation": "1st & 15 at JAX 30",
+   "players": [
+    {
+     "name": "Brenton Strange",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    },
+    {
+     "name": "Riq Woolen",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 59,
+   "q": 2,
+   "clock": "7:46",
+   "team": "JAX",
+   "type": "fumble_recovery_(own)",
+   "text": "from shotgun, T. Lawrence is sacked at JAX 24 for -10 yards (tackle: J. Carter)",
+   "scoring": false,
+   "score_away": 7,
+   "score_home": 7,
+   "at": "2026-10-11T14:35:57+00:00",
+   "yards": -10,
+   "situation": "2nd & 11 at JAX 34",
+   "players": [
+    {
+     "name": "Trevor Lawrence",
+     "role": "recoverer"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "fumbler"
+    },
+    {
+     "name": "Jalen Carter",
+     "role": "forcedBy"
+    },
+    {
+     "name": "Jalen Carter",
+     "role": "sackedBy"
+    },
+    {
+     "name": "Jalen Carter",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 60,
+   "q": 2,
+   "clock": "6:37",
+   "team": "JAX",
+   "type": "pass_incompletion",
+   "text": "from shotgun, T. Lawrence throws short right — incomplete to L. Allen",
+   "scoring": false,
+   "score_away": 7,
+   "score_home": 7,
+   "at": "2026-10-11T14:37:06+00:00",
+   "yards": 0,
+   "situation": "3rd & 21 at JAX 24",
+   "players": [
+    {
+     "name": "LeQuint Allen Jr.",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 61,
+   "q": 2,
+   "clock": "6:32",
+   "team": "PHI",
+   "type": "punt",
+   "text": "L. Cooke punts 38 yards to PHI 38 — out of bounds",
+   "scoring": false,
+   "score_away": 7,
+   "score_home": 7,
+   "at": "2026-10-11T14:37:42+00:00",
+   "yards": 0,
+   "situation": "4th & 21 at JAX 24",
+   "players": [
+    {
+     "name": "Logan Cooke",
+     "role": "punter"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 62,
+   "q": 2,
+   "clock": "6:26",
+   "team": "PHI",
+   "type": "official_timeout",
+   "text": "Official timeout at 06:26",
+   "scoring": false,
+   "score_away": 7,
+   "score_home": 7,
+   "at": "2026-10-11T14:38:13+00:00",
+   "yards": 0,
+   "situation": "1st & 10 at PHI 38",
+   "players": []
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 63,
+   "q": 2,
+   "clock": "6:26",
+   "team": "PHI",
+   "type": "rush",
+   "text": "W. Shipley rushes right tackle to PHI 38 for no gain (tackle: V. Miller)",
+   "scoring": false,
+   "score_away": 7,
+   "score_home": 7,
+   "at": "2026-10-11T14:41:04+00:00",
+   "yards": 0,
+   "situation": "1st & 10 at PHI 38",
+   "players": [
+    {
+     "name": "Will Shipley",
+     "role": "rusher"
+    },
+    {
+     "name": "Ventrell Miller",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 64,
+   "q": 2,
+   "clock": "5:46",
+   "team": "PHI",
+   "type": "pass_incompletion",
+   "text": "from shotgun, J. Hurts throws short middle — incomplete to D. Cooper",
+   "scoring": false,
+   "score_away": 7,
+   "score_home": 7,
+   "at": "2026-10-11T14:41:44+00:00",
+   "yards": 0,
+   "situation": "2nd & 10 at PHI 38",
+   "players": [
+    {
+     "name": "Darius Cooper",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 65,
+   "q": 2,
+   "clock": "5:31",
+   "team": "PHI",
+   "type": "passing_touchdown",
+   "text": "J. Hurts pass deep right to D. Cooper for 62 yards, TOUCHDOWN. J. Elliott — extra point is good",
+   "scoring": true,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T14:42:29+00:00",
+   "yards": 62,
+   "situation": "3rd & 10 at PHI 38",
+   "players": [
+    {
+     "name": "Darius Cooper",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    },
+    {
+     "name": "Jake Elliott",
+     "role": "xp_kicker"
+    },
+    {
+     "name": "Darius Cooper",
+     "role": "scorer"
+    },
+    {
+     "name": "Jake Elliott",
+     "role": "kicker"
+    },
+    {
+     "name": "Jake Elliott",
+     "role": "patScorer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 66,
+   "q": 2,
+   "clock": "5:31",
+   "team": "PHI",
+   "type": "official_timeout",
+   "text": "Official timeout at 05:31",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T14:43:34+00:00",
+   "yards": 0,
+   "situation": null,
+   "players": []
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 67,
+   "q": 2,
+   "clock": "5:31",
+   "team": "JAX",
+   "type": "kickoff",
+   "text": "J. Elliott kicks off 58 yards from PHI 35 to JAX 7 — J. Cameron to JAX 25 for 18 yards (K. Ringo)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T14:46:23+00:00",
+   "yards": 18,
+   "situation": null,
+   "players": [
+    {
+     "name": "Josh Cameron",
+     "role": "kickoff_returner"
+    },
+    {
+     "name": "Jake Elliott",
+     "role": "kickoff_kicker"
+    },
+    {
+     "name": "Jake Elliott",
+     "role": "kicker"
+    },
+    {
+     "name": "Josh Cameron",
+     "role": "returner"
+    },
+    {
+     "name": "Kelee Ringo",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 68,
+   "q": 2,
+   "clock": "5:24",
+   "team": "JAX",
+   "type": "pass_reception",
+   "text": "T. Lawrence throws short middle to J. Meyers — to JAX 43 for 18 yards (tackle: T. Woolen)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T14:47:08+00:00",
+   "yards": 18,
+   "situation": "1st & 10 at JAX 25",
+   "players": [
+    {
+     "name": "Jakobi Meyers",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    },
+    {
+     "name": "Riq Woolen",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 69,
+   "q": 2,
+   "clock": "4:48",
+   "team": "JAX",
+   "type": "rush",
+   "text": "B. Tuten rushes right end to JAX 40 for -3 yards (tackle: J. Carter)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T14:47:44+00:00",
+   "yards": -3,
+   "situation": "1st & 10 at JAX 43",
+   "players": [
+    {
+     "name": "Bhayshul Tuten",
+     "role": "rusher"
+    },
+    {
+     "name": "Jalen Carter",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 70,
+   "q": 2,
+   "clock": "4:09",
+   "team": "JAX",
+   "type": "rush",
+   "text": "from shotgun, T. Lawrence scrambles left end out of bounds at JAX 46 for 6 yards (tackle: Q. Mitchell)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T14:48:23+00:00",
+   "yards": 6,
+   "situation": "2nd & 13 at JAX 40",
+   "players": [
+    {
+     "name": "Trevor Lawrence",
+     "role": "rusher"
+    },
+    {
+     "name": "Quinyon Mitchell",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 71,
+   "q": 2,
+   "clock": "3:33",
+   "team": "JAX",
+   "type": "pass_reception",
+   "text": "from shotgun, T. Lawrence throws short left to P. Washington — out of bounds at PHI 38 for 16 yards (tackle: M. Carter)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T14:49:07+00:00",
+   "yards": 16,
+   "situation": "3rd & 7 at JAX 46",
+   "players": [
+    {
+     "name": "Parker Washington",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    },
+    {
+     "name": "Michael Carter II",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 72,
+   "q": 2,
+   "clock": "2:56",
+   "team": "JAX",
+   "type": "rush",
+   "text": "B. Tuten rushes right guard to PHI 40 for -2 yards (tackles: C. DeJean, J. Carter)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T14:49:50+00:00",
+   "yards": -2,
+   "situation": "1st & 10 at PHI 38",
+   "players": [
+    {
+     "name": "Bhayshul Tuten",
+     "role": "rusher"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 73,
+   "q": 2,
+   "clock": "2:20",
+   "team": "JAX",
+   "type": "rush",
+   "text": "B. Tuten rushes left tackle to PHI 28 for 12 yards (tackle: J. Campbell)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T14:50:26+00:00",
+   "yards": 12,
+   "situation": "2nd & 12 at PHI 40",
+   "players": [
+    {
+     "name": "Bhayshul Tuten",
+     "role": "rusher"
+    },
+    {
+     "name": "Jihaad Campbell",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 74,
+   "q": 2,
+   "clock": "2:00",
+   "team": "JAX",
+   "type": "two_minute_warning",
+   "text": "Clock stops for the two-minute warning",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T14:50:58+00:00",
+   "yards": 0,
+   "situation": "1st & 10 at PHI 28",
+   "players": []
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 75,
+   "q": 2,
+   "clock": "2:00",
+   "team": "JAX",
+   "type": "pass_reception",
+   "text": "T. Lawrence throws short middle to B. Tuten — to PHI 22 for 6 yards (tackle: Z. Baun)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T14:53:44+00:00",
+   "yards": 6,
+   "situation": "1st & 10 at PHI 28",
+   "players": [
+    {
+     "name": "Bhayshul Tuten",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    },
+    {
+     "name": "Zack Baun",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 76,
+   "q": 2,
+   "clock": "1:17",
+   "team": "JAX",
+   "type": "pass_incompletion",
+   "text": "from shotgun, T. Lawrence throws short left — incomplete to P. Washington",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T14:54:28+00:00",
+   "yards": 0,
+   "situation": "2nd & 4 at PHI 22",
+   "players": [
+    {
+     "name": "Parker Washington",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 77,
+   "q": 2,
+   "clock": "1:12",
+   "team": "JAX",
+   "type": "rush",
+   "text": "from shotgun, T. Lawrence scrambles rushes up the middle to PHI 19 for 3 yards (tackle: J. Hunt)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T14:55:13+00:00",
+   "yards": 3,
+   "situation": "3rd & 4 at PHI 22",
+   "players": [
+    {
+     "name": "Trevor Lawrence",
+     "role": "rusher"
+    },
+    {
+     "name": "Jalyx Hunt",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 78,
+   "q": 2,
+   "clock": "1:06",
+   "team": "JAX",
+   "type": "timeout",
+   "text": "Timeout #2 — PHI, 01:06",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T14:55:57+00:00",
+   "yards": 0,
+   "situation": "4th & 1 at PHI 19",
+   "players": [
+    {
+     "role": "timeout_taker"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 79,
+   "q": 2,
+   "clock": "1:06",
+   "team": "JAX",
+   "type": "rush",
+   "text": "B. Tuten rushes left end to PHI 17 for 2 yards (tackle: M. Carter)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T14:56:41+00:00",
+   "yards": 2,
+   "situation": "4th & 1 at PHI 19",
+   "players": [
+    {
+     "name": "Bhayshul Tuten",
+     "role": "rusher"
+    },
+    {
+     "name": "Michael Carter II",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 80,
+   "q": 2,
+   "clock": "0:29",
+   "team": "JAX",
+   "type": "pass_reception",
+   "text": "from shotgun, T. Lawrence throws short middle to J. Cameron — to PHI 9 for 8 yards (tackle: A. Mukuba)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T14:57:19+00:00",
+   "yards": 8,
+   "situation": "1st & 10 at PHI 17",
+   "players": [
+    {
+     "name": "Josh Cameron",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    },
+    {
+     "name": "Andrew Mukuba",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 81,
+   "q": 2,
+   "clock": "0:23",
+   "team": "JAX",
+   "type": "timeout",
+   "text": "Timeout #1 — JAX, 00:23",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T14:57:56+00:00",
+   "yards": 0,
+   "situation": "2nd & 2 at PHI 9",
+   "players": [
+    {
+     "role": "timeout_taker"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 82,
+   "q": 2,
+   "clock": "0:23",
+   "team": "JAX",
+   "type": "pass_incompletion",
+   "text": "from shotgun, T. Lawrence throws short right — incomplete to J. Cameron",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T14:58:41+00:00",
+   "yards": 0,
+   "situation": "2nd & 2 at PHI 9",
+   "players": [
+    {
+     "name": "Josh Cameron",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 83,
+   "q": 2,
+   "clock": "0:20",
+   "team": "JAX",
+   "type": "pass_reception",
+   "text": "from shotgun, T. Lawrence throws short right to B. Strange — to PHI 1 for 8 yards (tackle: A. Mukuba)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T14:59:24+00:00",
+   "yards": 8,
+   "situation": "3rd & 2 at PHI 9",
+   "players": [
+    {
+     "name": "Brenton Strange",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    },
+    {
+     "name": "Andrew Mukuba",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 84,
+   "q": 2,
+   "clock": "0:15",
+   "team": "JAX",
+   "type": "timeout",
+   "text": "Timeout #2 — JAX, 00:15",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T14:59:49+00:00",
+   "yards": 0,
+   "situation": "1st & 1 at PHI 1",
+   "players": [
+    {
+     "role": "timeout_taker"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 85,
+   "q": 2,
+   "clock": "0:15",
+   "team": "JAX",
+   "type": "rush",
+   "text": "W. Little and W. Milum reported eligible — C. Rodriguez rushes right tackle to PHI 1 for no gain (tackles: Z. Baun, T. Woolen)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T15:00:40+00:00",
+   "yards": 0,
+   "situation": "1st & Goal at PHI 1",
+   "players": [
+    {
+     "name": "Chris Rodriguez Jr.",
+     "role": "rusher"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 86,
+   "q": 2,
+   "clock": "0:11",
+   "team": "JAX",
+   "type": "timeout",
+   "text": "Timeout #3 — JAX, 00:11",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T15:01:22+00:00",
+   "yards": 0,
+   "situation": "2nd & 1 at PHI 1",
+   "players": [
+    {
+     "role": "timeout_taker"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 87,
+   "q": 2,
+   "clock": "0:11",
+   "team": "JAX",
+   "type": "timeout",
+   "text": "Timeout #3 — PHI, 00:11",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T15:02:32+00:00",
+   "yards": 0,
+   "situation": "2nd & 1 at PHI 1",
+   "players": [
+    {
+     "role": "timeout_taker"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 88,
+   "q": 2,
+   "clock": "0:11",
+   "team": "JAX",
+   "type": "pass_incompletion",
+   "text": "from shotgun, T. Lawrence throws short — incomplete to middle",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T15:07:16+00:00",
+   "yards": 0,
+   "situation": "2nd & Goal at PHI 1",
+   "players": [
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 89,
+   "q": 2,
+   "clock": "0:05",
+   "team": "JAX",
+   "type": "pass_incompletion",
+   "text": "from shotgun, T. Lawrence throws short left — incomplete to Bri. Thomas",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T15:08:05+00:00",
+   "yards": 0,
+   "situation": "3rd & Goal at PHI 1",
+   "players": [
+    {
+     "name": "Brian Thomas Jr.",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    },
+    {
+     "name": "Quinyon Mitchell",
+     "role": "passDefender"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 90,
+   "q": 2,
+   "clock": "0:01",
+   "team": "PHI",
+   "type": "rush",
+   "text": "B. Tuten rushes left end to PHI 7 for -6 yards (tackle: Z. Baun)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T15:09:32+00:00",
+   "yards": -6,
+   "situation": "4th & Goal at PHI 1",
+   "players": [
+    {
+     "name": "Bhayshul Tuten",
+     "role": "rusher"
+    },
+    {
+     "name": "Zack Baun",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 91,
+   "q": 2,
+   "clock": "0:00",
+   "team": "PHI",
+   "type": "end_of_half",
+   "text": "End of Quarter 2",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T15:09:32+00:00",
+   "yards": 0,
+   "situation": null,
+   "players": [
+    {
+     "role": "away_team"
+    },
+    {
+     "role": "home_team"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 92,
+   "q": 3,
+   "clock": "15:00",
+   "team": "PHI",
+   "type": "kickoff",
+   "text": "C. Little kicks off 57 yards from JAX 35 to PHI 8 — B. Covey to PHI 30 for 22 yards (B. Combs)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T15:29:17+00:00",
+   "yards": 22,
+   "situation": null,
+   "players": [
+    {
+     "name": "Britain Covey",
+     "role": "kickoff_returner"
+    },
+    {
+     "name": "Cam Little",
+     "role": "kickoff_kicker"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 93,
+   "q": 3,
+   "clock": "14:55",
+   "team": "PHI",
+   "type": "pass_reception",
+   "text": "from shotgun, J. Hurts throws short middle to M. Lemon — to PHI 37 for 7 yards (tackle: F. Oluokun)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T15:30:08+00:00",
+   "yards": 7,
+   "situation": "1st & 10 at PHI 30",
+   "players": [
+    {
+     "name": "Makai Lemon",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    },
+    {
+     "name": "Foyesade Oluokun",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 94,
+   "q": 3,
+   "clock": "14:21",
+   "team": "PHI",
+   "type": "rush",
+   "text": "D. Pierce rushes left end out of bounds at PHI 37 for no gain (tackle: T. Hunter)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T15:30:43+00:00",
+   "yards": 0,
+   "situation": "2nd & 3 at PHI 37",
+   "players": [
+    {
+     "name": "Dameon Pierce",
+     "role": "rusher"
+    },
+    {
+     "name": "Travis Hunter",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 95,
+   "q": 3,
+   "clock": "13:41",
+   "team": "PHI",
+   "type": "fumble_recovery_(own)",
+   "text": "Replay review of the fumble ruling — call reversed",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T15:31:29+00:00",
+   "yards": 0,
+   "situation": "3rd & 3 at PHI 37",
+   "players": [
+    {
+     "name": "Jalen Hurts",
+     "role": "recoverer"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "fumbler"
+    },
+    {
+     "name": "Dameon Pierce",
+     "role": "receiver"
+    },
+    {
+     "name": "Travon Walker",
+     "role": "other"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 96,
+   "q": 3,
+   "clock": "13:38",
+   "team": "JAX",
+   "type": "punt",
+   "text": "B. Mann punts 48 yards to JAX 15 — fair catch by P. Washington",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T15:33:16+00:00",
+   "yards": 0,
+   "situation": "4th & 3 at PHI 37",
+   "players": [
+    {
+     "name": "Parker Washington",
+     "role": "punt_returner"
+    },
+    {
+     "name": "Braden Mann",
+     "role": "punter"
+    },
+    {
+     "name": "Parker Washington",
+     "role": "returner"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 97,
+   "q": 3,
+   "clock": "13:31",
+   "team": "JAX",
+   "type": "official_timeout",
+   "text": "Official timeout at 13:31",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T15:33:53+00:00",
+   "yards": 0,
+   "situation": "1st & 10 at JAX 15",
+   "players": []
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 98,
+   "q": 3,
+   "clock": "13:17",
+   "team": "JAX",
+   "type": "rush",
+   "text": "B. Tuten rushes right tackle to JAX 12 for 4 yards (tackle: C. DeJean)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T15:37:10+00:00",
+   "yards": 4,
+   "situation": "1st & 17 at JAX 8",
+   "players": [
+    {
+     "name": "Bhayshul Tuten",
+     "role": "rusher"
+    },
+    {
+     "name": "Cooper DeJean",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 99,
+   "q": 3,
+   "clock": "13:31",
+   "team": "JAX",
+   "type": "penalty",
+   "text": "B. Tuten rushes right tackle to JAX 20 for 5 yards (tackles: J. Campbell, Z. Baun) — Penalty: JAX-E. Pregnon — Offensive Holding, 7 yards — no play",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T15:36:17+00:00",
+   "yards": -7,
+   "situation": "1st & 10 at JAX 15",
+   "players": [
+    {
+     "name": "Emmanuel Pregnon",
+     "role": "penalized"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 100,
+   "q": 3,
+   "clock": "12:32",
+   "team": "JAX",
+   "type": "pass_reception",
+   "text": "from shotgun, T. Lawrence throws short left to C. Rodriguez — out of bounds at JAX 18 for 6 yards (tackle: C. DeJean)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T15:37:54+00:00",
+   "yards": 6,
+   "situation": "2nd & 13 at JAX 12",
+   "players": [
+    {
+     "name": "Chris Rodriguez Jr.",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    },
+    {
+     "name": "Cooper DeJean",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 101,
+   "q": 3,
+   "clock": "11:56",
+   "team": "JAX",
+   "type": "penalty",
+   "text": "Penalty: PHI-N. Smith — Neutral Zone Infraction, 5 yards, enforced at JAX 18 — no play",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T15:38:38+00:00",
+   "yards": 5,
+   "situation": "3rd & 7 at JAX 18",
+   "players": [
+    {
+     "name": "Nolan Smith Jr.",
+     "role": "penalized"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 102,
+   "q": 3,
+   "clock": "11:38",
+   "team": "JAX",
+   "type": "pass_reception",
+   "text": "from shotgun, T. Lawrence throws short left to J. Cameron — out of bounds at PHI 45 for 32 yards (tackle: K. Moore)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T15:39:31+00:00",
+   "yards": 32,
+   "situation": "3rd & 2 at JAX 23",
+   "players": [
+    {
+     "name": "Josh Cameron",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    },
+    {
+     "name": "Kenny Moore II",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 103,
+   "q": 3,
+   "clock": "11:13",
+   "team": "JAX",
+   "type": "pass_reception",
+   "text": "from shotgun, T. Lawrence throws short left to B. Tuten — to PHI 27 for 18 yards (tackle: C. DeJean)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T15:40:14+00:00",
+   "yards": 18,
+   "situation": "1st & 10 at PHI 45",
+   "players": [
+    {
+     "name": "Bhayshul Tuten",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    },
+    {
+     "name": "Cooper DeJean",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 104,
+   "q": 3,
+   "clock": "10:28",
+   "team": "JAX",
+   "type": "rush",
+   "text": "from shotgun, B. Tuten rushes left tackle to PHI 27 for no gain (tackles: Z. Baun, A. Epenesa)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T15:41:00+00:00",
+   "yards": 0,
+   "situation": "1st & 10 at PHI 27",
+   "players": [
+    {
+     "name": "Bhayshul Tuten",
+     "role": "rusher"
+    },
+    {
+     "name": "Zack Baun",
+     "role": "assistedBy"
+    },
+    {
+     "name": "AJ Epenesa",
+     "role": "assistedBy"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 105,
+   "q": 3,
+   "clock": "9:47",
+   "team": "JAX",
+   "type": "rush",
+   "text": "B. Tuten rushes right end to PHI 28 for -1 yards (tackle: C. DeJean)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T15:41:40+00:00",
+   "yards": -1,
+   "situation": "2nd & 10 at PHI 27",
+   "players": [
+    {
+     "name": "Bhayshul Tuten",
+     "role": "rusher"
+    },
+    {
+     "name": "Cooper DeJean",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 106,
+   "q": 3,
+   "clock": "9:39",
+   "team": "JAX",
+   "type": "official_timeout",
+   "text": "Official timeout at 09:39",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T15:42:18+00:00",
+   "yards": 0,
+   "situation": "3rd & 11 at PHI 28",
+   "players": []
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 107,
+   "q": 3,
+   "clock": "9:18",
+   "team": "JAX",
+   "type": "pass_reception",
+   "text": "from shotgun, T. Lawrence throws short middle to B. Strange — to PHI 14 for 14 yards (tackle: J. Jones)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T15:45:44+00:00",
+   "yards": 14,
+   "situation": "3rd & 11 at PHI 28",
+   "players": [
+    {
+     "name": "Brenton Strange",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    },
+    {
+     "name": "Jonathan Jones",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 108,
+   "q": 3,
+   "clock": "8:28",
+   "team": "JAX",
+   "type": "penalty",
+   "text": "from shotgun, T. Lawrence scrambles rushes up the middle to PHI 8 for 6 yards (tackle: J. Campbell) — Penalty: JAX-E. Pregnon — Offensive Holding, 10 yards — no play",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T15:46:33+00:00",
+   "yards": -10,
+   "situation": "1st & 10 at PHI 14",
+   "players": [
+    {
+     "name": "Emmanuel Pregnon",
+     "role": "penalized"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 109,
+   "q": 3,
+   "clock": "8:08",
+   "team": "JAX",
+   "type": "pass_incompletion",
+   "text": "from shotgun, T. Lawrence throws short middle — incomplete to B. Tuten",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T15:47:28+00:00",
+   "yards": 0,
+   "situation": "1st & 20 at PHI 24",
+   "players": [
+    {
+     "name": "Bhayshul Tuten",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 110,
+   "q": 3,
+   "clock": "8:05",
+   "team": "JAX",
+   "type": "pass_reception",
+   "text": "from shotgun, T. Lawrence throws short left to N. Boerkircher — to PHI 16 for 8 yards (tackle: Z. Baun)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T15:48:12+00:00",
+   "yards": 8,
+   "situation": "2nd & 20 at PHI 24",
+   "players": [
+    {
+     "name": "Nate Boerkircher",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    },
+    {
+     "name": "Zack Baun",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 111,
+   "q": 3,
+   "clock": "7:18",
+   "team": "JAX",
+   "type": "pass_incompletion",
+   "text": "7:18, (Shotgun) T. Lawrence throws short right — incomplete to P. Washington. Penalty on JAX-B. Strange, Illegal Shift, declined",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 7,
+   "at": "2026-10-11T15:49:00+00:00",
+   "yards": 0,
+   "situation": "3rd & 12 at PHI 16",
+   "players": [
+    {
+     "name": "Parker Washington",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 112,
+   "q": 3,
+   "clock": "7:11",
+   "team": "JAX",
+   "type": "field_goal_good",
+   "text": "C. Little — 34-yard field goal is good",
+   "scoring": true,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T15:49:55+00:00",
+   "yards": 34,
+   "situation": "4th & 12 at PHI 16",
+   "players": [
+    {
+     "name": "Cam Little",
+     "role": "field_goal_kicker"
+    },
+    {
+     "name": "Cam Little",
+     "role": "kicker"
+    },
+    {
+     "name": "Cam Little",
+     "role": "scorer"
+    },
+    {
+     "name": "DaVon Hamilton",
+     "role": "snapper"
+    },
+    {
+     "name": "Logan Cooke",
+     "role": "holder"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 113,
+   "q": 3,
+   "clock": "7:11",
+   "team": "JAX",
+   "type": "official_timeout",
+   "text": "Official timeout at 07:11",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T15:50:18+00:00",
+   "yards": 0,
+   "situation": null,
+   "players": []
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 114,
+   "q": 3,
+   "clock": "7:11",
+   "team": "PHI",
+   "type": "kickoff",
+   "text": "C. Little kicks off 58 yards from JAX 35 to PHI 7 — D. Pierce out of bounds at PHI 38 for 31 yards (L. Allen). PENALTY on PHI-D. Cooper, Offensive Holding, 10 yards, enforced at PHI 30",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T15:52:59+00:00",
+   "yards": -2,
+   "situation": null,
+   "players": [
+    {
+     "name": "Dameon Pierce",
+     "role": "kickoff_returner"
+    },
+    {
+     "name": "Cam Little",
+     "role": "kickoff_kicker"
+    },
+    {
+     "name": "Cam Little",
+     "role": "kicker"
+    },
+    {
+     "name": "Dameon Pierce",
+     "role": "returner"
+    },
+    {
+     "name": "LeQuint Allen Jr.",
+     "role": "tackler"
+    },
+    {
+     "name": "Darius Cooper",
+     "role": "penalized"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 115,
+   "q": 3,
+   "clock": "7:05",
+   "team": "PHI",
+   "type": "pass_reception",
+   "text": "J. Hurts throws deep left to D. Wicks — out of bounds at PHI 39 for 19 yards (tackle: T. Hunter)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T15:54:21+00:00",
+   "yards": 19,
+   "situation": "1st & 10 at PHI 20",
+   "players": [
+    {
+     "name": "Dontayvion Wicks",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    },
+    {
+     "name": "Travis Hunter",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 116,
+   "q": 3,
+   "clock": "6:45",
+   "team": "PHI",
+   "type": "pass_reception",
+   "text": "no huddle, J. Hurts throws short right to D. Pierce — to PHI 40 for 1 yard (tackle: D. Gardeck)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T15:54:50+00:00",
+   "yards": 1,
+   "situation": "1st & 10 at PHI 39",
+   "players": [
+    {
+     "name": "Dameon Pierce",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    },
+    {
+     "name": "Dennis Gardeck",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 117,
+   "q": 3,
+   "clock": "6:04",
+   "team": "PHI",
+   "type": "pass_incompletion",
+   "text": "from shotgun, J. Hurts throws short right — incomplete to J. Mundt",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T15:55:31+00:00",
+   "yards": 0,
+   "situation": "2nd & 9 at PHI 40",
+   "players": [
+    {
+     "name": "Johnny Mundt",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 118,
+   "q": 3,
+   "clock": "6:00",
+   "team": "PHI",
+   "type": "penalty",
+   "text": "from shotgun, J. Hurts throws short right — incomplete to D. Wicks. PENALTY on JAX-Jar. Jones, Defensive Pass Interference, 10 yards, enforced at PHI 40 - No Play — Penalty: JAX-Jar. Jones — Defensive Pass Interference, 10 yards",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T15:56:14+00:00",
+   "yards": 10,
+   "situation": "3rd & 9 at PHI 40",
+   "players": [
+    {
+     "name": "Jarrian Jones",
+     "role": "penalized"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 119,
+   "q": 3,
+   "clock": "5:56",
+   "team": "PHI",
+   "type": "rush",
+   "text": "from shotgun, D. Pierce rushes left tackle to JAX 45 for 5 yards (tackles: R. Lane, T. Hunter)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T15:57:09+00:00",
+   "yards": 5,
+   "situation": "1st & 10 at 50",
+   "players": [
+    {
+     "name": "Dameon Pierce",
+     "role": "rusher"
+    },
+    {
+     "name": "Rayuan Lane III",
+     "role": "assistedBy"
+    },
+    {
+     "name": "Travis Hunter",
+     "role": "assistedBy"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 120,
+   "q": 3,
+   "clock": "5:17",
+   "team": "PHI",
+   "type": "rush",
+   "text": "D. Pierce rushes right end to JAX 49 for -4 yards (tackle: D. Striggow)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T15:57:48+00:00",
+   "yards": -4,
+   "situation": "2nd & 5 at JAX 45",
+   "players": [
+    {
+     "name": "Dameon Pierce",
+     "role": "rusher"
+    },
+    {
+     "name": "Danny Striggow",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 121,
+   "q": 3,
+   "clock": "4:34",
+   "team": "PHI",
+   "type": "pass_reception",
+   "text": "from shotgun, J. Hurts throws short left to D. Pierce — to JAX 43 for 6 yards (tackles: T. Hunter, A. Johnson)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T15:58:31+00:00",
+   "yards": 6,
+   "situation": "3rd & 9 at JAX 49",
+   "players": [
+    {
+     "name": "Dameon Pierce",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 122,
+   "q": 3,
+   "clock": "3:51",
+   "team": "JAX",
+   "type": "pass_incompletion",
+   "text": "from shotgun, J. Hurts throws short right — incomplete to M. Lemon",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T15:59:14+00:00",
+   "yards": 0,
+   "situation": "4th & 3 at JAX 43",
+   "players": [
+    {
+     "name": "Makai Lemon",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 123,
+   "q": 3,
+   "clock": "3:48",
+   "team": "JAX",
+   "type": "official_timeout",
+   "text": "Official timeout at 03:48",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T15:59:53+00:00",
+   "yards": 0,
+   "situation": "1st & 10 at JAX 43",
+   "players": []
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 124,
+   "q": 3,
+   "clock": "3:48",
+   "team": "JAX",
+   "type": "pass_reception",
+   "text": "T. Lawrence throws short right to J. Cameron — to JAX 46 for 3 yards (tackle: Z. Baun)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:02:48+00:00",
+   "yards": 3,
+   "situation": "1st & 10 at JAX 43",
+   "players": [
+    {
+     "name": "Josh Cameron",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    },
+    {
+     "name": "Zack Baun",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 125,
+   "q": 3,
+   "clock": "3:05",
+   "team": "JAX",
+   "type": "rush",
+   "text": "B. Tuten rushes left end to JAX 46 for no gain (tackles: J. Davis, J. Campbell)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:03:31+00:00",
+   "yards": 0,
+   "situation": "2nd & 7 at JAX 46",
+   "players": [
+    {
+     "name": "Bhayshul Tuten",
+     "role": "rusher"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 126,
+   "q": 3,
+   "clock": "2:23",
+   "team": "PHI",
+   "type": "pass_interception_return",
+   "text": "Replay review of the interception ruling — call upheld",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:04:13+00:00",
+   "yards": 0,
+   "situation": "3rd & 7 at JAX 46",
+   "players": [
+    {
+     "name": "Quinyon Mitchell",
+     "role": "interception_returner"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    },
+    {
+     "name": "Quinyon Mitchell",
+     "role": "passDefender"
+    },
+    {
+     "name": "Quinyon Mitchell",
+     "role": "returner"
+    },
+    {
+     "name": "Brian Thomas Jr.",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 127,
+   "q": 3,
+   "clock": "2:15",
+   "team": "PHI",
+   "type": "pass_incompletion",
+   "text": "J. Hurts throws short left — incomplete to D. Pierce",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:08:08+00:00",
+   "yards": 0,
+   "situation": "1st & 10 at PHI 26",
+   "players": [
+    {
+     "name": "Dameon Pierce",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 128,
+   "q": 3,
+   "clock": "2:10",
+   "team": "PHI",
+   "type": "pass_incompletion",
+   "text": "from shotgun, J. Hurts throws short left — incomplete to D. Pierce",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:08:53+00:00",
+   "yards": 0,
+   "situation": "2nd & 10 at PHI 26",
+   "players": [
+    {
+     "name": "Dameon Pierce",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 129,
+   "q": 3,
+   "clock": "2:06",
+   "team": "PHI",
+   "type": "pass_reception",
+   "text": "from shotgun, J. Hurts throws short left to M. Lemon — to PHI 44 for 18 yards (tackle: J. Lewis)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:09:36+00:00",
+   "yards": 18,
+   "situation": "3rd & 10 at PHI 26",
+   "players": [
+    {
+     "name": "Makai Lemon",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    },
+    {
+     "name": "Jourdan Lewis",
+     "role": "tackler"
+    },
+    {
+     "name": "Jarrian Jones",
+     "role": "other"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 130,
+   "q": 3,
+   "clock": "1:47",
+   "team": "PHI",
+   "type": "rush",
+   "text": "D. Pierce rushes left tackle to PHI 46 for 2 yards (tackle: D. Striggow)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:11:40+00:00",
+   "yards": 2,
+   "situation": "1st & 10 at PHI 44",
+   "players": [
+    {
+     "name": "Dameon Pierce",
+     "role": "rusher"
+    },
+    {
+     "name": "Danny Striggow",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 131,
+   "q": 3,
+   "clock": "1:07",
+   "team": "PHI",
+   "type": "pass_incompletion",
+   "text": "J. Hurts throws deep left — incomplete to D. Wicks",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:12:21+00:00",
+   "yards": 0,
+   "situation": "2nd & 8 at PHI 46",
+   "players": [
+    {
+     "name": "Dontayvion Wicks",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 132,
+   "q": 3,
+   "clock": "1:01",
+   "team": "PHI",
+   "type": "penalty",
+   "text": "Penalty: PHI — Delay of Game, 5 yards, enforced at PHI 46 — no play",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:13:13+00:00",
+   "yards": -5,
+   "situation": "3rd & 8 at PHI 46",
+   "players": [
+    {
+     "role": "penalized"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 133,
+   "q": 3,
+   "clock": "1:01",
+   "team": "PHI",
+   "type": "pass_incompletion",
+   "text": "from shotgun, J. Hurts throws deep left — incomplete to D. Wicks",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:13:57+00:00",
+   "yards": 0,
+   "situation": "3rd & 13 at PHI 41",
+   "players": [
+    {
+     "name": "Dontayvion Wicks",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 134,
+   "q": 3,
+   "clock": "0:55",
+   "team": "JAX",
+   "type": "punt",
+   "text": "B. Mann punts 59 yards to end zone — Touchback",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:14:34+00:00",
+   "yards": 0,
+   "situation": "4th & 13 at PHI 41",
+   "players": [
+    {
+     "name": "Braden Mann",
+     "role": "punter"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 135,
+   "q": 3,
+   "clock": "0:47",
+   "team": "JAX",
+   "type": "rush",
+   "text": "B. Tuten rushes right tackle to JAX 32 for 12 yards (tackle: J. Campbell)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:15:34+00:00",
+   "yards": 12,
+   "situation": "1st & 10 at JAX 20",
+   "players": [
+    {
+     "name": "Bhayshul Tuten",
+     "role": "rusher"
+    },
+    {
+     "name": "Jihaad Campbell",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 136,
+   "q": 3,
+   "clock": "0:00",
+   "team": "JAX",
+   "type": "end_period",
+   "text": "End of Quarter 3",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:16:16+00:00",
+   "yards": 0,
+   "situation": null,
+   "players": [
+    {
+     "role": "away_team"
+    },
+    {
+     "role": "home_team"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 137,
+   "q": 4,
+   "clock": "15:00",
+   "team": "JAX",
+   "type": "rush",
+   "text": "B. Tuten rushes right tackle to JAX 35 for 3 yards (tackle: B. Young)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:19:32+00:00",
+   "yards": 3,
+   "situation": "1st & 10 at JAX 32",
+   "players": [
+    {
+     "name": "Bhayshul Tuten",
+     "role": "rusher"
+    },
+    {
+     "name": "Byron Young",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 138,
+   "q": 4,
+   "clock": "14:19",
+   "team": "JAX",
+   "type": "pass_incompletion",
+   "text": "from shotgun, T. Lawrence throws deep left — incomplete to P. Washington",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:20:14+00:00",
+   "yards": 0,
+   "situation": "2nd & 7 at JAX 35",
+   "players": [
+    {
+     "name": "Parker Washington",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 139,
+   "q": 4,
+   "clock": "14:13",
+   "team": "JAX",
+   "type": "pass_incompletion",
+   "text": "from shotgun, T. Lawrence throws short middle — incomplete",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:20:59+00:00",
+   "yards": 0,
+   "situation": "3rd & 7 at JAX 35",
+   "players": [
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 140,
+   "q": 4,
+   "clock": "14:07",
+   "team": "PHI",
+   "type": "punt",
+   "text": "L. Cooke punts 43 yards to PHI 22 — B. Covey to PHI 38 for 16 yards (A. Johnson).PENALTY on PHI-C. Steele, Offensive Holding, 10 yards, enforced at PHI 22",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:21:45+00:00",
+   "yards": -10,
+   "situation": "4th & 7 at JAX 35",
+   "players": [
+    {
+     "name": "Britain Covey",
+     "role": "punt_returner"
+    },
+    {
+     "name": "Logan Cooke",
+     "role": "punter"
+    },
+    {
+     "name": "Britain Covey",
+     "role": "returner"
+    },
+    {
+     "name": "Antonio Johnson",
+     "role": "tackler"
+    },
+    {
+     "name": "Carson Steele",
+     "role": "penalized"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 141,
+   "q": 4,
+   "clock": "13:57",
+   "team": "PHI",
+   "type": "official_timeout",
+   "text": "Official timeout at 13:57",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:22:47+00:00",
+   "yards": 0,
+   "situation": "1st & 10 at PHI 28",
+   "players": []
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 142,
+   "q": 4,
+   "clock": "13:57",
+   "team": "PHI",
+   "type": "rush",
+   "text": "D. Pierce rushes left guard to PHI 11 for -1 yards (tackle: J. Hines-Allen)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:25:18+00:00",
+   "yards": -1,
+   "situation": "1st & 10 at PHI 12",
+   "players": [
+    {
+     "name": "Dameon Pierce",
+     "role": "rusher"
+    },
+    {
+     "name": "Josh Hines-Allen",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 143,
+   "q": 4,
+   "clock": "13:19",
+   "team": "PHI",
+   "type": "penalty",
+   "text": "Penalty: PHI-J. Mailata — False Start, 5 yards, enforced at PHI 11 — no play",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:26:00+00:00",
+   "yards": -5,
+   "situation": "2nd & 11 at PHI 11",
+   "players": [
+    {
+     "name": "Jordan Mailata",
+     "role": "penalized"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 144,
+   "q": 4,
+   "clock": "13:19",
+   "team": "PHI",
+   "type": "penalty",
+   "text": "from shotgun, J. Hurts throws short right to D. Goedert — out of bounds at PHI 23 for 17 yards (tackle: A. Johnson) — Penalty: PHI-D. Cooper — Offensive Pass Interference, 3 yards — no play",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:26:35+00:00",
+   "yards": -3,
+   "situation": "2nd & 16 at PHI 6",
+   "players": [
+    {
+     "name": "Darius Cooper",
+     "role": "penalized"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    },
+    {
+     "name": "Dallas Goedert",
+     "role": "receiver"
+    },
+    {
+     "name": "Antonio Johnson",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 145,
+   "q": 4,
+   "clock": "12:57",
+   "team": "PHI",
+   "type": "pass_reception",
+   "text": "from shotgun, J. Hurts throws short right to D. Cooper — out of bounds at PHI 12 for 9 yards (tackle: Jar. Jones)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:27:43+00:00",
+   "yards": 9,
+   "situation": "2nd & 19 at PHI 3",
+   "players": [
+    {
+     "name": "Darius Cooper",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    },
+    {
+     "name": "Jarrian Jones",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 146,
+   "q": 4,
+   "clock": "12:22",
+   "team": "PHI",
+   "type": "pass_incompletion",
+   "text": "from shotgun, J. Hurts throws short left — incomplete to M. Lemon",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:28:26+00:00",
+   "yards": 0,
+   "situation": "3rd & 10 at PHI 12",
+   "players": [
+    {
+     "name": "Makai Lemon",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 147,
+   "q": 4,
+   "clock": "12:19",
+   "team": "JAX",
+   "type": "punt",
+   "text": "B. Mann punts 51 yards to JAX 37 — P. Washington out of bounds at JAX 37 for no gain",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:29:00+00:00",
+   "yards": 0,
+   "situation": "4th & 10 at PHI 12",
+   "players": [
+    {
+     "name": "Parker Washington",
+     "role": "punt_returner"
+    },
+    {
+     "name": "Braden Mann",
+     "role": "punter"
+    },
+    {
+     "name": "Parker Washington",
+     "role": "returner"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 148,
+   "q": 4,
+   "clock": "12:12",
+   "team": "JAX",
+   "type": "official_timeout",
+   "text": "Official timeout at 12:12",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:30:30+00:00",
+   "yards": 0,
+   "situation": "1st & 10 at JAX 37",
+   "players": []
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 149,
+   "q": 4,
+   "clock": "12:12",
+   "team": "JAX",
+   "type": "rush",
+   "text": "B. Tuten rushes left tackle to JAX 44 for 7 yards (tackles: Z. Baun, J. Campbell)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:32:11+00:00",
+   "yards": 7,
+   "situation": "1st & 10 at JAX 37",
+   "players": [
+    {
+     "name": "Bhayshul Tuten",
+     "role": "rusher"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 150,
+   "q": 4,
+   "clock": "11:37",
+   "team": "JAX",
+   "type": "penalty",
+   "text": "from shotgun, B. Tuten rushes up the middle to PHI 47 for 9 yards (tackles: K. Moore, A. Ebiketie) — Penalty: JAX-B. Strange — Offensive Holding, 10 yards — no play",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:32:47+00:00",
+   "yards": -10,
+   "situation": "2nd & 3 at JAX 44",
+   "players": [
+    {
+     "name": "Brenton Strange",
+     "role": "penalized"
+    },
+    {
+     "name": "Bhayshul Tuten",
+     "role": "rusher"
+    },
+    {
+     "name": "Kenny Moore II",
+     "role": "assistedBy"
+    },
+    {
+     "name": "Arnold Ebiketie",
+     "role": "assistedBy"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 151,
+   "q": 4,
+   "clock": "11:16",
+   "team": "JAX",
+   "type": "penalty",
+   "text": "Penalty: JAX-C. Van Lanen — False Start, 5 yards, enforced at JAX 34 — no play",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:33:42+00:00",
+   "yards": -5,
+   "situation": "2nd & 13 at JAX 34",
+   "players": [
+    {
+     "name": "Cole Van Lanen",
+     "role": "penalized"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 152,
+   "q": 4,
+   "clock": "11:16",
+   "team": "JAX",
+   "type": "pass_reception",
+   "text": "from shotgun, T. Lawrence throws short middle to P. Washington — to JAX 43 for 14 yards (tackle: K. Moore)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:34:27+00:00",
+   "yards": 14,
+   "situation": "2nd & 18 at JAX 29",
+   "players": [
+    {
+     "name": "Parker Washington",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    },
+    {
+     "name": "Kenny Moore II",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 153,
+   "q": 4,
+   "clock": "10:30",
+   "team": "JAX",
+   "type": "rush",
+   "text": "from shotgun, T. Lawrence scrambles left guard to PHI 41 for 16 yards (tackle: J. Campbell)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:35:13+00:00",
+   "yards": 16,
+   "situation": "3rd & 4 at JAX 43",
+   "players": [
+    {
+     "name": "Trevor Lawrence",
+     "role": "rusher"
+    },
+    {
+     "name": "Jihaad Campbell",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 154,
+   "q": 4,
+   "clock": "9:44",
+   "team": "JAX",
+   "type": "rush",
+   "text": "B. Tuten rushes left guard to PHI 28 for 13 yards (tackles: C. DeJean, K. Moore)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:35:59+00:00",
+   "yards": 13,
+   "situation": "1st & 10 at PHI 41",
+   "players": [
+    {
+     "name": "Bhayshul Tuten",
+     "role": "rusher"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 155,
+   "q": 4,
+   "clock": "8:59",
+   "team": "JAX",
+   "type": "pass_reception",
+   "text": "from shotgun, T. Lawrence throws deep left to B. Strange — to PHI 1 for 27 yards (tackle: K. Moore)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:36:44+00:00",
+   "yards": 27,
+   "situation": "1st & 10 at PHI 28",
+   "players": [
+    {
+     "name": "Brenton Strange",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    },
+    {
+     "name": "Kenny Moore II",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 156,
+   "q": 4,
+   "clock": "8:09",
+   "team": "JAX",
+   "type": "timeout",
+   "text": "Timeout #1 — JAX, 08:09",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:37:34+00:00",
+   "yards": 0,
+   "situation": "1st & 1 at PHI 1",
+   "players": [
+    {
+     "role": "timeout_taker"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 157,
+   "q": 4,
+   "clock": "8:09",
+   "team": "JAX",
+   "type": "penalty",
+   "text": "(Shotgun) W. Milum reported eligible — Penalty: JAX-W. Little — False Start, 5 yards, enforced at PHI 1 — no play",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:38:26+00:00",
+   "yards": -5,
+   "situation": "1st & Goal at PHI 1",
+   "players": [
+    {
+     "name": "Walker Little",
+     "role": "penalized"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 158,
+   "q": 4,
+   "clock": "8:09",
+   "team": "JAX",
+   "type": "rush",
+   "text": "B. Tuten rushes right tackle to PHI 4 for 2 yards (tackles: N. Smith, J. Carter)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:39:15+00:00",
+   "yards": 2,
+   "situation": "1st & Goal at PHI 6",
+   "players": [
+    {
+     "name": "Bhayshul Tuten",
+     "role": "rusher"
+    },
+    {
+     "name": "Nolan Smith Jr.",
+     "role": "assistedBy"
+    },
+    {
+     "name": "Jalen Carter",
+     "role": "assistedBy"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 159,
+   "q": 4,
+   "clock": "7:22",
+   "team": "JAX",
+   "type": "penalty",
+   "text": "Penalty: JAX — Delay of Game, 5 yards, enforced at PHI 4 — no play",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:40:00+00:00",
+   "yards": -5,
+   "situation": "2nd & Goal at PHI 4",
+   "players": [
+    {
+     "role": "penalized"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 160,
+   "q": 4,
+   "clock": "7:22",
+   "team": "JAX",
+   "type": "pass_incompletion",
+   "text": "from shotgun, T. Lawrence throws short right — incomplete to Bri. Thomas",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:40:54+00:00",
+   "yards": 0,
+   "situation": "2nd & Goal at PHI 9",
+   "players": [
+    {
+     "name": "Brian Thomas Jr.",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    },
+    {
+     "name": "Riq Woolen",
+     "role": "passDefender"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 161,
+   "q": 4,
+   "clock": "7:17",
+   "team": "JAX",
+   "type": "penalty",
+   "text": "Penalty: JAX — Delay of Game, 5 yards, enforced at PHI 9 — no play",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:41:46+00:00",
+   "yards": -5,
+   "situation": "3rd & Goal at PHI 9",
+   "players": [
+    {
+     "role": "penalized"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 162,
+   "q": 4,
+   "clock": "7:17",
+   "team": "JAX",
+   "type": "pass_reception",
+   "text": "from shotgun, T. Lawrence throws short left to P. Washington — out of bounds at PHI 5 for 9 yards (tackle: Q. Mitchell)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:42:27+00:00",
+   "yards": 9,
+   "situation": "3rd & Goal at PHI 14",
+   "players": [
+    {
+     "name": "Parker Washington",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    },
+    {
+     "name": "Quinyon Mitchell",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 163,
+   "q": 4,
+   "clock": "6:40",
+   "team": "PHI",
+   "type": "pass_incompletion",
+   "text": "from shotgun, T. Lawrence throws short left — incomplete to J. Meyers",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:43:12+00:00",
+   "yards": 0,
+   "situation": "4th & Goal at PHI 5",
+   "players": [
+    {
+     "name": "Jakobi Meyers",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 164,
+   "q": 4,
+   "clock": "6:35",
+   "team": "PHI",
+   "type": "rush",
+   "text": "D. Pierce rushes up the middle to PHI 7 for 1 yard (tackles: J. Hines-Allen, D. Gardeck)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:44:16+00:00",
+   "yards": 1,
+   "situation": "1st & 10 at PHI 6",
+   "players": [
+    {
+     "name": "Dameon Pierce",
+     "role": "rusher"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 165,
+   "q": 4,
+   "clock": "5:49",
+   "team": "PHI",
+   "type": "pass_incompletion",
+   "text": "from shotgun, J. Hurts throws short — incomplete to left",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:45:02+00:00",
+   "yards": 0,
+   "situation": "2nd & 9 at PHI 7",
+   "players": [
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 166,
+   "q": 4,
+   "clock": "5:44",
+   "team": "PHI",
+   "type": "pass_incompletion",
+   "text": "from shotgun, J. Hurts throws short right — incomplete to D. Wicks",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:45:56+00:00",
+   "yards": 0,
+   "situation": "3rd & 9 at PHI 7",
+   "players": [
+    {
+     "name": "Dontayvion Wicks",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 167,
+   "q": 4,
+   "clock": "5:40",
+   "team": "JAX",
+   "type": "punt",
+   "text": "B. Mann punts 46 yards to JAX 47 — P. Washington out of bounds at JAX 49 for 2 yards (A. Ebiketie)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:46:31+00:00",
+   "yards": 2,
+   "situation": "4th & 9 at PHI 7",
+   "players": [
+    {
+     "name": "Parker Washington",
+     "role": "punt_returner"
+    },
+    {
+     "name": "Braden Mann",
+     "role": "punter"
+    },
+    {
+     "name": "Parker Washington",
+     "role": "returner"
+    },
+    {
+     "name": "Arnold Ebiketie",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 168,
+   "q": 4,
+   "clock": "5:27",
+   "team": "JAX",
+   "type": "pass_reception",
+   "text": "T. Lawrence throws short right to J. Meyers — out of bounds at PHI 32 for 19 yards (tackle: K. Moore)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:47:37+00:00",
+   "yards": 19,
+   "situation": "1st & 10 at JAX 49",
+   "players": [
+    {
+     "name": "Jakobi Meyers",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    },
+    {
+     "name": "Kenny Moore II",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 169,
+   "q": 4,
+   "clock": "4:54",
+   "team": "JAX",
+   "type": "rush",
+   "text": "B. Tuten rushes right guard to PHI 28 for 4 yards (tackles: Z. Baun, A. Mukuba)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:48:17+00:00",
+   "yards": 4,
+   "situation": "1st & 10 at PHI 32",
+   "players": [
+    {
+     "name": "Bhayshul Tuten",
+     "role": "rusher"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 170,
+   "q": 4,
+   "clock": "4:11",
+   "team": "JAX",
+   "type": "rush",
+   "text": "B. Tuten rushes left end to PHI 27 for 1 yard (tackles: J. Davis, C. DeJean)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:49:00+00:00",
+   "yards": 1,
+   "situation": "2nd & 6 at PHI 28",
+   "players": [
+    {
+     "name": "Bhayshul Tuten",
+     "role": "rusher"
+    },
+    {
+     "name": "Jordan Davis",
+     "role": "assistedBy"
+    },
+    {
+     "name": "Cooper DeJean",
+     "role": "assistedBy"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 171,
+   "q": 4,
+   "clock": "3:30",
+   "team": "JAX",
+   "type": "pass_incompletion",
+   "text": "from shotgun, T. Lawrence throws short left — incomplete to J. Cameron",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 10,
+   "at": "2026-10-11T16:49:41+00:00",
+   "yards": 0,
+   "situation": "3rd & 5 at PHI 27",
+   "players": [
+    {
+     "name": "Josh Cameron",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 172,
+   "q": 4,
+   "clock": "3:20",
+   "team": "JAX",
+   "type": "passing_touchdown",
+   "text": "T. Lawrence pass deep right to P. Washington for 27 yards, TOUCHDOWN. C. Little — extra point is no good (Wide Left)",
+   "scoring": true,
+   "score_away": 14,
+   "score_home": 16,
+   "at": "2026-10-11T16:50:24+00:00",
+   "yards": 27,
+   "situation": "4th & 5 at PHI 27",
+   "players": [
+    {
+     "name": "Parker Washington",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    },
+    {
+     "name": "Cam Little",
+     "role": "xp_kicker"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 173,
+   "q": 4,
+   "clock": "3:20",
+   "team": "PHI",
+   "type": "kickoff",
+   "text": "C. Little kicks off 57 yards from JAX 35 to PHI 8 — B. Covey to PHI 35 for 27 yards (B. Combs; Q. Morris)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 16,
+   "at": "2026-10-11T16:53:04+00:00",
+   "yards": 27,
+   "situation": null,
+   "players": [
+    {
+     "name": "Britain Covey",
+     "role": "kickoff_returner"
+    },
+    {
+     "name": "Cam Little",
+     "role": "kickoff_kicker"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 174,
+   "q": 4,
+   "clock": "3:13",
+   "team": "PHI",
+   "type": "pass_incompletion",
+   "text": "from shotgun, J. Hurts throws short right — incomplete to D. Goedert",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 16,
+   "at": "2026-10-11T16:53:56+00:00",
+   "yards": 0,
+   "situation": "1st & 10 at PHI 35",
+   "players": [
+    {
+     "name": "Dallas Goedert",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 175,
+   "q": 4,
+   "clock": "3:09",
+   "team": "PHI",
+   "type": "sack",
+   "text": "from shotgun, J. Hurts is sacked at PHI 25 for -10 yards (sack split by A. Johnson and T. Walker)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 16,
+   "at": "2026-10-11T16:54:31+00:00",
+   "yards": -10,
+   "situation": "2nd & 10 at PHI 35",
+   "players": [
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 176,
+   "q": 4,
+   "clock": "2:39",
+   "team": "PHI",
+   "type": "pass_reception",
+   "text": "from shotgun, J. Hurts throws short right to D. Goedert — to PHI 29 for 4 yards (tackle: J. Lewis)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 16,
+   "at": "2026-10-11T16:55:01+00:00",
+   "yards": 4,
+   "situation": "3rd & 20 at PHI 25",
+   "players": [
+    {
+     "name": "Dallas Goedert",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    },
+    {
+     "name": "Jourdan Lewis",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 177,
+   "q": 4,
+   "clock": "2:14",
+   "team": "JAX",
+   "type": "punt",
+   "text": "B. Mann punts 55 yards to JAX 16 — P. Washington out of bounds at JAX 23 for 7 yards (A. Ebiketie)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 16,
+   "at": "2026-10-11T16:55:27+00:00",
+   "yards": 7,
+   "situation": "4th & 16 at PHI 29",
+   "players": [
+    {
+     "name": "Parker Washington",
+     "role": "punt_returner"
+    },
+    {
+     "name": "Braden Mann",
+     "role": "punter"
+    },
+    {
+     "name": "Parker Washington",
+     "role": "returner"
+    },
+    {
+     "name": "Arnold Ebiketie",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 178,
+   "q": 4,
+   "clock": "1:59",
+   "team": "JAX",
+   "type": "two_minute_warning",
+   "text": "Clock stops for the two-minute warning",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 16,
+   "at": "2026-10-11T16:56:00+00:00",
+   "yards": 0,
+   "situation": "1st & 10 at JAX 23",
+   "players": []
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 179,
+   "q": 4,
+   "clock": "1:59",
+   "team": "JAX",
+   "type": "rush",
+   "text": "B. Tuten rushes left guard to JAX 25 for 2 yards (tackles: J. Davis, Z. Baun)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 16,
+   "at": "2026-10-11T16:58:59+00:00",
+   "yards": 2,
+   "situation": "1st & 10 at JAX 23",
+   "players": [
+    {
+     "name": "Bhayshul Tuten",
+     "role": "rusher"
+    },
+    {
+     "name": "Jordan Davis",
+     "role": "assistedBy"
+    },
+    {
+     "name": "Zack Baun",
+     "role": "assistedBy"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 180,
+   "q": 4,
+   "clock": "1:55",
+   "team": "JAX",
+   "type": "timeout",
+   "text": "Timeout #1 — PHI, 01:55",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 16,
+   "at": "2026-10-11T16:59:18+00:00",
+   "yards": 0,
+   "situation": "2nd & 8 at JAX 25",
+   "players": [
+    {
+     "role": "timeout_taker"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 181,
+   "q": 4,
+   "clock": "1:55",
+   "team": "JAX",
+   "type": "pass_incompletion",
+   "text": "from shotgun, T. Lawrence throws short left — incomplete to J. Cameron",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 16,
+   "at": "2026-10-11T16:59:59+00:00",
+   "yards": 0,
+   "situation": "2nd & 8 at JAX 25",
+   "players": [
+    {
+     "name": "Josh Cameron",
+     "role": "receiver"
+    },
+    {
+     "name": "Trevor Lawrence",
+     "role": "passer"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 182,
+   "q": 4,
+   "clock": "1:52",
+   "team": "JAX",
+   "type": "rush",
+   "text": "from shotgun, B. Tuten rushes left tackle to JAX 31 for 6 yards (tackles: C. DeJean, A. Ebiketie)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 16,
+   "at": "2026-10-11T17:00:42+00:00",
+   "yards": 6,
+   "situation": "3rd & 8 at JAX 25",
+   "players": [
+    {
+     "name": "Bhayshul Tuten",
+     "role": "rusher"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 183,
+   "q": 4,
+   "clock": "1:46",
+   "team": "JAX",
+   "type": "timeout",
+   "text": "Timeout #2 — PHI, 01:46",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 16,
+   "at": "2026-10-11T17:01:16+00:00",
+   "yards": 0,
+   "situation": "4th & 2 at JAX 31",
+   "players": [
+    {
+     "role": "timeout_taker"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 184,
+   "q": 4,
+   "clock": "1:46",
+   "team": "PHI",
+   "type": "punt",
+   "text": "L. Cooke punts 41 yards to PHI 28 — B. Covey to PHI 38 for 10 yards (J. Mcleod)",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 16,
+   "at": "2026-10-11T17:02:03+00:00",
+   "yards": 10,
+   "situation": "4th & 2 at JAX 31",
+   "players": [
+    {
+     "name": "Britain Covey",
+     "role": "punt_returner"
+    },
+    {
+     "name": "Logan Cooke",
+     "role": "punter"
+    },
+    {
+     "name": "Britain Covey",
+     "role": "returner"
+    },
+    {
+     "name": "Jalen McLeod",
+     "role": "tackler"
+    }
+   ]
+  },
+  {
+   "event_id": "f864e0397b2de889a051cfb8fe2ceaa3",
+   "seq": 185,
+   "q": 4,
+   "clock": "1:35",
+   "team": "PHI",
+   "type": "pass_incompletion",
+   "text": "from shotgun, J. Hurts throws short middle — incomplete to D. Goedert",
+   "scoring": false,
+   "score_away": 14,
+   "score_home": 16,
+   "at": "2026-10-11T17:02:59+00:00",
+   "yards": 0,
+   "situation": "1st & 10 at PHI 38",
+   "players": [
+    {
+     "name": "Dallas Goedert",
+     "role": "receiver"
+    },
+    {
+     "name": "Jalen Hurts",
+     "role": "passer"
+    }
+   ]
+  }
+ ]
+}

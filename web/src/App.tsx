@@ -73,6 +73,7 @@ import { FeedbackScreen } from './screens/FeedbackScreen';
 import { useFeedback, type Mood } from './live/feedback';
 import { useAccountSaves } from './live/saves';
 import { PLAY_BY_PLAY_SPORTS, feedFromRows, liveChip, rowFor, useLiveGames, useLivePlays } from './live/games';
+import { isParlay } from './domain/parlay';
 
 /** Someone whose profile hasn't loaded (or was deleted): a neutral stand-in, never a crash. */
 const unknownPerson = (id: string): Person => ({ id, kind: 'user', name: 'ROAR member', handle: 'member', hue: '#5B6478' });
@@ -389,10 +390,15 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
   // Live scores (engine → Supabase `games` / `game_plays`, followed by Realtime) on live data only.
   const [gamesRefresh, setGamesRefresh] = useState(0);
   // Opening a game refetches too: its plays load fresh, so its score must not be hours older.
-  const liveGames = useLiveGames(liveBets, `${gamesRefresh}:${route.name === 'game' ? route.id : ''}`);
+  const liveGames = useLiveGames(liveBets, `${gamesRefresh}:${route.name === 'game' || route.name === 'idea' ? route.id : ''}`);
   const routeReal = liveBets && route.name === 'game' && !fx.gameFeeds[route.id] ? gamesOf(visibleIdeas).get(route.id) : undefined;
-  const routeRow = routeReal ? rowFor(routeReal.game, liveGames.rows) : undefined;
+  // A single bet's page follows its game's plays too, for the bet tracker.
+  const routeIdea = route.name === 'idea' ? s.ideas.find((i) => i.id === route.id) : undefined;
+  const trackedLeg = routeIdea && routeIdea.legs.length === 1 && !isParlay(routeIdea) ? routeIdea.legs[0] : undefined;
+  const savedLegFeed = trackedLeg ? fx.gameFeeds[fx.feedIdFor(trackedLeg.game) ?? ''] : undefined;
+  const routeRow = routeReal ? rowFor(routeReal.game, liveGames.rows) : liveBets && trackedLeg && !savedLegFeed ? rowFor(trackedLeg.game, liveGames.rows) : undefined;
   const routePlays = useLivePlays(routeRow && PLAY_BY_PLAY_SPORTS.has(routeRow.sport) ? routeRow.rundown_event_id : null, gamesRefresh);
+  const ideaFeed = trackedLeg ? (savedLegFeed ?? (routeRow && PLAY_BY_PLAY_SPORTS.has(routeRow.sport) ? feedFromRows(routeRow, routePlays.rows, trackedLeg.game) : undefined)) : undefined;
   const scoreOf = (g: Game) => liveChip(rowFor(g, liveGames.rows));
 
   const openIdea = (id: string) => go({ name: 'idea', id });
@@ -946,6 +952,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
         onOpenAuthor={() => go({ name: 'capper', id: idea.guestId ?? idea.handicapperId })}
         onOpenGame={openGame}
         hasGame={hasGame}
+        feed={ideaFeed}
       />
     );
   } else if (route.name === 'capper') {

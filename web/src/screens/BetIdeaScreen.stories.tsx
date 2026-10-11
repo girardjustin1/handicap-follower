@@ -5,7 +5,9 @@ import { BetIdeaScreen } from './BetIdeaScreen';
 import { HandoffSheet } from '../prototype/overlays';
 import { SaveContext } from '../components/save';
 import { ideaTitle } from '../domain/derive';
-import { LIVE_NOW, NOW, episode, feedIdFor, handicappers, ideaById, momentById, takes, videoAt } from '../fixtures';
+import { LIVE_NOW, NOW, episode, feedIdFor, gameFeeds, handicappers, ideaById, momentById, takes, videoAt } from '../fixtures';
+import { hurts150, hurts150Moment, phiJaxFeed } from '../fixtures/propTrack';
+import type { GameFeed } from '../domain/game';
 import { people, replyCount, screenMeta } from './storyData';
 import { realEpisodeOf, realIdea, realMomentOf, withGrades } from '../live/sampleData';
 import { videoAt as liveVideoAt } from '../live/bets';
@@ -142,3 +144,46 @@ export const IdeaParlayLive: Story = { name: 'Parlay · live (sample scores)', r
 export const IdeaParlayMissedByOne: Story = { name: 'Parlay · lost by 1 leg (MNF SGP)', render: parlayStory(codyMnf, codyMnfMoment, PARLAY_NOW) };
 export const IdeaParlayWon: Story = { name: 'Parlay · all legs hit (TNF SGP)', render: parlayStory(codyTnfWon, codyTnfMoment, PARLAY_NOW) };
 export const IdeaParlayNoneHit: Story = { name: 'Parlay · no legs hit (sample results)', render: parlayStory(codyTdsNone, codyTdsMoment, PARLAY_NOW) };
+
+// ---- Bet tracker: the bet's number over game time against its line (domain/race.ts) -------
+// Real plays from saved games: TB @ DAL (Thu Oct 8, final) and PHI @ JAX (Sun Oct 11, saved at Q4 1:31).
+// Bets marked SAMPLE are invented on those real plays to show each kind of bet.
+
+const tbDal = gameFeeds['tb-dal-2026-10-08'];
+/** The game as it stood after `n` plays (a live replay of a saved game). */
+const upTo = (feed: GameFeed, n: number): GameFeed => ({ ...feed, plays: feed.plays.slice(0, n), status: 'STATUS_IN_PROGRESS', live: undefined });
+const firstOf = (feed: GameFeed, q: number) => feed.plays.findIndex((p) => p.q === q);
+
+const trackerStory = (idea: BetIdea, moment: Moment, feed: GameFeed) => () => (
+  <BetIdeaScreen
+    idea={idea}
+    moment={moment}
+    author={handicappers.find((h) => h.id === idea.handicapperId)!}
+    episode={episode}
+    videoAt={videoAt}
+    takes={[]}
+    people={people}
+    now={Date.parse(feed.starts_at) + 4 * 3600_000}
+    onBack={fn()}
+    onVote={fn()}
+    feed={feed}
+  />
+);
+/** A SAMPLE bet on a real game: Nick's Ferguson call, re-pointed at another market. */
+const sampleBet = (betType: BetIdea['betType'], selection: string, statedLine: number | null): BetIdea => {
+  const base = ideaById('i-ferguson');
+  return { ...base, id: `sample-${selection}`, betType, legs: [{ ...base.legs[0], selection, statedLine }], match: { status: 'matched' }, lines: [], result: 'pending', myVote: 'tail' };
+};
+const fergusonMoment = momentById(ideaById('i-ferguson').momentId);
+const hurtsIdea = { ...hurts150, myVote: 'tail' as const };
+
+export const TrackerPropLive: Story = { name: 'Tracker · Hurts 150+ pass yds · live Q4, cleared (real)', render: trackerStory(hurtsIdea, hurts150Moment, phiJaxFeed) };
+export const TrackerPropHalf: Story = { name: 'Tracker · Hurts 150+ pass yds · halftime, behind (real)', render: trackerStory(hurtsIdea, hurts150Moment, upTo(phiJaxFeed, firstOf(phiJaxFeed, 3))) };
+export const TrackerOverFinal: Story = { name: 'Tracker · Ferguson Over 27.5 rec yds · final, missed (real)', render: trackerStory(ideaById('i-ferguson'), fergusonMoment, tbDal) };
+export const TrackerOverLive: Story = { name: 'Tracker · Ferguson Over 27.5 rec yds · live Q3 (real)', render: trackerStory(ideaById('i-ferguson'), fergusonMoment, upTo(tbDal, firstOf(tbDal, 4) - 1)) };
+export const TrackerSpreadFinal: Story = { name: 'Tracker · Cowboys −8.5 · final, didn’t cover (real)', render: trackerStory(ideaById('i-dallas-lean'), momentById(ideaById('i-dallas-lean').momentId), tbDal) };
+export const TrackerDogLive: Story = { name: 'Tracker · Buccaneers +10 · live Q3 (SAMPLE bet, real plays)', render: trackerStory(sampleBet('spread', 'Buccaneers +10', 10), fergusonMoment, upTo(tbDal, firstOf(tbDal, 4) - 1)) };
+export const TrackerMoneyline: Story = { name: 'Tracker · Cowboys ML · final (SAMPLE bet, real plays)', render: trackerStory(sampleBet('moneyline', 'Cowboys ML', null), fergusonMoment, tbDal) };
+export const TrackerTotalOver: Story = { name: 'Tracker · Over 44.5 · live Q4 (SAMPLE bet, real plays)', render: trackerStory(sampleBet('total', 'Over 44.5', 44.5), fergusonMoment, upTo(tbDal, firstOf(tbDal, 4) + 10)) };
+export const TrackerTotalUnder: Story = { name: 'Tracker · Under 44.5 · final (SAMPLE bet, real plays)', render: trackerStory(sampleBet('total', 'Under 44.5', 44.5), fergusonMoment, tbDal) };
+export const TrackerAnytimeTd: Story = { name: 'Tracker · Sean Tucker Anytime TD · final, no TD (real)', render: trackerStory(ideaById('i-tucker'), momentById(ideaById('i-tucker').momentId), tbDal) };
