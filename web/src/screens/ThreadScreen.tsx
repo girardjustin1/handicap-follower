@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import ReplyRounded from '@mui/icons-material/ReplyRounded';
+import IosShareRounded from '@mui/icons-material/IosShareRounded';
 import YouTube from '@mui/icons-material/YouTube';
 import type { BetIdea, Episode, Handicapper, Moment, Person, Reply, Take } from '../domain/types';
 import { shortName } from '../domain/format';
@@ -92,7 +92,7 @@ export function ThreadScreen({ root, replies, people, viewerId, now, reactions, 
 
         <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mt: 2 }}>
           <Typography variant="caption" color="text.secondary">{stamp(postedAt)}</Typography>
-          <ReplyRounded sx={{ fontSize: 22, transform: 'scaleX(-1)', color: 'text.secondary' }} />
+          <IosShareRounded sx={{ fontSize: 20, color: 'text.secondary' }} />
         </Stack>
       </Box>
 
