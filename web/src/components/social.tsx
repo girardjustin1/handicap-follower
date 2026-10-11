@@ -11,7 +11,7 @@ import AutoAwesomeRounded from '@mui/icons-material/AutoAwesomeRounded';
 import AddRounded from '@mui/icons-material/AddRounded';
 import CheckRounded from '@mui/icons-material/CheckRounded';
 import ChatBubbleRounded from '@mui/icons-material/ChatBubbleRounded';
-import ReplyRounded from '@mui/icons-material/ReplyRounded';
+import IosShareRounded from '@mui/icons-material/IosShareRounded';
 import FavoriteBorderRounded from '@mui/icons-material/FavoriteBorderRounded';
 import LockRounded from '@mui/icons-material/LockRounded';
 import SendRounded from '@mui/icons-material/SendRounded';
@@ -283,7 +283,7 @@ export function PostActions({ replies, reactions, onComments }: { replies: numbe
         <Typography variant="caption" sx={{ fontWeight: 600 }}>{replies}</Typography>
       </ButtonBase>
       {reactions && Object.keys(reactions).length ? <ReactionSummary reactions={reactions} /> : <FavoriteBorderRounded sx={{ fontSize: 18, color: 'text.disabled' }} />}
-      <ReplyRounded sx={{ fontSize: 22, transform: 'scaleX(-1)', color: 'text.secondary' }} />
+      <IosShareRounded sx={{ fontSize: 20, color: 'text.secondary' }} />
     </Stack>
   );
 }
@@ -330,7 +330,7 @@ export function ReplyRow({ reply, author, now, line, onReply }: { reply: Reply; 
         <ButtonBase onClick={onReply} sx={{ color: 'text.secondary', fontWeight: 700, fontSize: 13, px: 0.25 }}>Reply</ButtonBase>
         <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
           <ReactionSummary reactions={reply.reactions} />
-          <ReplyRounded sx={{ fontSize: 20, transform: 'scaleX(-1)', color: 'text.secondary' }} />
+          <IosShareRounded sx={{ fontSize: 18, color: 'text.secondary' }} />
         </Stack>
       </Stack>
     </Thread>

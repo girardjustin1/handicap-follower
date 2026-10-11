@@ -70,7 +70,6 @@ import PushPinRounded from '@mui/icons-material/PushPinRounded';
 import RateReviewOutlined from '@mui/icons-material/RateReviewOutlined';
 import RateReviewRounded from '@mui/icons-material/RateReviewRounded';
 import RemoveCircleRounded from '@mui/icons-material/RemoveCircleRounded';
-import ReplyRounded from '@mui/icons-material/ReplyRounded';
 import RestartAltRounded from '@mui/icons-material/RestartAltRounded';
 import ScheduleRounded from '@mui/icons-material/ScheduleRounded';
 import ScoreboardRounded from '@mui/icons-material/ScoreboardRounded';
@@ -160,7 +159,6 @@ export const ICONS = {
   RateReviewOutlined,
   RateReviewRounded,
   RemoveCircleRounded,
-  ReplyRounded,
   RestartAltRounded,
   ScheduleRounded,
   ScoreboardRounded,
