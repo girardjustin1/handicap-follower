@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.22.1',
-    releasedAt: null,
+    releasedAt: '2026-10-11T21:10:00Z',
     title: 'Live only when it’s live',
     items: [
       'The Live tab on the Board and in the Feed only shows while a game is in progress. In the Feed it stays for half an hour after the last game ends, with how each bet finished.',
