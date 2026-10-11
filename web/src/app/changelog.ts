@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.21.1',
-    releasedAt: null,
+    releasedAt: '2026-10-11T19:40:00Z',
     title: 'One Follow button',
     items: [
       'The Follow button on a handicapper’s profile matches the one in the Cappers list: solid blue “Follow”, outlined “Following”.',
