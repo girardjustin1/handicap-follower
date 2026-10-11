@@ -23,13 +23,13 @@ const STATUS: Record<'WON' | 'LOST' | 'PUSH', string> = { WON: RESULT.won, LOST:
 export const OG_FONT = 'Inter';
 const FONT = `${OG_FONT}, 'Inter Variable', sans-serif`;
 
-const row = (style: object, ...children: (ReactElement | string | null | false)[]) =>
+export const row = (style: object, ...children: (ReactElement | string | null | false)[]) =>
   h('div', { style: { display: 'flex', flexDirection: 'row', ...style } }, ...children.filter((c) => c !== null && c !== false));
-const col = (style: object, ...children: (ReactElement | string | null | false)[]) =>
+export const col = (style: object, ...children: (ReactElement | string | null | false)[]) =>
   h('div', { style: { display: 'flex', flexDirection: 'column', ...style } }, ...children.filter((c) => c !== null && c !== false));
-const text = (style: object, s: string) => h('div', { style: { display: 'flex', ...style } }, s);
+export const text = (style: object, s: string) => h('div', { style: { display: 'flex', ...style } }, s);
 
-function Wordmark(height: number, color: string) {
+export function Wordmark(height: number, color: string) {
   const width = Math.round(height * ROAR_ASPECT);
   return h('svg', { width, height, viewBox: ROAR_VIEWBOX, xmlns: 'http://www.w3.org/2000/svg' },
     h('g', { fill: color }, ...ROAR_PATHS.map((p) => h('path', { d: p.d, transform: p.transform }))));

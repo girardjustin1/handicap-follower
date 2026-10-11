@@ -7,10 +7,15 @@ import { cardView, imageAlt, shareDescription, shareTitle, type ShareCardData } 
 import codyAvatar from '../assets/cappers/codybrown.jpg';
 import kostosAvatar from '../assets/cappers/kostos.jpg';
 import kenAvatar from '../assets/cappers/kenbarkley.jpg';
+import cowherdAvatar from '../assets/cappers/cowherd.jpg';
+import { CapperOgCard } from './CapperOgCard';
+import { capperCardView, capperFromProfile, capperImageAlt, capperShareDescription, capperShareTitle, type CapperCardData } from './capper';
+import { handicappers } from '../fixtures';
+import { sampleRecord } from '../fixtures/records';
 
 /**
- * The link-preview image a shared bet gets (/api/og/idea/<id>, 1200×630 PNG), rendered here
- * as the same layout in the browser. The PNG uses bundled Inter and the photo from
+ * The link-preview images a shared bet (/api/og/idea/<id>) and a shared profile
+ * (/api/og/capper/<slug>) get, 1200×630 PNGs, rendered here as the same layouts in the browser. The PNG uses bundled Inter and the photo from
  * /og/cappers/<slug>.jpg; here the photos come from src/assets. Below each card: the title,
  * description and alt text the share page sends.
  */
@@ -84,3 +89,35 @@ export const Graded: Story = { name: 'Graded (WON)', render: () => <Preview card
 export const LongText: Story = { name: 'Long text · guest pick · LOST', render: () => <Preview card={longText} /> };
 export const NoPhoto: Story = { name: 'No photo (initials)', render: () => <Stack sx={{ p: 3 }}><Box sx={{ width: OG_WIDTH }}><OgCard view={cardView({ ...single, who: { ...cody, slug: 'newcapper', name: 'New Capper' } })} /></Box></Stack> };
 export const FullSize: Story = { name: 'Full size (1200×630)', render: () => <Preview card={single} scale={1} /> };
+
+// ---- profiles (/api/og/capper/<slug>) ----------------------------------------------
+
+const capper = (id: string) => handicappers.find((x) => x.id === id)!;
+// Colin Cowherd as the database has him today: 5 calls, none graded yet.
+const cowherdCard: CapperCardData = { ...capperFromProfile(capper('cowherd'), []), calls: 5 };
+// Cody with the SAMPLE graded record (46-45-1, invented).
+const codyCard = capperFromProfile(capper('codybrown'), sampleRecord('codybrown'));
+const kenCard = capperFromProfile(capper('kenbarkley'), []);
+const CAPPER_PHOTOS: Record<string, string> = { cowherd: cowherdAvatar, codybrown: codyAvatar, kenbarkley: kenAvatar };
+
+function CapperPreview({ card, photo = true, scale = 0.6 }: { card: CapperCardData; photo?: boolean; scale?: number }) {
+  return (
+    <Stack spacing={1.5} sx={{ p: 3 }}>
+      <Box sx={{ width: OG_WIDTH * scale, height: OG_HEIGHT * scale, overflow: 'hidden', borderRadius: 2, boxShadow: 3 }}>
+        <Box role="img" aria-label={capperImageAlt(card)} sx={{ width: OG_WIDTH, height: OG_HEIGHT, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
+          <CapperOgCard view={capperCardView(card)} photoSrc={photo ? CAPPER_PHOTOS[card.slug] : undefined} />
+        </Box>
+      </Box>
+      <Box sx={{ maxWidth: OG_WIDTH * scale }}>
+        <Typography variant="subtitle2">{capperShareTitle(card)}</Typography>
+        <Typography variant="body2" color="text.secondary">{capperShareDescription(card)}</Typography>
+        <Typography variant="caption" color="text.secondary" component="div" sx={{ mt: 0.5 }}>Alt: {capperImageAlt(card)}</Typography>
+      </Box>
+    </Stack>
+  );
+}
+
+export const Profile: Story = { name: 'Profile · Colin Cowherd (5 calls, none graded yet)', render: () => <CapperPreview card={cowherdCard} /> };
+export const ProfileGraded: Story = { name: 'Profile · graded record (sample 46-45-1)', render: () => <CapperPreview card={codyCard} /> };
+export const ProfileNoPhoto: Story = { name: 'Profile · no photo, no calls (initials)', render: () => <CapperPreview card={kenCard} photo={false} /> };
+export const ProfileFullSize: Story = { name: 'Profile · full size (1200×630)', render: () => <CapperPreview card={codyCard} scale={1} /> };

@@ -19,12 +19,12 @@ describe('share-card photos', () => {
   });
 
   it('the image function ships the Inter weights it registers', () => {
-    const fn = readFileSync(path.join(web, 'api/og/idea.ts'), 'utf8');
+    const fn = readFileSync(path.join(web, 'api/_lib/og.ts'), 'utf8');
     const weights = fn.match(/\[([\d, ]+)\] as const\)\.map/)![1].split(',').map((w) => w.trim());
     expect(weights).toEqual(['500', '600', '700', '800']);
     for (const w of weights) expect(readdirSync(path.join(web, 'api/_fonts'))).toContain(`inter-latin-${w}-normal.woff`);
     const vercel = JSON.parse(readFileSync(path.join(web, 'vercel.json'), 'utf8'));
-    expect(vercel.functions['api/og/idea.ts'].includeFiles).toBe('{api/_fonts/**,public/og/cappers/**}');
+    for (const f of ['api/og/idea.ts', 'api/og/capper.ts']) expect(vercel.functions[f].includeFiles).toBe('{api/_fonts/**,public/og/cappers/**}');
   });
 });
 
