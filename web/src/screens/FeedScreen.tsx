@@ -8,8 +8,10 @@ import { BottomNav, FeedTopBar, PillTabs, Screen, type NavKey } from '../compone
 import { EngineNote, LiveBanner, LoadMore, MomentPost, PersonalizeCard } from '../components/feedItems';
 import { Byline, PersonAvatar, TakeCard, Thread } from '../components/social';
 import { BetIdeaCard } from '../components/bet';
+import { LiveBets } from '../components/liveBets';
+import type { LiveBet } from '../domain/liveBets';
 
-/** Live = shows streaming now. Following / Bet ideas / Trending = open calls only (see below). */
+/** Live = shows streaming now and bets being played now. Following / Bet ideas / Trending = open calls only (see below). */
 export type FeedTab = 'live' | 'following' | 'ideas' | 'trending';
 
 export interface FeedData {
@@ -44,9 +46,17 @@ interface Props extends FeedData {
   onOpenThread?: (ref: ThreadRef) => void;
   onSearch?: () => void;
   onNavigate?: (k: NavKey) => void;
+  /** Bets whose games are being played right now (domain/liveBets.ts), for the Live tab. */
+  liveBets?: LiveBet[];
+  /** Storybook: open a bet's preview sheet on the Live tab. */
+  initialLiveSheet?: string | null;
 }
 
-export function FeedScreen({ items, moments, ideas, handicappers, people, episodes, videoAt, takes, replyCount, now, status, onLoadMore, loadingMore, initialTab = 'following', following = ['kostos', 'abebefe'], onOpenIdea, onOpenHandicapper, onOpenThread, onSearch, onNavigate, onRefresh, refreshing }: Props) {
+const SectionLabel = ({ children }: { children: ReactNode }) => (
+  <Typography variant="overline" component="h2" sx={{ display: 'block', px: 2, pt: 2, pb: 0.25, color: 'text.secondary', lineHeight: 1.6 }}>{children}</Typography>
+);
+
+export function FeedScreen({ items, moments, ideas, handicappers, people, episodes, videoAt, takes, replyCount, now, status, onLoadMore, loadingMore, initialTab = 'following', following = ['kostos', 'abebefe'], onOpenIdea, onOpenHandicapper, onOpenThread, onSearch, onNavigate, onRefresh, refreshing, liveBets = [], initialLiveSheet = null }: Props) {
   const [tab, setTab] = useState<FeedTab>(initialTab);
   const moment = (id: string) => moments.find((m) => m.id === id)!;
   const idea = (id: string) => ideas.find((i) => i.id === id)!;
@@ -165,7 +175,7 @@ export function FeedScreen({ items, moments, ideas, handicappers, people, episod
             value={tab}
             onChange={setTab}
             tabs={[
-              { key: 'live', label: 'Live', badge: isLive ? 1 : undefined },
+              { key: 'live', label: 'Live', badge: (isLive ? 1 : 0) + liveBets.length || undefined },
               { key: 'following', label: 'Following' },
               { key: 'ideas', label: 'Bet ideas' },
               { key: 'trending', label: 'Trending' },
@@ -176,13 +186,24 @@ export function FeedScreen({ items, moments, ideas, handicappers, people, episod
       nav={<BottomNav value="feed" onChange={onNavigate} />}
     >
       {status}
-      {!status && tab === 'live' &&
-        (isLive ? items.map(renderItem) : (
-          <Box sx={{ px: 3, py: 6, textAlign: 'center' }}>
-            <Typography variant="subtitle1">Nobody's live right now</Typography>
-            <Typography variant="body2" color="text.secondary">You Better You Bet airs weekday mornings. We'll ping you when it starts.</Typography>
-          </Box>
-        ))}
+      {!status && tab === 'live' && (
+        <>
+          {/* A show on air first (its banner), then the bets in play, then what's been said on the show. */}
+          {isLive && items.filter((it) => it.kind === 'live').map(renderItem)}
+          {liveBets.length > 0 && isLive && <SectionLabel>Bets in play · {liveBets.length}</SectionLabel>}
+          {liveBets.length > 0 && <LiveBets bets={liveBets} onOpen={(b) => onOpenIdea?.(b.idea)} initialSheet={initialLiveSheet} />}
+          {isLive && liveBets.length > 0 && <SectionLabel>On the show</SectionLabel>}
+          {isLive && items.filter((it) => it.kind !== 'live').map(renderItem)}
+          {!isLive && !liveBets.length && (
+            <Box sx={{ px: 3, py: 6, textAlign: 'center' }}>
+              <Typography variant="subtitle1">Nothing live right now</Typography>
+              <Typography variant="body2" color="text.secondary">
+                Bets show up here while their games are on, with how close each one is. You Better You Bet airs weekday mornings — we'll ping you when it starts.
+              </Typography>
+            </Box>
+          )}
+        </>
+      )}
       {!status && tab === 'following' && (!following.length ? <PersonalizeCard /> : followedItems.length ? followedItems.map(renderItem) : noOpen('Calls from people you follow land here the moment they’re found, until they have a result.'))}
       {!status && tab === 'ideas' && (ideasNewest.length ? ideaList(ideasNewest) : noOpen('Every open bet from people you follow, newest first.'))}
       {!status && tab === 'trending' && (trending.length ? ideaList(trending) : noOpen('The open calls with the most tails, fades, comments and likes.'))}
