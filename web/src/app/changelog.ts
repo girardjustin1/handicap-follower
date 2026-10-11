@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.18.0',
-    releasedAt: null,
+    releasedAt: '2026-10-11T12:28:00Z',
     title: 'Colin Cowherd joins',
     items: [
       'Colin Cowherd is on ROAR. Every Friday on The Herd he makes five NFL picks against the spread — the Blazin’ 5 — and they show up on his profile and in the feed, with the best line at each book.',
