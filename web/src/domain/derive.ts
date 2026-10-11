@@ -90,6 +90,50 @@ export function insights(ideas: BetIdea[], handicapperId?: string) {
   };
 }
 
+/** Won-lost-push for one slice of a record ("NFL", "spread"). `winPct` leaves pushes out; null with nothing graded. */
+export interface RecordSlice<K extends string = string> {
+  key: K;
+  won: number;
+  lost: number;
+  push: number;
+  graded: number;
+  winPct: number | null;
+}
+
+type Graded = { result?: BetIdea['result'] };
+
+function sliceOf<K extends string>(key: K, items: Graded[]): RecordSlice<K> {
+  const won = items.filter((i) => i.result === 'won').length;
+  const lost = items.filter((i) => i.result === 'lost').length;
+  const push = items.filter((i) => i.result === 'push').length;
+  return { key, won, lost, push, graded: won + lost + push, winPct: won + lost ? won / (won + lost) : null };
+}
+
+/** The record split by `keyOf`, most graded first. Pending bets are left out; slices with nothing graded are dropped. */
+export function recordBy<T extends Graded, K extends string>(items: T[], keyOf: (i: T) => K): RecordSlice<K>[] {
+  const groups = new Map<K, T[]>();
+  for (const i of items) {
+    if (!i.result || i.result === 'pending') continue;
+    const k = keyOf(i);
+    groups.set(k, [...(groups.get(k) ?? []), i]);
+  }
+  return [...groups].map(([k, g]) => sliceOf(k, g)).sort((a, b) => b.graded - a.graded || a.key.localeCompare(b.key));
+}
+
+/** A handicapper's own record overall, by league, by bet type, and by bet type within each league. */
+export function recordBreakdown(ideas: BetIdea[], handicapperId: string) {
+  const own = ownPicks(ideas, handicapperId);
+  const sportOf = (i: BetIdea) => i.legs[0].game.sport;
+  const sports = recordBy(own, sportOf);
+  return {
+    overall: sliceOf('all', own),
+    sports,
+    betTypes: recordBy(own, (i) => i.betType),
+    typesBySport: Object.fromEntries(sports.map((s) => [s.key, recordBy(own.filter((i) => sportOf(i) === s.key), (i) => i.betType)])) as Partial<Record<Sport, RecordSlice<BetType>[]>>,
+  };
+}
+export type RecordBreakdown = ReturnType<typeof recordBreakdown>;
+
 /**
  * Why a bet has no result yet. `upcoming`: no leg has kicked off. `in_play`: a game is on
  * (or a later leg is still to come). `ruling`: every game is long over but it couldn't be

@@ -4,6 +4,7 @@ import { ProfileScreen } from './ProfileScreen';
 import { NOW, appearances, handicappers, ideas, kenSample, moments, showEpisodes } from '../fixtures';
 import type { Appearance, Episode } from '../domain/types';
 import { showNameOf } from '../domain/derive';
+import { sampleRecord } from '../fixtures/records';
 import { episodes, femi, nick, screenMeta, videoAtAny, videoAtEp } from './storyData';
 
 const allIn = handicappers.find((h) => h.id === 'allin')!;
@@ -72,3 +73,11 @@ export const ProfileKenLoading: Story = { name: 'Ken · On the show · loading',
 export const ProfileKenGuestPick: Story = { name: 'Ken · Bets · guest pick said on YBYB (sample)', render: kenProfile('bets', [kenSample.appearance, ...appearances], true) };
 export const ProfileKenGuestPickOnAir: Story = { name: 'Ken · On the show · on air (sample)', render: kenProfile('show', [kenSample.appearance, ...appearances], true) };
 export const ProfileKenGuestPickRecord: Story = { name: 'Ken · Insights · record counts the guest pick (sample)', render: kenProfile('insights', [kenSample.appearance, ...appearances], true) };
+
+// Cody with a sample graded record (46-45-1, invented): tap Record on Insights for the breakdown.
+const cody = handicappers.find((h) => h.id === 'codybrown')!;
+const codyRecord = (open: boolean, collapsed = true) => () => (
+  <ProfileScreen handicapper={cody} ideas={sampleRecord(cody.id)} moments={moments} now={NOW} initialTab="insights" collapsed={collapsed} isFollowing initialRecordOpen={open} onBack={fn()} onFollow={fn()} onOpenIdea={fn()} />
+);
+export const ProfileRecordTile: Story = { name: 'Cody · Insights · Record tile opens the breakdown (sample)', render: codyRecord(false) };
+export const ProfileRecordSheet: Story = { name: 'Cody · Record by league & bet type (sample)', render: codyRecord(true) };

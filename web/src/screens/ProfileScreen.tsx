@@ -16,13 +16,14 @@ import YouTube from '@mui/icons-material/YouTube';
 import XIcon from '@mui/icons-material/X';
 import type { Appearance, BetIdea, Episode, Handicapper, Moment } from '../domain/types';
 import { BET_TYPE_LABEL, fmtCount, fmtDay } from '../domain/format';
-import { guestCredits, insights, ownPicks, pendingPicks, type PendingKind } from '../domain/derive';
+import { guestCredits, insights, ownPicks, pendingPicks, recordBreakdown, type PendingKind } from '../domain/derive';
 import { BottomNav, HeadlineTabs, PillTabs, ProfileTopBar, Screen, type NavKey } from '../components/chrome';
 import { BetRow, TimestampLink } from '../components/bet';
 import { MomentPost } from '../components/feedItems';
 import { PersonAvatar } from '../components/social';
 import { HeartButton } from '../components/save';
 import { BottomSheet } from '../components/settings';
+import { RecordSheet } from '../components/record';
 import { appUrl, shareUrl } from '../account/types';
 import Snackbar from '@mui/material/Snackbar';
 
@@ -55,6 +56,8 @@ interface Props {
   appearancesError?: string | null;
   /** The show an episode belongs to ("You Better You Bet"); defaults to its host's YouTube label. */
   showName?: (episode: Episode) => string;
+  /** Storybook: open the Record sheet (by league and bet type) on Insights. */
+  initialRecordOpen?: boolean;
 }
 
 const PENDING_GROUPS: { kind: PendingKind; title: string; note: string }[] = [
@@ -77,8 +80,9 @@ function Bar({ label, count, pct }: { label: string; count: number; pct: number 
   );
 }
 
-export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], videoAt, now, isFollowing = false, initialTab = 'bets', collapsed = false, onBack, onFollow, onOpenIdea, onNavigate, initialPendingOpen = false, appearances, appearancesError = null, showName = () => 'the show' }: Props) {
+export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], videoAt, now, isFollowing = false, initialTab = 'bets', collapsed = false, onBack, onFollow, onOpenIdea, onNavigate, initialPendingOpen = false, appearances, appearancesError = null, showName = () => 'the show', initialRecordOpen = false }: Props) {
   const [pendingOpen, setPendingOpen] = useState(initialPendingOpen);
+  const [recordOpen, setRecordOpen] = useState(initialRecordOpen);
   const [shareNote, setShareNote] = useState<string | null>(null);
   /** Native share sheet with this profile's link; on a laptop it copies the link instead. */
   const share = () =>
@@ -231,7 +235,8 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], v
               { k: 'Record', v: `${stats.won}-${stats.lost}${stats.push ? `-${stats.push}` : ''}` },
               { k: 'Pending', v: String(stats.pending) },
             ].map((s) => {
-              const tappable = s.k === 'Pending' && stats.pending > 0;
+              const open = s.k === 'Pending' && stats.pending > 0 ? () => setPendingOpen(true) : s.k === 'Record' && stats.won + stats.lost + stats.push > 0 ? () => setRecordOpen(true) : null;
+              const tappable = !!open;
               const body = (
                 <>
                   <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
@@ -243,7 +248,7 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], v
               );
               const tile = { flex: 1, p: 1.5, borderRadius: 3, bgcolor: 'background.subtle', textAlign: 'left', display: 'block' } as const;
               return tappable ? (
-                <ButtonBase key={s.k} onClick={() => setPendingOpen(true)} aria-label={`Pending: ${stats.pending} bets. Show them`} sx={tile}>{body}</ButtonBase>
+                <ButtonBase key={s.k} onClick={open ?? undefined} aria-label={s.k === 'Pending' ? `Pending: ${stats.pending} bets. Show them` : `Record ${s.v}. Show it by league and bet type`} sx={tile}>{body}</ButtonBase>
               ) : (
                 <Box key={s.k} sx={tile}>{body}</Box>
               );
@@ -264,6 +269,7 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], v
         <ShowClips name={first} appearances={appearances} error={appearancesError} showName={showName} videoAt={videoAt} now={now} />
       )}
       <Snackbar open={!!shareNote} autoHideDuration={2500} onClose={() => setShareNote(null)} message={shareNote} anchorOrigin={{ vertical: 'top', horizontal: 'center' }} sx={{ position: 'absolute' }} />
+      <RecordSheet open={recordOpen} onClose={() => setRecordOpen(false)} data={recordBreakdown(ideas, h.id)} name={first} />
       <PendingSheet
         open={pendingOpen}
         groups={pendingPicks(ideas, h.id, now)}
