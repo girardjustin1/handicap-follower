@@ -8,7 +8,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { alpha } from '@mui/material/styles';
 import ChevronLeftRounded from '@mui/icons-material/ChevronLeftRounded';
-import IosShareRounded from '@mui/icons-material/IosShareRounded';
+import { ShareIcon } from '../components/shareIcon';
 import PersonAddAlt1Rounded from '@mui/icons-material/PersonAddAlt1Rounded';
 import CheckRounded from '@mui/icons-material/CheckRounded';
 import VerifiedRounded from '@mui/icons-material/VerifiedRounded';
@@ -124,7 +124,7 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], v
           <IconButton aria-label="Back" onClick={onBack} sx={{ color: '#fff', bgcolor: 'rgba(0,0,0,0.25) !important' }}><ChevronLeftRounded /></IconButton>
           <Stack direction="row" spacing={1}>
             <HeartButton kind="capper" id={h.id} label={h.name} variant="image" />
-            <IconButton aria-label={`Share ${h.name}'s profile`} onClick={share} sx={{ color: '#fff', bgcolor: 'rgba(0,0,0,0.25) !important' }}><IosShareRounded fontSize="small" /></IconButton>
+            <IconButton aria-label={`Share ${h.name}'s profile`} onClick={share} sx={{ color: '#fff', bgcolor: 'rgba(0,0,0,0.25) !important' }}><ShareIcon fontSize="small" /></IconButton>
           </Stack>
         </Stack>
         <Box sx={{ position: 'absolute', right: 20, bottom: -36, borderRadius: 99, border: 4, borderColor: 'background.default' }}>

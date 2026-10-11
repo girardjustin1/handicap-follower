@@ -17,7 +17,7 @@ export const CHANGELOG: Release[] = [
     releasedAt: null,
     title: 'One share icon',
     items: [
-      'The share button under posts, replies and threads uses the same share icon as the top of a profile (the box with the arrow up), instead of the curved arrow.',
+      'One share icon everywhere — an arrow up out of an open tray — under posts, replies and threads and at the top of a profile, instead of the curved arrow and the closed box.',
     ],
   },
   {

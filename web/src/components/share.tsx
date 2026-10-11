@@ -6,7 +6,7 @@
  */
 import { createContext, useContext } from 'react';
 import ButtonBase from '@mui/material/ButtonBase';
-import IosShareRounded from '@mui/icons-material/IosShareRounded';
+import { ShareIcon } from './shareIcon';
 import { shareUrl } from '../account/types';
 import type { ShareTarget } from '../share/link';
 
@@ -26,7 +26,7 @@ export function ShareButton({ target }: { target: ShareTarget }) {
       }}
       sx={{ borderRadius: 1, px: 0.5, minHeight: 32, color: 'text.secondary' }}
     >
-      <IosShareRounded sx={{ fontSize: 20 }} />
+      <ShareIcon sx={{ fontSize: 20 }} />
     </ButtonBase>
   );
 }
