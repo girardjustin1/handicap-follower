@@ -13,8 +13,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.21.1',
+    releasedAt: null,
+    title: 'One Follow button',
+    items: [
+      'The Follow button on a handicapper’s profile matches the one in the Cappers list: solid blue “Follow”, outlined “Following”.',
+    ],
+  },
+  {
     version: '0.21.0',
-    releasedAt: '2026-10-11T18:40:00Z',
+    releasedAt: '2026-10-11T18:38:37Z',
     title: 'Live: every bet being played',
     items: [
       'The Feed’s Live tab now lists every open bet whose game is on right now, each with a mini tracker of how close it is — not just the shows that are on air.',
