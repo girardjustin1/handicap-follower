@@ -46,6 +46,7 @@ export const BetIdeaDiscord = at('BetIdeaDiscord');
 export const BetIdeaParlay = at('BetIdeaParlay');
 export const Profile = at('Profile');
 export const ProfileKen = at('ProfileKen');
+export const ProfileCowherd = at('ProfileCowherd');
 export const Board = at('Board');
 export const GameLive = at('GameLive');
 export const GameFinal = at('GameFinal');

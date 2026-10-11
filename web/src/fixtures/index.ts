@@ -26,6 +26,8 @@ import codyAvatar from '../assets/cappers/codybrown.jpg';
 import codyBanner from '../assets/cappers/codybrown-banner.jpg';
 import kenAvatar from '../assets/cappers/kenbarkley.jpg';
 import kenBanner from '../assets/cappers/kenbarkley-banner.jpg';
+import cowherdAvatar from '../assets/cappers/cowherd.jpg';
+import cowherdBanner from '../assets/cappers/cowherd-banner.jpg';
 
 export const handicappers: Handicapper[] = [
   {
@@ -104,6 +106,21 @@ export const handicappers: Handicapper[] = [
     followers: 0,
     following: 0,
     sources: [{ kind: 'x', label: '@LockyLockerson', url: 'https://x.com/LockyLockerson' }],
+  },
+  {
+    id: 'cowherd',
+    kind: 'handicapper',
+    name: 'Colin Cowherd',
+    handle: 'ColinCowherd',
+    hue: '#1E40AF',
+    avatarUrl: cowherdAvatar,
+    bannerUrl: cowherdBanner,
+    verified: true,
+    tagline: 'Host · The Herd · Blazin’ 5 every Friday',
+    bio: 'Hosts The Herd on FS1. Every Friday he makes five NFL picks against the spread: the Blazin’ 5.',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'youtube', label: 'The Herd', url: 'https://www.youtube.com/@TheHerdwithColinCowherd' }],
   },
   {
     id: 'pizzola',

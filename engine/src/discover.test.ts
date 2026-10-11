@@ -4,7 +4,7 @@ import {
   MAX_ATTEMPTS, airedOn, captionStatus, latestJobs, parseInfo, parseSince, skipReason, upsertTsv, videoIdFromUrl,
   type JobRow, type Known, type VideoInfo,
 } from './discover.ts';
-import { channelHandle, youtubeSource } from './sources.ts';
+import { channelHandle, wantsTitle, youtubeSource } from './sources.ts';
 
 const NOW = new Date('2026-10-09T20:00:00Z');
 const day = 86400;
@@ -116,4 +116,17 @@ test('youtubeSource points each show at the tab that has its full episodes', () 
   assert.deepEqual(youtubeSource({ ...s, slug: 'allin' }).hosts, ['Million Dollar Marco', 'Tony Sharp']);
   assert.equal(youtubeSource({ ...s, slug: 'new' }).listUrl, 'https://www.youtube.com/@TheKostos/videos');
   assert.equal(channelHandle('https://www.youtube.com/@Cousins_AllIn'), '@cousins_allin');
+});
+
+test("Cowherd: only the Friday Blazin' 5 videos, not the rest of The Herd", () => {
+  const s = youtubeSource({ slug: 'cowherd', name: 'Colin Cowherd', handicapperId: 'h', kind: 'youtube', label: '', url: 'https://www.youtube.com/@TheHerdwithColinCowherd' });
+  assert.equal(s.listUrl, 'https://www.youtube.com/@TheHerdwithColinCowherd/videos');
+  assert.deepEqual(s.hosts, ['Colin Cowherd']);
+  assert.ok(wantsTitle(s, "Colin Cowherd's NFL Week 5 Predictions: Bills-Rams, 49ers-Seahawks, Bears-Packers | Blazin' 5"));
+  assert.ok(wantsTitle(s, 'Blazin’ 5: Colin picks Week 12'));
+  assert.ok(wantsTitle(s, 'BLAZING FIVE'));
+  assert.ok(!wantsTitle(s, 'Bucs-Cowboys PREDICTION: Dallas NEEDS Dak + Bo Nix & Broncos OFFENSIVE STRUGGLES | Cowherd'));
+  assert.ok(!wantsTitle(s, 'Herd Hierarchy: 49ers, Bills, Seahawks, Cowboys, Chiefs, Bears | Colin Cowherd: HERD NFL'));
+  // Shows without a filter take every video.
+  assert.ok(wantsTitle(youtubeSource({ ...s, slug: 'allin', url: 'https://www.youtube.com/@Cousins_AllIn' }), 'anything'));
 });
