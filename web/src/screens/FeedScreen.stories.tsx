@@ -14,12 +14,16 @@ export const FeedFollowing: Story = {
   render: () => <FeedScreen {...feedData} items={feed} now={NOW} onOpenIdea={fn()} onOpenHandicapper={fn()} onOpenThread={fn()} onSearch={fn()} onNavigate={fn()} />,
 };
 export const FeedLive: Story = {
-  name: 'Live (mid-show)',
-  render: () => <FeedScreen {...feedData} items={liveFeed} now={LIVE_NOW} initialTab="live" onOpenIdea={fn()} />,
+  name: 'Live (a show on air, with bets in play)',
+  render: () => <FeedScreen {...feedData} items={liveFeed} now={LIVE_NOW} initialTab="live" liveBets={liveSampleBets} onOpenIdea={fn()} />,
 };
 export const FeedNobodyLive: Story = {
-  name: 'Live (nobody live)',
+  name: 'No games on: no Live tab (opens on Following)',
   render: () => <FeedScreen {...feedData} items={feed} now={NOW} initialTab="live" />,
+};
+export const FeedShowOnlyNoGames: Story = {
+  name: 'A show on air but no games on: still no Live tab',
+  render: () => <FeedScreen {...feedData} items={liveFeed} now={LIVE_NOW} />,
 };
 export const FeedBetIdeas: Story = {
   name: 'Bet ideas',
