@@ -12,6 +12,7 @@ import type { BetIdea, Episode, Handicapper, Moment, Person } from '../domain/ty
 import { fmtCount, shortName } from '../domain/format';
 import { BetIdeaCard, DiscordPostedIn, TimestampLink, XPostLink } from './bet';
 import { Byline, EngagementBar, PersonAvatar, Thread } from './social';
+import { CapperLink } from './capperLink';
 import { HeartButton } from './save';
 import { postShareTarget } from '../share/link';
 import { ideaTitle, votingClosed } from '../domain/derive';
@@ -112,14 +113,15 @@ export function EngineNote({ engine, text, postedAt, now, onOpen }: { engine: Pe
   );
 }
 
-export function LiveBanner({ author, episode, listeners, latest, onOpen }: { author: Handicapper; episode: Episode; listeners: number; latest?: string; onOpen?: () => void }) {
+export function LiveBanner({ author, episode, listeners, latest, onOpen, onOpenAuthor }: { author: Handicapper; episode: Episode; listeners: number; latest?: string; onOpen?: () => void; onOpenAuthor?: () => void }) {
   return (
     <ButtonBase
+      component="div"
       onClick={onOpen}
       sx={(t) => ({ display: 'block', textAlign: 'left', mx: 2, mt: 1, mb: 1, p: 2, width: 'calc(100% - 32px)', borderRadius: 3, bgcolor: alpha(t.palette.fade.main, 0.06), border: 1, borderColor: alpha(t.palette.fade.main, 0.2) })}
     >
       <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-        <PersonAvatar person={author} size={40} />
+        <CapperLink name={author.name} onOpen={onOpenAuthor}><PersonAvatar person={author} size={40} /></CapperLink>
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center' }}>
             <LiveDot />
@@ -141,15 +143,16 @@ export function LiveBanner({ author, episode, listeners, latest, onOpen }: { aut
   );
 }
 
+/** Following nobody: the Board and the Feed only show followed cappers' bets, so point the way there. */
 export function PersonalizeCard({ onStart }: { onStart?: () => void }) {
   return (
     <Box sx={{ mx: 2, my: 1, p: 2, borderRadius: 3, bgcolor: 'background.subtle' }}>
-      <Typography variant="subtitle1">Build your personalized feed</Typography>
+      <Typography variant="subtitle1">Follow cappers to see their bets</Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-        Follow handicappers, sports and teams. We'll show you every bet they name, with the lines to match.
+        Your feed and board show every bet the handicappers you follow name, with the lines to match — and nobody else's.
       </Typography>
       <ButtonBase onClick={onStart} sx={{ mt: 1.5, px: 1.75, py: 0.9, borderRadius: 99, bgcolor: 'background.default', color: 'primary.main', fontWeight: 700, fontSize: 14 }}>
-        Get started ›
+        Find cappers ›
       </ButtonBase>
     </Box>
   );

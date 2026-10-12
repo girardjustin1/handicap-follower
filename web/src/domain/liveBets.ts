@@ -8,6 +8,7 @@ import type { BetIdea, Game, Handicapper } from './types';
 import { trackLeg, type GameState, type TrackStatus } from './game';
 import { raceOf, type Race } from './race';
 import { fmtKickoff } from './format';
+import { pickerOf } from './derive';
 
 export interface LiveGameInfo {
   key: string;
@@ -78,7 +79,8 @@ export function liveBetsOf(ideas: BetIdea[], gameOf: (g: Game) => LiveGameView |
     const recent = !live && ended > 0 && now - ended <= RECENT_FINAL_MS;
     if (!live && !recent) continue;
     if (live && idea.result !== 'pending') continue;
-    const author = capperOf(idea.handicapperId);
+    // Who made the call: a guest's pick shows the guest (whose follow put it here), else the show's handicapper.
+    const author = capperOf(pickerOf(idea)) ?? capperOf(idea.handicapperId);
     if (!author) continue;
     const single = idea.legs.length === 1;
     const bookLines = single ? idea.lines.map((l) => l.line).filter((n): n is number => n !== null) : [];

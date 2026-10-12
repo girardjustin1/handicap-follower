@@ -244,14 +244,18 @@ export function buildDesired(input: BetsFile, matched: MatchedFile, ctx: Context
     const statuses = mlegs.map(legStatus);
     const matchStatus = statuses.every((s) => s === 'matched') ? 'matched' : statuses.includes('ambiguous') ? 'ambiguous' : 'unmatched';
     const isHost = ctx.hosts.some((h) => h.toLowerCase() === b.who.trim().toLowerCase());
+    const guestId = ctx.byName.get(nameKey(b.who)) ?? null;
+    // A co-host's call can come back "own" (Andy Molitor on Drew Dinsick's Deep Dive): when it is
+    // someone else we follow, it is their pick, not the host's, so it counts on their record only.
+    const attribution = b.attribution === 'own' && !isHost && guestId ? 'guest' : b.attribution;
     return {
       t: b.t,
       idea: {
         handicapper_id: ctx.handicapperId,
-        attribution: b.attribution,
+        attribution,
         // Guests always carry their name; so does a guest's lean, so it is not shown as the host's.
-        guest_name: b.attribution === 'guest' || !isHost ? b.who.trim() : null,
-        guest_handicapper_id: ctx.byName.get(nameKey(b.who)) ?? null,
+        guest_name: attribution === 'guest' || !isHost ? b.who.trim() : null,
+        guest_handicapper_id: guestId,
         bet_type: b.bet_type,
         teaser_points: b.teaser_points,
         stated_price: b.stated_price,

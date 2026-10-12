@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import ButtonBase from '@mui/material/ButtonBase';
@@ -15,6 +14,7 @@ import { Matchup, SportTag } from '../components/bet';
 import { PersonAvatar } from '../components/social';
 import { Screen } from '../components/chrome';
 import { SAMPLES, useAutofill } from '../components/autofill';
+import { useRemembered } from '../components/screenMemory';
 
 export type SearchTab = 'cappers' | 'bets' | 'people';
 
@@ -55,8 +55,8 @@ function FollowPill({ on, onClick }: { on: boolean; onClick?: () => void }) {
 
 /** Search: handicappers, bets and people — from the feed's search button. */
 export function SearchScreen({ handicappers, ideas, users, following, initialQuery = '', initialTab = 'cappers', onCancel, onToggleFollow, onOpenHandicapper, onOpenIdea }: Props) {
-  const [q, setQ] = useState(initialQuery);
-  const [tab, setTab] = useState<SearchTab>(initialTab);
+  const [q, setQ] = useRemembered('search.q', initialQuery);
+  const [tab, setTab] = useRemembered<SearchTab>('search.tab', initialTab);
   const fill = useAutofill();
 
   const cappers = handicappers.filter((h) => matches(q, h.name, h.handle, h.tagline));
@@ -73,6 +73,7 @@ export function SearchScreen({ handicappers, ideas, users, following, initialQue
 
   return (
     <Screen
+      memory={tab}
       top={
         <Box sx={{ px: 2, pt: 1, pb: 1.25 }}>
           <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>

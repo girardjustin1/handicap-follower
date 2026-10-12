@@ -12,6 +12,7 @@ import { ProfileTopBar, Screen } from '../components/chrome';
 import { BetRow, BookButton, Matchup, SportTag } from '../components/bet';
 import { HeartButton } from '../components/save';
 import { PlayRow, QuarterTable, Scoreboard, SpreadChart, TrackedBet, type ChartPick } from '../components/game';
+import { CapperLink } from '../components/capperLink';
 
 interface Props {
   /** The game page's id (route / fixture key), for the ♥. */
@@ -27,6 +28,7 @@ interface Props {
   replay?: { playing: boolean; onToggle: () => void };
   onBack?: () => void;
   onOpenIdea?: (idea: BetIdea) => void;
+  onOpenHandicapper?: (h: Handicapper) => void;
   /** Start a replay of a finished game, play by play. */
   onWatchReplay?: () => void;
 }
@@ -47,7 +49,7 @@ const SPREADISH = new Set(['spread', 'teaser']);
 const fmtUpdated = (iso: string) => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET';
 
 /** One game: the score as it happens, every followed bet tracked against it, and how the line moved. */
-export function GameScreen({ id, feed, ideas, handicappers, pickedAt, atPlay, replay, onBack, onOpenIdea, onWatchReplay }: Props) {
+export function GameScreen({ id, feed, ideas, handicappers, pickedAt, atPlay, replay, onBack, onOpenIdea, onOpenHandicapper, onWatchReplay }: Props) {
   const [allPlays, setAllPlays] = useState(false);
   const g = stateAt(feed, atPlay);
   const capper = (i: BetIdea) => handicappers.find((h) => h.id === (i.guestId ?? i.handicapperId)) ?? handicappers.find((h) => h.id === i.handicapperId)!;
@@ -135,7 +137,7 @@ export function GameScreen({ id, feed, ideas, handicappers, pickedAt, atPlay, re
       {ideas.length === 0 ? (
         <Typography variant="body2" color="text.secondary" sx={{ px: 2 }}>No one you follow has a bet on this game yet.</Typography>
       ) : (
-        ideas.map((i) => <TrackedBet key={i.id} idea={i} author={capper(i)} legs={trackIdea(i, feed, g)} mine={i.myVote === 'tail'} onOpen={() => onOpenIdea?.(i)} />)
+        ideas.map((i) => <TrackedBet key={i.id} idea={i} author={capper(i)} legs={trackIdea(i, feed, g)} mine={i.myVote === 'tail'} onOpen={() => onOpenIdea?.(i)} onOpenAuthor={onOpenHandicapper && (() => onOpenHandicapper(capper(i)))} />)
       )}
 
       {g.phase !== 'pre' && (
@@ -221,7 +223,7 @@ export function LiveGameScreen({ start = 0, ms, ...props }: Omit<Props, 'atPlay'
  * bet on it with its grade. No score, plays or line chart — we don't have them, so
  * nothing is drawn (TheRundown is only called server-side).
  */
-export function GameInfoScreen({ id, game, ideas, handicappers, now, onBack, onOpenIdea }: {
+export function GameInfoScreen({ id, game, ideas, handicappers, now, onBack, onOpenIdea, onOpenHandicapper }: {
   /** The game's key (domain/derive gameKey): what the ♥ saves. No heart without it. */
   id?: string;
   game: Game;
@@ -231,10 +233,13 @@ export function GameInfoScreen({ id, game, ideas, handicappers, now, onBack, onO
   handicappers: Handicapper[];
   onBack?: () => void;
   onOpenIdea?: (idea: BetIdea) => void;
+  onOpenHandicapper?: (h: Handicapper) => void;
 }) {
   const started = Date.parse(game.startsAt) <= now;
   const graded = ideas.filter((i) => i.result !== 'pending').length;
   const who = (i: BetIdea) => (i.attribution === 'guest' ? i.guestName : handicappers.find((h) => h.id === i.handicapperId)?.name);
+  // The profile behind that name: a guest we follow, else the show's capper (an unknown guest has none).
+  const whose = (i: BetIdea) => handicappers.find((h) => h.id === (i.attribution === 'guest' ? i.guestId : i.handicapperId));
   return (
     <Screen
       top={
@@ -266,7 +271,7 @@ export function GameInfoScreen({ id, game, ideas, handicappers, now, onBack, onO
         ideas.map((i) => (
           <Box key={i.id} sx={{ borderBottom: 1, borderColor: 'divider' }}>
             <BetRow idea={i} onOpen={() => onOpenIdea?.(i)} />
-            {who(i) && <Typography variant="caption" color="text.secondary" component="div" sx={{ px: 2.5, mt: -1, pb: 1 }}>{who(i)}{i.attribution === 'lean' ? ' · lean' : ''}</Typography>}
+            {who(i) && <Typography variant="caption" color="text.secondary" component="div" sx={{ px: 2.5, mt: -1, pb: 1 }}><CapperLink inline name={who(i)!} onOpen={onOpenHandicapper && whose(i) ? () => onOpenHandicapper(whose(i)!) : undefined}>{who(i)}</CapperLink>{i.attribution === 'lean' ? ' · lean' : ''}</Typography>}
           </Box>
         ))
       )}

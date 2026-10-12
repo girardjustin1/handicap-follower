@@ -13,8 +13,19 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.23.0',
+    releasedAt: '2026-10-12T01:02:09Z',
+    title: 'Your follows, everywhere',
+    items: [
+      'The Board, the Feed (Live, Following, Bet ideas, Trending) and game pages show bets only from the cappers you follow. A guest’s pick on someone’s show counts under the guest. A capper’s own profile still shows everything. Following nobody? Each screen points you to the Cappers list.',
+      'Tap any capper’s photo or name — on the Board, the Live tab, a game, a bet, comments, Saved or Favorites — to open their profile. Back takes you to the screen you were on, on the same tab and scrolled to the same spot.',
+      'New cappers: Drew Dinsick and Andy Molitor’s Deep Dive Podcast, Femi Abebefe and Marty Hurney’s The GM Shuffle, plus Joe Fortenbaugh. Guests on You Better You Bet now have their own profiles, with their past picks credited to them.',
+      'Fix: a game’s bet trackers dropped to zero the moment it went final (49ers @ Seahawks). They now keep the game’s plays for half an hour after it ends.',
+    ],
+  },
+  {
     version: '0.22.2',
-    releasedAt: '2026-10-11T21:19:00Z',
+    releasedAt: '2026-10-11T21:17:39Z',
     title: 'Clearer prop meters',
     items: [
       'The progress bars under player props on a game’s page end at the line, so the fill is how far there the bet is (12 of 40 yards fills 30%), with the numbers beside it: “12 / 40”. Past the line the bar keeps going, with the line still marked.',

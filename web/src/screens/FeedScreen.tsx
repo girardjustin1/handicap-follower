@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
 import Typography from '@mui/material/Typography';
@@ -10,6 +10,7 @@ import { Byline, PersonAvatar, TakeCard, Thread } from '../components/social';
 import { BetIdeaCard } from '../components/bet';
 import { LiveBets } from '../components/liveBets';
 import type { LiveBet } from '../domain/liveBets';
+import { useRemembered } from '../components/screenMemory';
 
 /** Live = bets being played now (and a show on air with them); only there while games are on. Following / Bet ideas / Trending = open calls only (see below). */
 export type FeedTab = 'live' | 'following' | 'ideas' | 'trending';
@@ -46,6 +47,8 @@ interface Props extends FeedData {
   onOpenThread?: (ref: ThreadRef) => void;
   onSearch?: () => void;
   onNavigate?: (k: NavKey) => void;
+  /** Following nobody: "Find cappers" on the prompt. */
+  onFindCappers?: () => void;
   /** Bets whose games are being played right now (domain/liveBets.ts), for the Live tab. */
   liveBets?: LiveBet[];
   /** Storybook: open a bet's preview sheet on the Live tab. */
@@ -56,9 +59,9 @@ const SectionLabel = ({ children }: { children: ReactNode }) => (
   <Typography variant="overline" component="h2" sx={{ display: 'block', px: 2, pt: 2, pb: 0.25, color: 'text.secondary', lineHeight: 1.6 }}>{children}</Typography>
 );
 
-export function FeedScreen({ items, moments, ideas, handicappers, people, episodes, videoAt, takes, replyCount, now, status, onLoadMore, loadingMore, initialTab, following = ['kostos', 'abebefe'], onOpenIdea, onOpenHandicapper, onOpenThread, onSearch, onNavigate, onRefresh, refreshing, liveBets = [], initialLiveSheet = null }: Props) {
+export function FeedScreen({ items, moments, ideas, handicappers, people, episodes, videoAt, takes, replyCount, now, status, onLoadMore, loadingMore, initialTab, following = ['kostos', 'abebefe'], onOpenIdea, onOpenHandicapper, onOpenThread, onSearch, onNavigate, onRefresh, refreshing, liveBets = [], initialLiveSheet = null, onFindCappers }: Props) {
   // Until you pick one: Live while a show is on or a bet is being played, else Following.
-  const [picked, setTab] = useState<FeedTab | null>(initialTab ?? null);
+  const [picked, setTab] = useRemembered<FeedTab | null>('feed.tab', initialTab ?? null);
   const moment = (id: string) => moments.find((m) => m.id === id)!;
   const idea = (id: string) => ideas.find((i) => i.id === id)!;
   const person = (id: string) => people.find((p) => p.id === id)!;
@@ -80,6 +83,7 @@ export function FeedScreen({ items, moments, ideas, handicappers, people, episod
           <LiveBanner
             key={it.id}
             author={capper(episode.handicapperId)}
+            onOpenAuthor={onOpenHandicapper && (() => onOpenHandicapper(capper(episode.handicapperId)))}
             episode={episode}
             listeners={it.listeners}
             latest={latest?.kind === 'moment' ? moment(latest.momentId).text : undefined}
@@ -151,15 +155,16 @@ export function FeedScreen({ items, moments, ideas, handicappers, people, episod
   const isOpen = (i: BetIdea) => i.result === 'pending';
   const openIdeas = ideas.filter(isOpen);
   const openIds = new Set(openIdeas.map((i) => i.id));
+  // `ideas` are already only the calls of people you follow (followedIdeas): a post shows when one
+  // of its calls is open and yours to see — Femi's pick on Kostos's show shows if you follow Femi.
   const followedItems = items.filter((it) => {
     // A show's on-air banner belongs on the Live tab only (and only while games are on).
     if (it.kind === 'live') return false;
     if (it.kind !== 'moment') return true;
-    const m = moment(it.momentId);
-    return following.includes(m.handicapperId) && m.ideaIds.some((id) => openIds.has(id));
+    return moment(it.momentId).ideaIds.some((id) => openIds.has(id));
   });
   const newest = (a: BetIdea, b: BetIdea) => moment(b.momentId).postedAt.localeCompare(moment(a.momentId).postedAt);
-  const ideasNewest = openIdeas.filter((i) => following.includes(i.handicapperId)).sort(newest);
+  const ideasNewest = [...openIdeas].sort(newest);
   // Trending: most engagement — tails, fades, comments and likes (reactions on the takes).
   const likes = (i: BetIdea) => takes.filter((t) => t.ideaId === i.id).reduce((n, t) => n + Object.values(t.reactions).reduce((a, b) => a + b, 0), 0);
   const engagement = (i: BetIdea) => i.tails + i.fades + i.comments + likes(i);
@@ -173,6 +178,7 @@ export function FeedScreen({ items, moments, ideas, handicappers, people, episod
 
   return (
     <Screen
+      memory={tab}
       onRefresh={onRefresh}
       refreshing={refreshing}
       top={
@@ -198,14 +204,15 @@ export function FeedScreen({ items, moments, ideas, handicappers, people, episod
           {/* A show on air first (its banner), then the bets in play, then what's been said on the show. */}
           {isLive && items.filter((it) => it.kind === 'live').map(renderItem)}
           {isLive && <SectionLabel>Bets in play · {liveBets.length}</SectionLabel>}
-          <LiveBets bets={liveBets} onOpen={(b) => onOpenIdea?.(b.idea)} initialSheet={initialLiveSheet} />
+          <LiveBets bets={liveBets} onOpen={(b) => onOpenIdea?.(b.idea)} onOpenCapper={onOpenHandicapper ? (id) => { const h = handicappers.find((x) => x.id === id); if (h) onOpenHandicapper(h); } : undefined} initialSheet={initialLiveSheet} />
           {isLive && <SectionLabel>On the show</SectionLabel>}
           {isLive && items.filter((it) => it.kind !== 'live').map(renderItem)}
         </>
       )}
-      {!status && tab === 'following' && (!following.length ? <PersonalizeCard /> : followedItems.length ? followedItems.map(renderItem) : noOpen('Calls from people you follow land here the moment they’re found, until they have a result.'))}
-      {!status && tab === 'ideas' && (ideasNewest.length ? ideaList(ideasNewest) : noOpen('Every open bet from people you follow, newest first.'))}
-      {!status && tab === 'trending' && (trending.length ? ideaList(trending) : noOpen('The open calls with the most tails, fades, comments and likes.'))}
+      {!status && !following.length && tab !== 'live' && <PersonalizeCard onStart={onFindCappers} />}
+      {!status && !!following.length && tab === 'following' && (followedItems.length ? followedItems.map(renderItem) : noOpen('Calls from people you follow land here the moment they’re found, until they have a result.'))}
+      {!status && !!following.length && tab === 'ideas' && (ideasNewest.length ? ideaList(ideasNewest) : noOpen('Every open bet from people you follow, newest first.'))}
+      {!status && !!following.length && tab === 'trending' && (trending.length ? ideaList(trending) : noOpen('The open calls from people you follow with the most tails, fades, comments and likes.'))}
       {!status && tab !== 'live' && onLoadMore && <LoadMore onClick={onLoadMore} busy={loadingMore} />}
     </Screen>
   );

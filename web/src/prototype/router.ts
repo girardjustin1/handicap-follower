@@ -83,24 +83,43 @@ export function toHash(r: Route): string {
   }
 }
 
+let seq = 0;
+const newEntry = () => `${Date.now().toString(36)}-${++seq}`;
+
+/**
+ * This history entry's key (components/screenMemory): tagged onto history.state the first time
+ * the entry is seen, so Back returns to the same key and a new visit gets a new one.
+ */
+function entryKey(): string {
+  const had = (window.history.state as { roarEntry?: string } | null)?.roarEntry;
+  if (had) return had;
+  const key = newEntry();
+  window.history.replaceState({ ...(window.history.state ?? {}), roarEntry: key }, '', window.location.href);
+  return key;
+}
+
 export function useRoute() {
   const [route, setRoute] = useState<Route>(() => parse(window.location.hash));
+  const [entry, setEntry] = useState<string>(entryKey);
   useEffect(() => {
-    const on = () => setRoute(parse(window.location.hash));
+    const on = () => {
+      setRoute(parse(window.location.hash));
+      setEntry(entryKey());
+    };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
   const go = useCallback((r: Route) => {
     window.location.hash = toHash(r);
   }, []);
-  /** Navigate without leaving a history entry (auth redirects). */
+  /** Navigate without leaving a history entry (auth redirects, Board's games / My bets). Same entry. */
   const replace = useCallback((r: Route) => {
-    window.history.replaceState(null, '', toHash(r));
+    window.history.replaceState(window.history.state, '', toHash(r));
     setRoute(r);
   }, []);
   const back = useCallback(() => {
     if (window.history.length > 1) window.history.back();
     else window.location.hash = '#/feed';
   }, []);
-  return { route, go, replace, back };
+  return { route, entry, go, replace, back };
 }

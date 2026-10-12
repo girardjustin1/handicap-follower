@@ -5,8 +5,12 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import {
-  aliasPattern, buildStream, cleanCaption, desiredRows, findHits, fmtT, json3Pieces, planAppearances, quoteAround, toClips,
+  aliasPattern, buildStream, captionSources, cleanCaption, desiredRows, findHits, fmtT, json3Pieces, planAppearances, quoteAround, toClips,
   type Alias, type AppearanceRow, type Piece,
 } from './appearances.ts';
 import { aliasNote } from './extract.ts';
@@ -178,5 +182,16 @@ describe('extractor prompt', () => {
     const note = aliasNote([{ name: 'Ken Barkley', aliases: ['Ken Barkley', 'Locky', 'Football Seasonson'] }]);
     assert.match(note, /- Ken Barkley: also "Locky", "Football Seasonson"/);
     assert.doesNotMatch(note, /"Ken Barkley"/);
+  });
+});
+
+describe('captionSources', () => {
+  it('skips a stray file (.DS_Store) beside the show folders', () => {
+    const root = mkdtempSync(join(tmpdir(), 'appearances-'));
+    mkdirSync(join(root, 'captions'));
+    writeFileSync(join(root, 'captions', 'abc123.en-orig.json3'), '{}');
+    writeFileSync(join(root, '.DS_Store'), '');
+    const src = captionSources([pathToFileURL(join(root, 'captions') + '/')], pathToFileURL(root + '/'));
+    assert.deepEqual([...src.keys()], ['abc123']);
   });
 });
