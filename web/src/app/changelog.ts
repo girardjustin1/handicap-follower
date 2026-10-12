@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.23.0',
-    releasedAt: null,
+    releasedAt: '2026-10-12T01:02:09Z',
     title: 'Your follows, everywhere',
     items: [
       'The Board, the Feed (Live, Following, Bet ideas, Trending) and game pages show bets only from the cappers you follow. A guest’s pick on someone’s show counts under the guest. A capper’s own profile still shows everything. Following nobody? Each screen points you to the Cappers list.',
