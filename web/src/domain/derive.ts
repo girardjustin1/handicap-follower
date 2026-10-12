@@ -63,6 +63,15 @@ function shares<K extends string>(keys: K[]): Share<K>[] {
  * to them by guestId, e.g. Ken Barkley's calls on You Better You Bet). Leans are left out
  * either way: an opinion said as a guest isn't a bet any more than the host's is.
  */
+/** Who made the call: the guest, for a guest's pick (or lean) with a ROAR profile; else the show's handicapper. */
+export const pickerOf = (i: Pick<BetIdea, 'handicapperId' | 'guestId'>) => i.guestId ?? i.handicapperId;
+
+/** The bets you see on the Board and in the Feed: only calls made by people you follow (a guest's by the guest). */
+export const followedIdeas = (ideas: BetIdea[], following: string[]) => {
+  const on = new Set(following);
+  return ideas.filter((i) => on.has(pickerOf(i)));
+};
+
 export const ownPicks = (ideas: BetIdea[], handicapperId: string) =>
   ideas.filter((i) => (i.handicapperId === handicapperId && i.attribution === 'own') || (i.guestId === handicapperId && i.attribution !== 'lean'));
 

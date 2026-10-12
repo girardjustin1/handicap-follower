@@ -130,3 +130,16 @@ test("Cowherd: only the Friday Blazin' 5 videos, not the rest of The Herd", () =
   // Shows without a filter take every video.
   assert.ok(wantsTitle(youtubeSource({ ...s, slug: 'allin', url: 'https://www.youtube.com/@Cousins_AllIn' }), 'anything'));
 });
+
+test('Deep Dive: the weekly preview, not the 2nd Half Bets streams; GM Shuffle: previews only', () => {
+  const dd = youtubeSource({ slug: 'drewdinsick', name: 'Drew Dinsick', handicapperId: 'h', kind: 'youtube', label: '', url: 'https://www.youtube.com/@DeepDivePodcast' });
+  assert.equal(dd.listUrl, 'https://www.youtube.com/@DeepDivePodcast/streams');
+  assert.ok(wantsTitle(dd, 'NFL Week 5 Betting Preview: All 15 Games, Odds and Injuries'));
+  assert.ok(!wantsTitle(dd, '2nd Half Bets: Thursday Night Football, Bucs at Cowboys'));
+  assert.ok(!wantsTitle(dd, 'Second Half Bets: Monday Night Football'));
+  const gm = youtubeSource({ ...dd, slug: 'abebefe', name: 'Femi Abebefe', url: 'https://www.youtube.com/@TheGMShuffle' });
+  assert.equal(gm.listUrl, 'https://www.youtube.com/@TheGMShuffle/videos');
+  assert.ok(wantsTitle(gm, 'NFL Week 5 Preview + Big Changes In Philadelphia | The GM Shuffle'));
+  assert.ok(wantsTitle(gm, 'NFL Week 2 Preview + Best Bets | The GM Shuffle'));
+  assert.ok(!wantsTitle(gm, 'NFL Week 4 Takeaways: Who Is The Best Team In The AFC? | The GM Shuffle'));
+});

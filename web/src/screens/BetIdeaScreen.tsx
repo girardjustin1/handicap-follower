@@ -15,6 +15,7 @@ import { ProfileTopBar, Screen } from '../components/chrome';
 import { DiscordPostedIn, LinesList, MatchStatus, ResultBadge, SportTag, TimestampLink, XPostLink } from '../components/bet';
 import { SAMPLES } from '../components/autofill';
 import { HeartButton } from '../components/save';
+import { CapperLink } from '../components/capperLink';
 import { Byline, Composer, EngagementBar, PersonAvatar, TailFadeVote, TakeCard } from '../components/social';
 import { ideaShareTarget } from '../share/link';
 import { BetTracker } from '../components/betTracker';
@@ -96,15 +97,16 @@ export function BetIdeaScreen({ idea, moment, author, episode, videoAt, takes, r
       }
     >
       <Box sx={{ px: 2, pt: 1 }}>
-        <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center' }}>
-          <Box component="button" onClick={onOpenAuthor} sx={{ p: 0, border: 0, bgcolor: 'transparent', cursor: 'pointer', borderRadius: 99 }}>
+        {/* Avatar, name and tagline: one tap to their profile. */}
+        <CapperLink block name={author.name} onOpen={onOpenAuthor}>
+          <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center' }}>
             <PersonAvatar person={author} />
-          </Box>
-          <Box>
-            <Byline person={author} now={now} />
-            <Typography variant="caption" color="text.secondary">{author.tagline}</Typography>
-          </Box>
-        </Stack>
+            <Box>
+              <Byline person={author} now={now} />
+              <Typography variant="caption" color="text.secondary">{author.tagline}</Typography>
+            </Box>
+          </Stack>
+        </CapperLink>
 
         {parlay ? (
           <>

@@ -29,6 +29,21 @@ export const YOUTUBE_SHOWS: Record<string, { tab: 'streams' | 'videos'; hosts: s
     titleMatch: /blazin['’]?g?\s*(5|five)\b|\bNFL Week \d+ Predictions\b/i,
     notes: ['Only the weekly Blazin\' 5 videos are ingested; the rest of The Herd is opinion clips.'],
   },
+  // Drew Dinsick and Andy Molitor's weekly NFL preview (live, ~2 hours). The short "2nd Half Bets"
+  // streams are skipped: ROAR can't grade second-half bets yet.
+  drewdinsick: {
+    tab: 'streams',
+    hosts: ['Drew Dinsick'],
+    titleMatch: /^(?!.*\b(2nd|second)[- ]half\b)/i,
+    notes: ['Deep Dive\'s "2nd Half Bets" streams are skipped (second-half bets can\'t be graded yet).'],
+  },
+  // Femi Abebefe and Marty Hurney: a Thursday "Preview" (the picks) and a Monday "Takeaways" recap.
+  abebefe: {
+    tab: 'videos',
+    hosts: ['Femi Abebefe'],
+    titleMatch: /\b(preview|best bets)\b/i,
+    notes: ['Only The GM Shuffle\'s preview / best-bets episodes are ingested; the Monday takeaways and Shorts are skipped.'],
+  },
 };
 
 export interface Source {

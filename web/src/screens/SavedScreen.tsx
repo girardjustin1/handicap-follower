@@ -14,8 +14,10 @@ import { ideaHeadline } from '../domain/derive';
 import { PillTabs, Screen } from '../components/chrome';
 import { BetRow, DiscordMark, Matchup } from '../components/bet';
 import { Byline, PersonAvatar } from '../components/social';
+import { CapperLink } from '../components/capperLink';
 import { BackButton, BigTitle } from '../components/settings';
 import type { SaveKind } from '../components/save';
+import { useRemembered } from '../components/screenMemory';
 
 /** One saved thing. `savedAt` (ISO) orders the list, newest first. */
 export interface SavedEntry {
@@ -69,7 +71,7 @@ interface Props {
  * handicappers — newest first, one tap back to it.
  */
 export function SavedScreen({ items, ideas, moments, handicappers, games, realGames = {}, note, now, initialFilter = 'all', initialRemoved, onBack, onOpen, onUnsave, onRestore }: Props) {
-  const [filter, setFilter] = useState<SavedFilter>(initialFilter);
+  const [filter, setFilter] = useRemembered<SavedFilter>('saved.filter', initialFilter);
   const [removed, setRemoved] = useState<{ entry: SavedEntry; title: string } | null>(null);
   const capper = (id: string) => handicappers.find((h) => h.id === id);
 
@@ -87,8 +89,8 @@ export function SavedScreen({ items, ideas, moments, handicappers, games, realGa
         return {
           title: `${h.name.split(' ')[0]}’s moment`,
           node: (
-            <Row onOpen={() => onOpen?.(e)} icon={<PersonAvatar person={h} size={40} />}>
-              <Byline person={h} postedAt={m.postedAt} now={now} />
+            <Row onOpen={() => onOpen?.(e)} icon={<CapperLink name={h.name} onOpen={onOpen && (() => onOpen({ kind: 'capper', id: h.id }))}><PersonAvatar person={h} size={40} /></CapperLink>}>
+              <Byline person={h} postedAt={m.postedAt} now={now} onOpen={onOpen && (() => onOpen({ kind: 'capper', id: h.id }))} />
               <Typography variant="body2" sx={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{m.text}</Typography>
               <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center', mt: 0.25, color: 'text.secondary' }}>
                 {m.source.kind === 'youtube' ? <YouTube sx={{ fontSize: 15, color: '#FF0033' }} /> : m.source.kind === 'x' ? <XIcon sx={{ fontSize: 12 }} /> : <DiscordMark sx={{ fontSize: 13, color: '#5865F2' }} />}
@@ -157,6 +159,7 @@ export function SavedScreen({ items, ideas, moments, handicappers, games, realGa
 
   return (
     <Screen
+      memory={filter}
       top={
         <>
           <Box sx={{ px: 1.5, pt: 1, pb: 0.5 }}>
@@ -213,7 +216,7 @@ export function SavedScreen({ items, ideas, moments, handicappers, games, realGa
 /** A tappable saved row: icon · two lines. */
 function Row({ icon, children, onOpen }: { icon: ReactNode; children: ReactNode; onOpen?: () => void }) {
   return (
-    <ButtonBase onClick={onOpen} sx={{ width: '100%', textAlign: 'left', alignItems: 'center', justifyContent: 'flex-start', px: 2.5, py: 1.5, gap: 1.5 }}>
+    <ButtonBase component="div" onClick={onOpen} sx={{ width: '100%', textAlign: 'left', alignItems: 'center', justifyContent: 'flex-start', px: 2.5, py: 1.5, gap: 1.5 }}>
       {icon}
       <Box sx={{ flex: 1, minWidth: 0 }}>{children}</Box>
     </ButtonBase>

@@ -9,6 +9,7 @@ import { shortName } from '../domain/format';
 import { ProfileTopBar, Screen } from '../components/chrome';
 import { BetIdeaCard, DiscordPostedIn, TimestampLink, XPostLink } from '../components/bet';
 import { Byline, Composer, PersonAvatar, ReactionBar, ReactionSummary, ReplyRow, TakeChip } from '../components/social';
+import { CapperLink } from '../components/capperLink';
 import { MentionText } from '../components/mentionText';
 
 /** What the thread is about. */
@@ -29,6 +30,8 @@ interface Props {
   onReply?: (text: string) => void;
   onReact?: (emoji: string) => void;
   onOpenIdea?: (i: BetIdea) => void;
+  /** A capper's post: their avatar and name open their profile. */
+  onOpenCapper?: (id: string) => void;
 }
 
 const stamp = (iso: string) =>
@@ -37,7 +40,8 @@ const stamp = (iso: string) =>
   new Date(iso).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit', timeZone: 'America/New_York' });
 
 /** The "Comments" screen from the reference: one post, its reactions, and the conversation under it. */
-export function ThreadScreen({ root, replies, people, viewerId, now, reactions, onBack, onReply, onReact, onOpenIdea }: Props) {
+export function ThreadScreen({ root, replies, people, viewerId, now, reactions, onBack, onReply, onReact, onOpenIdea, onOpenCapper }: Props) {
+  const openAuthor = onOpenCapper && root.author.kind === 'handicapper' ? () => onOpenCapper(root.author.id) : undefined;
   const person = (id: string) => people.find((p) => p.id === id)!;
   const endRef = useRef<HTMLDivElement>(null);
   const count = replies.length;
@@ -69,9 +73,9 @@ export function ThreadScreen({ root, replies, people, viewerId, now, reactions, 
     >
       <Box sx={{ px: 2, pt: 1, pb: 2, borderBottom: 1, borderColor: 'divider' }}>
         <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center' }}>
-          <PersonAvatar person={root.author} size={44} />
+          <CapperLink name={root.author.name} onOpen={openAuthor}><PersonAvatar person={root.author} size={44} /></CapperLink>
           <Box sx={{ minWidth: 0 }}>
-            <Byline person={root.author} now={now} />
+            <Byline person={root.author} now={now} onOpen={openAuthor} />
             {root.kind === 'moment' && root.moment.source.kind === 'x' && <XPostLink url={root.moment.source.url} />}
             {root.kind === 'moment' && root.moment.source.kind === 'discord' && <DiscordPostedIn channel={root.moment.source.channel} />}
             {root.kind === 'moment' && root.moment.source.kind === 'youtube' && (
