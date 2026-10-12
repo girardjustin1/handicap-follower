@@ -22,7 +22,7 @@
  * --captions dir, in order — the first file found for a video wins), plus the .md transcript
  * exports under episodes/<dir>/ for shows that only have one.
  */
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseSince } from './discover.ts';
 import { parseTranscript } from './transcript.ts';
@@ -240,9 +240,11 @@ export function captionSources(dirs: URL[], mdRoot: URL | null): Map<string, { k
     }
   }
   if (mdRoot && existsSync(mdRoot)) {
-    for (const d of readdirSync(mdRoot)) {
+    // Folders only (a stray file such as .DS_Store is skipped, not stat'ed as a folder).
+    for (const e of readdirSync(mdRoot, { withFileTypes: true })) {
+      const d = e.name;
+      if (d === 'captions' || !e.isDirectory()) continue;
       const sub = new URL(`${d}/`, mdRoot);
-      if (d === 'captions' || !statSync(sub).isDirectory()) continue;
       for (const f of readdirSync(sub).filter((x) => x.endsWith('.md'))) {
         const path = fileURLToPath(new URL(encodeURIComponent(f), sub));
         try {

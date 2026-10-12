@@ -62,6 +62,20 @@ function firstLoad(): Existing {
 const ideaAt = (e: Existing, t: number) => e.ideas.find((i) => e.moments.find((m) => m.id === i.moment_id)?.t_seconds === t)!;
 const legOf = (e: Existing, ideaId: string) => e.legs.find((l) => l.idea_id === ideaId)!;
 
+describe('load — a co-host called "own"', () => {
+  it('is their pick (guest), so it never counts on the host\'s record', () => {
+    const { input, matched } = fixture();
+    const own = { ...input.bets[1], who: 'Rob Pizzola', attribution: 'own' };
+    const d = buildDesired({ ...input, bets: [own] }, { bets: [{ ...matched.bets[1], who: 'Rob Pizzola', attribution: 'own' }] }, ctx);
+    assert.equal(d.ideas[0].idea.attribution, 'guest');
+    assert.equal(d.ideas[0].idea.guest_handicapper_id, 'h-pizzola');
+    assert.equal(d.ideas[0].idea.guest_name, 'Rob Pizzola');
+    // Someone we don't follow keeps what the extractor said (and their name).
+    const stranger = buildDesired({ ...input, bets: [{ ...own, who: 'Some Caller' }] }, { bets: [{ ...matched.bets[1], who: 'Some Caller', attribution: 'own' }] }, ctx);
+    assert.equal(stranger.ideas[0].idea.attribution, 'own');
+  });
+});
+
 describe('load — first load', () => {
   it('writes every bet, with display abbreviations and no placeholder teams', () => {
     const e = firstLoad();
