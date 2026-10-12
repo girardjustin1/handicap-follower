@@ -220,6 +220,8 @@ describe('CHANNELS', () => {
     assert.equal(slug('You Better You Bet with Nick Kostos'), 'kostos');
     assert.equal(slug('All In Sports'), 'allin');
     assert.equal(slug('The Herd with Colin Cowherd'), 'cowherd');
+    assert.equal(slug('Deep Dive Podcast'), 'drewdinsick');
+    assert.equal(slug('The GM Shuffle'), 'abebefe');
     assert.equal(slug('Some Other Show'), undefined);
   });
 });
