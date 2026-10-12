@@ -141,15 +141,16 @@ export function LiveBanner({ author, episode, listeners, latest, onOpen }: { aut
   );
 }
 
+/** Following nobody: the Board and the Feed only show followed cappers' bets, so point the way there. */
 export function PersonalizeCard({ onStart }: { onStart?: () => void }) {
   return (
     <Box sx={{ mx: 2, my: 1, p: 2, borderRadius: 3, bgcolor: 'background.subtle' }}>
-      <Typography variant="subtitle1">Build your personalized feed</Typography>
+      <Typography variant="subtitle1">Follow cappers to see their bets</Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-        Follow handicappers, sports and teams. We'll show you every bet they name, with the lines to match.
+        Your feed and board show every bet the handicappers you follow name, with the lines to match — and nobody else's.
       </Typography>
       <ButtonBase onClick={onStart} sx={{ mt: 1.5, px: 1.75, py: 0.9, borderRadius: 99, bgcolor: 'background.default', color: 'primary.main', fontWeight: 700, fontSize: 14 }}>
-        Get started ›
+        Find cappers ›
       </ButtonBase>
     </Box>
   );

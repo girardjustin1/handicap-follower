@@ -33,7 +33,7 @@ import { HandleScreen } from './screens/HandleScreen';
 import { PinCreateScreen, PinUnlockScreen } from './screens/PinScreens';
 import { OnboardFollowScreen, SuccessScreen } from './screens/OnboardScreens';
 import { isOnGame, stateAt } from './domain/game';
-import { gameKey, gamesOf, showNameOf, votingClosed } from './domain/derive';
+import { followedIdeas, gameKey, gamesOf, showNameOf, votingClosed } from './domain/derive';
 import type { BetIdea, Episode, Game, Moment, Person, ThreadRef } from './domain/types';
 import * as fx from './fixtures';
 import { REPLAY, feedFor, replyCount, toast, usePersistedSaves, usePrototype } from './prototype/store';
@@ -73,7 +73,7 @@ import { FeedbackScreen } from './screens/FeedbackScreen';
 import { useFeedback, type Mood } from './live/feedback';
 import { useAccountSaves } from './live/saves';
 import { PLAY_BY_PLAY_SPORTS, feedFromRows, liveChip, rowFor, useLiveGames, useLivePlays, useLivePlaysFor } from './live/games';
-import { liveBetsOf, type LiveGameView } from './domain/liveBets';
+import { RECENT_FINAL_MS, liveBetsOf, type LiveGameView } from './domain/liveBets';
 import { isParlay } from './domain/parlay';
 
 /** Someone whose profile hasn't loaded (or was deleted): a neutral stand-in, never a crash. */
@@ -363,6 +363,9 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
   // During a live replay (demo only) only the moments that have "aired" exist yet.
   const aired = s.live ? new Set(REPLAY.slice(0, s.live.index + 1).map((m) => m.id)) : null;
   const visibleIdeas = sync.waiting ? [] : aired ? s.ideas.filter((i) => aired.has(i.momentId) || (momentOf(i.momentId)?.source.kind ?? 'youtube') !== 'youtube') : s.ideas;
+  // The Board, the Feed and a game's page show only calls by people you follow (a guest's pick by
+  // the guest's follow). Profiles, My bets, Saved and search still see every call.
+  const followedOnly = useMemo(() => followedIdeas(visibleIdeas, following), [visibleIdeas, following]);
   const count = (ref: ThreadRef) => replyCount(s, ref);
   // Live: social actions go to Supabase too (liveSync); fixtures: the reducer alone.
   /** Tail / Fade close at kickoff (the database refuses late votes too). Live data: the real clock. */
@@ -404,7 +407,13 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
   // The Feed's Live tab: every open bet on a game in progress, with each football game's plays
   // for the trackers (followed only while the feed is open).
   const onFeed = route.name === 'tab' && route.tab === 'feed';
-  const liveFootballIds = onFeed ? liveGames.rows.filter((r) => liveChip(r)?.kind === 'live' && PLAY_BY_PLAY_SPORTS.has(r.sport)).map((r) => r.rundown_event_id) : [];
+  // Live games, and games final in the last RECENT_FINAL_MS: the Live tab keeps those bets up with
+  // how they finished, so it needs their plays too (without them the trackers read 0).
+  const keepsPlays = (r: (typeof liveGames.rows)[number]) => {
+    const chip = liveChip(r)?.kind;
+    return chip === 'live' || (chip === 'final' && Date.now() - Date.parse(r.updated_at) <= RECENT_FINAL_MS);
+  };
+  const liveFootballIds = onFeed ? liveGames.rows.filter((r) => keepsPlays(r) && PLAY_BY_PLAY_SPORTS.has(r.sport)).map((r) => r.rundown_event_id) : [];
   const livePlays = useLivePlaysFor(liveFootballIds, gamesRefresh);
   const liveBetRows = useMemo(() => {
     if (!liveBets) return [];
@@ -418,8 +427,8 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
       const endedAt = state.phase === 'final' ? Date.parse(row.updated_at) : undefined;
       return { info: { key: row.rundown_event_id, away: row.away_abbr, home: row.home_abbr, score: [row.score_away ?? 0, row.score_home ?? 0], clock, sport: row.sport }, state, endedAt };
     };
-    return liveBetsOf(visibleIdeas, viewOf, (id) => cappers.find((h) => h.id === id));
-  }, [liveBets, liveGames.rows, livePlays, visibleIdeas, cappers]);
+    return liveBetsOf(followedOnly, viewOf, (id) => cappers.find((h) => h.id === id));
+  }, [liveBets, liveGames.rows, livePlays, followedOnly, cappers]);
 
   const openIdea = (id: string) => go({ name: 'idea', id });
   const openThread = (ref: ThreadRef) => go({ name: 'thread', kind: ref.kind, id: ref.id });
@@ -454,8 +463,10 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
   /** Board: "All games", or "My bets" (#/bets — it was the My Bets tab). The toggle swaps the URL in place. */
   const board = (view: 'games' | 'mine') => (
     <BoardScreen
-      ideas={visibleIdeas}
+      ideas={followedOnly}
       tailed={visibleIdeas.filter((i) => i.myVote === 'tail')}
+      followsNone={!following.length}
+      onFindCappers={() => nav('cappers')}
       view={view}
       onViewChange={(v) => replace(v === 'mine' ? { name: 'bets' } : { name: 'tab', tab: 'board' })}
       handicappers={cappers}
@@ -818,7 +829,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
     if (feed) {
       const props = {
         feed,
-        ideas: polled && real ? real.ideas : visibleIdeas.filter((i) => i.legs.some((l) => isOnGame(l, feed))),
+        ideas: followedIdeas(polled && real ? real.ideas : visibleIdeas.filter((i) => i.legs.some((l) => isOnGame(l, feed))), following),
         handicappers: cappers,
         pickedAt: (i: { momentId: string }) => momentOf(i.momentId)?.postedAt,
         onBack: back,
@@ -1004,7 +1015,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
             key={s.live ? 'live' : 'replayed'}
             items={sync.waiting ? [] : feedFor(s)}
             moments={s.moments}
-            ideas={visibleIdeas}
+            ideas={followedOnly}
             takes={s.takes}
             replyCount={count}
             handicappers={cappers}
@@ -1024,6 +1035,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
             onRefresh={refresh}
             refreshing={refreshing}
             liveBets={liveBetRows}
+            onFindCappers={() => nav('cappers')}
           />
         );
         break;
