@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
 import Typography from '@mui/material/Typography';
@@ -10,6 +10,7 @@ import { Byline, PersonAvatar, TakeCard, Thread } from '../components/social';
 import { BetIdeaCard } from '../components/bet';
 import { LiveBets } from '../components/liveBets';
 import type { LiveBet } from '../domain/liveBets';
+import { useRemembered } from '../components/screenMemory';
 
 /** Live = bets being played now (and a show on air with them); only there while games are on. Following / Bet ideas / Trending = open calls only (see below). */
 export type FeedTab = 'live' | 'following' | 'ideas' | 'trending';
@@ -60,7 +61,7 @@ const SectionLabel = ({ children }: { children: ReactNode }) => (
 
 export function FeedScreen({ items, moments, ideas, handicappers, people, episodes, videoAt, takes, replyCount, now, status, onLoadMore, loadingMore, initialTab, following = ['kostos', 'abebefe'], onOpenIdea, onOpenHandicapper, onOpenThread, onSearch, onNavigate, onRefresh, refreshing, liveBets = [], initialLiveSheet = null, onFindCappers }: Props) {
   // Until you pick one: Live while a show is on or a bet is being played, else Following.
-  const [picked, setTab] = useState<FeedTab | null>(initialTab ?? null);
+  const [picked, setTab] = useRemembered<FeedTab | null>('feed.tab', initialTab ?? null);
   const moment = (id: string) => moments.find((m) => m.id === id)!;
   const idea = (id: string) => ideas.find((i) => i.id === id)!;
   const person = (id: string) => people.find((p) => p.id === id)!;
@@ -82,6 +83,7 @@ export function FeedScreen({ items, moments, ideas, handicappers, people, episod
           <LiveBanner
             key={it.id}
             author={capper(episode.handicapperId)}
+            onOpenAuthor={onOpenHandicapper && (() => onOpenHandicapper(capper(episode.handicapperId)))}
             episode={episode}
             listeners={it.listeners}
             latest={latest?.kind === 'moment' ? moment(latest.momentId).text : undefined}
@@ -176,6 +178,7 @@ export function FeedScreen({ items, moments, ideas, handicappers, people, episod
 
   return (
     <Screen
+      memory={tab}
       onRefresh={onRefresh}
       refreshing={refreshing}
       top={

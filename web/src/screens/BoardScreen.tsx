@@ -15,6 +15,8 @@ import { GameStatusChip } from '../components/game';
 import type { LiveChip } from '../live/games';
 import { useState } from 'react';
 import { LiveDot, PersonalizeCard } from '../components/feedItems';
+import { CapperLink } from '../components/capperLink';
+import { useRemembered } from '../components/screenMemory';
 
 export type BoardView = 'games' | 'mine';
 
@@ -27,6 +29,8 @@ interface Props {
   onViewChange?: (v: BoardView) => void;
   handicappers: Handicapper[];
   onOpenIdea?: (i: BetIdea) => void;
+  /** A bet's capper name opens their profile. */
+  onOpenHandicapper?: (h: Handicapper) => void;
   /** Open the game page. Games without one aren't tappable. */
   onOpenGame?: (g: Game) => void;
   hasGame?: (g: Game) => boolean;
@@ -51,10 +55,10 @@ const GAME_WINDOW_MS = 4 * 60 * 60 * 1000;
 export type GameStatus = 'upcoming' | 'live' | 'final';
 
 /** Every game that has a bet idea on it, soonest first — or, under "My bets", the bets you tailed. */
-export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onViewChange, handicappers, onOpenIdea, onOpenGame, hasGame = () => false, onNavigate, now, onRefresh, refreshing, initialStatus, scoreOf, followsNone = false, onFindCappers }: Props) {
+export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onViewChange, handicappers, onOpenIdea, onOpenHandicapper, onOpenGame, hasGame = () => false, onNavigate, now, onRefresh, refreshing, initialStatus, scoreOf, followsNone = false, onFindCappers }: Props) {
   const [sport, setSport] = useState('all');
   // Until you pick one: Live while anything is being played, else Upcoming (Live isn't shown then).
-  const [picked, setStatus] = useState<GameStatus | null>(initialStatus ?? null);
+  const [picked, setStatus] = useRemembered<GameStatus | null>('board.status', initialStatus ?? null);
   const [ownView, setOwnView] = useState<BoardView>(viewProp);
   const view = onViewChange ? viewProp : ownView;
   const setView = onViewChange ?? setOwnView;
@@ -85,9 +89,16 @@ export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onVi
     final: 'No finished games yet.',
   };
   const capper = (id: string) => handicappers.find((h) => h.id === id)!;
+  // Who made the call, as a link to their profile (a guest we don't follow is just their name).
+  const nameLink = (i: BetIdea) => {
+    const name = i.attribution === 'guest' ? i.guestName ?? '' : shortName(capper(i.handicapperId)?.name ?? '');
+    const h = handicappers.find((x) => x.id === (i.attribution === 'guest' ? i.guestId : i.handicapperId));
+    return <CapperLink inline name={h?.name ?? name} onOpen={onOpenHandicapper && h ? () => onOpenHandicapper(h) : undefined}>{name}</CapperLink>;
+  };
 
   return (
     <Screen
+      memory={`${view}:${status}`}
       onRefresh={onRefresh}
       refreshing={refreshing}
       top={
@@ -146,6 +157,7 @@ export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onVi
             {gi.map((i) => (
               <ButtonBase
                 key={i.id}
+                component="div"
                 onClick={() => onOpenIdea?.(i)}
                 sx={(t) => ({ justifyContent: 'space-between', px: 1.25, py: 0.9, borderRadius: 2, bgcolor: alpha(t.palette.primary.main, i.attribution === 'own' ? 0.06 : 0.025), gap: 1 })}
               >
@@ -156,7 +168,7 @@ export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onVi
                 <Typography variant="caption" color="text.secondary" noWrap sx={{ flexShrink: 0 }}>
                   {i.result !== 'pending' && <><ResultBadge result={i.result} size="sm" />{' '}</>}
                   {isParlay(i) && `${isSameGame(i.legs) ? 'SGP' : 'Parlay'} · `}
-                  {i.attribution === 'guest' ? i.guestName : shortName(capper(i.handicapperId)?.name ?? '')}
+                  {nameLink(i)}
                   {i.attribution === 'lean' && ' · lean'}
                   {` · ${i.tails} tails`}
                 </Typography>

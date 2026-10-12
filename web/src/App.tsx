@@ -42,6 +42,7 @@ import { fixturesSource } from './live/source';
 import { LoadState } from './components/feedItems';
 import { MissingScreen } from './components/chrome';
 import { useRoute, type AuthStep, type Route } from './prototype/router';
+import { ScreenMemory } from './components/screenMemory';
 import { ToastBanner, HandoffSheet } from './prototype/overlays';
 import { MentionLinks } from './components/mentionText';
 import { ControlPanel } from './prototype/ControlPanel';
@@ -113,7 +114,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
   const acct = account.state;
   const demo = auth.kind === 'demo';
   const [s, dispatch] = usePrototype();
-  const { route, go, replace, back } = useRoute();
+  const { route, entry, go, replace, back } = useRoute();
   const phone = useMediaQuery('(max-width: 600px)');
   const signedIn = auth.status === 'signedIn';
   const step = route.name === 'auth' ? route.step : null;
@@ -471,6 +472,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
       onViewChange={(v) => replace(v === 'mine' ? { name: 'bets' } : { name: 'tab', tab: 'board' })}
       handicappers={cappers}
       onOpenIdea={(i) => openIdea(i.id)}
+      onOpenHandicapper={(h) => go({ name: 'capper', id: h.id })}
       onOpenGame={openGame}
       hasGame={hasGame}
       onNavigate={nav}
@@ -773,7 +775,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
         );
         break;
       case 'favorites':
-        screen = <FavoritesScreen account={a} handicappers={cappers} onBack={back} onAdd={settings.addFavorite} onRemove={settings.removeFavorite} />;
+        screen = <FavoritesScreen account={a} handicappers={cappers} onBack={back} onAdd={settings.addFavorite} onRemove={settings.removeFavorite} onOpenCapper={(id) => go({ name: 'capper', id })} />;
         break;
       case 'privacy':
         screen = <PrivacyScreen account={a} onBack={back} onChange={settings.setPrivacy} />;
@@ -834,6 +836,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
         pickedAt: (i: { momentId: string }) => momentOf(i.momentId)?.postedAt,
         onBack: back,
         onOpenIdea: (i: { id: string }) => openIdea(i.id),
+        onOpenHandicapper: (h: { id: string }) => go({ name: 'capper', id: h.id }),
       };
       screen = route.live ? (
         <LiveGameScreen key={`${route.id}-live`} id={route.id} {...props} start={fx.firstPlayOf(feed, 3)} />
@@ -841,7 +844,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
         <GameScreen key={route.id} id={route.id} {...props} onWatchReplay={() => go({ name: 'game', id: route.id, live: true })} />
       );
     } else if (real) {
-      screen = <GameInfoScreen key={route.id} id={route.id} now={s.now} game={real.game} ideas={real.ideas} handicappers={cappers} onBack={back} onOpenIdea={(i) => openIdea(i.id)} />;
+      screen = <GameInfoScreen key={route.id} id={route.id} now={s.now} game={real.game} ideas={real.ideas} handicappers={cappers} onBack={back} onOpenIdea={(i) => openIdea(i.id)} onOpenHandicapper={(h) => go({ name: 'capper', id: h.id })} />;
     } else {
       screen = sync.waiting ? pending('Game') : missing('Game', 'No bet ideas on this game.');
     }
@@ -941,6 +944,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
           onReply={(text) => sync.reply(ref, text)}
           onReact={(emoji) => sync.react(ref, emoji)}
           onOpenIdea={(i) => openIdea(i.id)}
+          onOpenCapper={(id) => go({ name: 'capper', id })}
         />
       );
     } else {
@@ -1071,7 +1075,8 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
     {/* Parlay legs read the live score of their game (real data only). */}
     <LegScoreContext.Provider value={liveBets ? scoreOf : null}>
     <MentionLinks handicappers={cappers} onOpen={(id) => go({ name: 'capper', id })}>
-      {screen}
+      {/* Each history entry remembers its screen's tab and scroll, so Back returns to it as it was. */}
+      <ScreenMemory.Provider key={entry} value={entry}>{screen}</ScreenMemory.Provider>
     </MentionLinks>
       <ToastBanner
         toast={s.toast}
