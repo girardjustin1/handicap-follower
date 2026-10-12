@@ -14,7 +14,7 @@ import { Matchup, ResultBadge, SportTag } from '../components/bet';
 import { GameStatusChip } from '../components/game';
 import type { LiveChip } from '../live/games';
 import { useState } from 'react';
-import { LiveDot } from '../components/feedItems';
+import { LiveDot, PersonalizeCard } from '../components/feedItems';
 
 export type BoardView = 'games' | 'mine';
 
@@ -35,6 +35,9 @@ interface Props {
   now?: number;
   /** Storybook: which status pill starts selected. */
   initialStatus?: GameStatus;
+  /** Following nobody: the games view shows the "Find cappers" prompt. */
+  followsNone?: boolean;
+  onFindCappers?: () => void;
   /** Pull down to refresh (touch). `refreshing` keeps the spinner up while it reloads. */
   onRefresh?: () => void;
   refreshing?: boolean;
@@ -48,7 +51,7 @@ const GAME_WINDOW_MS = 4 * 60 * 60 * 1000;
 export type GameStatus = 'upcoming' | 'live' | 'final';
 
 /** Every game that has a bet idea on it, soonest first — or, under "My bets", the bets you tailed. */
-export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onViewChange, handicappers, onOpenIdea, onOpenGame, hasGame = () => false, onNavigate, now, onRefresh, refreshing, initialStatus, scoreOf }: Props) {
+export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onViewChange, handicappers, onOpenIdea, onOpenGame, hasGame = () => false, onNavigate, now, onRefresh, refreshing, initialStatus, scoreOf, followsNone = false, onFindCappers }: Props) {
   const [sport, setSport] = useState('all');
   // Until you pick one: Live while anything is being played, else Upcoming (Live isn't shown then).
   const [picked, setStatus] = useState<GameStatus | null>(initialStatus ?? null);
@@ -108,7 +111,8 @@ export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onVi
       nav={<BottomNav value="board" onChange={onNavigate} />}
     >
       {view === 'mine' && <MyBetsSection tailed={tailed} onOpenIdea={onOpenIdea} />}
-      {view === 'games' && list.length === 0 && (
+      {view === 'games' && followsNone && <Box sx={{ pt: 1 }}><PersonalizeCard onStart={onFindCappers} /></Box>}
+      {view === 'games' && !followsNone && list.length === 0 && (
         <Typography variant="body2" sx={{ px: 2.5, py: 3, color: 'text.secondary' }}>{EMPTY[status]}</Typography>
       )}
       {view === 'games' && list.map((entry) => {
