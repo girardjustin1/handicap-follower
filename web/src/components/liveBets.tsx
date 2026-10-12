@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import ButtonBase from '@mui/material/ButtonBase';
@@ -141,6 +141,22 @@ function OutcomeBadge({ outcome }: { outcome: BetOutcome }) {
   );
 }
 
+/** A capper's avatar or name that opens their profile — inside a row that opens something else. */
+function CapperLink({ id, name, onOpenCapper, children, inline = false }: { id: string; name: string; onOpenCapper?: (id: string) => void; children: ReactNode; inline?: boolean }) {
+  if (!onOpenCapper) return <>{children}</>;
+  return (
+    <ButtonBase
+      component="span"
+      aria-label={`${name}'s profile`}
+      onClick={(e) => { e.stopPropagation(); onOpenCapper(id); }}
+      onKeyDown={(e) => e.stopPropagation()}
+      sx={{ display: inline ? 'inline' : 'inline-flex', borderRadius: inline ? 1 : 99, font: 'inherit', color: 'inherit', verticalAlign: 'baseline', textAlign: 'left' }}
+    >
+      {children}
+    </ButtonBase>
+  );
+}
+
 const LiveDot = () => <Box component="span" sx={{ display: 'inline-block', width: 7, height: 7, borderRadius: 4, bgcolor: 'fade.main', mr: 0.6, verticalAlign: 1 }} />;
 const gameLine = (g: LiveGameInfo) => `${g.clock} · ${g.away} ${g.score[0]}–${g.score[1]} ${g.home}`;
 
@@ -161,7 +177,7 @@ function Tracker({ l }: { l: LiveLeg }) {
 }
 
 /** One row of the Live tab (design A): who, the bet, the game, and the mini tracker. A parlay shows its leg in play and how many legs it has; tap → the sheet. */
-function Row({ b, onOpen }: { b: LiveBet; onOpen: () => void }) {
+function Row({ b, onOpen, onOpenCapper }: { b: LiveBet; onOpen: () => void; onOpenCapper?: (id: string) => void }) {
   const parlay = b.legs.length > 1;
   const k = parlay ? featured(b) : 0;
   const l = b.legs[k];
@@ -169,33 +185,35 @@ function Row({ b, onOpen }: { b: LiveBet; onOpen: () => void }) {
   const side = legSide(l);
   const title = parlay ? l.selection : ideaTitle(b.idea);
   return (
-    <ButtonBase onClick={onOpen} aria-haspopup="dialog" sx={{ display: 'flex', alignItems: 'center', width: '100%', minHeight: ROW_HEIGHT, textAlign: 'left', px: 2, py: 1.25, borderBottom: 1, borderColor: 'divider' }}>
+    // The row opens the preview; its avatar and name open the capper (a button can't hold buttons, so the row is a div).
+    <ButtonBase component="div" onClick={onOpen} aria-haspopup="dialog" sx={{ display: 'flex', alignItems: 'center', width: '100%', minHeight: ROW_HEIGHT, textAlign: 'left', px: 2, py: 1.25, borderBottom: 1, borderColor: 'divider' }}>
       <Box sx={srOnly}>{`${b.author.name}: ${parlay ? `${b.legs.length}-leg parlay, leg ${k + 1}: ` : ''}${title}. ${gameLine(l.game)}. ${labelOf(l)}. ${parlay ? `${legTally(b)}. ` : ''}${b.outcome ? `Final: ${b.outcome}` : side.text}.${parlay ? ' Opens every leg.' : ' Opens the tracker.'}`}</Box>
-      <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center', width: '100%' }} aria-hidden>
-        <PersonAvatar person={b.author} size={36} />
+      <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center', width: '100%' }}>
+        <CapperLink id={b.author.id} name={b.author.name} onOpenCapper={onOpenCapper}><PersonAvatar person={b.author} size={36} /></CapperLink>
         <Box sx={{ flex: 1, minWidth: 0 }}>
           {/* A parlay says how many bets are in it on the name line, so every row is the same three lines. */}
           <Typography variant="caption" component="div" sx={{ color: 'text.secondary', fontWeight: 600 }} noWrap>
-            {b.author.name}{parlay && <Box component="span" sx={{ color: 'primary.main', fontWeight: 700 }}> · {b.legs.length}-leg parlay</Box>}
+            <CapperLink inline id={b.author.id} name={b.author.name} onOpenCapper={onOpenCapper}>{b.author.name}</CapperLink>
+            {parlay && <Box component="span" aria-hidden sx={{ color: 'primary.main', fontWeight: 700 }}> · {b.legs.length}-leg parlay</Box>}
           </Typography>
-          <Typography noWrap sx={{ fontWeight: 800, fontSize: 16, lineHeight: 1.25 }}>{title}</Typography>
-          <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>{b.outcome ? <OutcomeBadge outcome={b.outcome} /> : <LiveDot />}{gameLine(l.game)}</Typography>
+          <Typography noWrap aria-hidden sx={{ fontWeight: 800, fontSize: 16, lineHeight: 1.25 }}>{title}</Typography>
+          <Typography variant="caption" aria-hidden sx={{ color: 'text.secondary', display: 'block' }}>{b.outcome ? <OutcomeBadge outcome={b.outcome} /> : <LiveDot />}{gameLine(l.game)}</Typography>
         </Box>
-        <Box sx={{ width: 108, flexShrink: 0 }}><Tracker l={l} /></Box>
+        <Box aria-hidden sx={{ width: 108, flexShrink: 0 }}><Tracker l={l} /></Box>
       </Stack>
     </ButtonBase>
   );
 }
 
 /** The slide-up for a parlay: every leg in the same row layout, then the way to the full bet. */
-export function ParlaySheet({ b, open, onClose, onOpenBet }: { b: LiveBet; open: boolean; onClose: () => void; onOpenBet?: () => void }) {
+export function ParlaySheet({ b, open, onClose, onOpenBet, onOpenCapper }: { b: LiveBet; open: boolean; onClose: () => void; onOpenBet?: () => void; onOpenCapper?: (id: string) => void }) {
   const c = useColors();
   const side = betSide(b);
   return (
     <BottomSheet open={open} onClose={onClose} label={`${b.legs.length}-leg parlay`}>
       <Stack direction="row" sx={{ alignItems: 'flex-start', justifyContent: 'space-between' }}>
         <Box>
-          <ParlayTag text={`${b.author.name} · ${b.legs.length}-leg parlay`} />
+          <CapperLink id={b.author.id} name={b.author.name} onOpenCapper={onOpenCapper}><ParlayTag text={`${b.author.name} · ${b.legs.length}-leg parlay`} /></CapperLink>
           <Typography variant="h6" component="h2" sx={{ mt: 0.5, lineHeight: 1.2 }}>
             {legTally(b)}{b.idea.statedPrice !== null ? <Box component="span" sx={{ color: 'text.secondary', fontWeight: 600 }}> · {fmtPrice(b.idea.statedPrice)}</Box> : null}
           </Typography>
@@ -230,16 +248,16 @@ export function ParlaySheet({ b, open, onClose, onOpenBet }: { b: LiveBet; open:
 }
 
 /** The slide-up for a single bet: who called it, the bet, and the full bet tracker. */
-export function BetSheet({ b, open, onClose, onOpenBet }: { b: LiveBet; open: boolean; onClose: () => void; onOpenBet?: () => void }) {
+export function BetSheet({ b, open, onClose, onOpenBet, onOpenCapper }: { b: LiveBet; open: boolean; onClose: () => void; onOpenBet?: () => void; onOpenCapper?: (id: string) => void }) {
   const c = useColors();
   const l = b.legs[0];
   return (
     <BottomSheet open={open} onClose={onClose} label={ideaTitle(b.idea)}>
       <Stack direction="row" sx={{ alignItems: 'flex-start', justifyContent: 'space-between', gap: 1 }}>
         <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center', minWidth: 0 }}>
-          <PersonAvatar person={b.author} size={36} />
+          <CapperLink id={b.author.id} name={b.author.name} onOpenCapper={onOpenCapper}><PersonAvatar person={b.author} size={36} /></CapperLink>
           <Box sx={{ minWidth: 0 }}>
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>{b.author.name}</Typography>
+            <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}><CapperLink inline id={b.author.id} name={b.author.name} onOpenCapper={onOpenCapper}>{b.author.name}</CapperLink></Typography>
             <Typography variant="h6" component="h2" sx={{ lineHeight: 1.2 }}>{ideaTitle(b.idea)}</Typography>
           </Box>
         </Stack>
@@ -265,17 +283,17 @@ export function BetSheet({ b, open, onClose, onOpenBet }: { b: LiveBet; open: bo
 }
 
 /** The Live tab's bets. Tapping any row slides up a preview: the tracker for a bet, every leg for a parlay. */
-export function LiveBets({ bets, onOpen, initialSheet = null }: { bets: LiveBet[]; onOpen?: (b: LiveBet) => void; initialSheet?: string | null }) {
+export function LiveBets({ bets, onOpen, onOpenCapper, initialSheet = null }: { bets: LiveBet[]; onOpen?: (b: LiveBet) => void; onOpenCapper?: (id: string) => void; initialSheet?: string | null }) {
   const [sheet, setSheet] = useState<string | null>(initialSheet);
   const open = bets.find((b) => b.idea.id === sheet);
   const close = () => setSheet(null);
   const go = (b: LiveBet) => { setSheet(null); onOpen?.(b); };
   return (
     <>
-      {bets.map((b) => <Row key={b.idea.id} b={b} onOpen={() => setSheet(b.idea.id)} />)}
+      {bets.map((b) => <Row key={b.idea.id} b={b} onOpen={() => setSheet(b.idea.id)} onOpenCapper={onOpenCapper} />)}
       {open && (open.legs.length > 1
-        ? <ParlaySheet b={open} open onClose={close} onOpenBet={() => go(open)} />
-        : <BetSheet b={open} open onClose={close} onOpenBet={() => go(open)} />)}
+        ? <ParlaySheet b={open} open onClose={close} onOpenBet={() => go(open)} onOpenCapper={(id) => { setSheet(null); onOpenCapper?.(id); }} />
+        : <BetSheet b={open} open onClose={close} onOpenBet={() => go(open)} onOpenCapper={(id) => { setSheet(null); onOpenCapper?.(id); }} />)}
     </>
   );
 }

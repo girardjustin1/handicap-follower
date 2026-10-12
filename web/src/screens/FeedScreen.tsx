@@ -201,7 +201,7 @@ export function FeedScreen({ items, moments, ideas, handicappers, people, episod
           {/* A show on air first (its banner), then the bets in play, then what's been said on the show. */}
           {isLive && items.filter((it) => it.kind === 'live').map(renderItem)}
           {isLive && <SectionLabel>Bets in play · {liveBets.length}</SectionLabel>}
-          <LiveBets bets={liveBets} onOpen={(b) => onOpenIdea?.(b.idea)} initialSheet={initialLiveSheet} />
+          <LiveBets bets={liveBets} onOpen={(b) => onOpenIdea?.(b.idea)} onOpenCapper={onOpenHandicapper ? (id) => { const h = handicappers.find((x) => x.id === id); if (h) onOpenHandicapper(h); } : undefined} initialSheet={initialLiveSheet} />
           {isLive && <SectionLabel>On the show</SectionLabel>}
           {isLive && items.filter((it) => it.kind !== 'live').map(renderItem)}
         </>
