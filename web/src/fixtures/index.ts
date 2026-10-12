@@ -30,6 +30,7 @@ import cowherdAvatar from '../assets/cappers/cowherd.jpg';
 import cowherdBanner from '../assets/cappers/cowherd-banner.jpg';
 import dinsickAvatar from '../assets/cappers/drewdinsick.jpg';
 import fortenbaughAvatar from '../assets/cappers/joefortenbaugh.jpg';
+import molitorAvatar from '../assets/cappers/andymolitor.jpg';
 
 export const handicappers: Handicapper[] = [
   {
@@ -63,7 +64,10 @@ export const handicappers: Handicapper[] = [
     bio: 'Picks followed from X.',
     followers: 386,
     following: 4,
-    sources: [{ kind: 'x', label: '@FemiAbebefe', url: 'https://x.com/FemiAbebefe' }],
+    sources: [
+      { kind: 'x', label: '@FemiAbebefe', url: 'https://x.com/FemiAbebefe' },
+      { kind: 'youtube', label: 'The GM Shuffle', url: 'https://www.youtube.com/@TheGMShuffle' },
+    ],
   },
   {
     id: 'allin',
@@ -136,7 +140,37 @@ export const handicappers: Handicapper[] = [
     bio: 'Betting analyst for NBC Sports Bet and co-host of the Deep Dive podcast. A regular guest on You Better You Bet.',
     followers: 0,
     following: 0,
-    sources: [{ kind: 'x', label: '@whale_capper', url: 'https://x.com/whale_capper' }],
+    sources: [
+      { kind: 'x', label: '@whale_capper', url: 'https://x.com/whale_capper' },
+      { kind: 'youtube', label: 'Deep Dive Podcast', url: 'https://www.youtube.com/@DeepDivePodcast' },
+    ],
+  },
+  {
+    id: 'andymolitor',
+    kind: 'handicapper',
+    name: 'Andy Molitor',
+    handle: 'AndyMSFW',
+    hue: '#2E7D32',
+    avatarUrl: molitorAvatar,
+    verified: false,
+    tagline: 'Co-host · Deep Dive Podcast · Betsperts',
+    bio: 'Director of Content at Betsperts and the Minnesota half of the Deep Dive Podcast with Drew Dinsick.',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'x', label: '@AndyMSFW', url: 'https://x.com/AndyMSFW' }],
+  },
+  {
+    id: 'martyhurney',
+    kind: 'handicapper',
+    name: 'Marty Hurney',
+    handle: 'martyhurney',
+    hue: '#0085CA',
+    verified: false,
+    tagline: 'Co-host · The GM Shuffle · former Panthers GM',
+    bio: 'Former Carolina Panthers general manager; co-hosts The GM Shuffle with Femi Abebefe.',
+    followers: 0,
+    following: 0,
+    sources: [],
   },
   {
     id: 'joefortenbaugh',
