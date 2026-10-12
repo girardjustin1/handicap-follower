@@ -6,6 +6,7 @@ import CheckRounded from '@mui/icons-material/CheckRounded';
 import StarRounded from '@mui/icons-material/StarRounded';
 import { BackButton, BigTitle, PageState, Pill, SettingsPage, SettingsRow, StatusLine } from '../components/settings';
 import { PersonAvatar } from '../components/social';
+import { CapperLink } from '../components/capperLink';
 import type { Handicapper } from '../domain/types';
 import type { AccountSnapshot, Result } from '../account/types';
 
@@ -13,7 +14,7 @@ import type { AccountSnapshot, Result } from '../account/types';
  * Favorites: the handicappers you never want to miss. Empty → a big star and
  * "Add favorites"; picking toggles each one straight away (saved per tap).
  */
-export function FavoritesScreen({ account, handicappers, initialPicking = false, onBack, onAdd, onRemove }: {
+export function FavoritesScreen({ account, handicappers, initialPicking = false, onBack, onAdd, onRemove, onOpenCapper }: {
   account: AccountSnapshot;
   /** Everyone you can pick from. */
   handicappers: Handicapper[];
@@ -21,6 +22,8 @@ export function FavoritesScreen({ account, handicappers, initialPicking = false,
   onBack?: () => void;
   onAdd?: (id: string) => Promise<Result>;
   onRemove?: (id: string) => Promise<Result>;
+  /** A favorite's avatar and name open their profile. */
+  onOpenCapper?: (id: string) => void;
 }) {
   const [picking, setPicking] = useState(initialPicking);
   const [busy, setBusy] = useState<string | null>(null);
@@ -102,8 +105,8 @@ export function FavoritesScreen({ account, handicappers, initialPicking = false,
       {favs.map((h) => (
         <SettingsRow
           key={h.id}
-          icon={<PersonAvatar person={h} size={44} />}
-          label={h.name}
+          icon={<CapperLink focusable={false} name={h.name} onOpen={onOpenCapper && (() => onOpenCapper(h.id))}><PersonAvatar person={h} size={44} /></CapperLink>}
+          label={<CapperLink inline name={h.name} onOpen={onOpenCapper && (() => onOpenCapper(h.id))}>{h.name}</CapperLink>}
           sub={`@${h.handle}`}
           end={
             <Pill tone="secondary" size="small" busy={busy === h.id} busyLabel={`Removing ${h.name}`} disabled={!!busy} onClick={() => void toggle(h)} aria-label={`Remove ${h.name}`}>

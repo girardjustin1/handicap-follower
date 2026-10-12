@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import Avatar from '@mui/material/Avatar';
 import BottomNavigation from '@mui/material/BottomNavigation';
 import BottomNavigationAction from '@mui/material/BottomNavigationAction';
@@ -21,6 +21,7 @@ import type { Person } from '../domain/types';
 import { PersonAvatar } from './social';
 import { InPhoneFrame } from './frame';
 import { Logo } from './Logo';
+import { ScreenMemory, recall, remember } from './screenMemory';
 
 /** A 390×844 phone viewport for screen stories (pass width/height for other phones, e.g. 375×667). */
 export function PhoneFrame({ children, aside, width = 390, height = 844 }: { children: ReactNode; aside?: ReactNode; width?: number; height?: number }) {
@@ -55,21 +56,55 @@ export function PhoneFrame({ children, aside, width = 390, height = 844 }: { chi
 /** Pull this far (after the 50% drag resistance) and let go to refresh. */
 const PULL_TRIGGER = 64;
 const PULL_MAX = 96;
+/** Frames to wait for a list to load back to its old length (about half a second). */
+const RESTORE_FRAMES = 30;
 /** The spinner stays at least this long, so a fast reload doesn't just flicker. */
 const MIN_SPIN_MS = 700;
+
+/**
+ * Back returns to where you were: the list's scroll is saved as you scroll and put back when its
+ * history entry shows again (components/screenMemory). Content that is still loading is waited
+ * for a few frames, so a long list can reach its old position.
+ */
+function useScrollMemory(ref: RefObject<HTMLDivElement | null>, name: string) {
+  const entry = useContext(ScreenMemory);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || !entry) return;
+    const y = recall<number>(entry, name);
+    let frame = 0;
+    let tries = 0;
+    if (y) {
+      const put = () => {
+        el.scrollTop = y;
+        if (el.scrollTop < y - 1 && tries++ < RESTORE_FRAMES) frame = requestAnimationFrame(put);
+      };
+      put();
+    }
+    const on = () => remember(entry, name, el.scrollTop);
+    el.addEventListener('scroll', on, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      el.removeEventListener('scroll', on);
+    };
+  }, [ref, entry, name]);
+}
 
 /**
  * Scrolling body + pinned bottom nav. With `onRefresh`, pulling down from the top of the list
  * refreshes it (touch screens). `refreshing` keeps the spinner up while the data reloads.
  */
-export function Screen({ top, children, nav, onRefresh, refreshing = false }: {
+export function Screen({ top, children, nav, onRefresh, refreshing = false, memory = '' }: {
   top?: ReactNode;
   children: ReactNode;
   nav?: ReactNode;
   onRefresh?: () => void;
   refreshing?: boolean;
+  /** Which list is showing (a tab), so each one keeps its own scroll for Back. */
+  memory?: string;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
+  useScrollMemory(scroller, `scroll:${memory}`);
   const [pull, setPull] = useState(0);
   const [spinning, setSpinning] = useState(false);
   const busy = spinning || refreshing;

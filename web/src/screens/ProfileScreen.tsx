@@ -25,6 +25,7 @@ import { RecordSheet } from '../components/record';
 import { shareUrl } from '../account/types';
 import { capperShareLink } from '../share/link';
 import Snackbar from '@mui/material/Snackbar';
+import { useRemembered } from '../components/screenMemory';
 
 export type ProfileTab = 'bets' | 'posts' | 'insights' | 'show';
 
@@ -88,8 +89,8 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], v
     void shareUrl(capperShareLink(h, ideas)).then((note) => {
       if (note) setShareNote(note);
     });
-  const [tab, setTab] = useState<ProfileTab>(initialTab);
-  const [filter, setFilter] = useState<string>('all');
+  const [tab, setTab] = useRemembered<ProfileTab>('profile.tab', initialTab);
+  const [filter, setFilter] = useRemembered<string>('profile.filter', 'all');
   const mine = ideas.filter((i) => i.handicapperId === h.id || i.guestId === h.id);
   const own = ownPicks(ideas, h.id);
   const stats = insights(ideas, h.id);
@@ -164,6 +165,7 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], v
 
   return (
     <Screen
+      memory={tab}
       top={collapsed ? <ProfileTopBar person={h} subtitle={h.tagline} onBack={onBack} actions={<HeartButton kind="capper" id={h.id} label={h.name} variant="round" />} onShare={share} /> : undefined}
       nav={<BottomNav value="cappers" onChange={onNavigate} />}
     >

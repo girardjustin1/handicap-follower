@@ -19,6 +19,7 @@ import { BET_TYPE_LABEL, fmtKickoff, fmtLine, fmtPrice, shortName, teamShort } f
 import { ideaTitle } from '../domain/derive';
 import { LiveDot } from './feedItems';
 import { PersonAvatar } from './social';
+import { CapperLink } from './capperLink';
 import { MONO } from '../theme/theme';
 import { srOnly } from './a11y';
 
@@ -270,27 +271,29 @@ export function PropMeter({ value, target, status }: { value: number; target: nu
   );
 }
 
-export function TrackedBet({ idea, author, legs, mine, onOpen }: {
+export function TrackedBet({ idea, author, legs, mine, onOpen, onOpenAuthor }: {
   idea: BetIdea;
   author: Handicapper;
   legs: { leg: Leg; track: Track | null }[];
   mine?: boolean;
   onOpen?: () => void;
+  /** Their avatar and name open the capper's profile (the rest of the row opens the bet). */
+  onOpenAuthor?: () => void;
 }) {
   const multi = idea.legs.length > 1;
   return (
     <>
       {legs.map(({ leg, track }) => (
-        <ButtonBase key={leg.selection} onClick={onOpen} sx={{ display: 'block', width: '100%', textAlign: 'left', px: 2, py: 1.5, borderBottom: 1, borderColor: 'divider' }}>
+        <ButtonBase key={leg.selection} component="div" onClick={onOpen} sx={{ display: 'block', width: '100%', textAlign: 'left', px: 2, py: 1.5, borderBottom: 1, borderColor: 'divider' }}>
           <Stack direction="row" spacing={1.25} sx={{ alignItems: 'flex-start' }}>
-            <PersonAvatar person={author} size={32} />
+            <CapperLink name={author.name} onOpen={onOpenAuthor}><PersonAvatar person={author} size={32} /></CapperLink>
             <Box sx={{ flex: 1, minWidth: 0 }}>
               <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline', justifyContent: 'space-between' }}>
                 <Typography variant="body2" sx={{ fontWeight: 700 }} noWrap>{multi ? leg.selection : ideaTitle(idea)}</Typography>
                 {track && <StatusBadge status={track.status} />}
               </Stack>
               <Typography variant="caption" color="text.secondary" component="div" noWrap>
-                {shortName(author.name)}
+                <CapperLink inline name={author.name} onOpen={onOpenAuthor}>{shortName(author.name)}</CapperLink>
                 {idea.attribution === 'lean' ? ' · lean' : idea.attribution === 'guest' ? ` · guest pick` : ''}
                 {multi ? ` · ${idea.teaserPoints ? `${idea.teaserPoints}-pt ` : ''}${BET_TYPE_LABEL[idea.betType].toLowerCase()} leg` : ` · ${BET_TYPE_LABEL[idea.betType]}`}
                 {mine && <Box component="span" sx={{ color: 'primary.main', fontWeight: 700 }}> · You tailed</Box>}
