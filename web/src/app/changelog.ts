@@ -13,6 +13,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.23.1',
+    releasedAt: '2026-10-13T00:17:27Z',
+    title: 'Behind the scenes',
+    items: [
+      'Nothing changes in the app. The early parlay card designs from Oct 10 are kept in the design library for reference, under Archive.',
+    ],
+  },
+  {
     version: '0.23.0',
     releasedAt: '2026-10-12T01:02:09Z',
     title: 'Your follows, everywhere',
