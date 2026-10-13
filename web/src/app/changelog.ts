@@ -13,6 +13,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.23.2',
+    releasedAt: '2026-10-13T00:22:52Z',
+    title: 'Behind the scenes',
+    items: [
+      'Groundwork for deleting your data when you delete your account: your takes, replies, reactions, follows, saves, notifications, devices and feedback. It isn’t switched on yet.',
+    ],
+  },
+  {
     version: '0.23.1',
     releasedAt: '2026-10-13T00:17:27Z',
     title: 'Behind the scenes',
