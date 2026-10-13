@@ -14,6 +14,9 @@
 --                                                            reactions other people left on them
 --   notifications      the user's own                         deleted
 --   favorites          the user's own                         deleted
+--   saves              the user's own (♥ on bets, games…)      deleted
+--   push_subscriptions the user's devices                     deleted
+--   feedback           the notes they sent the owner          deleted
 --   follows            the user's own, and everyone's follows
 --                      of this user (target_kind = 'user')    deleted
 --   profile_settings   the user's row                         deleted
@@ -107,6 +110,15 @@ begin
 
   delete from public.favorites where user_id = uid;
   get diagnostics n = row_count; counts := counts || jsonb_build_object('favorites', n);
+
+  delete from public.saves where user_id = uid;
+  get diagnostics n = row_count; counts := counts || jsonb_build_object('saves', n);
+
+  delete from public.push_subscriptions where user_id = uid;
+  get diagnostics n = row_count; counts := counts || jsonb_build_object('push_subscriptions', n);
+
+  delete from public.feedback where user_id = uid;
+  get diagnostics n = row_count; counts := counts || jsonb_build_object('feedback', n);
 
   delete from public.follows where user_id = uid;
   get diagnostics n = row_count; counts := counts || jsonb_build_object('follows', n);

@@ -5,11 +5,11 @@
 --   On a failure:     ERROR:  delete_user_data test FAILED (rolled back): [...]
 --
 -- Run it with the Supabase MCP execute_sql, the SQL editor, or psql against a database that has
--- migration 20261009240000_delete_user_data applied. It needs at least one bet idea, one moment
+-- migration 20261012010000_delete_user_data applied. It needs at least one bet idea, one moment
 -- and one handicapper (any will do; their counters are checked and the changes rolled back).
 --
 -- Scenario: a victim and a bystander, each with a profile, private row, settings, favorite,
--- follows (of a handicapper and of each other), a public tail/fade take on the same idea,
+-- follows (of a handicapper and of each other), a save, a push device, a feedback note, a public tail/fade take on the same idea,
 -- replies on each other's takes and on a moment, reactions on each other's posts, a
 -- notification; the victim is also an admin with a review_log row. Then the victim is deleted.
 
@@ -52,6 +52,10 @@ begin
     (victim, 'handicapper', v_hc::text), (other, 'handicapper', v_hc::text),
     (victim, 'user', other), (other, 'user', victim);
   insert into public.admins (user_id) values (victim);
+  insert into public.saves (user_id, kind, target_id) values (victim, 'bet', v_idea::text), (other, 'bet', v_idea::text);
+  insert into public.push_subscriptions (user_id, endpoint, p256dh, auth) values
+    (victim, 'https://push.example/cleanup-victim', 'k', 'a'), (other, 'https://push.example/cleanup-other', 'k', 'a');
+  insert into public.feedback (user_id, screen, text) values (victim, 'Feed', 'victim note'), (other, 'Feed', 'other note');
 
   -- Takes, replies, reactions
   insert into public.takes (idea_id, author_id, action, text, is_private) values (v_idea, victim, 'tail', 'victim note', false) returning id into v_take;
@@ -113,6 +117,9 @@ begin
   if (select count(*) from public.replies where author_id = other) <> 2 then fails := fails || 'other replies: expected 2 left (own take + moment)'::text; end if;
   if (select count(*) from public.reactions where user_id = other) <> 2 then fails := fails || 'other reactions: expected 2 left (own reply + moment)'::text; end if;
   if (select count(*) from public.notifications where user_id = other) <> 1 then fails := fails || 'other notification gone'::text; end if;
+  if (select count(*) from public.saves where user_id = other) <> 1 then fails := fails || 'other save gone'::text; end if;
+  if (select count(*) from public.push_subscriptions where user_id = other) <> 1 then fails := fails || 'other push device gone'::text; end if;
+  if (select count(*) from public.feedback where user_id = other) <> 1 then fails := fails || 'other feedback gone'::text; end if;
 
   -- 4. Audit row kept, anonymized.
   if (select count(*) from public.review_log where idea_id = v_idea and actor_id = 'deleted_user') < 1 then
@@ -137,7 +144,8 @@ begin
   if (first_run ->> 'profiles')::int <> 1 or (first_run ->> 'takes')::int <> 1 or (first_run ->> 'replies')::int <> 3
      or (first_run ->> 'replies_on_their_takes')::int <> 1 or (first_run ->> 'reactions')::int <> 2
      or (first_run ->> 'follows')::int <> 2 or (first_run ->> 'followed_by')::int <> 1
-     or (first_run ->> 'review_log_anonymized')::int <> 1 or (first_run ->> 'admins')::int <> 1 then
+     or (first_run ->> 'review_log_anonymized')::int <> 1 or (first_run ->> 'admins')::int <> 1
+     or (first_run ->> 'saves')::int <> 1 or (first_run ->> 'push_subscriptions')::int <> 1 or (first_run ->> 'feedback')::int <> 1 then
     fails := fails || format('unexpected first-run counts %s', first_run);
   end if;
   if exists (select 1 from jsonb_each_text(second_run) e where e.value <> '0') then
