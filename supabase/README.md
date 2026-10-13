@@ -22,6 +22,9 @@ Clerk (user.deleted) ──Svix-signed POST──▶ functions/v1/clerk-webhook 
 | `takes` | their takes, plus other people's replies and reactions on those takes | deleted |
 | `notifications` | their notifications | deleted |
 | `favorites` | their favorites | deleted |
+| `saves` | their ♥ saves (bets, moments, games) | deleted |
+| `push_subscriptions` | their devices for push notifications | deleted |
+| `feedback` | the notes they sent from the Feedback sheet | deleted |
 | `follows` | what they follow, and everyone's follows of them | deleted |
 | `profile_settings`, `profile_private` | settings, birthday, PIN hash | deleted |
 | `admins` | their admin row | deleted |
