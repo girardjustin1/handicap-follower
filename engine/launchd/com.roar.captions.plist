@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.roar.captions</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/zsh</string>
+    <string>/Users/girardjustin/Library/Application Support/ROAR/captions-run.sh</string>
+  </array>
+  <!-- Every 15 minutes; the script itself skips 1–8 AM and any time a full engine run is going. -->
+  <key>StartInterval</key>
+  <integer>900</integer>
+  <key>StandardOutPath</key>
+  <string>/Users/girardjustin/Library/Logs/ROAR/captions.launchd.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/girardjustin/Library/Logs/ROAR/captions.launchd.err.log</string>
+</dict>
+</plist>
