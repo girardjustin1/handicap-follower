@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.24.0',
-    releasedAt: null,
+    releasedAt: '2026-10-14T19:01:44Z',
     title: 'New: Hold The Phone',
     items: [
       'Hold The Phone (Gavin, Loops & Danny) is now a capper you can follow: their Monday NFL picks, Thursday and Monday night best bets, college Saturdays and the Sunday live call-in. Callers’ picks show as guest picks.',
