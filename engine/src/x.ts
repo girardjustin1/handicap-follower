@@ -32,7 +32,7 @@ import type { Budget } from './budget.ts';
 import { claudeCost } from './budget.ts';
 import { countInputTokens } from './extract.ts';
 import {
-  IMAGE_TOKENS, MAX_ATTEMPTS, MAX_IMAGES, X_ACCOUNTS, X_SCHEMA, X_SYSTEM, batchId, etDate, etStamp, extractBatch, idCmp, loadBatch, maxPost,
+  IMAGE_TOKENS, MAX_ATTEMPTS, MAX_IMAGES, X_ACCOUNTS, X_MIN_OUTPUT_TOKENS, X_SCHEMA, X_SYSTEM, batchId, etDate, etStamp, extractBatch, idCmp, loadBatch, maxPost,
   newPosts, nextCursor, postsPrompt, readTimeline, xEstimate, type BatchFile, type Estimate, type LoadCtx,
 } from '../../supabase/functions/_shared/x-core.ts';
 import type { MatchedFile } from './load.ts';

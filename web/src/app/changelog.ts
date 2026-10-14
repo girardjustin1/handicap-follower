@@ -13,8 +13,17 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.23.4',
+    releasedAt: null,
+    title: 'More picks from X',
+    items: [
+      'Picks Drew Dinsick, Joe Fortenbaugh and Andy Molitor post on X now come in, like Cody’s and Femi’s.',
+      'Fix: X posts with a photo (a bet slip, say) could stop an account’s posts from being read for days. They’re read again, and nothing was missed: the posts that waited had no picks.',
+    ],
+  },
+  {
     version: '0.23.3',
-    releasedAt: '2026-10-14T17:46:27Z',
+    releasedAt: '2026-10-14T17:44:59Z',
     title: 'Shows land sooner',
     items: [
       'New episodes now show up within about 15 minutes of YouTube adding their captions, instead of waiting for the next scheduled check, which could be hours away. Live streams get their captions a while after they end, so they arrive then.',
