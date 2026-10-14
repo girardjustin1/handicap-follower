@@ -10,6 +10,7 @@ import { fmtCount } from '../domain/format';
 import { insights } from '../domain/derive';
 import { BottomNav, FeedTopBar, Screen, type NavKey } from '../components/chrome';
 import { PersonAvatar } from '../components/social';
+import { srOnly } from '../components/a11y';
 
 interface Props {
   handicappers: Handicapper[];
@@ -18,34 +19,16 @@ interface Props {
   onToggleFollow?: (h: Handicapper) => void;
   onOpen?: (h: Handicapper) => void;
   onNavigate?: (k: NavKey) => void;
-  /** Design exploration: where the won-lost-push record sits on each row (Storybook only until one is picked). */
-  recordStyle?: RecordStyle;
 }
-
-export type RecordStyle = 'inline' | 'pill' | 'bar';
 
 type Rec = { won: number; lost: number; push: number };
+/** Won-lost-push, the same record as the capper's profile (own picks; leans and guest picks left out). */
 const recordText = (r: Rec) => `${r.won}-${r.lost}${r.push ? `-${r.push}` : ''}`;
+/** Win rate leaves pushes out, as on the profile; null with nothing won or lost. */
 const winPct = (r: Rec) => (r.won + r.lost ? Math.round((r.won / (r.won + r.lost)) * 100) : null);
-const spoken = (r: Rec) => `Record ${r.won} won, ${r.lost} lost${r.push ? `, ${r.push} push` : ''}`;
+const spoken = (r: Rec) => `Record ${r.won} won, ${r.lost} lost${r.push ? `, ${r.push} push` : ''}${winPct(r) === null ? '' : `, ${winPct(r)}% won`}`;
 
-/** C: losses grow left in red, wins right in green, from a centre line (as on the profile's Record sheet). */
-function SplitBar({ r }: { r: Rec }) {
-  const max = Math.max(r.won, r.lost, 1);
-  const bar = (n: number, side: 'l' | 'r') => ({
-    height: 8, width: `${(n / max) * 100}%`, minWidth: n ? 3 : 0, bgcolor: side === 'l' ? 'fade.main' : 'tail.main',
-    borderRadius: side === 'l' ? '4px 0 0 4px' : '0 4px 4px 0',
-  });
-  return (
-    <Stack direction="row" sx={{ alignItems: 'center', width: 112, flexShrink: 0 }} aria-hidden>
-      <Box sx={{ flex: 1, display: 'flex', justifyContent: 'flex-end' }}><Box sx={bar(r.lost, 'l')} /></Box>
-      <Box sx={{ width: 2, height: 14, bgcolor: 'text.secondary', opacity: 0.5, mx: '1px' }} />
-      <Box sx={{ flex: 1, display: 'flex' }}><Box sx={bar(r.won, 'r')} /></Box>
-    </Stack>
-  );
-}
-
-export function CappersScreen({ handicappers, ideas, following, onToggleFollow, onOpen, onNavigate, recordStyle }: Props) {
+export function CappersScreen({ handicappers, ideas, following, onToggleFollow, onOpen, onNavigate }: Props) {
   return (
     <Screen top={<FeedTopBar title="Cappers" />} nav={<BottomNav value="cappers" onChange={onNavigate} />}>
       <Typography variant="body2" color="text.secondary" sx={{ px: 2.5, pb: 1 }}>
@@ -64,46 +47,26 @@ export function CappersScreen({ handicappers, ideas, following, onToggleFollow, 
                 <Typography variant="subtitle1" noWrap>{h.name}</Typography>
                 <Typography variant="caption" color="text.secondary" noWrap component="div">@{h.handle} · {fmtCount(h.followers)} followers</Typography>
               </ButtonBase>
-              {recordStyle === 'pill' ? (
-                <Stack spacing={0.5} sx={{ alignItems: 'flex-end', flexShrink: 0 }}>
-                  <Button size="small" variant={on ? 'outlined' : 'contained'} onClick={() => onToggleFollow?.(h)} sx={{ minWidth: 92 }}>
-                    {on ? 'Following' : 'Follow'}
-                  </Button>
-                  <Box sx={{ textAlign: 'right' }} aria-label={graded ? spoken(s) : 'No graded bets yet'}>
-                    <Typography variant="mono" component="div" sx={{ fontSize: 15, fontWeight: 700, lineHeight: 1.2 }}>{graded ? recordText(s) : '—'}</Typography>
-                    <Typography variant="caption" color="text.secondary" component="div" sx={{ lineHeight: 1.2 }}>{pct === null ? 'no results yet' : `${pct}% won`}</Typography>
-                  </Box>
-                </Stack>
-              ) : (
-                <Button size="small" variant={on ? 'outlined' : 'contained'} onClick={() => onToggleFollow?.(h)} sx={{ minWidth: 92 }}>
-                  {on ? 'Following' : 'Follow'}
-                </Button>
-              )}
+              <Button size="small" variant={on ? 'outlined' : 'contained'} onClick={() => onToggleFollow?.(h)} sx={{ minWidth: 92 }}>
+                {on ? 'Following' : 'Follow'}
+              </Button>
             </Stack>
             <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mt: 1.25, pl: 8.5, color: 'text.secondary' }}>
               {h.sources.map((src) => (src.kind === 'youtube' ? <YouTube key={src.label} sx={{ fontSize: 16, color: '#FF0033' }} /> : <XIcon key={src.label} sx={{ fontSize: 13 }} />))}
               <Typography variant="caption">
-                {recordStyle === 'inline' && graded > 0 && (
-                  <><Box component="span" aria-label={spoken(s)} sx={(t) => ({ ...t.typography.mono, fontWeight: 800, color: 'text.primary' })}>{recordText(s)}</Box>{pct !== null && ` (${pct}%)`} · </>
+                {/* The record leads the line once anything is graded: "18-25-1 (42%) · 44 bets · mostly NFL". */}
+                {graded > 0 && (
+                  <>
+                    <Box component="span" sx={srOnly}>{spoken(s)}. </Box>
+                    <Box component="span" aria-hidden sx={(t) => ({ ...t.typography.mono, fontWeight: 800, color: 'text.primary' })}>{recordText(s)}</Box>
+                    <span aria-hidden>{pct !== null && ` (${pct}%)`}</span>{' · '}
+                  </>
                 )}
-                {s.total} {s.total === 1 ? 'bet' : 'bets'}{recordStyle === 'inline' ? '' : ' named'}
+                {s.total} {s.total === 1 ? 'bet' : 'bets'}{graded > 0 ? '' : ' named'}
                 {s.sports.length > 0 && ` · mostly ${s.sports[0].key}`}
-                {s.betTypes.length > 0 && recordStyle !== 'inline' && ` · ${s.betTypes.length} ${s.betTypes.length === 1 ? 'bet type' : 'bet types'}`}
+                {s.betTypes.length > 0 && !graded && ` · ${s.betTypes.length} ${s.betTypes.length === 1 ? 'bet type' : 'bet types'}`}
               </Typography>
             </Stack>
-            {recordStyle === 'bar' && (
-              <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center', mt: 1, pl: 8.5 }} aria-label={graded ? spoken(s) : 'No graded bets yet'}>
-                {graded > 0 ? (
-                  <>
-                    <SplitBar r={s} />
-                    <Typography variant="mono" sx={{ fontSize: 14, fontWeight: 700 }}>{recordText(s)}</Typography>
-                    <Typography variant="caption" color="text.secondary">{pct === null ? '' : `${pct}% won`}{s.pending ? ` · ${s.pending} pending` : ''}</Typography>
-                  </>
-                ) : (
-                  <Typography variant="caption" color="text.secondary">No results yet{s.pending ? ` · ${s.pending} pending` : ''}</Typography>
-                )}
-              </Stack>
-            )}
           </Box>
         );
       })}
