@@ -236,6 +236,7 @@ describe('CHANNELS', () => {
     assert.equal(slug('The Herd with Colin Cowherd'), 'cowherd');
     assert.equal(slug('Deep Dive Podcast'), 'drewdinsick');
     assert.equal(slug('The GM Shuffle'), 'abebefe');
+    assert.equal(slug('Hold The Phone'), 'holdthephone');
     assert.equal(slug('Some Other Show'), undefined);
   });
 });

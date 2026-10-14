@@ -31,6 +31,7 @@ import cowherdBanner from '../assets/cappers/cowherd-banner.jpg';
 import dinsickAvatar from '../assets/cappers/drewdinsick.jpg';
 import fortenbaughAvatar from '../assets/cappers/joefortenbaugh.jpg';
 import molitorAvatar from '../assets/cappers/andymolitor.jpg';
+import holdThePhoneAvatar from '../assets/cappers/holdthephone.jpg';
 
 export const handicappers: Handicapper[] = [
   {
@@ -158,6 +159,20 @@ export const handicappers: Handicapper[] = [
     followers: 0,
     following: 0,
     sources: [{ kind: 'x', label: '@AndyMSFW', url: 'https://x.com/AndyMSFW' }],
+  },
+  {
+    id: 'holdthephone',
+    kind: 'handicapper',
+    name: 'Hold The Phone',
+    handle: 'HoldThe_Phone',
+    hue: '#C8102E',
+    avatarUrl: holdThePhoneAvatar,
+    verified: false,
+    tagline: 'Gavin, Loops & Danny · presented by BetMGM',
+    bio: 'A sports-betting show with new picks every day: Monday NFL picks and opening lines, Thursday and Monday night best bets, college Saturdays, and a Sunday live call-in before the 1 PM games.',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'youtube', label: 'Hold The Phone', url: 'https://www.youtube.com/@HoldthePhoneShow' }],
   },
   {
     id: 'martyhurney',

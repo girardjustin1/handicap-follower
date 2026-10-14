@@ -152,3 +152,14 @@ test('a YouTube rate limit (429) is retried next run, never a strike; other fail
   // Captions: both tracks first, then each on its own.
   assert.deepEqual(CAPTION_TRIES, ['en,en-orig', 'en-orig', 'en']);
 });
+
+test('Hold The Phone: Videos and Streams, picks episodes only', () => {
+  const s = youtubeSource({ slug: 'holdthephone', name: 'Hold The Phone', handicapperId: 'h', kind: 'youtube', label: '', url: 'https://www.youtube.com/@HoldthePhoneShow/streams' });
+  assert.deepEqual(s.listUrls, ['https://www.youtube.com/@HoldthePhoneShow/videos', 'https://www.youtube.com/@HoldthePhoneShow/streams']);
+  assert.equal(s.listUrl, 'https://www.youtube.com/@HoldthePhoneShow/videos');
+  for (const t of ['NFL Week 6 Betting Picks & Opening Line Predictions', 'Best Bets Monday Night Football: Bills vs Rams',
+    'Best Bets College Football Week 6: Georgia-Alabama, Texas-Oklahoma', 'NFL Week 5 LIVE: Best Bets & Subscribers Call-In!']) assert.ok(wantsTitle(s, t), t);
+  for (const t of ['Turning $10 into $10,000 (NFL Ladder Challenge)', '76ers - Knicks: End Game Reaction LIVE']) assert.ok(!wantsTitle(s, t), t);
+  // One-tab shows keep a single list.
+  assert.deepEqual(youtubeSource({ ...s, slug: 'kostos', url: 'https://www.youtube.com/@TheKostos' }).listUrls, ['https://www.youtube.com/@TheKostos/streams']);
+});
