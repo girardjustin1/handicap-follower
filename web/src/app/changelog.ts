@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.26.0',
-    releasedAt: null,
+    releasedAt: '2026-10-14T21:28:51Z',
     title: 'Records up front on Insights',
     items: [
       'A capper’s Insights tab now shows their record by league and by bet type right away, losses in red and wins in green from a centre line, instead of the blue bars. No more tapping Record to see it.',
