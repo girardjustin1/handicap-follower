@@ -223,18 +223,40 @@ export async function videoInfo(id: string, infoPath: URL): Promise<VideoInfo> {
   return parseInfo(JSON.parse(out));
 }
 
+/** Which caption tracks to ask for, in order: both at once, then each alone. YouTube rate-limits
+ * (HTTP 429) the two-track request more readily; one track on its own usually still comes back. */
+export const CAPTION_TRIES: string[] = ['en,en-orig', 'en-orig', 'en'];
+
+/** A temporary refusal from YouTube (rate limit): try again next run, not a strike against the video. */
+export const isRateLimited = (msg: string) => /HTTP Error 429|Too Many Requests/i.test(msg);
+
+/**
+ * How a failed video is recorded: attempts and whether to give up on it. A rate limit is not
+ * counted, so a busy YouTube never drops a video for good; anything else counts toward MAX_ATTEMPTS.
+ */
+export function failureRecord(prevAttempts: number, msg: string): { attempts: number; permanent: boolean; rateLimited: boolean } {
+  const rateLimited = isRateLimited(msg);
+  const attempts = rateLimited ? prevAttempts : prevAttempts + 1;
+  return { attempts, permanent: !rateLimited && attempts >= MAX_ATTEMPTS, rateLimited };
+}
+
 /** Fetch English auto-captions as json3 into episodes/captions/<id>.en(.orig).json3. */
 export async function fetchCaptions(infoPath: URL, captionsDir: URL, id: string): Promise<URL | null> {
-  await ytdlp([
-    '--load-info-json', infoPath.pathname,
-    '--skip-download', '--write-auto-subs', '--write-subs',
-    '--sub-langs', 'en,en-orig', '--sub-format', 'json3',
-    '-o', `${captionsDir.pathname}%(id)s.%(ext)s`,
-  ]).catch((e) => {
-    // yt-dlp exits non-zero when one of the two variants fails (e.g. HTTP 429) even if the other landed.
-    if (!localCaptionFile(captionsDir, id)) throw e;
-  });
-  return localCaptionFile(captionsDir, id);
+  let last: unknown = null;
+  for (const langs of CAPTION_TRIES) {
+    await ytdlp([
+      '--load-info-json', infoPath.pathname,
+      '--skip-download', '--write-auto-subs', '--write-subs',
+      '--sub-langs', langs, '--sub-format', 'json3',
+      '-o', `${captionsDir.pathname}%(id)s.%(ext)s`,
+    ]).then(() => { last = null; }, (e) => { last = e; });
+    // yt-dlp exits non-zero when one of two variants fails (e.g. HTTP 429) even if the other landed.
+    const file = localCaptionFile(captionsDir, id);
+    if (file) return file;
+    // No error and no file: YouTube has no captions yet; asking for one track won't change that.
+    if (!last) return null;
+  }
+  throw last;
 }
 
 /** Bare audio for Whisper: mono 16 kHz 64 kbps mp3 (~0.5 MB a minute). Free; the transcription is what costs. */

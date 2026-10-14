@@ -1,0 +1,52 @@
+#!/bin/zsh
+# ROAR engine: scheduled run on this Mac (launchd: com.roar.engine), 9 times a day.
+# Finds and processes new episodes (Claude spend capped at $2 per run), grades finished
+# games, refreshes lines and sends alerts.
+#
+# Installed at ~/Library/Application Support/ROAR/engine-run.sh; this copy in the repo
+# (engine/launchd/engine-run.sh) is the versioned one — edit here, then copy it there.
+# Shares engine.lock with the caption watcher (captions-run.sh): they never run at once.
+set -u
+export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+# Xcode's git directly: the /usr/bin/git stub is blocked from ~/Documents under launchd.
+GIT=/Applications/Xcode.app/Contents/Developer/usr/bin/git
+[ -x "$GIT" ] || GIT=/Library/Developer/CommandLineTools/usr/bin/git
+REPO="$HOME/Documents/trade/handicap-follower"
+RUNNER="$HOME/Documents/trade/hf-worktrees/engine-runner"
+LOG="$HOME/Library/Logs/ROAR/engine-$(date +%Y-%m-%d).log"
+exec >>"$LOG" 2>&1
+# launchd starts us in a directory we may not be allowed to read; git needs a readable cwd.
+cd "$RUNNER" || { echo "cannot cd to $RUNNER"; exit 1; }
+echo "=== $(date '+%Y-%m-%d %H:%M:%S %Z') run start"
+# Only one run at a time. The caption watcher may hold the lock for a minute or two (longer
+# while it imports an episode): wait for it rather than skip this run's grading and alerts.
+# A lock older than 2 hours is left over from a run that died (the Mac slept, say).
+LOCK="$HOME/Library/Application Support/ROAR/engine.lock"
+WAITED=0
+while ! mkdir "$LOCK" 2>/dev/null; do
+  if [ $(( $(date +%s) - $(stat -f %m "$LOCK" 2>/dev/null || date +%s) )) -gt 7200 ]; then
+    echo "removing a stale lock"; rmdir "$LOCK" 2>/dev/null; continue
+  fi
+  if [ "$WAITED" -ge 1200 ]; then echo "another run still in progress after 20 minutes; skipping"; exit 0; fi
+  sleep 30; WAITED=$(( WAITED + 30 ))
+done
+[ "$WAITED" -gt 0 ] && echo "waited ${WAITED}s for the caption watcher"
+trap 'rmdir "$LOCK"' EXIT
+# No self-update here: macOS blocks git in ~/Documents for background jobs. The runner
+# worktree is moved to the latest main by hand after engine changes merge (see VERSION).
+echo "engine at $(cat "$RUNNER/.roar-engine-version" 2>/dev/null || echo unknown)"
+cd "$RUNNER/engine" || exit 1
+pnpm install --frozen-lockfile --silent || echo "warning: pnpm install failed"
+echo "--- ingest"
+pnpm -s ingest --spend --max-usd 2 || echo "ingest exited $?"
+echo "--- discord-import"
+pnpm -s discord-import --spend --max-usd 0.5 || echo "discord-import exited $?"
+echo "--- grade"
+pnpm -s grade || echo "grade exited $?"
+echo "--- refresh-lines"
+pnpm -s refresh-lines || echo "refresh-lines exited $?"
+echo "--- notify"
+pnpm -s notify || echo "notify exited $?"
+echo "--- push"
+pnpm -s push || echo "push exited $?"
+echo "=== $(date '+%H:%M:%S') run end"
