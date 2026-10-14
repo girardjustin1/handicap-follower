@@ -10,12 +10,13 @@ export const SUPABASE_PROJECT_REF = 'onrsnvfdrmdabdfpbmfv';
 
 /**
  * How each followed show is published on YouTube. Keyed by handicapper slug.
- *   tab    which channel tab holds the full episodes
+ *   tab    which channel tab holds the full episodes (or several: a show with picks videos and live streams)
  *   hosts  who hosts it (their bets are "own", not "guest"); passed to extract --host
  *   notes  printed once per run so nobody wonders why a tab is ignored
  *   titleMatch  only videos whose title matches are ingested (a channel of opinion clips with one picks video a week)
  */
-export const YOUTUBE_SHOWS: Record<string, { tab: 'streams' | 'videos'; hosts: string[]; notes?: string[]; titleMatch?: RegExp }> = {
+type Tab = 'streams' | 'videos';
+export const YOUTUBE_SHOWS: Record<string, { tab: Tab | Tab[]; hosts: string[]; notes?: string[]; titleMatch?: RegExp }> = {
   kostos: { tab: 'streams', hosts: ['Nick Kostos'] },
   allin: {
     tab: 'videos',
@@ -36,6 +37,15 @@ export const YOUTUBE_SHOWS: Record<string, { tab: 'streams' | 'videos'; hosts: s
     hosts: ['Drew Dinsick'],
     titleMatch: /^(?!.*\b(2nd|second)[- ]half\b)/i,
     notes: ['Deep Dive\'s "2nd Half Bets" streams are skipped (second-half bets can\'t be graded yet).'],
+  },
+  // Gavin McHugh, Loops ("Dr. Locks") and Danny ("Glue Guy"), credited as one capper: the show.
+  // Picks episodes on Videos (Monday picks, TNF, college, Saturday best bets, MNF) and the
+  // Sunday live call-in on Streams; callers' picks are guest picks. Clips without picks skipped.
+  holdthephone: {
+    tab: ['videos', 'streams'],
+    hosts: ['Gavin', 'Gavin McHugh', 'Loops', 'Loop', 'Danny', 'Dr. Locks', 'Glue Guy', 'Hold The Phone'],
+    titleMatch: /\bbest bets\b|\bbetting picks\b/i,
+    notes: ['Hold The Phone: only picks episodes (Best Bets / Betting Picks) from Videos and Streams; other clips are skipped.'],
   },
   // Femi Abebefe and Marty Hurney: a Thursday "Preview" (the picks) and a Monday "Takeaways" recap.
   abebefe: {
@@ -59,6 +69,8 @@ export interface YoutubeSource extends Source {
   kind: 'youtube';
   /** e.g. https://www.youtube.com/@TheKostos/streams */
   listUrl: string;
+  /** Every tab the show is followed on (listUrl is the first). */
+  listUrls: string[];
   hosts: string[];
   notes: string[];
   titleMatch: RegExp | null;
@@ -71,7 +83,8 @@ export function youtubeSource(s: Source): YoutubeSource {
   return {
     ...s,
     kind: 'youtube',
-    listUrl: `${root}/${show?.tab ?? 'videos'}`,
+    listUrl: `${root}/${[show?.tab ?? 'videos'].flat()[0]}`,
+    listUrls: [show?.tab ?? 'videos'].flat().map((t) => `${root}/${t}`),
     hosts: show?.hosts ?? [s.name],
     notes: show?.notes ?? [],
     titleMatch: show?.titleMatch ?? null,

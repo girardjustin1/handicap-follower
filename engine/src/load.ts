@@ -58,6 +58,7 @@ export const CHANNELS: { match: RegExp; slug: string; hosts: string[] }[] = [
   { match: /colin cowherd|the herd/i, slug: 'cowherd', hosts: ['Colin Cowherd'] },
   { match: /deep dive/i, slug: 'drewdinsick', hosts: ['Drew Dinsick'] },
   { match: /gm shuffle/i, slug: 'abebefe', hosts: ['Femi Abebefe'] },
+  { match: /hold the phone/i, slug: 'holdthephone', hosts: ['Gavin', 'Gavin McHugh', 'Loops', 'Loop', 'Danny', 'Dr. Locks', 'Glue Guy', 'Hold The Phone'] },
 ];
 
 export interface AliasRow { handicapper_id: string; alias: string; match: 'attribution' | 'mention' }
