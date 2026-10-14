@@ -609,6 +609,29 @@ pnpm make-admin --remove you@example.com
 
 ### The scheduled run on the owner's Mac
 
+Versioned copies of both scripts live in `engine/launchd/` (edit there, then copy to
+`~/Library/Application Support/ROAR/`):
+
+- `engine-run.sh` (launchd `com.roar.engine`, 9 times a day): ingest, discord-import, grade,
+  refresh-lines, notify, push.
+- `captions-run.sh` (launchd `com.roar.captions`, every 15 minutes, quiet 1–8 AM): only
+  `ingest --sources youtube --spend --max-usd 2`, so a show is imported within ~15 minutes of
+  YouTube publishing its captions (a live stream gets them some time after it ends) instead
+  of waiting for the next full run. Same one-time cost per episode; listing channels is free.
+
+Both take `engine.lock`, so they never run at once. The full run waits up to 20 minutes for
+the watcher; the watcher skips its turn while a full run is going. A YouTube rate limit
+(HTTP 429) is not a strike against a video (`failureRecord`): it is simply tried again, and
+captions are asked for one track at a time if both at once is refused (`CAPTION_TRIES`).
+
+Install or update the watcher:
+
+```zsh
+cp engine/launchd/{engine-run.sh,captions-run.sh} ~/Library/Application\ Support/ROAR/
+cp engine/launchd/com.roar.captions.plist ~/Library/LaunchAgents/
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.roar.captions.plist
+```
+
 `~/Library/Application Support/ROAR/engine-run.sh` (launchd `com.roar.engine`) runs
 `ingest` then `grade` in the `engine-runner` worktree. To keep prices current and feed
 line-move alerts, add this after the `grade` line (the script is not in the repo; edit it
