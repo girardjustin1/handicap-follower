@@ -74,13 +74,13 @@ export const ProfileKenGuestPick: Story = { name: 'Ken · Bets · guest pick sai
 export const ProfileKenGuestPickOnAir: Story = { name: 'Ken · On the show · on air (sample)', render: kenProfile('show', [kenSample.appearance, ...appearances], true) };
 export const ProfileKenGuestPickRecord: Story = { name: 'Ken · Insights · record counts the guest pick (sample)', render: kenProfile('insights', [kenSample.appearance, ...appearances], true) };
 
-// Cody with a sample graded record (46-45-1, invented): tap Record on Insights for the breakdown.
+// Cody with a sample graded record (46-45-1, invented): Insights shows it by league and bet type.
 const cody = handicappers.find((h) => h.id === 'codybrown')!;
-const codyRecord = (open: boolean, collapsed = true) => () => (
-  <ProfileScreen handicapper={cody} ideas={sampleRecord(cody.id)} moments={moments} now={NOW} initialTab="insights" collapsed={collapsed} isFollowing initialRecordOpen={open} onBack={fn()} onFollow={fn()} onOpenIdea={fn()} />
+const codyRecord = (collapsed = true) => () => (
+  <ProfileScreen handicapper={cody} ideas={sampleRecord(cody.id)} moments={moments} now={NOW} initialTab="insights" collapsed={collapsed} isFollowing onBack={fn()} onFollow={fn()} onOpenIdea={fn()} />
 );
-export const ProfileRecordTile: Story = { name: 'Cody · Insights · Record tile opens the breakdown (sample)', render: codyRecord(false) };
-export const ProfileRecordSheet: Story = { name: 'Cody · Record by league & bet type (sample)', render: codyRecord(true) };
+export const ProfileRecordTile: Story = { name: 'Cody · Insights · record by league & bet type (sample)', render: codyRecord() };
+export const ProfileInsightsNoResults: Story = { name: 'Insights · no results yet', render: profile(handicappers.find((h) => h.id === 'cowherd')!, 'insights', false, false) };
 
 const cowherd = handicappers.find((h) => h.id === 'cowherd')!;
 export const ProfileCowherd: Story = { name: 'Colin Cowherd (top of profile, no picks yet)', render: profile(cowherd, 'bets', false, false) };
