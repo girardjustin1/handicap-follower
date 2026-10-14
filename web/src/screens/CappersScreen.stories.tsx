@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import { CappersScreen } from './CappersScreen';
+import type { BetIdea } from '../domain/types';
 import { handicappers, ideas } from '../fixtures';
 import { screenMeta } from './storyData';
 
@@ -14,4 +15,13 @@ export const Cappers: Story = {
 export const CappersNone: Story = {
   name: 'Following nobody',
   render: () => <CappersScreen handicappers={handicappers} ideas={ideas} following={[]} onToggleFollow={fn()} onOpen={fn()} />,
+};
+
+// Each row's record ("2-2 (50%)") once a capper has graded bets. SAMPLE results: the fixtures'
+// calls are mostly ungraded, so these are spread so each capper shows a different record.
+const RESULTS: BetIdea['result'][] = ['won', 'lost', 'won', 'lost', 'lost', 'push', 'won', 'pending'];
+const graded = ideas.map((i, k) => ({ ...i, result: RESULTS[(k * 3 + i.handicapperId.length) % RESULTS.length] }));
+export const CappersRecords: Story = {
+  name: 'With records (sample results)',
+  render: () => <CappersScreen handicappers={handicappers} ideas={graded} following={['kostos', 'abebefe', 'allin', 'codybrown']} onToggleFollow={fn()} onOpen={fn()} />,
 };

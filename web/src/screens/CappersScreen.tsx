@@ -10,6 +10,7 @@ import { fmtCount } from '../domain/format';
 import { insights } from '../domain/derive';
 import { BottomNav, FeedTopBar, Screen, type NavKey } from '../components/chrome';
 import { PersonAvatar } from '../components/social';
+import { srOnly } from '../components/a11y';
 
 interface Props {
   handicappers: Handicapper[];
@@ -20,6 +21,13 @@ interface Props {
   onNavigate?: (k: NavKey) => void;
 }
 
+type Rec = { won: number; lost: number; push: number };
+/** Won-lost-push, the same record as the capper's profile (own picks; leans and guest picks left out). */
+const recordText = (r: Rec) => `${r.won}-${r.lost}${r.push ? `-${r.push}` : ''}`;
+/** Win rate leaves pushes out, as on the profile; null with nothing won or lost. */
+const winPct = (r: Rec) => (r.won + r.lost ? Math.round((r.won / (r.won + r.lost)) * 100) : null);
+const spoken = (r: Rec) => `Record ${r.won} won, ${r.lost} lost${r.push ? `, ${r.push} push` : ''}${winPct(r) === null ? '' : `, ${winPct(r)}% won`}`;
+
 export function CappersScreen({ handicappers, ideas, following, onToggleFollow, onOpen, onNavigate }: Props) {
   return (
     <Screen top={<FeedTopBar title="Cappers" />} nav={<BottomNav value="cappers" onChange={onNavigate} />}>
@@ -28,6 +36,8 @@ export function CappersScreen({ handicappers, ideas, following, onToggleFollow, 
       </Typography>
       {handicappers.map((h) => {
         const s = insights(ideas, h.id);
+        const graded = s.won + s.lost + s.push;
+        const pct = winPct(s);
         const on = following.includes(h.id);
         return (
           <Box key={h.id} sx={{ px: 2, py: 1.75, borderBottom: 1, borderColor: 'divider' }}>
@@ -44,9 +54,17 @@ export function CappersScreen({ handicappers, ideas, following, onToggleFollow, 
             <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mt: 1.25, pl: 8.5, color: 'text.secondary' }}>
               {h.sources.map((src) => (src.kind === 'youtube' ? <YouTube key={src.label} sx={{ fontSize: 16, color: '#FF0033' }} /> : <XIcon key={src.label} sx={{ fontSize: 13 }} />))}
               <Typography variant="caption">
-                {s.total} bets named
+                {/* The record leads the line once anything is graded: "18-25-1 (42%) · 44 bets · mostly NFL". */}
+                {graded > 0 && (
+                  <>
+                    <Box component="span" sx={srOnly}>{spoken(s)}. </Box>
+                    <Box component="span" aria-hidden sx={(t) => ({ ...t.typography.mono, fontWeight: 800, color: 'text.primary' })}>{recordText(s)}</Box>
+                    <span aria-hidden>{pct !== null && ` (${pct}%)`}</span>{' · '}
+                  </>
+                )}
+                {s.total} {s.total === 1 ? 'bet' : 'bets'}{graded > 0 ? '' : ' named'}
                 {s.sports.length > 0 && ` · mostly ${s.sports[0].key}`}
-                {s.betTypes.length > 0 && ` · ${s.betTypes.length} bet types`}
+                {s.betTypes.length > 0 && !graded && ` · ${s.betTypes.length} ${s.betTypes.length === 1 ? 'bet type' : 'bet types'}`}
               </Typography>
             </Stack>
           </Box>

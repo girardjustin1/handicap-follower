@@ -13,8 +13,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.25.0',
+    releasedAt: '2026-10-14T20:14:12Z',
+    title: 'Records on the Cappers list',
+    items: [
+      'Each capper on the Cappers list now leads with their record and win rate, like “18-25-1 (42%) · 44 bets · mostly NFL”: the same record as their profile (their own picks; leans and guest picks left out).',
+    ],
+  },
+  {
     version: '0.24.0',
-    releasedAt: '2026-10-14T19:01:44Z',
+    releasedAt: '2026-10-14T19:00:16Z',
     title: 'New: Hold The Phone',
     items: [
       'Hold The Phone (Gavin, Loops & Danny) is now a capper you can follow: their Monday NFL picks, Thursday and Monday night best bets, college Saturdays and the Sunday live call-in. Callers’ picks show as guest picks.',
