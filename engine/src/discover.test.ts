@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  MAX_ATTEMPTS, airedOn, captionStatus, latestJobs, parseInfo, parseSince, skipReason, upsertTsv, videoIdFromUrl,
+  CAPTION_TRIES, MAX_ATTEMPTS, airedOn, captionStatus, failureRecord, latestJobs, parseInfo, parseSince, skipReason, upsertTsv, videoIdFromUrl,
   type JobRow, type Known, type VideoInfo,
 } from './discover.ts';
 import { channelHandle, wantsTitle, youtubeSource } from './sources.ts';
@@ -142,4 +142,13 @@ test('Deep Dive: the weekly preview, not the 2nd Half Bets streams; GM Shuffle: 
   assert.ok(wantsTitle(gm, 'NFL Week 5 Preview + Big Changes In Philadelphia | The GM Shuffle'));
   assert.ok(wantsTitle(gm, 'NFL Week 2 Preview + Best Bets | The GM Shuffle'));
   assert.ok(!wantsTitle(gm, 'NFL Week 4 Takeaways: Who Is The Best Team In The AFC? | The GM Shuffle'));
+});
+
+test('a YouTube rate limit (429) is retried next run, never a strike; other failures count', () => {
+  const r429 = failureRecord(2, 'ERROR: Unable to download video subtitles for \'en\': HTTP Error 429: Too Many Requests');
+  assert.deepEqual(r429, { attempts: 2, permanent: false, rateLimited: true });
+  assert.deepEqual(failureRecord(2, 'extract failed: bad JSON'), { attempts: 3, permanent: true, rateLimited: false });
+  assert.deepEqual(failureRecord(0, 'network down'), { attempts: 1, permanent: false, rateLimited: false });
+  // Captions: both tracks first, then each on its own.
+  assert.deepEqual(CAPTION_TRIES, ['en,en-orig', 'en-orig', 'en']);
 });

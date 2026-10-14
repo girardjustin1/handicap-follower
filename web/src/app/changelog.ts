@@ -13,8 +13,17 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.23.3',
+    releasedAt: null,
+    title: 'Shows land sooner',
+    items: [
+      'New episodes now show up within about 15 minutes of YouTube adding their captions, instead of waiting for the next scheduled check, which could be hours away. Live streams get their captions a while after they end, so they arrive then.',
+      'When YouTube is busy and turns a request away, the episode is simply tried again. Before, three refusals in a row could make us skip a show for good.',
+    ],
+  },
+  {
     version: '0.23.2',
-    releasedAt: '2026-10-13T00:22:52Z',
+    releasedAt: '2026-10-13T00:21:53Z',
     title: 'Behind the scenes',
     items: [
       'Groundwork for deleting your data when you delete your account: your takes, replies, reactions, follows, saves, notifications, devices and feedback. It isn’t switched on yet.',
@@ -22,7 +31,7 @@ export const CHANGELOG: Release[] = [
   },
   {
     version: '0.23.1',
-    releasedAt: '2026-10-13T00:17:27Z',
+    releasedAt: '2026-10-13T00:16:00Z',
     title: 'Behind the scenes',
     items: [
       'Nothing changes in the app. The early parlay card designs from Oct 10 are kept in the design library for reference, under Archive.',

@@ -24,7 +24,8 @@
  * Idempotent and resumable: each video's next step comes from what already exists
  * (caption file → out/<id>.bets.json → out/<id>.matched.json → episodes row), and one
  * video failing never stops the others. A video that fails MAX_ATTEMPTS times is marked
- * permanent_failure and skipped until someone clears that flag.
+ * permanent_failure and skipped until someone clears that flag. A YouTube rate limit (HTTP 429)
+ * is not counted: the video is simply tried again next run.
  */
 import { execFile } from 'node:child_process';
 import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
@@ -34,7 +35,7 @@ import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { Budget, DEFAULT_MAX_USD, estimate, makeEstimator, planSpend, readPastRuns, whisperCost, type Estimate, type PastRun } from './budget.ts';
 import {
-  MAX_ATTEMPTS, airedAt, airedOn, captionStatus, fetchAudio, fetchCaptions, latestJobs, listChannel, localCaptionFile,
+  MAX_ATTEMPTS, failureRecord, airedAt, airedOn, captionStatus, fetchAudio, fetchCaptions, latestJobs, listChannel, localCaptionFile,
   parseSince, skipReason, videoInfo, writeTsvRows, type CaptionStatus, type JobRow, type Known, type VideoInfo,
 } from './discover.ts';
 import { Supabase, channelHandle, readSources, wantsTitle, youtubeSource, type YoutubeSource } from './sources.ts';
@@ -311,13 +312,13 @@ async function processVideo(c: Candidate, est: ReturnType<typeof makeEstimator>,
   } catch (e) {
     failed.n++;
     const msg = (e as Error).message;
-    const attempts = (c.job?.attempts ?? 0) + 1;
-    row.status = `failed at ${step}: ${msg.slice(0, 80)}`;
+    const { attempts, permanent, rateLimited } = failureRecord(c.job?.attempts ?? 0, msg);
+    row.status = rateLimited ? `rate-limited by YouTube at ${step} — retry next run` : `failed at ${step}: ${msg.slice(0, 80)}`;
     row.failed = true;
     log(`  ✗ ${step}: ${msg}`);
     if (writes && jobId) {
       await patchJob(jobId, {
-        stage: 'failed', failed_step: step, attempts, permanent_failure: attempts >= MAX_ATTEMPTS, error: msg.slice(0, 2000),
+        stage: 'failed', failed_step: step, attempts, permanent_failure: permanent, error: msg.slice(0, 2000),
         ...(spentHere ? { cost_usd: Number(spentHere.toFixed(4)) } : {}),
       }).catch((e2) => log(`  (could not record the failure: ${(e2 as Error).message})`));
     }
