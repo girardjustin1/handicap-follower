@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.25.0',
-    releasedAt: null,
+    releasedAt: '2026-10-14T20:14:12Z',
     title: 'Records on the Cappers list',
     items: [
       'Each capper on the Cappers list now leads with their record and win rate, like “18-25-1 (42%) · 44 bets · mostly NFL”: the same record as their profile (their own picks; leans and guest picks left out).',
