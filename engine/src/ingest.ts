@@ -358,15 +358,19 @@ const infoDir = mkdtempSync(join(tmpdir(), 'ingest-info-'));
 const candidates: Candidate[] = [];
 
 for (const src of youtube) {
-  let entries;
-  try {
-    entries = await listChannel(src.listUrl, limit);
-  } catch (e) {
-    failed.n++;
-    log(`✗ ${src.slug}: could not list ${src.listUrl}: ${(e as Error).message.slice(0, 200)}`);
-    continue;
+  // Every tab the show is followed on (Videos and Streams for some), one list, no repeats.
+  const entries: Awaited<ReturnType<typeof listChannel>> = [];
+  for (const url of src.listUrls) {
+    try {
+      const got = await listChannel(url, limit);
+      for (const e of got) if (!entries.some((x) => x.id === e.id)) entries.push(e);
+      log(`${src.slug}: ${got.length} latest on ${url}`);
+    } catch (e) {
+      failed.n++;
+      log(`✗ ${src.slug}: could not list ${url}: ${(e as Error).message.slice(0, 200)}`);
+    }
   }
-  log(`${src.slug}: ${entries.length} latest on ${src.listUrl}`);
+  if (!entries.length) continue;
   for (const e of entries) {
     if (only && e.id !== only) continue;
     if (!only && !wantsTitle(src, e.title ?? '')) continue;
