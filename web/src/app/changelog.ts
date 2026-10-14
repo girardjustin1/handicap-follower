@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.23.3',
-    releasedAt: null,
+    releasedAt: '2026-10-14T17:46:27Z',
     title: 'Shows land sooner',
     items: [
       'New episodes now show up within about 15 minutes of YouTube adding their captions, instead of waiting for the next scheduled check, which could be hours away. Live streams get their captions a while after they end, so they arrive then.',
