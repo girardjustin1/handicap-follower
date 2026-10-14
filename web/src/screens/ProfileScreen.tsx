@@ -13,7 +13,7 @@ import VerifiedRounded from '@mui/icons-material/VerifiedRounded';
 import YouTube from '@mui/icons-material/YouTube';
 import XIcon from '@mui/icons-material/X';
 import type { Appearance, BetIdea, Episode, Handicapper, Moment } from '../domain/types';
-import { BET_TYPE_LABEL, fmtCount, fmtDay } from '../domain/format';
+import { fmtCount, fmtDay } from '../domain/format';
 import { guestCredits, insights, ownPicks, pendingPicks, recordBreakdown, type PendingKind } from '../domain/derive';
 import { BottomNav, HeadlineTabs, PillTabs, ProfileTopBar, Screen, type NavKey } from '../components/chrome';
 import { BetRow, TimestampLink } from '../components/bet';
@@ -21,7 +21,7 @@ import { MomentPost } from '../components/feedItems';
 import { PersonAvatar } from '../components/social';
 import { HeartButton } from '../components/save';
 import { BottomSheet, SheetBody } from '../components/settings';
-import { RecordSheet } from '../components/record';
+import { RECORD_SMALL_SAMPLE, RecordCharts } from '../components/record';
 import { shareUrl } from '../account/types';
 import { capperShareLink } from '../share/link';
 import Snackbar from '@mui/material/Snackbar';
@@ -57,7 +57,6 @@ interface Props {
   /** The show an episode belongs to ("You Better You Bet"); defaults to its host's YouTube label. */
   showName?: (episode: Episode) => string;
   /** Storybook: open the Record sheet (by league and bet type) on Insights. */
-  initialRecordOpen?: boolean;
 }
 
 const PENDING_GROUPS: { kind: PendingKind; title: string; note: string }[] = [
@@ -66,23 +65,8 @@ const PENDING_GROUPS: { kind: PendingKind; title: string; note: string }[] = [
   { kind: 'ruling', title: 'Needs a ruling', note: 'The game is over but we couldn’t grade it yet — usually a player who may not have played. Books void those bets; we check before calling it.' },
 ];
 
-function Bar({ label, count, pct }: { label: string; count: number; pct: number }) {
-  return (
-    <Box sx={{ mb: 1.25 }}>
-      <Stack direction="row" sx={{ justifyContent: 'space-between', mb: 0.5 }}>
-        <Typography variant="body2" sx={{ fontWeight: 600 }}>{label}</Typography>
-        <Typography variant="body2" color="text.secondary">{count} · {Math.round(pct * 100)}%</Typography>
-      </Stack>
-      <Box sx={{ height: 8, borderRadius: 4, bgcolor: 'background.subtle', overflow: 'hidden' }}>
-        <Box sx={{ width: `${pct * 100}%`, height: '100%', borderRadius: 4, bgcolor: 'primary.main' }} />
-      </Box>
-    </Box>
-  );
-}
-
-export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], videoAt, now, isFollowing = false, initialTab = 'bets', collapsed = false, onBack, onFollow, onOpenIdea, onNavigate, initialPendingOpen = false, appearances, appearancesError = null, showName = () => 'the show', initialRecordOpen = false }: Props) {
+export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], videoAt, now, isFollowing = false, initialTab = 'bets', collapsed = false, onBack, onFollow, onOpenIdea, onNavigate, initialPendingOpen = false, appearances, appearancesError = null, showName = () => 'the show' }: Props) {
   const [pendingOpen, setPendingOpen] = useState(initialPendingOpen);
-  const [recordOpen, setRecordOpen] = useState(initialRecordOpen);
   const [shareNote, setShareNote] = useState<string | null>(null);
   /** Native share sheet with this profile's link (its preview: photo + record); on a laptop it copies the link instead. */
   const share = () =>
@@ -231,7 +215,7 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], v
               { k: 'Record', v: `${stats.won}-${stats.lost}${stats.push ? `-${stats.push}` : ''}` },
               { k: 'Pending', v: String(stats.pending) },
             ].map((s) => {
-              const open = s.k === 'Pending' && stats.pending > 0 ? () => setPendingOpen(true) : s.k === 'Record' && stats.won + stats.lost + stats.push > 0 ? () => setRecordOpen(true) : null;
+              const open = s.k === 'Pending' && stats.pending > 0 ? () => setPendingOpen(true) : null;
               const tappable = !!open;
               const body = (
                 <>
@@ -244,20 +228,24 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], v
               );
               const tile = { flex: 1, p: 1.5, borderRadius: 3, bgcolor: 'background.subtle', textAlign: 'left', display: 'block' } as const;
               return tappable ? (
-                <ButtonBase key={s.k} onClick={open ?? undefined} aria-label={s.k === 'Pending' ? `Pending: ${stats.pending} bets. Show them` : `Record ${s.v}. Show it by league and bet type`} sx={tile}>{body}</ButtonBase>
+                <ButtonBase key={s.k} onClick={open ?? undefined} aria-label={`Pending: ${stats.pending} bets. Show them`} sx={tile}>{body}</ButtonBase>
               ) : (
                 <Box key={s.k} sx={tile}>{body}</Box>
               );
             })}
           </Stack>
-          <Typography variant="subtitle2" sx={{ mb: 1.25 }}>Sports</Typography>
-          {stats.sports.map((s) => <Bar key={s.key} label={s.key} count={s.count} pct={s.pct} />)}
-          <Typography variant="subtitle2" sx={{ mt: 2.5, mb: 1.25 }}>Bet types</Typography>
-          {stats.betTypes.map((s) => <Bar key={s.key} label={BET_TYPE_LABEL[s.key]} count={s.count} pct={s.pct} />)}
+          {stats.won + stats.lost + stats.push > 0 ? (
+            <RecordCharts data={recordBreakdown(ideas, h.id)} />
+          ) : (
+            <Typography variant="body2" color="text.secondary">
+              No results yet. Once {first}'s bets are graded, they show here by league and bet type: losses in red, wins in green.
+            </Typography>
+          )}
           <Typography variant="caption" color="text.secondary" component="p" sx={{ mt: 2 }}>
             {credited.size
-              ? `Counts ${first}'s own bets, including ${credited.size} said as a guest on someone else's show — leans are left out. Updates with every episode.`
-              : `Counts only ${first}'s own bets — guest picks and leans are left out. Updates with every episode.`}
+              ? `Counts ${first}'s own bets, including ${credited.size} said as a guest on someone else's show — leans are left out. `
+              : `Counts only ${first}'s own bets — guest picks and leans are left out. `}
+            {`Pushes don't count toward win %, and pending bets aren't in the record yet. Rows under ${RECORD_SMALL_SAMPLE} bets are faded: too few to read much into. Updates with every episode.`}
           </Typography>
         </Box>
       )}
@@ -265,7 +253,6 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], v
         <ShowClips name={first} appearances={appearances} error={appearancesError} showName={showName} videoAt={videoAt} now={now} />
       )}
       <Snackbar open={!!shareNote} autoHideDuration={2500} onClose={() => setShareNote(null)} message={shareNote} anchorOrigin={{ vertical: 'top', horizontal: 'center' }} sx={{ position: 'absolute' }} />
-      <RecordSheet open={recordOpen} onClose={() => setRecordOpen(false)} data={recordBreakdown(ideas, h.id)} name={first} />
       <PendingSheet
         open={pendingOpen}
         groups={pendingPicks(ideas, h.id, now)}
