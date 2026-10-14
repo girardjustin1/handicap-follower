@@ -13,8 +13,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.24.0',
+    releasedAt: '2026-10-14T19:01:44Z',
+    title: 'New: Hold The Phone',
+    items: [
+      'Hold The Phone (Gavin, Loops & Danny) is now a capper you can follow: their Monday NFL picks, Thursday and Monday night best bets, college Saturdays and the Sunday live call-in. Callers’ picks show as guest picks.',
+    ],
+  },
+  {
     version: '0.23.4',
-    releasedAt: '2026-10-14T18:24:58Z',
+    releasedAt: '2026-10-14T18:23:31Z',
     title: 'More picks from X',
     items: [
       'Picks Drew Dinsick, Joe Fortenbaugh and Andy Molitor post on X now come in, like Cody’s and Femi’s.',
