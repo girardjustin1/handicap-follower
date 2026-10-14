@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.23.4',
-    releasedAt: null,
+    releasedAt: '2026-10-14T18:24:58Z',
     title: 'More picks from X',
     items: [
       'Picks Drew Dinsick, Joe Fortenbaugh and Andy Molitor post on X now come in, like Cody’s and Femi’s.',
