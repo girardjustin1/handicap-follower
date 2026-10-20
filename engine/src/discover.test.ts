@@ -84,6 +84,15 @@ test('captionStatus: live or still-processing streams wait; finished ones withou
   assert.equal(captionStatus(info({ liveStatus: 'is_live' }), false, NOW), 'waiting_for_captions');
   assert.equal(captionStatus(info({ liveStatus: 'is_upcoming' }), false, NOW), 'waiting_for_captions');
   assert.equal(captionStatus(info({ liveStatus: 'post_live' }), false, NOW), 'waiting_for_captions');
+  // A show set to whisperAfterMin: a stream that ended 25 minutes ago goes to Whisper even while
+  // YouTube is still processing it; one that ended 10 minutes ago, or is still live, waits.
+  const ended = (min: number, liveStatus = 'post_live') => info({ liveStatus, releaseTimestamp: NOW.getTime() / 1000 - 3 * 3600 - min * 60, duration: 3 * 3600 });
+  assert.equal(captionStatus(ended(25), false, NOW, 20), 'needs_whisper');
+  assert.equal(captionStatus(ended(10), false, NOW, 20), 'waiting_for_captions');
+  assert.equal(captionStatus(ended(25), false, NOW), 'waiting_for_captions', 'without the setting: wait for YouTube');
+  assert.equal(captionStatus(ended(25, 'is_live'), false, NOW, 20), 'waiting_for_captions');
+  assert.equal(captionStatus(ended(25, 'was_live'), false, NOW, 20), 'needs_whisper');
+  assert.equal(captionStatus({ ...ended(25), hasCaptions: true }, false, NOW, 20), 'available', 'captions, when there, are still free');
   assert.equal(captionStatus(info({ liveStatus: 'was_live' }), false, NOW), 'needs_whisper');
   // Uploaded an hour ago (after its run time): give YouTube time to caption it.
   const fresh = info({ liveStatus: 'not_live', releaseTimestamp: null, timestamp: NOW.getTime() / 1000 - 3600, duration: 600 });

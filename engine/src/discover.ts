@@ -126,14 +126,22 @@ export type CaptionStatus = 'local' | 'available' | 'waiting_for_captions' | 'ne
  *   available             YouTube has English auto-captions; yt-dlp can fetch them (free)
  *   waiting_for_captions  live now, upcoming, still processing, or too new — try next run
  *   needs_whisper         finished, no captions — only Whisper (paid) can transcribe it
+ *
+ * `whisperAfterMin` (a show's YOUTUBE_SHOWS setting): don't wait for YouTube — a stream that
+ * ended at least this long ago goes to Whisper, even while YouTube is still processing it
+ * (post_live; its full audio can already be downloaded).
  */
-export function captionStatus(v: VideoInfo, hasLocal: boolean, now: Date): CaptionStatus {
+export function captionStatus(v: VideoInfo, hasLocal: boolean, now: Date, whisperAfterMin: number | null = null): CaptionStatus {
   if (hasLocal) return 'local';
   if (v.hasCaptions) return 'available';
-  if (['is_live', 'is_upcoming', 'post_live'].includes(v.liveStatus ?? '')) return 'waiting_for_captions';
+  if (['is_live', 'is_upcoming'].includes(v.liveStatus ?? '')) return 'waiting_for_captions';
   const at = airedAt(v);
   const ageHours = at ? (now.getTime() / 1000 - at - (v.duration ?? 0)) / 3600 : Infinity;
-  return ageHours < CAPTION_GRACE_HOURS ? 'waiting_for_captions' : 'needs_whisper';
+  if (v.liveStatus === 'post_live') {
+    return whisperAfterMin !== null && at && v.duration && ageHours * 60 >= whisperAfterMin ? 'needs_whisper' : 'waiting_for_captions';
+  }
+  const grace = whisperAfterMin !== null ? whisperAfterMin / 60 : CAPTION_GRACE_HOURS;
+  return ageHours < grace ? 'waiting_for_captions' : 'needs_whisper';
 }
 
 /** Parse `yt-dlp -J` output for one video. */
@@ -261,8 +269,11 @@ export async function fetchCaptions(infoPath: URL, captionsDir: URL, id: string)
 
 /** Bare audio for Whisper: mono 16 kHz 64 kbps mp3 (~0.5 MB a minute). Free; the transcription is what costs. */
 export async function fetchAudio(id: string, dir: URL): Promise<URL> {
+  // The low-bitrate track is plenty for Whisper (it's resampled to 16 kHz mono anyway), and a
+  // stream YouTube is still processing comes in small DASH fragments, served slowly one at a
+  // time: 8 at once (-N) cut a 3-hour show's download from ~45 minutes to a few.
   await ytdlp(
-    ['-f', 'bestaudio', '-x', '--audio-format', 'mp3', '--postprocessor-args', 'ExtractAudio:-ar 16000 -ac 1 -b:a 64k', '-o', `${dir.pathname}%(id)s.%(ext)s`, '--', id],
+    ['-f', 'bestaudio[abr<=80]/bestaudio', '-N', '8', '-x', '--audio-format', 'mp3', '--postprocessor-args', 'ExtractAudio:-ar 16000 -ac 1 -b:a 64k', '-o', `${dir.pathname}%(id)s.%(ext)s`, '--', id],
     60 * 60_000,
   );
   return new URL(`${id}.mp3`, dir);
