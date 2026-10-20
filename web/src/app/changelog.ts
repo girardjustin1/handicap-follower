@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.30.0',
-    releasedAt: null,
+    releasedAt: '2026-10-20T15:04:37Z',
     title: 'Sort and filter cappers',
     items: [
       'The Cappers list has a row of filters at the top: sort by Hottest, Last 10, Win %, Most wins, Most active, Most followed or A–Z, and narrow it to cappers you follow, cappers on a streak, or a sport.',
