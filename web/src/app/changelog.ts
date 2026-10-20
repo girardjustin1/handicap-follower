@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.33.0',
-    releasedAt: null,
+    releasedAt: '2026-10-20T20:26:25Z',
     title: 'Half and quarter bets get graded; X picks show up faster',
     items: [
       'First-half, second-half and quarter bets, MLB first-five-innings bets and NHL first-period bets are now graded from each period’s score. Team totals (“Falcons Team Total Over 23.5”) are graded too, and the live tracker follows them.',
