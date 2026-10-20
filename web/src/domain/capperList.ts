@@ -33,12 +33,14 @@ export interface CapperFilter {
   sports: SportGroup[];
   source: 'any' | 'youtube' | 'x';
   streakOnly: boolean;
+  /** Only cappers with a bet you can still make: pending, and its game hasn't started. */
+  openOnly?: boolean;
   minGraded: boolean;
 }
-export const NO_FILTER: CapperFilter = { following: 'all', sports: [], source: 'any', streakOnly: false, minGraded: false };
+export const NO_FILTER: CapperFilter = { following: 'all', sports: [], source: 'any', streakOnly: false, openOnly: false, minGraded: false };
 /** How many filters are on (the badge on the Filter button); "following" counts as one. */
 export const activeFilters = (f: CapperFilter) =>
-  (f.following !== 'all' ? 1 : 0) + f.sports.length + (f.source !== 'any' ? 1 : 0) + (f.streakOnly ? 1 : 0) + (f.minGraded ? 1 : 0);
+  (f.following !== 'all' ? 1 : 0) + f.sports.length + (f.source !== 'any' ? 1 : 0) + (f.streakOnly ? 1 : 0) + (f.openOnly ? 1 : 0) + (f.minGraded ? 1 : 0);
 
 export interface CapperRow {
   h: Handicapper;
@@ -49,7 +51,16 @@ export interface CapperRow {
   last10Pct: number | null;
   recent: number;
   sports: SportGroup[];
+  /** Bets still to play: pending, first game not started. */
+  open: number;
+  /** When the soonest of them starts (ISO), or null. */
+  nextStart: string | null;
 }
+
+/** When a pick's first game starts. */
+const firstStart = (i: PickLike) => Math.min(...i.legs.map((l) => Date.parse(l.game.startsAt)));
+/** A bet you can still make: not graded yet, and none of its games has started. */
+export const isOpen = (i: PickLike, now: number) => i.result === 'pending' && firstStart(i) > now;
 
 export function capperRows(handicappers: Handicapper[], ideas: PickLike[], now: number): CapperRow[] {
   const since = now - ACTIVE_DAYS * 86_400_000;
@@ -59,12 +70,15 @@ export function capperRows(handicappers: Handicapper[], ideas: PickLike[], now: 
     const graded = stats.won + stats.lost + stats.push;
     const own = ideas.filter((i) => (i.handicapperId === h.id && i.attribution === 'own') || (i.guestId === h.id && i.attribution !== 'lean'));
     const recent = own.filter((i) => i.legs.some((l) => Date.parse(l.game.startsAt) >= since)).length;
+    const open = own.filter((i) => isOpen(i, now)).map(firstStart).sort((a, b) => a - b);
     return {
       h, stats, streak, graded,
       winPct: stats.won + stats.lost ? stats.won / (stats.won + stats.lost) : null,
       last10Pct: streak.lastN.won + streak.lastN.lost ? streak.lastN.won / (streak.lastN.won + streak.lastN.lost) : null,
       recent,
       sports: [...new Set(stats.sports.map((s) => groupOf(s.key)))],
+      open: open.length,
+      nextStart: open.length ? new Date(open[0]).toISOString() : null,
     };
   });
 }
@@ -75,6 +89,7 @@ export function filterCappers(rows: CapperRow[], f: CapperFilter, following: str
     && (!f.sports.length || r.sports.some((s) => f.sports.includes(s)))
     && (f.source === 'any' || r.h.sources.some((s) => s.kind === f.source))
     && (!f.streakOnly || r.streak.hot)
+    && (!f.openOnly || r.open > 0)
     && (!f.minGraded || r.graded >= MIN_GRADED));
 }
 

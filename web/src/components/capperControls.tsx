@@ -1,5 +1,5 @@
 /**
- * Sort & filter for the Cappers list: a row of chips (Sort ▾, Following, 🔥 On a streak, sports)
+ * Sort & filter for the Cappers list: a row of chips (Sort ▾, Following, 🔥 On a streak, Open bets, sports)
  * and the Sort sheet. The rules live in domain/capperList.ts.
  */
 import Box from '@mui/material/Box';
@@ -9,6 +9,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import CheckRounded from '@mui/icons-material/CheckRounded';
 import KeyboardArrowDownRounded from '@mui/icons-material/KeyboardArrowDownRounded';
+import ScheduleRounded from '@mui/icons-material/ScheduleRounded';
 import SwapVertRounded from '@mui/icons-material/SwapVertRounded';
 import { SORTS, SPORT_GROUPS, type CapperFilter, type CapperSort, type SportGroup } from '../domain/capperList';
 import { BottomSheet, SheetBody } from './settings';
@@ -65,6 +66,7 @@ export function ChipBar({ sort, filter, onSort, onFilter }: { sort: CapperSort; 
       <Chip on={false} onClick={onSort} icon={<SwapVertRounded sx={{ fontSize: 18 }} />}>{sortLabel(sort)}<KeyboardArrowDownRounded sx={{ fontSize: 18, ml: -0.25 }} /></Chip>
       <Chip on={filter.following === 'following'} onClick={() => onFilter({ ...filter, following: filter.following === 'following' ? 'all' : 'following' })}>Following</Chip>
       <Chip on={filter.streakOnly} onClick={() => onFilter({ ...filter, streakOnly: !filter.streakOnly })}>🔥 On a streak</Chip>
+      <Chip on={!!filter.openOnly} onClick={() => onFilter({ ...filter, openOnly: !filter.openOnly })} icon={<ScheduleRounded sx={{ fontSize: 18 }} />}>Open bets</Chip>
       {SPORT_GROUPS.map(sportChip)}
     </Stack>
   );

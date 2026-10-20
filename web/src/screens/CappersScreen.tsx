@@ -5,12 +5,12 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import YouTube from '@mui/icons-material/YouTube';
 import XIcon from '@mui/icons-material/X';
+import ChevronRightRounded from '@mui/icons-material/ChevronRightRounded';
+import ScheduleRounded from '@mui/icons-material/ScheduleRounded';
 import type { Handicapper, PickLike } from '../domain/types';
-import { fmtCount } from '../domain/format';
-import { insights } from '../domain/derive';
+import { fmtCount, fmtDay, fmtKickoff } from '../domain/format';
 import { BottomNav, FeedTopBar, Screen, type NavKey } from '../components/chrome';
 import { srOnly } from '../components/a11y';
-import { streakOf } from '../domain/streak';
 import { FlameAvatar, StreakStream } from '../components/streak';
 import { useState } from 'react';
 import { NO_FILTER, capperRows, filterCappers, sortCappers, type CapperFilter, type CapperSort } from '../domain/capperList';
@@ -38,6 +38,9 @@ type Rec = { won: number; lost: number; push: number };
 const recordText = (r: Rec) => `${r.won}-${r.lost}${r.push ? `-${r.push}` : ''}`;
 /** Win rate leaves pushes out, as on the profile; null with nothing won or lost. */
 const winPct = (r: Rec) => (r.won + r.lost ? Math.round((r.won / (r.won + r.lost)) * 100) : null);
+/** "today 7:30 PM", else "Sun 1:00 PM" (US Eastern). */
+const fmtNext = (iso: string, now: number) =>
+  fmtDay(iso, now) === 'Today' ? `today ${fmtKickoff(iso).replace(/^\w+,?\s*/, '')}` : fmtKickoff(iso);
 const spoken = (r: Rec) => `Record ${r.won} won, ${r.lost} lost${r.push ? `, ${r.push} push` : ''}${winPct(r) === null ? '' : `, ${winPct(r)}% won`}`;
 
 export function CappersScreen({ handicappers, ideas, following, onToggleFollow, onOpen, onNavigate, now = Date.now(), initialSort = 'hot', initialFilter = NO_FILTER, initialSortOpen = false }: Props) {
@@ -45,7 +48,7 @@ export function CappersScreen({ handicappers, ideas, following, onToggleFollow, 
   const [sort, setSort] = useRemembered<CapperSort>('cappers.sort', initialSort);
   const [filter, setFilter] = useRemembered<CapperFilter>('cappers.filter', initialFilter);
   const [sortOpen, setSortOpen] = useState(initialSortOpen);
-  const shown = sortCappers(filterCappers(capperRows(handicappers, ideas, now), filter, following), sort).map((r) => r.h);
+  const shown = sortCappers(filterCappers(capperRows(handicappers, ideas, now), filter, following), sort);
   return (
     <Screen top={<FeedTopBar title="Cappers" />} nav={<BottomNav value="cappers" onChange={onNavigate} />}>
       <Typography variant="body2" color="text.secondary" sx={{ px: 2.5, pb: 1 }}>
@@ -58,9 +61,7 @@ export function CappersScreen({ handicappers, ideas, following, onToggleFollow, 
           <Button onClick={() => setFilter(NO_FILTER)} sx={{ mt: 1, fontWeight: 700 }}>Clear filters</Button>
         </Box>
       )}
-      {shown.map((h) => {
-        const s = insights(ideas, h.id);
-        const st = streakOf(ideas, h.id);
+      {shown.map(({ h, stats: s, streak: st, open, nextStart }) => {
         const graded = s.won + s.lost + s.push;
         const pct = winPct(s);
         const on = following.includes(h.id);
@@ -94,6 +95,17 @@ export function CappersScreen({ handicappers, ideas, following, onToggleFollow, 
             </Stack>
             {/* The last 10: hit rate, one dash per result (newest on the right), and the run. */}
             <StreakStream s={st} />
+            {/* Bets they've named that you can still make: tap through to them on the profile. */}
+            {open > 0 && nextStart && (
+              <ButtonBase onClick={() => onOpen?.(h)} sx={{ mt: 1, width: '100%', justifyContent: 'flex-start', gap: 0.75, px: 1.5, py: 0.9, borderRadius: 3, border: 1, borderColor: 'divider', color: 'primary.main' }}>
+                <ScheduleRounded sx={{ fontSize: 18 }} />
+                <Typography variant="caption" sx={{ fontWeight: 700, flex: 1, textAlign: 'left' }}>
+                  {open} open {open === 1 ? 'bet' : 'bets'}
+                  <Box component="span" sx={{ color: 'text.secondary', fontWeight: 500 }}> · next starts {fmtNext(nextStart, now)}</Box>
+                </Typography>
+                <ChevronRightRounded sx={{ fontSize: 18, color: 'text.secondary' }} />
+              </ButtonBase>
+            )}
           </Box>
         );
       })}
