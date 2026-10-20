@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { BOOKS, bookLink, lineForBook, pickLine, priceBooks, resolveByPlayer, selectedTeam, type Market, type Participant, type Team } from './match.ts';
+import { BOOKS, bookLink, firstGameWith, lineForBook, pickLine, priceBooks, resolveByPlayer, selectedTeam, teamFromSelection, type Market, type Participant, type Team } from './match.ts';
 
 const DK = BOOKS.draftkings;
 const FD = BOOKS.fanduel;
@@ -217,5 +217,36 @@ describe('resolveByPlayer — a prop whose opponent the extractor did not know',
     const r = resolveByPlayer('Romeo Doubs', day);
     assert.equal(r.ev, null);
     assert.match('why' in r ? r.why : '', /2 games/);
+  });
+});
+
+describe('a pick that names one team: its next game', () => {
+  it('reads the team from a side or moneyline pick, not from totals or props', () => {
+    assert.equal(teamFromSelection('Atlanta Falcons +3'), 'Atlanta Falcons');
+    assert.equal(teamFromSelection('Eagles +10'), 'Eagles');
+    assert.equal(teamFromSelection('Penn State Nittany Lions ML'), 'Penn State Nittany Lions');
+    assert.equal(teamFromSelection('Boston Celtics -1.5'), 'Boston Celtics');
+    assert.equal(teamFromSelection('(2u) Commanders +9'), 'Commanders');
+    assert.equal(teamFromSelection('Over 54.5'), null);
+    assert.equal(teamFromSelection('Rachaad White Over 2.5 Receptions (ladder)'), null);
+    assert.equal(teamFromSelection('Walker 2+ Touchdowns'), null);
+  });
+  const team = (name: string, mascot: string, abbreviation: string, away: boolean) => ({ name, mascot, abbreviation, is_away: away, is_home: !away });
+  const ev = (id: string, date: string, a: ReturnType<typeof team>, h: ReturnType<typeof team>) => ({ event_id: id, sport_id: 2, event_date: date, teams: [a, h] });
+  const atl = (away: boolean) => team('Atlanta', 'Falcons', 'ATL', away);
+  const days = [
+    { date: '2026-10-05', events: [ev('mon', '2026-10-05T23:15:00Z', team('Kansas City', 'Chiefs', 'KC', true), team('Buffalo', 'Bills', 'BUF', false))] },
+    { date: '2026-10-06', events: [] },
+    { date: '2026-10-11', events: [ev('sun', '2026-10-11T17:00:00Z', team('Baltimore', 'Ravens', 'BAL', true), atl(false))] },
+    { date: '2026-10-18', events: [ev('next', '2026-10-18T17:00:00Z', atl(true), team('New Orleans', 'Saints', 'NO', false))] },
+  ];
+  it('takes the first game on or after the post that the team plays in', () => {
+    assert.equal(firstGameWith(['Atlanta Falcons'], days)?.ev.event_id, 'sun');
+    assert.equal(firstGameWith(['Falcons'], days)?.ev.event_id, 'sun');
+    assert.equal(firstGameWith(['Seahawks'], days), null);
+  });
+  it('two named teams must both play; given the wrong way round it is a flip', () => {
+    assert.deepEqual(firstGameWith(['Atlanta Falcons', 'Baltimore Ravens'], days), { ev: days[2].events[0], flipped: true });
+    assert.equal(firstGameWith(['Atlanta Falcons', 'Saints'], days)?.ev.event_id, 'next');
   });
 });
