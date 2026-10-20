@@ -12,6 +12,9 @@ import { BottomNav, FeedTopBar, Screen, type NavKey } from '../components/chrome
 import { srOnly } from '../components/a11y';
 import { streakOf } from '../domain/streak';
 import { FlameAvatar, StreakStream } from '../components/streak';
+import { useState } from 'react';
+import { NO_FILTER, capperRows, filterCappers, sortCappers, type CapperFilter, type CapperSort } from '../domain/capperList';
+import { BoardBar, ChipBar, FilterSheet, Rank, SortSheet, TabsBar } from '../components/capperControls';
 
 interface Props {
   handicappers: Handicapper[];
@@ -20,6 +23,12 @@ interface Props {
   onToggleFollow?: (h: Handicapper) => void;
   onOpen?: (h: Handicapper) => void;
   onNavigate?: (k: NavKey) => void;
+  /** Design exploration (Storybook until one is picked): how the list sorts and filters. */
+  listStyle?: 'chips' | 'tabs' | 'board';
+  now?: number;
+  initialSort?: CapperSort;
+  initialFilter?: CapperFilter;
+  initialSheet?: 'sort' | 'filter';
 }
 
 type Rec = { won: number; lost: number; push: number };
@@ -29,13 +38,24 @@ const recordText = (r: Rec) => `${r.won}-${r.lost}${r.push ? `-${r.push}` : ''}`
 const winPct = (r: Rec) => (r.won + r.lost ? Math.round((r.won / (r.won + r.lost)) * 100) : null);
 const spoken = (r: Rec) => `Record ${r.won} won, ${r.lost} lost${r.push ? `, ${r.push} push` : ''}${winPct(r) === null ? '' : `, ${winPct(r)}% won`}`;
 
-export function CappersScreen({ handicappers, ideas, following, onToggleFollow, onOpen, onNavigate }: Props) {
+export function CappersScreen({ handicappers, ideas, following, onToggleFollow, onOpen, onNavigate, listStyle, now = Date.now(), initialSort = 'hot', initialFilter = NO_FILTER, initialSheet }: Props) {
+  const [sort, setSort] = useState<CapperSort>(initialSort);
+  const [filter, setFilter] = useState<CapperFilter>(initialFilter);
+  const [sheet, setSheet] = useState<'sort' | 'filter' | null>(initialSheet ?? null);
+  const rows = listStyle ? sortCappers(filterCappers(capperRows(handicappers, ideas, now), filter, following), sort) : null;
+  const shown = rows ? rows.map((r) => r.h) : handicappers;
   return (
     <Screen top={<FeedTopBar title="Cappers" />} nav={<BottomNav value="cappers" onChange={onNavigate} />}>
       <Typography variant="body2" color="text.secondary" sx={{ px: 2.5, pb: 1 }}>
         Follow a handicapper and every bet they name — on air or on X — lands in your feed with the lines attached.
       </Typography>
-      {handicappers.map((h) => {
+      {listStyle === 'chips' && <ChipBar sort={sort} filter={filter} onSort={() => setSheet('sort')} onFilter={setFilter} />}
+      {listStyle === 'tabs' && <TabsBar sort={sort} filter={filter} count={shown.length} onSort={() => setSheet('sort')} onFilters={() => setSheet('filter')} onFilter={setFilter} />}
+      {listStyle === 'board' && <BoardBar sort={sort} filter={filter} onSort={setSort} onFilter={setFilter} onFilters={() => setSheet('filter')} />}
+      {listStyle && !shown.length && (
+        <Typography color="text.secondary" sx={{ px: 2.5, py: 4, textAlign: 'center' }}>No cappers match these filters.</Typography>
+      )}
+      {shown.map((h, idx) => {
         const s = insights(ideas, h.id);
         const st = streakOf(ideas, h.id);
         const graded = s.won + s.lost + s.push;
@@ -44,6 +64,7 @@ export function CappersScreen({ handicappers, ideas, following, onToggleFollow, 
         return (
           <Box key={h.id} sx={{ px: 2, py: 1.75, borderBottom: 1, borderColor: 'divider' }}>
             <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+              {listStyle === 'board' && <Rank n={idx + 1} />}
               <ButtonBase onClick={() => onOpen?.(h)} sx={{ borderRadius: 99, overflow: 'visible' }}><FlameAvatar person={h} size={52} hot={st.hot} /></ButtonBase>
               <ButtonBase onClick={() => onOpen?.(h)} sx={{ flex: 1, minWidth: 0, display: 'block', textAlign: 'left' }}>
                 <Typography variant="subtitle1" noWrap>{h.name}</Typography>
@@ -74,6 +95,8 @@ export function CappersScreen({ handicappers, ideas, following, onToggleFollow, 
           </Box>
         );
       })}
+      {listStyle && <SortSheet open={sheet === 'sort'} value={sort} onChange={setSort} onClose={() => setSheet(null)} />}
+      {listStyle && <FilterSheet open={sheet === 'filter'} value={filter} onChange={setFilter} onClose={() => setSheet(null)} count={shown.length} />}
     </Screen>
   );
 }
