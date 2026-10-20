@@ -13,8 +13,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.28.0',
+    releasedAt: null,
+    title: 'New: Daft Previews',
+    items: [
+      'Daft Previews (@daft_previews) is now a capper you can follow: NBA player props, with every bet tracked in public. Picks they post on X come in automatically.',
+    ],
+  },
+  {
     version: '0.27.0',
-    releasedAt: '2026-10-20T13:51:37Z',
+    releasedAt: '2026-10-20T13:50:11Z',
     title: 'Streaks on the Cappers list',
     items: [
       'Every capper on the Cappers list now shows their last 10 bets: the hit rate, and one dash per bet (green won, red lost, grey push, newest on the right).',
