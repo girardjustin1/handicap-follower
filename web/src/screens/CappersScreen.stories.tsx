@@ -35,14 +35,13 @@ export const CappersStreaks: Story = {
   render: () => <CappersScreen handicappers={handicappers} ideas={streakIdeas} following={['kostos', 'abebefe', 'allin', 'codybrown']} onToggleFollow={fn()} onOpen={fn()} />,
 };
 
-// Sort & filter, design exploration: every capper with SAMPLE records (fixtures/capperList.ts).
-const list = (listStyle: 'chips' | 'tabs' | 'board', name: string, extra: Partial<Parameters<typeof CappersScreen>[0]> = {}): Story => ({
+// Sort & filter (SAMPLE records for every capper, fixtures/capperList.ts).
+const list = (name: string, extra: Partial<Parameters<typeof CappersScreen>[0]> = {}): Story => ({
   name,
-  render: () => <CappersScreen handicappers={handicappers} ideas={listIdeas} now={LIST_NOW} following={['kostos', 'abebefe', 'allin', 'codybrown', 'hedginghenry']} listStyle={listStyle} onToggleFollow={fn()} onOpen={fn()} {...extra} />,
+  render: () => <CappersScreen handicappers={handicappers} ideas={listIdeas} now={LIST_NOW} following={['kostos', 'abebefe', 'allin', 'codybrown', 'hedginghenry']} onToggleFollow={fn()} onOpen={fn()} {...extra} />,
 });
-export const SortChips = list('chips', 'Sort & filter · A chips');
-export const SortChipsSheet = list('chips', 'Sort & filter · A chips · sort sheet open', { initialSheet: 'sort' });
-export const SortTabs = list('tabs', 'Sort & filter · B tabs + filter sheet');
-export const SortTabsFilter = list('tabs', 'Sort & filter · B filter sheet open (NBA, 10+ bets)', { initialSheet: 'filter', initialFilter: { following: 'all', sports: ['NBA'], source: 'any', streakOnly: false, minGraded: true } });
-export const SortBoard = list('board', 'Sort & filter · C leaderboard (Win %)', { initialSort: 'winPct' });
-export const SortBoardNba = list('board', 'Sort & filter · C leaderboard · NBA, last 10', { initialSort: 'last10', initialFilter: { following: 'all', sports: ['NBA'], source: 'any', streakOnly: false, minGraded: false } });
+export const SortHottest = list('Sort & filter · Hottest (default)');
+export const SortSheetOpen = list('Sort & filter · Sort sheet', { initialSortOpen: true });
+export const SortNbaLast10 = list('Sort & filter · NBA, Last 10', { initialSort: 'last10', initialFilter: { following: 'all', sports: ['NBA'], source: 'any', streakOnly: false, minGraded: false } });
+export const SortFollowingStreak = list('Sort & filter · Following + On a streak', { initialFilter: { following: 'following', sports: [], source: 'any', streakOnly: true, minGraded: false } });
+export const SortNoMatch = list('Sort & filter · nothing matches', { initialFilter: { following: 'following', sports: ['NHL'], source: 'any', streakOnly: true, minGraded: false } });

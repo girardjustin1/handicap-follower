@@ -13,8 +13,17 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.30.0',
+    releasedAt: null,
+    title: 'Sort and filter cappers',
+    items: [
+      'The Cappers list has a row of filters at the top: sort by Hottest, Last 10, Win %, Most wins, Most active, Most followed or A–Z, and narrow it to cappers you follow, cappers on a streak, or a sport.',
+      'Win % rankings only count cappers with 10 or more graded bets, so a lucky 2-0 can’t top the list. Your sort and filters stay put when you open a capper and come back.',
+    ],
+  },
+  {
     version: '0.29.0',
-    releasedAt: '2026-10-20T14:35:57Z',
+    releasedAt: '2026-10-20T14:33:38Z',
     title: '17 new cappers',
     items: [
       'Seventeen cappers who post their picks on X, found through who Daft Previews follows: POTD Jay, Goated Gambler77, Henry Ettinger, Uzi, 772 Bets, Just A Bet Outside, Prop It Like It’s Hot, BlaiseBets, Gauntlet Gurus, ZR21, BigHatProps, Underdog Sports Analytics, Empire Elite Picks, A1 Fantasy Sports, Bet She Wins, Fading Caruso and Nate’s Algo Picks. Mostly NBA and NFL props.',
