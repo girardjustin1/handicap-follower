@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.31.1',
-    releasedAt: null,
+    releasedAt: '2026-10-20T19:06:38Z',
     title: 'Fix: college picks on the right game',
     items: [
       'Some college picks were put on a different school’s game that shared the mascot (an Arizona State pick on a small-school “Devils” game). Those picks now go on the right game, and their results are worked out again.',
