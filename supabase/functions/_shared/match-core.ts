@@ -87,6 +87,41 @@ export function selectedTeam(selection: string, teams: Team[]): Team | null {
 const etDate = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
 const nextDay = (d: string) => new Date(new Date(`${d}T12:00:00Z`).getTime() + 86400000).toISOString().slice(0, 10);
 
+/** How far ahead a pick's game is looked for when it names one team: posts often go up days early. */
+export const LOOK_AHEAD_DAYS = 7;
+
+/**
+ * The team a side or moneyline pick is on, from its selection when the extractor gave no teams:
+ * "Atlanta Falcons +3" → "Atlanta Falcons", "Penn State ML" → "Penn State". Null for totals,
+ * props and anything that doesn't read as "<team> <line | ML>".
+ */
+export function teamFromSelection(selection: string): string | null {
+  const s = selection.replace(/^\(\s*\d+(\.\d+)?\s*u\s*\)\s*/i, '').replace(/\s*\((alt line|teased|alt|live)\)\s*$/i, '').trim();
+  if (/^(over|under|o|u)\b/i.test(s)) return null;
+  const m = s.match(/^(.+?)\s+(?:[+-]\d+(?:\.\d+)?|ml|moneyline|pk|pick'?em|to win)\s*(?:\([+-]?\d+\))?$/i);
+  if (!m) return null;
+  const team = m[1].trim();
+  // A player prop ("Rachaad White Over 2.5 Receptions") never gets here; a stat word means it isn't a team.
+  if (/\b(over|under|points|pts|yards|yds|receptions|assists|rebounds|touchdowns?|td|hits?|outs|runs)\b/i.test(team)) return null;
+  return team;
+}
+
+/** The first game on or after `gameDate` (US Eastern days, LOOK_AHEAD_DAYS at most) that every named team plays in. */
+export function firstGameWith(teams: string[], days: { date: string; events: RundownEvent[] }[]): { ev: RundownEvent; flipped: boolean } | null {
+  for (const { events } of days) {
+    for (const ev of events) {
+      const [a, h] = [ev.teams.find((t) => t.is_away), ev.teams.find((t) => t.is_home)];
+      if (!a || !h) continue;
+      if (teams.every((x) => teamIs(x, a) || teamIs(x, h))) {
+        // Two teams named the wrong way round (away given as home) is a flip, as in findEvent.
+        const flipped = teams.length === 2 && teamIs(teams[0], h) && teamIs(teams[1], a);
+        return { ev, flipped };
+      }
+    }
+  }
+  return null;
+}
+
 /**
  * Which of a day's games a player is in, from TheRundown's prop-market participants
  * (pure, for the tests). Exactly one game → that game; none or several → null with why.
@@ -340,6 +375,25 @@ export async function matchBets<B extends Bet>(bets: B[], get: RundownGet, now =
     return resolveByPlayer(player, games);
   }
 
+  /**
+   * A pick that names one team (or both, but on the wrong day): that team's next game, from the
+   * post's date up to LOOK_AHEAD_DAYS later. A cappers' post often goes up days before kickoff.
+   */
+  async function findEventAhead(sport: string, teams: string[], gameDate: string) {
+    const days: { date: string; events: RundownEvent[] }[] = [];
+    let d = gameDate;
+    for (let k = 0; k < LOOK_AHEAD_DAYS; k++, d = nextDay(d)) {
+      const events: RundownEvent[] = [];
+      for (const sid of SPORTS[sport] ?? []) {
+        for (const q of [d, nextDay(d)]) for (const ev of await eventsOn(sid, q)) if (etDate(ev.event_date) === d && !events.some((e) => e.event_id === ev.event_id)) events.push(ev);
+      }
+      days.push({ date: d, events });
+      const hit = firstGameWith(teams, [days[days.length - 1]]);
+      if (hit) return hit;
+    }
+    return null;
+  }
+
   const out = [];
   for (const bet of bets) {
     const legs = [];
@@ -351,7 +405,7 @@ export async function matchBets<B extends Bet>(bets: B[], get: RundownGet, now =
       // A prop with a team the extractor didn't know ("Unknown") is found by its player.
       const unknownTeam = isPlaceholderTeam(leg.away) || isPlaceholderTeam(leg.home);
       let found = unknownTeam && byPlayer ? null : await findEvent(leg.sport, leg.away, leg.home, leg.game_date);
-      let foundBy: 'teams' | 'player' = 'teams';
+      let foundBy: 'teams' | 'player' | 'team' = 'teams';
       let why: string | null = null;
       if (!found && byPlayer) {
         const r = await findEventByPlayer(leg.sport, spec!.player, leg.game_date, marketId!);
@@ -359,6 +413,15 @@ export async function matchBets<B extends Bet>(bets: B[], get: RundownGet, now =
           found = { ev: r.ev, flipped: false };
           foundBy = 'player';
         } else why = r.why;
+      }
+      if (!found && !byPlayer) {
+        // Not on the posting day: the named team(s) — or the team in the pick itself — next game.
+        const named = [leg.away, leg.home].filter((t) => !isPlaceholderTeam(t));
+        const teams = named.length ? named : [teamFromSelection(leg.selection)].filter((t): t is string => !!t);
+        if (teams.length) {
+          const hit = await findEventAhead(leg.sport, teams, leg.game_date);
+          if (hit) { found = hit; foundBy = 'team'; } else why = `no ${teams.join(' / ')} game within ${LOOK_AHEAD_DAYS} days`;
+        }
       }
       if (!found) {
         legs.push({ ...leg, match: 'unmatched' as const, ...(why ? { unmatched_why: why } : {}) });
@@ -417,7 +480,7 @@ export function describeMatched(out: Awaited<ReturnType<typeof matchBets>>): str
             .filter(Boolean)
             .join(' ')
         : '';
-      lines.push(`${l.match.padEnd(9)} ${b.attribution.padEnd(5)} ${l.selection.padEnd(38)} ${'away_abbr' in l ? `${l.away_abbr}@${l.home_abbr}` : ''}${'home_away_corrected' in l && l.home_away_corrected ? ' (home/away fixed)' : ''}${'rundown' in l && l.rundown?.found_by === 'player' ? ' (game found by player)' : ''}${'unmatched_why' in l ? ` · ${l.unmatched_why}` : ''} ${p ? `· ${books}` : ''}`);
+      lines.push(`${l.match.padEnd(9)} ${b.attribution.padEnd(5)} ${l.selection.padEnd(38)} ${'away_abbr' in l ? `${l.away_abbr}@${l.home_abbr}` : ''}${'home_away_corrected' in l && l.home_away_corrected ? ' (home/away fixed)' : ''}${'rundown' in l && l.rundown?.found_by === 'player' ? ' (game found by player)' : ''}${'rundown' in l && l.rundown?.found_by === 'team' ? ' (game found by team, days ahead)' : ''}${'unmatched_why' in l ? ` · ${l.unmatched_why}` : ''} ${p ? `· ${books}` : ''}`);
     }
   }
   return lines;
