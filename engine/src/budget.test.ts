@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { describe, it, test } from 'node:test';
 import {
-  Budget, DEFAULT_MAX_USD, FALLBACK_OUTPUT_RATIO, FALLBACK_TOKENS_PER_SEC, claudeCost, estimate, makeEstimator, planSpend, whisperCost, type PastRun,
+  Budget, DEFAULT_MAX_USD, FALLBACK_OUTPUT_RATIO, FALLBACK_TOKENS_PER_SEC, claudeCost, estimate, makeEstimator, planSpend, whisperCost, type PastRun, etDayStart, xBudget,
 } from './budget.ts';
 import { planChunks, segmentsToJson3 } from './whisper.ts';
 
@@ -91,5 +91,23 @@ test('Whisper chunking stays under the upload limit, and segments become json3 e
   assert.equal(chunks.reduce((a, [, d]) => a + d, 0), 11_000);
   assert.deepEqual(segmentsToJson3([{ start: 1.5, end: 3, text: ' Ravens plus three ' }, { start: 4, end: 5, text: '  ' }]), {
     events: [{ tStartMs: 1500, dDurationMs: 1500, segs: [{ utf8: 'Ravens plus three' }] }],
+  });
+});
+
+describe('xBudget — the X daily cap', () => {
+  it('X gets the smaller of what the run has left and what the day has left', () => {
+    const run = new Budget(true, 2);
+    assert.equal(xBudget(run, 10, 0).maxUsd, 2);
+    assert.equal(xBudget(run, 10, 9.25).maxUsd, 0.75);
+    assert.equal(xBudget(run, 10, 12).maxUsd, 0);
+    run.record(1.5);
+    assert.equal(xBudget(run, 10, 0).maxUsd, 0.5);
+    assert.equal(xBudget(run, null, 50).maxUsd, 0.5, 'no daily cap: the run cap alone');
+    assert.equal(xBudget(new Budget(false, 2), 10, 0).check(0.01).ok, false, 'still needs --spend');
+  });
+  it('the day starts at midnight US Eastern (EDT and EST)', () => {
+    assert.equal(etDayStart(new Date('2026-10-20T19:00:00Z')), '2026-10-20T04:00:00.000Z');
+    assert.equal(etDayStart(new Date('2026-10-21T03:30:00Z')), '2026-10-20T04:00:00.000Z');
+    assert.equal(etDayStart(new Date('2026-12-01T12:00:00Z')), '2026-12-01T05:00:00.000Z');
   });
 });

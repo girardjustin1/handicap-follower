@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import * as web from '../../web/src/domain/game.ts';
 import type { BetType } from '../../web/src/domain/types.ts';
-import { combine, gradeLeg, playerYards, scoredTd, type BoxPlayer, type GameResult, type LegInput } from './grade.ts';
+import { combine, gradeLeg, periodOf, periodScore, playerYards, scoredTd, type BoxPlayer, type GameResult, type LegInput } from './grade.ts';
 import type { Team } from './match.ts';
 
 const feed = JSON.parse(readFileSync(new URL('../../web/src/fixtures/games/tb-dal-2026-10-08.json', import.meta.url), 'utf8')) as web.GameFeed;
@@ -68,8 +68,7 @@ describe('TB @ DAL, final 24–16', () => {
   });
 
   it('leaves what it cannot grade pending, with a reason', () => {
-    assert.equal(gradeLeg(leg('Cowboys Over 20.5', 20.5, 3), 'total', final).result, 'pending'); // team total
-    assert.equal(gradeLeg(leg('Cowboys 1H -3.5', -3.5, 2), 'spread', final).result, 'pending');
+    assert.equal(gradeLeg(leg('Cowboys 1H -3.5', -3.5, 2), 'spread', final).result, 'pending', 'no period scores');
     assert.equal(gradeLeg(leg('Nobody Real Over 10.5 Rush Yds', 10.5, 53), 'player_prop', final).result, 'pending');
     assert.equal(gradeLeg(leg('Nobody Real Over 3.5 Receptions', 3.5, 58), 'player_prop', final).result, 'pending');
     assert.equal(gradeLeg(leg('Micah Parsons Over 0.5 Sacks', 0.5, null), 'player_prop', final).result, 'pending');
@@ -262,5 +261,45 @@ describe('teasers and parlays', () => {
   it('a single leg is its own result', () => {
     assert.equal(combine(['push']), 'push');
     assert.equal(combine(['pending']), 'pending');
+  });
+});
+
+describe('period bets and team totals', () => {
+  // TB 24 @ DAL 16 by quarter (SAMPLE split): TB 7-10-0-7, DAL 3-3-7-3.
+  const g: GameResult = { ...final, byPeriod: { away: [7, 10, 0, 7], home: [3, 3, 7, 3] } };
+  const nfl = (selection: string, stated: number | null, market: number | null) => leg(selection, stated, market, { sport: 'NFL', book_lines: [-8.5] });
+  it('reads the periods by sport', () => {
+    assert.deepEqual(periodOf('Dolphins 1H +7', 'NFL'), { label: '1st half', from: 0, to: 1 });
+    assert.deepEqual(periodOf('Texans 2nd Half +0.5', 'NFL'), { label: '2nd half', from: 2, to: null });
+    assert.deepEqual(periodOf('Duke 1H -4', 'NCAAB'), { label: '1st half', from: 0, to: 0 });
+    assert.deepEqual(periodOf('Lakers 1Q ML', 'NBA'), { label: 'Q1', from: 0, to: 0 });
+    assert.deepEqual(periodOf('Los Angeles Dodgers F5 -0.5', 'MLB'), { label: 'first 5 innings', from: 0, to: 4 });
+    assert.deepEqual(periodOf('Oilers 1P Over 1.5', 'NHL'), { label: '1st period', from: 0, to: 0 });
+    assert.equal(periodOf('Oilers 1H ML', 'NHL'), 'unsupported');
+    assert.equal(periodOf('Cowboys -3', 'NFL'), null);
+  });
+  it('a 2nd half includes overtime; a period not yet in the score is null', () => {
+    assert.deepEqual(periodScore({ away: [7, 0, 3, 7, 3], home: [0, 7, 7, 3, 0] }, { label: '2nd half', from: 2, to: null }), { away: 13, home: 10 });
+    assert.equal(periodScore({ away: [7, 0], home: [0, 7] }, { label: 'Q4', from: 3, to: 3 }), null);
+  });
+  it('1st-half spread, moneyline and total from the quarters (TB 17–6 at the half)', () => {
+    assert.equal(gradeLeg(nfl('Buccaneers 1H -3.5', -3.5, 2), 'spread', g).result, 'won');
+    assert.equal(gradeLeg(nfl('Cowboys 1H +7', null, 2), 'spread', g).result, 'lost', 'line from the selection');
+    assert.equal(gradeLeg(nfl('Cowboys 1H ML', null, 1), 'moneyline', g).result, 'lost');
+    assert.equal(gradeLeg(nfl('1H Over 21.5', 21.5, 3), 'total', g).result, 'won', 'the game\'s 1st-half total: 23');
+    assert.equal(gradeLeg(nfl('Buccaneers/Cowboys 1H Over 21.5', 21.5, 3), 'total', g).result, 'won');
+    assert.equal(gradeLeg(nfl('Cowboys 2nd Half +3.5', 3.5, 2), 'spread', g).result, 'won', 'DAL 10–7 after the half');
+  });
+  it('a period bet never uses the full game\'s book lines', () => {
+    assert.equal(gradeLeg(nfl('Cowboys 1H spread', null, 2), 'spread', g).result, 'pending');
+  });
+  it('team totals: that team\'s points', () => {
+    assert.equal(gradeLeg(nfl('Cowboys Over 20.5', 20.5, 3), 'total', g).result, 'lost');
+    assert.equal(gradeLeg(nfl('Buccaneers Team Total Over 23.5', null, 3), 'total', g).result, 'won');
+    assert.equal(gradeLeg(nfl('Cowboys Team Total Under 16.5', null, 3), 'total', g).result, 'won');
+    assert.equal(gradeLeg(nfl('Cowboys 1H Team Total Over 6.5', null, 3), 'total', g).result, 'lost', 'DAL 6 in the 1st half');
+  });
+  it('a period prop is left pending', () => {
+    assert.equal(gradeLeg(leg('Dak Prescott 1H Over 120.5 Passing Yards', 120.5, 51, { sport: 'NFL' }), 'player_prop', g).result, 'pending');
   });
 });
