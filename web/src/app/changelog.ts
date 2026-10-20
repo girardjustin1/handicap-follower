@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.30.1',
-    releasedAt: null,
+    releasedAt: '2026-10-20T15:15:37Z',
     title: 'Fix: one unreadable pick no longer drops a capper’s posts',
     items: [
       'When a pick on X couldn’t be placed in a game (no teams named), we skipped that capper’s whole batch of posts. Now only that one pick is skipped, and the rest come in.',
