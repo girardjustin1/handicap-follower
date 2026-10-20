@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.30.3',
-    releasedAt: null,
+    releasedAt: '2026-10-20T16:08:04Z',
     title: 'More picks find their game; Cody from X only',
     items: [
       'Totals that name the game (“Cowboys vs Packers Over 52.5”) and player props posted days before the game now find their game too.',
