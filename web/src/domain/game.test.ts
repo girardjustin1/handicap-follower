@@ -80,8 +80,11 @@ describe('trackLeg on DB rows, TB 24 @ DAL 16 final', () => {
     ['Cowboys', null, 'spread', [-8.5, -9], 'lost'],
     ['Buccaneers (spread)', null, 'spread', [8.5, 9], 'won'],
     ['Cowboys', null, 'spread', [], null],
+    // A team total: that team's points (DAL 16), at its own line, never the game total's book lines.
+    ['Cowboys Over 20.5', 20.5, 'total', [], 'lost'],
+    ['Buccaneers Team Total Over 23.5', null, 'total', [40.5], 'won'],
+    ['Cowboys Team Total Over', null, 'total', [40.5], null],
     // Not tracked (the grader leaves these pending too).
-    ['Cowboys Over 20.5', 20.5, 'total', [], null],
     ['Cowboys 1H -3.5', -3.5, 'spread', [], null],
     ['Garrett Wilson Most Receiving Yards in Game', null, 'player_prop', [], null],
     // Props read by props.ts (the engine's parser): receptions, ladders, combos, longest, TDs.

@@ -38,7 +38,7 @@ echo "engine at $(cat "$RUNNER/.roar-engine-version" 2>/dev/null || echo unknown
 cd "$RUNNER/engine" || exit 1
 pnpm install --frozen-lockfile --silent || echo "warning: pnpm install failed"
 echo "--- ingest"
-pnpm -s ingest --spend --max-usd 2 || echo "ingest exited $?"
+pnpm -s ingest --spend --max-usd 2 --x-daily-usd 10 || echo "ingest exited $?"
 echo "--- grade"
 pnpm -s grade || echo "grade exited $?"
 echo "--- refresh-lines"

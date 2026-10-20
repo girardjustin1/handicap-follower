@@ -1,14 +1,17 @@
 #!/bin/zsh
-# ROAR caption watcher: launchd (com.roar.captions) runs this every 15 minutes.
+# ROAR watcher: launchd (com.roar.captions) runs this every 15 minutes — new YouTube episodes
+# (once captioned) and new X posts.
 #
 # Installed at ~/Library/Application Support/ROAR/captions-run.sh; this copy in the repo
 # (engine/launchd/captions-run.sh) is the versioned one — edit here, then copy it there.
 #
 # The 9-a-day engine run (engine-run.sh) can leave a new episode waiting for hours: a live
 # show only gets YouTube's auto-captions some time after it ends. This checks YouTube in
-# between: `ingest --sources youtube` lists each channel (free), and imports an episode only
-# once its captions exist — the same one-time cost as the full run, just sooner. Nothing
-# else (no grading, lines, X or alerts; the full run does those).
+# between: `ingest` lists each channel (free), and imports an episode only once its captions
+# exist — the same one-time cost as the full run, just sooner. It reads X too (new posts since
+# each account's cursor; Claude only for posts with something to read), under a $10 a day cap
+# on X extraction, then sends the new-pick alerts (notify --no-daily, push). Grading, lines
+# and The Daily ROAR stay with the full run.
 #
 # Quiet hours 1–8 AM (no shows air). Shares engine.lock with engine-run.sh, so the two never
 # run at once (the full run waits for this one); if the full run is going, this turn is skipped.
@@ -26,5 +29,7 @@ exec >>"$LOG" 2>&1
 cd "$RUNNER/engine" || { echo "cannot cd to $RUNNER/engine"; exit 1; }
 echo "=== $(date '+%Y-%m-%d %H:%M:%S %Z') captions"
 # perl alarm: a hung yt-dlp or extract can't hold the lock past 40 minutes.
-/usr/bin/perl -e 'alarm shift; exec @ARGV' 2400 pnpm -s ingest --sources youtube --spend --max-usd 2 || echo "ingest exited $?"
+/usr/bin/perl -e 'alarm shift; exec @ARGV' 2400 pnpm -s ingest --spend --max-usd 2 --x-daily-usd 10 || echo "ingest exited $?"
+pnpm -s notify --no-daily || echo "notify exited $?"
+pnpm -s push || echo "push exited $?"
 echo "=== $(date '+%H:%M:%S') end"

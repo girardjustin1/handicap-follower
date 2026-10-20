@@ -157,6 +157,28 @@ export class Budget {
 }
 
 /**
+ * X's share of a run: its own Budget, capped by the day's X allowance (dailyUsd less what X
+ * batches already cost today) as well as by what the run has left. The run's Budget is
+ * charged with what X spends afterwards.
+ */
+export function xBudget(run: Budget, dailyUsd: number | null, spentToday: number): Budget {
+  const left = dailyUsd === null ? run.remaining : Math.min(run.remaining, Math.max(0, dailyUsd - spentToday));
+  return new Budget(run.allowSpend, Math.round(left * 10000) / 10000);
+}
+
+/** The start of today in US Eastern time, as an ISO instant (the X daily cap's day). */
+export function etDayStart(now: Date): string {
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+  // Midnight Eastern is 04:00 or 05:00 UTC; pick the one that falls on that Eastern date.
+  for (const h of [4, 5]) {
+    const t = new Date(`${day}T0${h}:00:00Z`);
+    const back = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', hour: '2-digit', hourCycle: 'h23' }).format(t);
+    if (back === '00') return t.toISOString();
+  }
+  return new Date(`${day}T05:00:00Z`).toISOString();
+}
+
+/**
  * Which pending episodes would fit under the cap, in order (oldest first, so a backlog is
  * cleared in air order). Episodes that do not fit are left for the next run rather than
  * skipped for good; a smaller later one may still fit.

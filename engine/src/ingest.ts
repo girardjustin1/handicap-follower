@@ -10,6 +10,8 @@
  *   pnpm ingest --since 7d            window (default 14d; also 48h, 2w, YYYY-MM-DD)
  *   pnpm ingest --limit 15            how many of each channel's latest videos to look at
  *   pnpm ingest --sources x           only X (or youtube); default both. --only <videoId> skips X.
+ *   pnpm ingest --x-daily-usd 10      X extraction stops for the day (US Eastern) once X batches
+ *                                     have cost this much; YouTube keeps the run's own cap
  *
  * X sources (x.ts): new posts since each source's cursor are read (X API, no Claude spend),
  * then — with --spend, under the same cap — extracted in one request per account, matched
@@ -33,7 +35,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
-import { Budget, DEFAULT_MAX_USD, estimate, makeEstimator, planSpend, readPastRuns, whisperCost, type Estimate, type PastRun } from './budget.ts';
+import { Budget, DEFAULT_MAX_USD, etDayStart, xBudget, estimate, makeEstimator, planSpend, readPastRuns, whisperCost, type Estimate, type PastRun } from './budget.ts';
 import {
   MAX_ATTEMPTS, failureRecord, airedAt, airedOn, captionStatus, fetchAudio, fetchCaptions, latestJobs, listChannel, localCaptionFile,
   parseSince, skipReason, videoInfo, writeTsvRows, type CaptionStatus, type JobRow, type Known, type VideoInfo,
@@ -62,7 +64,7 @@ const CAPTIONS = new URL('../../episodes/captions/', import.meta.url);
 const argv = process.argv.slice(2);
 const flag = (name: string) => argv.includes(name);
 const opt = (name: string) => (argv.includes(name) ? argv[argv.indexOf(name) + 1] : undefined);
-const OPTIONS = new Set(['--spend', '--run', '--dry-run', '--max-usd', '--only', '--since', '--limit', '--sources']);
+const OPTIONS = new Set(['--spend', '--run', '--dry-run', '--max-usd', '--only', '--since', '--limit', '--sources', '--x-daily-usd']);
 for (const a of argv) if (a.startsWith('--') && !OPTIONS.has(a)) throw new Error(`unknown option ${a}`);
 
 const envSpend = process.env.INGEST_ALLOW_SPEND === '1' || process.env.INGEST_ALLOW_SPEND === 'true';
@@ -77,6 +79,8 @@ const limit = Number(opt('--limit') ?? 15);
 const kinds = new Set((opt('--sources') ?? 'youtube,x').split(',').map((k) => k.trim()));
 for (const k of kinds) if (k !== 'youtube' && k !== 'x') throw new Error(`--sources: unknown kind ${k} (youtube, x)`);
 const budget = new Budget(mode === 'spend', maxUsd);
+const xDailyUsd = opt('--x-daily-usd') !== undefined ? Number(opt('--x-daily-usd')) : null;
+if (xDailyUsd !== null && !(xDailyUsd >= 0)) throw new Error(`--x-daily-usd must be a non-negative number, got ${opt('--x-daily-usd')}`);
 const writes = mode !== 'dry-run';
 
 // ---------------------------------------------------------------------------
@@ -337,10 +341,17 @@ const failed = { n: 0 };
 // X first: posts are short (cents to extract) and their games are usually soon.
 let xCalls = 0;
 if (kinds.has('x') && !only) {
+  // The day's X spend so far (what each X batch cost when it was extracted).
+  const spentToday = xDailyUsd === null ? 0
+    : (await sb.rest<{ cost_usd: number | null }[]>('GET', `ingest_jobs?select=cost_usd&source_kind=eq.x&created_at=gte.${encodeURIComponent(etDayStart(now))}`, undefined, 'return=representation'))
+      .reduce((n, j) => n + (j.cost_usd ?? 0), 0);
+  const xb = xBudget(budget, xDailyUsd, spentToday);
+  if (xDailyUsd !== null) log(`X today: $${spentToday.toFixed(2)} of $${xDailyUsd.toFixed(2)} a day · this run up to $${xb.maxUsd.toFixed(2)}`);
   const x = await ingestX({
-    sb, mode, budget, since, now, log,
+    sb, mode, budget: xb, since, now, log,
     runMatch: (file) => node('src/match.ts', [file]),
   });
+  budget.record(xb.spent);
   rows.push(...x.rows);
   xCalls = x.xCalls;
   failed.n += x.failed;

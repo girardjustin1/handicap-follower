@@ -13,8 +13,18 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.33.0',
+    releasedAt: '2026-10-20T20:26:25Z',
+    title: 'Half and quarter bets get graded; X picks show up faster',
+    items: [
+      'First-half, second-half and quarter bets, MLB first-five-innings bets and NHL first-period bets are now graded from each period’s score. Team totals (“Falcons Team Total Over 23.5”) are graded too, and the live tracker follows them.',
+      'New picks posted on X now show up within about 15 minutes, along with their alerts. Before, they could take a few hours.',
+      'On the Cappers list, “Open bets” and “On a streak” now sit right after Sort, so both show without swiping.',
+    ],
+  },
+  {
     version: '0.32.0',
-    releasedAt: '2026-10-20T19:38:47Z',
+    releasedAt: '2026-10-20T19:37:04Z',
     title: 'Open bets on the Cappers list',
     items: [
       'A new “Open bets” filter on the Cappers list shows only cappers with a bet you can still make (not graded yet, and its game hasn’t started). Turn it on with “On a streak” to find who’s hot and has a bet coming up.',
