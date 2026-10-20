@@ -5,7 +5,7 @@
  * Small samples sink: a capper with fewer than MIN_GRADED graded bets is ranked after everyone
  * with enough on the win-rate sorts, so 2-0 never outranks 40-25.
  */
-import type { BetIdea, Handicapper, Sport } from './types';
+import type { Handicapper, PickLike, Sport } from './types';
 import { insights } from './derive';
 import { streakOf, type Streak } from './streak';
 
@@ -51,7 +51,7 @@ export interface CapperRow {
   sports: SportGroup[];
 }
 
-export function capperRows(handicappers: Handicapper[], ideas: BetIdea[], now: number): CapperRow[] {
+export function capperRows(handicappers: Handicapper[], ideas: PickLike[], now: number): CapperRow[] {
   const since = now - ACTIVE_DAYS * 86_400_000;
   return handicappers.map((h) => {
     const stats = insights(ideas, h.id);

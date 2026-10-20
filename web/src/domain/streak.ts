@@ -13,7 +13,7 @@
  * isn't enough. By pure chance 3 straight wins happens 12.5% of the time: a good run, not proof
  * of skill. 8+ of 10 (about 5.5% by chance) is the rarer "elite" bar.
  */
-import type { BetIdea } from './types';
+import type { PickLike } from './types';
 import { ownPicks } from './derive';
 
 export const LAST_N = 10;
@@ -31,11 +31,11 @@ export interface Streak {
   elite: boolean;
 }
 
-const decidedAt = (i: BetIdea) => Math.max(...i.legs.map((l) => Date.parse(l.game.startsAt)));
+const decidedAt = (i: PickLike) => Math.max(...i.legs.map((l) => Date.parse(l.game.startsAt)));
 
-export function streakOf(ideas: BetIdea[], handicapperId: string): Streak {
+export function streakOf(ideas: PickLike[], handicapperId: string): Streak {
   const graded = ownPicks(ideas, handicapperId)
-    .filter((i): i is BetIdea & { result: Outcome } => i.result === 'won' || i.result === 'lost' || i.result === 'push')
+    .filter((i): i is PickLike & { result: Outcome } => i.result === 'won' || i.result === 'lost' || i.result === 'push')
     .sort((a, b) => decidedAt(b) - decidedAt(a) || (a.id < b.id ? 1 : -1));
   const results = graded.map((i) => i.result);
 

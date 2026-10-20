@@ -313,6 +313,8 @@ const CHUNK = 100;
 export interface BetsQuery {
   /** Handicapper slugs (the app's handicapper ids). Omitted = everyone. */
   handicapperIds?: string[];
+  /** Slugs: only posts with a pick credited to one of them as a guest (on someone else's show). */
+  guestIds?: string[];
   /** ISO time: only moments posted at or after it. */
   since?: string;
   /** Cursor from a previous page's `nextCursor`. */
@@ -395,6 +397,20 @@ export async function fetchRawBets(sb: SupabaseClient, q: BetsQuery = {}): Promi
     const ids = handicappers.filter((h) => wanted.has(h.slug)).map((h) => h.id);
     if (!ids.length) return { raw: empty, nextCursor: null };
     query = query.in('handicapper_id', ids);
+  }
+  if (q.guestIds) {
+    const wanted = new Set(q.guestIds);
+    const ids = handicappers.filter((h) => wanted.has(h.slug)).map((h) => h.id);
+    if (!ids.length) return { raw: empty, nextCursor: null };
+    // The moments they guested on, found from their ideas first: filtering the embed itself
+    // would bring each moment back with only the guest's ideas, not everything said in it.
+    let ideas = sb.from('bet_ideas').select('moment_id').in('guest_handicapper_id', ids);
+    if (q.confirmedOnly) ideas = ideas.eq('review_status', 'confirmed');
+    const found = await ideas;
+    if (found.error) fail('bet_ideas', found.error);
+    const momentIds = [...new Set((found.data ?? []).map((r) => r.moment_id as string))];
+    if (!momentIds.length) return { raw: empty, nextCursor: null };
+    query = query.in('id', momentIds);
   }
   if (q.since) query = query.gte('posted_at', q.since);
   if (q.cursor) {
