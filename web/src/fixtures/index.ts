@@ -33,6 +33,40 @@ import fortenbaughAvatar from '../assets/cappers/joefortenbaugh.jpg';
 import molitorAvatar from '../assets/cappers/andymolitor.jpg';
 import holdThePhoneAvatar from '../assets/cappers/holdthephone.jpg';
 import daftAvatar from '../assets/cappers/daftpreviews.jpg';
+import capotdjayAvatar from '../assets/cappers/potdjay.jpg';
+import capotdjayBanner from '../assets/cappers/potdjay-banner.jpg';
+import capambler77oatedAvatar from '../assets/cappers/gambler77goated.jpg';
+import capambler77oatedBanner from '../assets/cappers/gambler77goated-banner.jpg';
+import capedginghenryAvatar from '../assets/cappers/hedginghenry.jpg';
+import capedginghenryBanner from '../assets/cappers/hedginghenry-banner.jpg';
+import capzibetsAvatar from '../assets/cappers/uzibets.jpg';
+import capzibetsBanner from '../assets/cappers/uzibets-banner.jpg';
+import cap772etsAvatar from '../assets/cappers/772bets.jpg';
+import cap772etsBanner from '../assets/cappers/772bets-banner.jpg';
+import capustabetoutsideAvatar from '../assets/cappers/justabetoutside.jpg';
+import capustabetoutsideBanner from '../assets/cappers/justabetoutside-banner.jpg';
+import capropitlikeitAvatar from '../assets/cappers/propitlikeit.jpg';
+import capropitlikeitBanner from '../assets/cappers/propitlikeit-banner.jpg';
+import caplaisebetsAvatar from '../assets/cappers/blaisebets.jpg';
+import caplaisebetsBanner from '../assets/cappers/blaisebets-banner.jpg';
+import capauntletgurusAvatar from '../assets/cappers/gauntletgurus.jpg';
+import capauntletgurusBanner from '../assets/cappers/gauntletgurus-banner.jpg';
+import capl0kz21Avatar from '../assets/cappers/zl0ckz21.jpg';
+import capl0kz21Banner from '../assets/cappers/zl0ckz21-banner.jpg';
+import capighatpropsAvatar from '../assets/cappers/bighatprops.jpg';
+import capighatpropsBanner from '../assets/cappers/bighatprops-banner.jpg';
+import capnderdogsa1Avatar from '../assets/cappers/underdogsa1.jpg';
+import capnderdogsa1Banner from '../assets/cappers/underdogsa1-banner.jpg';
+import capliteempirepickAvatar from '../assets/cappers/eliteempirepick.jpg';
+import capliteempirepickBanner from '../assets/cappers/eliteempirepick-banner.jpg';
+import cap1antasy23Avatar from '../assets/cappers/a1fantasy23.jpg';
+import cap1antasy23Banner from '../assets/cappers/a1fantasy23-banner.jpg';
+import capetshewinsAvatar from '../assets/cappers/betshewins.jpg';
+import capetshewinsBanner from '../assets/cappers/betshewins-banner.jpg';
+import capadingcarusoAvatar from '../assets/cappers/fadingcaruso.jpg';
+import capadingcarusoBanner from '../assets/cappers/fadingcaruso-banner.jpg';
+import capatealgopicksAvatar from '../assets/cappers/natealgopicks.jpg';
+import capatealgopicksBanner from '../assets/cappers/natealgopicks-banner.jpg';
 
 export const handicappers: Handicapper[] = [
   {
@@ -188,6 +222,261 @@ export const handicappers: Handicapper[] = [
     followers: 0,
     following: 0,
     sources: [{ kind: 'x', label: '@daft_previews', url: 'https://x.com/daft_previews' }],
+  },
+  {
+    id: 'potdjay',
+    kind: 'handicapper',
+    name: 'POTD Jay',
+    handle: 'POTDJay',
+    hue: '#2563EB',
+    avatarUrl: capotdjayAvatar,
+    bannerUrl: capotdjayBanner,
+    verified: false,
+    tagline: 'Daily model cards · NFL, NBA, NHL, MLB',
+    bio: '🚀 Multi-factor models: NFL • NHL • NBA • MLB Free daily boards — anytime TDs, goals, HRs + props Sharp lines, public picks. Beat the Model → free month ⬇️',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'x', label: '@POTDJay', url: 'https://x.com/POTDJay' }],
+  },
+  {
+    id: 'gambler77goated',
+    kind: 'handicapper',
+    name: 'Goated Gambler77',
+    handle: 'Gambler77Goated',
+    hue: '#7C3AED',
+    avatarUrl: capambler77oatedAvatar,
+    bannerUrl: capambler77oatedBanner,
+    verified: false,
+    tagline: 'NBA & NFL props · bets tracked live',
+    bio: 'All things sports betting & fantasy Sports. Join the Goated Premium Below 😈🐐 For Transparency bet excel live tracked below 👇',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'x', label: '@Gambler77Goated', url: 'https://x.com/Gambler77Goated' }],
+  },
+  {
+    id: 'hedginghenry',
+    kind: 'handicapper',
+    name: 'Henry Ettinger',
+    handle: 'hedging_henry',
+    hue: '#0F766E',
+    avatarUrl: capedginghenryAvatar,
+    bannerUrl: capedginghenryBanner,
+    verified: false,
+    tagline: 'Daily picks explained · NBA +212u since ’21',
+    bio: 'Daily sports gambling picks explained. NBA \'21-\'25: (+212.6u), NFL \'22-\'25: (+25.1u), CFB \'22-\'25: (+3.5u), MLB \'22\'-\'25 (+85.4u) @hedginghenry on TikTok/IG',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'x', label: '@hedging_henry', url: 'https://x.com/hedging_henry' }],
+  },
+  {
+    id: 'uzibets',
+    kind: 'handicapper',
+    name: 'Uzi',
+    handle: 'uzi_bets',
+    hue: '#B45309',
+    avatarUrl: capzibetsAvatar,
+    bannerUrl: capzibetsBanner,
+    verified: false,
+    tagline: 'NBA & WNBA props',
+    bio: 'Sportsbook & DFS Donor, also Wizards doomer | NBA ‘25-‘26 : +155.3u | WNBA ‘25 : +12.1u | Join the Parlay Ole Bets Discord for every single one of my plays! ⬇️',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'x', label: '@uzi_bets', url: 'https://x.com/uzi_bets' }],
+  },
+  {
+    id: '772bets',
+    kind: 'handicapper',
+    name: '772 Bets',
+    handle: '772_Bets',
+    hue: '#0891B2',
+    avatarUrl: cap772etsAvatar,
+    bannerUrl: cap772etsBanner,
+    verified: false,
+    tagline: 'NBA, CFB & NFL props',
+    bio: 'NBA ‘25-26: 186-99 (+42.12u) | CFB ‘26: 75-37 (+22.36u) | NFL ‘26: 7-7 (-1.61u) |@betvisors | BET DIFFERENT 🌴',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'x', label: '@772_Bets', url: 'https://x.com/772_Bets' }],
+  },
+  {
+    id: 'justabetoutside',
+    kind: 'handicapper',
+    name: 'Just A Bet Outside',
+    handle: 'JustABetOutside',
+    hue: '#4F46E5',
+    avatarUrl: capustabetoutsideAvatar,
+    bannerUrl: capustabetoutsideBanner,
+    verified: false,
+    tagline: 'NFL, MLB & NBA props · YouTube',
+    bio: 'Youtube Channel. Talking all things NFL, MLB, & NBA Betting! 💰 Partnered with @PropsMadness and @PrizePicks',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'x', label: '@JustABetOutside', url: 'https://x.com/JustABetOutside' }],
+  },
+  {
+    id: 'propitlikeit',
+    kind: 'handicapper',
+    name: 'Prop It Like It’s Hot',
+    handle: 'propitlikeit',
+    hue: '#DC2626',
+    avatarUrl: capropitlikeitAvatar,
+    bannerUrl: capropitlikeitBanner,
+    verified: false,
+    tagline: 'NBA, CBB, MLB, WNBA & tennis',
+    bio: 'Crushing NBA/CBB/MLB/WNBA/LoL/Tennis daily | VIP: Exclusive picks, live breakdowns, and MORE! | Join 2000+ winners in VIP 👇',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'x', label: '@propitlikeit', url: 'https://x.com/propitlikeit' }],
+  },
+  {
+    id: 'blaisebets',
+    kind: 'handicapper',
+    name: 'BlaiseBets',
+    handle: 'BlaiseBets',
+    hue: '#1D4ED8',
+    avatarUrl: caplaisebetsAvatar,
+    bannerUrl: caplaisebetsBanner,
+    verified: false,
+    tagline: 'Free picks with detailed analysis',
+    bio: '🏀🏈⚾️ Follow for free picks and detailed analysis • Teaching you how to improve at sports betting • For educational/entertainment purposes',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'x', label: '@BlaiseBets', url: 'https://x.com/BlaiseBets' }],
+  },
+  {
+    id: 'gauntletgurus',
+    kind: 'handicapper',
+    name: 'Gauntlet Gurus',
+    handle: 'GauntletGurus',
+    hue: '#EA580C',
+    avatarUrl: capauntletgurusAvatar,
+    bannerUrl: capauntletgurusBanner,
+    verified: false,
+    tagline: 'Free picks · NFL & NBA props',
+    bio: 'The name’s Chug 🔥 📈 Sports Betting • Sports Cards 💎 Card Investing • Pack Rips 🤝 Free Picks | DM for Collabs NBA: 401-264 (+118.51u) | 21+ Bet Responsibly',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'x', label: '@GauntletGurus', url: 'https://x.com/GauntletGurus' }],
+  },
+  {
+    id: 'zl0ckz21',
+    kind: 'handicapper',
+    name: 'ZR21',
+    handle: 'Zl0ckz21_',
+    hue: '#9333EA',
+    avatarUrl: capl0kz21Avatar,
+    bannerUrl: capl0kz21Banner,
+    verified: false,
+    tagline: 'NFL, CFB & (W)NBA props',
+    bio: 'NFL, CFB, & (W)NBA Specialist 🪄 | Underdog/PrizePicks/Book Bets🎰 | Access to all of my plays here with a 7 day FREE trial ➡️ 💰',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'x', label: '@Zl0ckz21_', url: 'https://x.com/Zl0ckz21_' }],
+  },
+  {
+    id: 'bighatprops',
+    kind: 'handicapper',
+    name: 'BigHatProps',
+    handle: 'bighatprops',
+    hue: '#15803D',
+    avatarUrl: capighatpropsAvatar,
+    bannerUrl: capighatpropsBanner,
+    verified: false,
+    tagline: 'Data-driven NBA & NFL props',
+    bio: 'Building CourtAI NBA/NFL Data-Driven Analysis NBA \'25-26 (193-96) +85.6U | NFL \'26-27 (13-12)',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'x', label: '@bighatprops', url: 'https://x.com/bighatprops' }],
+  },
+  {
+    id: 'underdogsa1',
+    kind: 'handicapper',
+    name: 'Underdog Sports Analytics',
+    handle: 'UnderdogSA1',
+    hue: '#0369A1',
+    avatarUrl: capnderdogsa1Avatar,
+    bannerUrl: capnderdogsa1Banner,
+    verified: false,
+    tagline: 'Free expert picks',
+    bio: 'Free expert sports betting picks - Click the link for more picks & a discord!',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'x', label: '@UnderdogSA1', url: 'https://x.com/UnderdogSA1' }],
+  },
+  {
+    id: 'eliteempirepick',
+    kind: 'handicapper',
+    name: 'Empire Elite Picks',
+    handle: 'eliteempirepick',
+    hue: '#A16207',
+    avatarUrl: capliteempirepickAvatar,
+    bannerUrl: capliteempirepickBanner,
+    verified: false,
+    tagline: 'NFL unit plays',
+    bio: 'Built to Become the Pinnacle of Sports Betting',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'x', label: '@eliteempirepick', url: 'https://x.com/eliteempirepick' }],
+  },
+  {
+    id: 'a1fantasy23',
+    kind: 'handicapper',
+    name: 'A1 Fantasy Sports',
+    handle: 'a1fantasy23',
+    hue: '#BE185D',
+    avatarUrl: cap1antasy23Avatar,
+    bannerUrl: cap1antasy23Banner,
+    verified: false,
+    tagline: 'NFL, NBA, CFB & MLB props',
+    bio: 'Data Analysis, NFL/NBA/CFB/MLB Props & Fantasy Football, 60K on TikTok. Isaiah Collier & Chris Olave enthusiast. VIP discord ⬇️ 🇮🇳',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'x', label: '@a1fantasy23', url: 'https://x.com/a1fantasy23' }],
+  },
+  {
+    id: 'betshewins',
+    kind: 'handicapper',
+    name: 'Bet She Wins',
+    handle: 'BetSheWins',
+    hue: '#DB2777',
+    avatarUrl: capetshewinsAvatar,
+    bannerUrl: capetshewinsBanner,
+    verified: false,
+    tagline: 'Women’s sports betting · WNBA',
+    bio: 'Women’s sports betting podcast and community! | Hosts/cappers @cwetzel31 and @dblfluidity| @PropsMadness affiliate |⬇️DubClub link ⬇️',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'x', label: '@BetSheWins', url: 'https://x.com/BetSheWins' }],
+  },
+  {
+    id: 'fadingcaruso',
+    kind: 'handicapper',
+    name: 'Fading Caruso',
+    handle: 'FadingCaruso',
+    hue: '#475569',
+    avatarUrl: capadingcarusoAvatar,
+    bannerUrl: capadingcarusoBanner,
+    verified: false,
+    tagline: 'NFL cards and recaps',
+    bio: '2026 NFL Record | Fading 54-56 Units: +2.5 | Caruso 55-55 Units: -9.5 | Helping you Win at Sports Betting Every Single Day By Fading Alex Caruso',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'x', label: '@FadingCaruso', url: 'https://x.com/FadingCaruso' }],
+  },
+  {
+    id: 'natealgopicks',
+    kind: 'handicapper',
+    name: 'Nate’s Algo Picks',
+    handle: 'NateAlgoPicks',
+    hue: '#0D9488',
+    avatarUrl: capatealgopicksAvatar,
+    bannerUrl: capatealgopicksBanner,
+    verified: false,
+    tagline: 'Algorithm picks · NBA & NFL',
+    bio: 'Data engineer using algorithms to win sports bets | +177u 2025',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'x', label: '@NateAlgoPicks', url: 'https://x.com/NateAlgoPicks' }],
   },
   {
     id: 'martyhurney',
