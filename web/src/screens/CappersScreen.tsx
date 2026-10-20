@@ -12,7 +12,7 @@ import { BottomNav, FeedTopBar, Screen, type NavKey } from '../components/chrome
 import { PersonAvatar } from '../components/social';
 import { srOnly } from '../components/a11y';
 import { streakOf } from '../domain/streak';
-import { FormStrip, HotBadge, HotRightNow, lastNText, streakSpoken } from '../components/streak';
+import { FlameAvatar, FormStrip, HotBadge, HotRightNow, StreakStream, lastNText, streakSpoken } from '../components/streak';
 
 interface Props {
   handicappers: Handicapper[];
@@ -22,7 +22,7 @@ interface Props {
   onOpen?: (h: Handicapper) => void;
   onNavigate?: (k: NavKey) => void;
   /** Design exploration (Storybook only until one is picked): how a hot streak shows. */
-  streakStyle?: 'badge' | 'strip' | 'hot';
+  streakStyle?: 'badge' | 'strip' | 'hot' | 'stream';
 }
 
 type Rec = { won: number; lost: number; push: number };
@@ -54,11 +54,11 @@ export function CappersScreen({ handicappers, ideas, following, onToggleFollow, 
         return (
           <Box key={h.id} sx={{ px: 2, py: 1.75, borderBottom: 1, borderColor: 'divider' }}>
             <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-              <ButtonBase onClick={() => onOpen?.(h)} sx={{ borderRadius: 99 }}><PersonAvatar person={h} size={52} /></ButtonBase>
+              <ButtonBase onClick={() => onOpen?.(h)} sx={{ borderRadius: 99, overflow: 'visible' }}>{streakStyle === 'stream' ? <FlameAvatar person={h} size={52} hot={st.hot} /> : <PersonAvatar person={h} size={52} />}</ButtonBase>
               <ButtonBase onClick={() => onOpen?.(h)} sx={{ flex: 1, minWidth: 0, display: 'block', textAlign: 'left' }}>
                 <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', minWidth: 0 }}>
                   <Typography variant="subtitle1" noWrap>{h.name}</Typography>
-                  {streakStyle && <HotBadge s={st} />}
+                  {streakStyle && streakStyle !== 'stream' && <HotBadge s={st} />}
                 </Stack>
                 {streakStyle && st.hot && <Box sx={srOnly}>{streakSpoken(st)}</Box>}
                 <Typography variant="caption" color="text.secondary" noWrap component="div">@{h.handle} · {fmtCount(h.followers)} followers</Typography>
@@ -84,6 +84,7 @@ export function CappersScreen({ handicappers, ideas, following, onToggleFollow, 
                 {s.betTypes.length > 0 && !graded && ` · ${s.betTypes.length} ${s.betTypes.length === 1 ? 'bet type' : 'bet types'}`}
               </Typography>
             </Stack>
+            {streakStyle === 'stream' && <StreakStream s={st} />}
             {streakStyle === 'strip' && st.last.length > 0 && (
               <Stack direction="row" spacing={1} aria-hidden sx={{ alignItems: 'center', mt: 1, pl: 8.5 }}>
                 <FormStrip s={st} />
