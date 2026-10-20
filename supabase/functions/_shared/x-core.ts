@@ -30,6 +30,24 @@ export const X_ACCOUNTS: Record<string, { userId: string; handle: string }> = {
   joefortenbaugh: { userId: '16402282', handle: 'JoeFortenbaugh' },
   andymolitor: { userId: '776753801436893185', handle: 'AndyMSFW' },
   daftpreviews: { userId: '25940631', handle: 'daft_previews' },
+  // Found via who @daft_previews follows (Oct 20): accounts that post their own picks.
+  potdjay: { userId: '2049921941109460992', handle: 'POTDJay' },
+  gambler77goated: { userId: '1251364850934124550', handle: 'Gambler77Goated' },
+  hedginghenry: { userId: '3024175041', handle: 'hedging_henry' },
+  uzibets: { userId: '1706415417269383168', handle: 'uzi_bets' },
+  '772bets': { userId: '1654948611510226946', handle: '772_Bets' },
+  justabetoutside: { userId: '1557262709510377472', handle: 'JustABetOutside' },
+  propitlikeit: { userId: '1779983145971916800', handle: 'propitlikeit' },
+  blaisebets: { userId: '1105177136179101697', handle: 'BlaiseBets' },
+  gauntletgurus: { userId: '1529716258949562368', handle: 'GauntletGurus' },
+  zl0ckz21: { userId: '1767198955354697728', handle: 'Zl0ckz21_' },
+  bighatprops: { userId: '1599172851852103680', handle: 'bighatprops' },
+  underdogsa1: { userId: '1598805955206160386', handle: 'UnderdogSA1' },
+  eliteempirepick: { userId: '2026671164551315456', handle: 'eliteempirepick' },
+  a1fantasy23: { userId: '1420546218443350021', handle: 'a1fantasy23' },
+  betshewins: { userId: '1787952613247369218', handle: 'BetSheWins' },
+  fadingcaruso: { userId: '1926382499841671168', handle: 'FadingCaruso' },
+  natealgopicks: { userId: '1721211317195829248', handle: 'NateAlgoPicks' },
 };
 /** Posts read per account per run (one or more pages of up to 100); the Mac's X_MAX_POSTS can raise it for a backfill. */
 export const MAX_POSTS_DEFAULT = 100;
