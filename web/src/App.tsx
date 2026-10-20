@@ -367,6 +367,13 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
   // The Board, the Feed and a game's page show only calls by people you follow (a guest's pick by
   // the guest's follow). Profiles, My bets, Saved and search still see every call.
   const followedOnly = useMemo(() => followedIdeas(visibleIdeas, following), [visibleIdeas, following]);
+  // Records and streaks come from every published pick (capper_results), not the feed's page of
+  // recent posts; with fixtures, from the sample ideas.
+  const recordIdeas = liveBets && sync.results ? sync.results : visibleIdeas;
+  // A profile loads its capper's own posts and guest credits, however old.
+  const profileSlug = route.name === 'capper' ? route.id : null;
+  const { loadCapper } = sync;
+  useEffect(() => { if (liveBets && profileSlug) loadCapper(profileSlug); }, [liveBets, profileSlug, loadCapper]);
   const count = (ref: ThreadRef) => replyCount(s, ref);
   // Live: social actions go to Supabase too (liveSync); fixtures: the reducer alone.
   /** Tail / Fade close at kickoff (the database refuses late votes too). Live data: the real clock. */
@@ -1000,6 +1007,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
         appearancesError={showClips.error}
         showName={(ep) => showNameOf(cappers, ep)}
         ideas={visibleIdeas}
+        recordIdeas={recordIdeas}
         moments={sync.waiting ? [] : s.moments.filter((m) => m.ideaIds.length > 0 && (!aired || aired.has(m.id) || m.source.kind !== 'youtube'))}
         episodes={s.episodes}
         videoAt={videoAt}
@@ -1050,7 +1058,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
         screen = (
           <CappersScreen
             handicappers={cappers}
-            ideas={visibleIdeas}
+            ideas={recordIdeas}
             following={following}
             onToggleFollow={(h) => toggleFollow(h.id)}
             onOpen={(h) => go({ name: 'capper', id: h.id })}

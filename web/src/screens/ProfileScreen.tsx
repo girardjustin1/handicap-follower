@@ -12,7 +12,7 @@ import { ShareIcon } from '../components/shareIcon';
 import VerifiedRounded from '@mui/icons-material/VerifiedRounded';
 import YouTube from '@mui/icons-material/YouTube';
 import XIcon from '@mui/icons-material/X';
-import type { Appearance, BetIdea, Episode, Handicapper, Moment } from '../domain/types';
+import type { Appearance, BetIdea, Episode, Handicapper, Moment, PickLike } from '../domain/types';
 import { fmtCount, fmtDay } from '../domain/format';
 import { guestCredits, insights, ownPicks, pendingPicks, recordBreakdown, type PendingKind } from '../domain/derive';
 import { BottomNav, HeadlineTabs, PillTabs, ProfileTopBar, Screen, type NavKey } from '../components/chrome';
@@ -32,6 +32,8 @@ export type ProfileTab = 'bets' | 'posts' | 'insights' | 'show';
 interface Props {
   handicapper: Handicapper;
   ideas: BetIdea[];
+  /** Every published pick (capper_results in the app), for the record tiles and charts; the lists use `ideas`. */
+  recordIdeas?: PickLike[];
   moments: Moment[];
   /** Episodes the moments come from (each moment names its own). */
   episodes?: Episode[];
@@ -65,7 +67,7 @@ const PENDING_GROUPS: { kind: PendingKind; title: string; note: string }[] = [
   { kind: 'ruling', title: 'Needs a ruling', note: 'The game is over but we couldn’t grade it yet — usually a player who may not have played. Books void those bets; we check before calling it.' },
 ];
 
-export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], videoAt, now, isFollowing = false, initialTab = 'bets', collapsed = false, onBack, onFollow, onOpenIdea, onNavigate, initialPendingOpen = false, appearances, appearancesError = null, showName = () => 'the show' }: Props) {
+export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], videoAt, now, isFollowing = false, initialTab = 'bets', collapsed = false, onBack, onFollow, onOpenIdea, onNavigate, initialPendingOpen = false, appearances, appearancesError = null, showName = () => 'the show', recordIdeas }: Props) {
   const [pendingOpen, setPendingOpen] = useState(initialPendingOpen);
   const [shareNote, setShareNote] = useState<string | null>(null);
   /** Native share sheet with this profile's link (its preview: photo + record); on a laptop it copies the link instead. */
@@ -77,7 +79,7 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], v
   const [filter, setFilter] = useRemembered<string>('profile.filter', 'all');
   const mine = ideas.filter((i) => i.handicapperId === h.id || i.guestId === h.id);
   const own = ownPicks(ideas, h.id);
-  const stats = insights(ideas, h.id);
+  const stats = insights(recordIdeas ?? ideas, h.id);
   const sportsTags = stats.sports.map((s) => `#${s.key}`).join(' ');
   const filters = [{ key: 'all', label: 'All' }, ...stats.sports.map((s) => ({ key: s.key, label: s.key })), { key: 'guest', label: 'From guests' }];
   const rows = filter === 'all' ? own : filter === 'guest' ? mine.filter((i) => i.attribution === 'guest' && i.guestId !== h.id) : own.filter((i) => i.legs[0].game.sport === filter);
@@ -235,7 +237,7 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], v
             })}
           </Stack>
           {stats.won + stats.lost + stats.push > 0 ? (
-            <RecordCharts data={recordBreakdown(ideas, h.id)} />
+            <RecordCharts data={recordBreakdown(recordIdeas ?? ideas, h.id)} />
           ) : (
             <Typography variant="body2" color="text.secondary">
               No results yet. Once {first}'s bets are graded, they show here by league and bet type: losses in red, wins in green.

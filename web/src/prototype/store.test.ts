@@ -88,6 +88,18 @@ describe('store on live data', () => {
     expect(reloaded.ideas.some((i) => i.id === 'extra-idea')).toBe(true);
   });
 
+  it('more posts update in place and go after the rest; never onto fixtures', () => {
+    const s = seeded();
+    const older = { ...live.moments[0], id: 'older-moment' };
+    const changed = { ...live.ideas[0], result: 'won' as const };
+    const more = reducer(s, { type: 'more', episodes: [], moments: [older, live.moments[0]], ideas: [changed] });
+    expect(more.moments.map((m) => m.id)).toEqual([...s.moments.map((m) => m.id), 'older-moment']);
+    expect(more.ideas.map((i) => i.id)).toEqual(s.ideas.map((i) => i.id));
+    expect(more.ideas[0].result).toBe('won');
+    const fixtures = initialState();
+    expect(reducer(fixtures, { type: 'more', episodes: [], moments: [older], ideas: [] })).toBe(fixtures);
+  });
+
   it('momentFeed leaves out moments with no ideas', () => {
     const empty = { ...live.moments[0], id: 'empty', ideaIds: [] };
     expect(momentFeed([empty], live.episodes)).toEqual([]);

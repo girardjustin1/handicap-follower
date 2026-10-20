@@ -118,6 +118,15 @@ export interface Reason {
   t?: number;
 }
 
+/**
+ * What a record or streak needs from a pick (domain/derive insights, domain/streak): a full
+ * BetIdea fits, and so does a row of the capper_results view, so records can be built from
+ * every published pick without loading every post.
+ */
+export type PickLike = Pick<BetIdea, 'id' | 'handicapperId' | 'guestId' | 'attribution' | 'result' | 'betType'> & {
+  legs: { game: Pick<Game, 'sport' | 'startsAt'> }[];
+};
+
 export interface BetIdea {
   id: string;
   handicapperId: string;

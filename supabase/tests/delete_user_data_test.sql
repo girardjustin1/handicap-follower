@@ -73,7 +73,7 @@ begin
     ('reply', o_reply, other, '🫡'),    -- other's reaction on other's reply (stays)
     ('moment', v_moment, victim, '🔒'), ('moment', v_moment, other, '🔒');
 
-  insert into public.notifications (user_id, kind, title, body) values (victim, 'reply', 't', 'b'), (other, 'reply', 't', 'b');
+  insert into public.notifications (user_id, kind, title, body, dedupe_key) values (victim, 'reply', 't', 'b', 'cleanup-test-victim'), (other, 'reply', 't', 'b', 'cleanup-test-other');
   insert into public.review_log (idea_id, actor_id, action, before, after) values (v_idea, victim, 'confirm', '{}', '{}');
 
   -- Delete the victim, twice.
@@ -93,7 +93,7 @@ begin
              select 1 from pg_constraint k
              join pg_attribute a on a.attrelid = k.conrelid and a.attnum = any (k.conkey)
              where k.contype = 'f' and k.confrelid = 'public.profiles'::regclass
-               and k.conrelid = format('public.%I', c.table_name)::regclass and a.attname = c.column_name))
+               and k.conrelid = to_regclass(format('public.%I', c.table_name)) and a.attname = c.column_name))
   loop
     execute format('select count(*) from public.%I where %I = $1', col.table_name, col.column_name) into n using victim;
     if n > 0 then fails := fails || format('%s.%s still has %s row(s)', col.table_name, col.column_name, n); end if;

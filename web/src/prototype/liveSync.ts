@@ -10,11 +10,12 @@
  * reloaded thread), so what's on screen ends up being the database's.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch } from 'react';
-import type { Moment, Notice, ThreadRef } from '../domain/types';
+import type { Moment, Notice, PickLike, ThreadRef } from '../domain/types';
 import { useBets, useIdea, type BetsState, type IdeaState } from '../live/hooks';
 import { LiveDataError } from '../live/bets';
 import { liveSource, type DataSource, type IdeaDetail, type SocialApi } from '../live/source';
 import { supabase } from '../live/supabase';
+import { fetchCapperResults } from '../live/records';
 import { loadNotifications, markAllNoticesRead, markNoticeRead, subscribeNewBets, subscribeNotifications } from '../live/notifications';
 import type { Action, State } from './store';
 
@@ -39,6 +40,10 @@ export interface LiveSync {
   loadIdeaThread(ideaId: string): Promise<void>;
   loadMomentThread(momentId: string): Promise<void>;
   refreshNotices(): void;
+  /** Every published pick, credited (capper_results): records and streaks use this. Null until loaded. */
+  results: PickLike[] | null;
+  /** Load one capper's own posts and the ones they're credited on as a guest (their profile's lists). */
+  loadCapper(slug: string): void;
 }
 
 export function useLiveSync({ active, viewerId, state: s, dispatch, say }: {
@@ -52,6 +57,29 @@ export function useLiveSync({ active, viewerId, state: s, dispatch, say }: {
   const social: SocialApi | null = source?.social ?? null;
   // Friends see confirmed ideas only; needs-review ones wait for the owner's review screen.
   const bets = useBets(source, { confirmedOnly: true, limit: PAGE });
+
+  // ---- records: every published pick, credited (not just the feed's page) ------------------
+  const [results, setResults] = useState<PickLike[] | null>(null);
+  useEffect(() => {
+    if (!source || !viewerId || bets.loading) return;
+    let live = true;
+    // Refetched whenever the feed reloads, so a new grade shows on records too.
+    fetchCapperResults(supabase()).then((r) => live && setResults(r), () => undefined);
+    return () => { live = false; };
+  }, [source, viewerId, bets.loading, bets.moments]);
+
+  // ---- a profile: that capper's own posts and guest credits, whatever their age -----------
+  const loadedCappers = useRef(new Set<string>());
+  const loadCapper = useCallback((slug: string) => {
+    if (!source || !viewerId || loadedCappers.current.has(slug)) return;
+    loadedCappers.current.add(slug);
+    void Promise.all([
+      source.listBets({ handicapperIds: [slug], confirmedOnly: true, limit: PAGE }),
+      source.listBets({ guestIds: [slug], confirmedOnly: true, limit: PAGE }),
+    ]).then((pages) => {
+      for (const p of pages) dispatch({ type: 'more', episodes: p.episodes, moments: p.moments, ideas: p.ideas });
+    }, () => loadedCappers.current.delete(slug));
+  }, [source, viewerId, dispatch]);
 
   // ---- load into the store ---------------------------------------------------------------
   useEffect(() => {
@@ -252,6 +280,8 @@ export function useLiveSync({ active, viewerId, state: s, dispatch, say }: {
     loadIdeaThread,
     loadMomentThread,
     refreshNotices,
+    results,
+    loadCapper,
   };
 }
 

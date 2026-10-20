@@ -13,8 +13,17 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.31.0',
+    releasedAt: null,
+    title: 'Full records for every capper',
+    items: [
+      'Records, win %, streaks and the Cappers list now count every pick a capper has made, not just their latest posts. Before, the app only saw the newest 200 posts, so most older picks were left out of the numbers.',
+      'Opening a capper’s profile now loads their older posts and the picks they made as a guest on other shows.',
+    ],
+  },
+  {
     version: '0.30.3',
-    releasedAt: '2026-10-20T16:08:04Z',
+    releasedAt: '2026-10-20T16:06:46Z',
     title: 'More picks find their game; Cody from X only',
     items: [
       'Totals that name the game (“Cowboys vs Packers Over 52.5”) and player props posted days before the game now find their game too.',
