@@ -274,6 +274,18 @@ describe('x — load', () => {
     assert.equal(plan.snapInserts.length, 1);
   });
 
+  it('a pick with no teams and no game is skipped; the post\'s other picks still load', () => {
+    const { posts, batch, matched } = fixture();
+    const bad = { ...batch.bets[0], legs: [{ ...batch.bets[0].legs[0], selection: 'Mystery ML', away: null, home: null }] } as typeof batch.bets[0];
+    batch.bets.push(bad);
+    matched.bets.push({ ...bad, legs: [{ ...bad.legs[0], match: 'unmatched' as const }] } as typeof matched.bets[0]);
+    const { plan, skipped } = planPost(batch, matched, posts[0], emptyExisting(), ctx, { newId });
+    assert.equal(plan.ideaInserts.length, 1, 'the good pick loads');
+    assert.equal(skipped.length, 1);
+    assert.equal(skipped[0].selection, 'Mystery ML');
+    assert.match(skipped[0].problems.join(' '), /teams missing/);
+  });
+
   it('a lean or a low-confidence bet needs review', () => {
     const { posts, batch, matched } = fixture();
     batch.bets[0] = { ...batch.bets[0], confidence: 0.6 };
