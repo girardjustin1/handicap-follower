@@ -386,11 +386,11 @@ export function materialDiff(base: Snapshot, cur: IdeaRow, curLegs: LegRow[], d:
     if (normSel(b.selection) !== normSel(leg.selection)) why.push(`${at}selection "${b.selection}" → "${leg.selection}"`);
     if (!eqNum(b.stated_line, leg.stated_line)) why.push(`${at}stated line ${b.stated_line ?? '—'} → ${leg.stated_line ?? '—'}`);
     if (c.sport !== leg.sport) why.push(`${at}sport ${c.sport} → ${leg.sport}`);
-    // A different game: both found on TheRundown but different events, or neither found
-    // and the extracted teams differ. Finding a game that wasn't found before is not a change.
-    const bothFound = c.rundown_event_id && leg.rundown_event_id;
+    // A different game: found on TheRundown before and now on another event or on none (a
+    // wrong link undone), or neither found and the extracted teams differ. Finding a game that
+    // wasn't found before is not a change.
     const neither = !c.rundown_event_id && !leg.rundown_event_id;
-    if ((bothFound && c.rundown_event_id !== leg.rundown_event_id) || (neither && (normName(c.away) !== normName(leg.away) || normName(c.home) !== normName(leg.home)))) {
+    if ((c.rundown_event_id && c.rundown_event_id !== leg.rundown_event_id) || (neither && (normName(c.away) !== normName(leg.away) || normName(c.home) !== normName(leg.home)))) {
       why.push(`${at}game ${c.away ?? '?'} @ ${c.home ?? '?'} → ${leg.away ?? '?'} @ ${leg.home ?? '?'}`);
     }
   });

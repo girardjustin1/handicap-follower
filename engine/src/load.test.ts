@@ -226,6 +226,28 @@ describe('load — reload', () => {
     assert.deepEqual(plan.ideaUpdates.map((u) => u.patch.match_status), ['matched']);
     assert.equal(plan.report.changed.length, 0, 'finding the game is not a change to the bet');
   });
+
+  it('a leg whose game is undone (a wrong link): back to review, grade and prices reset', () => {
+    let e = firstLoad();
+    const spread = ideaAt(e, 600);
+    const leg = legOf(e, spread.id);
+    e = {
+      ...e,
+      ideas: e.ideas.map((i) => (i.id === spread.id ? { ...i, review_status: 'confirmed', result: 'won', graded_at: '2026-10-11T20:30:00Z' } : i)),
+      legs: e.legs.map((l) => (l.id === leg.id ? { ...l, result: 'won' } : l)),
+    };
+    const { input, matched } = fixture();
+    const { rundown: _r, priced: _p, ...bare } = matched.bets[0].legs[0];
+    matched.bets[0].legs[0] = { ...bare, away: 'Rams', home: 'Eagles', match: 'unmatched' };
+    const plan = planLoad(e, buildDesired(input, matched, ctx), opts());
+    const after = applyInMemory(e, plan);
+    const i = after.ideas.find((x) => x.id === spread.id)!;
+    assert.equal(i.review_status, 'needs_review');
+    assert.equal(i.result, 'pending');
+    assert.equal(after.legs.find((x) => x.id === leg.id)!.rundown_event_id, null);
+    assert.equal(after.legs.find((x) => x.id === leg.id)!.result, 'pending');
+    assert.deepEqual(plan.snapDeletesForLegs, [leg.id]);
+  });
 });
 
 describe('CHANNELS', () => {
