@@ -85,7 +85,6 @@ import SwapVertRounded from '@mui/icons-material/SwapVertRounded';
 import ThumbDownRounded from '@mui/icons-material/ThumbDownRounded';
 import ThumbUpRounded from '@mui/icons-material/ThumbUpRounded';
 import TrendingUpRounded from '@mui/icons-material/TrendingUpRounded';
-import TuneRounded from '@mui/icons-material/TuneRounded';
 import UndoRounded from '@mui/icons-material/UndoRounded';
 import VerifiedRounded from '@mui/icons-material/VerifiedRounded';
 import VisibilityOutlined from '@mui/icons-material/VisibilityOutlined';
@@ -176,7 +175,6 @@ export const ICONS = {
   ThumbDownRounded,
   ThumbUpRounded,
   TrendingUpRounded,
-  TuneRounded,
   UndoRounded,
   VerifiedRounded,
   VisibilityOutlined,
