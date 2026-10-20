@@ -4,6 +4,7 @@ import { CappersScreen } from './CappersScreen';
 import type { BetIdea } from '../domain/types';
 import { handicappers, ideas } from '../fixtures';
 import { screenMeta } from './storyData';
+import { streakIdeas } from '../fixtures/streaks';
 
 export default { title: 'Screens/Cappers/Cappers', ...screenMeta } satisfies Meta;
 type Story = StoryObj;
@@ -25,3 +26,13 @@ export const CappersRecords: Story = {
   name: 'With records (sample results)',
   render: () => <CappersScreen handicappers={handicappers} ideas={graded} following={['kostos', 'abebefe', 'allin', 'codybrown']} onToggleFollow={fn()} onOpen={fn()} />,
 };
+
+// Hot streak, design exploration (SAMPLE streaks, fixtures/streaks.ts): Nick W5 · 8-2, Femi 7-3,
+// Cody W4, All In cold (L4), Ken nothing graded, Cowherd neither.
+const streaks = (streakStyle: 'badge' | 'strip' | 'hot', name: string): Story => ({
+  name,
+  render: () => <CappersScreen handicappers={handicappers} ideas={streakIdeas} following={['kostos', 'abebefe', 'allin', 'codybrown']} streakStyle={streakStyle} onToggleFollow={fn()} onOpen={fn()} />,
+});
+export const StreakBadge = streaks('badge', 'Hot streak · A flame badge + L10');
+export const StreakStrip = streaks('strip', 'Hot streak · B last-10 form strip');
+export const StreakHotRow = streaks('hot', 'Hot streak · C Hot right now row');

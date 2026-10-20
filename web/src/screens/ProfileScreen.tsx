@@ -22,6 +22,8 @@ import { PersonAvatar } from '../components/social';
 import { HeartButton } from '../components/save';
 import { BottomSheet, SheetBody } from '../components/settings';
 import { RECORD_SMALL_SAMPLE, RecordCharts } from '../components/record';
+import { StreakCard } from '../components/streak';
+import { streakOf } from '../domain/streak';
 import { shareUrl } from '../account/types';
 import { capperShareLink } from '../share/link';
 import Snackbar from '@mui/material/Snackbar';
@@ -47,6 +49,8 @@ interface Props {
   onNavigate?: (k: NavKey) => void;
   /** Storybook: open the Pending sheet on Insights. */
   initialPendingOpen?: boolean;
+  /** Design exploration: the streak card at the top of Insights. */
+  streakCard?: boolean;
   /**
    * "On the show": moments this handicapper is on someone else's show, or talked about on it
    * (handicapper_appearances). Null while loading. The tab is shown to handicappers without a
@@ -65,7 +69,7 @@ const PENDING_GROUPS: { kind: PendingKind; title: string; note: string }[] = [
   { kind: 'ruling', title: 'Needs a ruling', note: 'The game is over but we couldn’t grade it yet — usually a player who may not have played. Books void those bets; we check before calling it.' },
 ];
 
-export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], videoAt, now, isFollowing = false, initialTab = 'bets', collapsed = false, onBack, onFollow, onOpenIdea, onNavigate, initialPendingOpen = false, appearances, appearancesError = null, showName = () => 'the show' }: Props) {
+export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], videoAt, now, isFollowing = false, initialTab = 'bets', collapsed = false, onBack, onFollow, onOpenIdea, onNavigate, initialPendingOpen = false, appearances, appearancesError = null, showName = () => 'the show', streakCard = false }: Props) {
   const [pendingOpen, setPendingOpen] = useState(initialPendingOpen);
   const [shareNote, setShareNote] = useState<string | null>(null);
   /** Native share sheet with this profile's link (its preview: photo + record); on a laptop it copies the link instead. */
@@ -207,6 +211,7 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], v
 
       {tab === 'insights' && (
         <Box sx={{ px: 2.5, pb: 3 }}>
+          {streakCard && <StreakCard s={streakOf(ideas, h.id)} name={first} />}
           <Typography variant="subtitle1" component="h2">The record</Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>Every pick. On record.{stats.push ? ' Won-lost-push.' : ''}</Typography>
           <Stack direction="row" spacing={1} sx={{ mb: 3 }}>
