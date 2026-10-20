@@ -13,8 +13,17 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.32.0',
+    releasedAt: '2026-10-20T19:38:47Z',
+    title: 'Open bets on the Cappers list',
+    items: [
+      'A new “Open bets” filter on the Cappers list shows only cappers with a bet you can still make (not graded yet, and its game hasn’t started). Turn it on with “On a streak” to find who’s hot and has a bet coming up.',
+      'Cards for cappers with open bets say how many and when the next one starts. Tap it to go to their profile.',
+    ],
+  },
+  {
     version: '0.31.1',
-    releasedAt: '2026-10-20T19:06:38Z',
+    releasedAt: '2026-10-20T19:05:34Z',
     title: 'Fix: college picks on the right game',
     items: [
       'Some college picks were put on a different school’s game that shared the mascot (an Arizona State pick on a small-school “Devils” game). Those picks now go on the right game, and their results are worked out again.',

@@ -30,3 +30,26 @@ export const listIdeas: BetIdea[] = handicappers.flatMap((h, hi) => {
     return { ...base, id: `list-${h.id}-${k}`, handicapperId: h.id, guestId: undefined, attribution: 'own' as const, result, legs: [{ ...base.legs[0], game: { ...base.legs[0].game, sport, startsAt } }] };
   });
 });
+
+/**
+ * SAMPLE open bets on top of listIdeas: pending picks whose games start after LIST_NOW (Tue
+ * Oct 20, noon ET) for some cappers, and one already underway (started an hour ago), which
+ * doesn't count as open.
+ */
+const HOUR = 3_600_000;
+const pendingAt = (h: string, k: number, startsIn: number, sport: Sport): BetIdea => {
+  const base = ideas[0];
+  return { ...base, id: `open-${h}-${k}`, handicapperId: h, guestId: undefined, attribution: 'own', result: 'pending', legs: [{ ...base.legs[0], game: { ...base.legs[0].game, sport, startsAt: new Date(LIST_NOW + startsIn * HOUR).toISOString() } }] };
+};
+const OPEN: [string, number[], Sport][] = [
+  ['hedginghenry', [3.5, 6], 'NCAAF'], // on a streak: two tonight
+  ['zl0ckz21', [7.5], 'NBA'], // on a streak: tonight 7:30
+  ['propitlikeit', [28, 31], 'NBA'], // on a streak: Wednesday
+  ['codybrown', [121], 'NFL'], // no streak: Sunday's game
+  ['cowherd', [3, 6, 125], 'NFL'], // no streak
+  ['holdthephone', [-1], 'NFL'], // on a streak, but its game is underway: not open
+];
+export const openIdeas: BetIdea[] = [
+  ...listIdeas,
+  ...OPEN.flatMap(([h, starts, sport]) => starts.map((t, k) => pendingAt(h, k, t, sport))),
+];

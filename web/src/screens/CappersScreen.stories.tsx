@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import { CappersScreen } from './CappersScreen';
+import { NO_FILTER } from '../domain/capperList';
 import type { BetIdea } from '../domain/types';
 import { handicappers, ideas } from '../fixtures';
 import { screenMeta } from './storyData';
 import { streakIdeas } from '../fixtures/streaks';
-import { LIST_NOW, listIdeas } from '../fixtures/capperList';
+import { LIST_NOW, listIdeas, openIdeas } from '../fixtures/capperList';
 
 export default { title: 'Screens/Cappers/Cappers', ...screenMeta } satisfies Meta;
 type Story = StoryObj;
@@ -45,3 +46,13 @@ export const SortSheetOpen = list('Sort & filter · Sort sheet', { initialSortOp
 export const SortNbaLast10 = list('Sort & filter · NBA, Last 10', { initialSort: 'last10', initialFilter: { following: 'all', sports: ['NBA'], source: 'any', streakOnly: false, minGraded: false } });
 export const SortFollowingStreak = list('Sort & filter · Following + On a streak', { initialFilter: { following: 'following', sports: [], source: 'any', streakOnly: true, minGraded: false } });
 export const SortNoMatch = list('Sort & filter · nothing matches', { initialFilter: { following: 'following', sports: ['NHL'], source: 'any', streakOnly: true, minGraded: false } });
+
+// Open bets: cappers with a bet you can still make (pending, game not started). SAMPLE open picks
+// on top of the sort fixtures (fixtures/capperList.ts openIdeas); Hold The Phone's is underway.
+const open = (name: string, extra: Partial<Parameters<typeof CappersScreen>[0]> = {}): Story => ({
+  name,
+  render: () => <CappersScreen handicappers={handicappers} ideas={openIdeas} now={LIST_NOW} following={['kostos', 'abebefe', 'allin', 'codybrown', 'hedginghenry']} onToggleFollow={fn()} onOpen={fn()} {...extra} />,
+});
+export const OpenBetsList = open('Open bets · on the cards (Hottest)');
+export const OpenBetsOnly = open('Open bets · filter on', { initialFilter: { ...NO_FILTER, openOnly: true } });
+export const OpenBetsStreak = open('Open bets · On a streak + Open bets', { initialFilter: { ...NO_FILTER, streakOnly: true, openOnly: true } });
