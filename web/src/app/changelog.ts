@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.29.0',
-    releasedAt: null,
+    releasedAt: '2026-10-20T14:35:57Z',
     title: '17 new cappers',
     items: [
       'Seventeen cappers who post their picks on X, found through who Daft Previews follows: POTD Jay, Goated Gambler77, Henry Ettinger, Uzi, 772 Bets, Just A Bet Outside, Prop It Like It’s Hot, BlaiseBets, Gauntlet Gurus, ZR21, BigHatProps, Underdog Sports Analytics, Empire Elite Picks, A1 Fantasy Sports, Bet She Wins, Fading Caruso and Nate’s Algo Picks. Mostly NBA and NFL props.',
