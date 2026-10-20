@@ -13,8 +13,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.30.1',
+    releasedAt: '2026-10-20T15:15:37Z',
+    title: 'Fix: one unreadable pick no longer drops a capper’s posts',
+    items: [
+      'When a pick on X couldn’t be placed in a game (no teams named), we skipped that capper’s whole batch of posts. Now only that one pick is skipped, and the rest come in.',
+    ],
+  },
+  {
     version: '0.30.0',
-    releasedAt: '2026-10-20T15:04:37Z',
+    releasedAt: '2026-10-20T15:03:21Z',
     title: 'Sort and filter cappers',
     items: [
       'The Cappers list has a row of filters at the top: sort by Hottest, Last 10, Win %, Most wins, Most active, Most followed or A–Z, and narrow it to cappers you follow, cappers on a streak, or a sport.',

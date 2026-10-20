@@ -8,7 +8,7 @@
 import { BET_SCHEMA, callClaude, claudeCost, countInputTokens, type ClaudeClient, type Content, type ContentBlock } from './claude-core.ts';
 import type { Db } from './db.ts';
 import {
-  applyInMemory, applyPlanWith, buildDesired, describePlan, planChanges, planLoad, readExistingWith, validate,
+  applyInMemory, applyPlanWith, buildDesired, describePlan, dropBadBets, planChanges, planLoad, readExistingWith,
   type Bet, type BetsFile, type Existing, type MatchedFile, type MomentRow, type Plan,
 } from './load-core.ts';
 
@@ -439,14 +439,14 @@ export const asPlanned = (e: Existing): Existing => ({ ...e, moments: e.moments.
 
 /** What one post should be, as a load plan against what is stored for it. */
 export function planPost(batch: BatchFile, matched: MatchedFile, post: XPost, existing: Existing, ctx: LoadCtx, opts: { force?: boolean; newId?: () => string; now?: string } = {}) {
-  const f = postFiles(batch, matched, post);
-  const problems = f.input.bets.length ? validate(f.input, f.matched) : [];
-  if (problems.length) throw new Error(`post ${post.id}: invalid input — ${problems.join('; ')}`);
+  // A pick that can't load (no teams and no game found) is skipped, not the whole post or batch.
+  const all = postFiles(batch, matched, post);
+  const f = all.input.bets.length ? dropBadBets(all.input, all.matched) : { ...all, skipped: [] };
   const desired = buildDesired(f.input, f.matched, { handicapperId: ctx.handicapperId, hosts: [ctx.name], byName: ctx.byName, startedAt: new Date(post.created_at), now: opts.now });
   // The moment is the post itself, not the quote the bets came from.
   desired.moments = desired.moments.map((m) => ({ ...m, text: post.text || m.text }));
   const plan = planLoad(asPlanned(existing), desired, { episodeId: '', force: opts.force, newId: opts.newId });
-  return { plan, desired };
+  return { plan, desired, skipped: f.skipped };
 }
 
 /** The row a new X moment is inserted as. */
@@ -472,7 +472,8 @@ export async function loadBatch(db: Db, batch: BatchFile, matched: MatchedFile, 
     if (!hasBets && !storedIds.has(post.id)) continue;
     if (hasBets) res.postsWithBets++;
     const existing = storedIds.has(post.id) ? await readExistingWith(db, { post: post.id }) : emptyExistingX();
-    const { plan } = planPost(batch, matched, post, existing, ctx, { force: opts.force });
+    const { plan, skipped } = planPost(batch, matched, post, existing, ctx, { force: opts.force });
+    for (const k of skipped) res.lines.push(`  post ${post.id}: skipped "${k.selection}" (${k.problems.join('; ')})`);
     plans.push({ post, plan, existing });
     res.blocked.push(...plan.blocked.map((b) => `post ${post.id}: ${b}`));
   }
