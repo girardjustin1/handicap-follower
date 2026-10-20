@@ -13,8 +13,17 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.29.0',
+    releasedAt: '2026-10-20T14:35:57Z',
+    title: '17 new cappers',
+    items: [
+      'Seventeen cappers who post their picks on X, found through who Daft Previews follows: POTD Jay, Goated Gambler77, Henry Ettinger, Uzi, 772 Bets, Just A Bet Outside, Prop It Like It’s Hot, BlaiseBets, Gauntlet Gurus, ZR21, BigHatProps, Underdog Sports Analytics, Empire Elite Picks, A1 Fantasy Sports, Bet She Wins, Fading Caruso and Nate’s Algo Picks. Mostly NBA and NFL props.',
+      'Their picks from the last two weeks are in, graded where the games are over.',
+    ],
+  },
+  {
     version: '0.28.0',
-    releasedAt: '2026-10-20T14:13:40Z',
+    releasedAt: '2026-10-20T14:14:13Z',
     title: 'New: Daft Previews',
     items: [
       'Daft Previews (@daft_previews) is now a capper you can follow: NBA player props, with every bet tracked in public. Picks they post on X come in automatically.',
