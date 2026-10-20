@@ -209,7 +209,7 @@ async function processVideo(c: Candidate, est: ReturnType<typeof makeEstimator>,
 
     // 1. Transcript
     let file = localCaptionFile(CAPTIONS, v.id);
-    let status: CaptionStatus = captionStatus(v, !!file, now);
+    let status: CaptionStatus = captionStatus(v, !!file, now, src.whisperAfterMin);
     if (status === 'available') {
       file = await fetchCaptions(c.infoPath, CAPTIONS, v.id);
       status = file ? 'local' : 'needs_whisper';
