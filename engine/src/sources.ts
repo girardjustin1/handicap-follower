@@ -16,8 +16,13 @@ export const SUPABASE_PROJECT_REF = 'onrsnvfdrmdabdfpbmfv';
  *   titleMatch  only videos whose title matches are ingested (a channel of opinion clips with one picks video a week)
  */
 type Tab = 'streams' | 'videos';
-export const YOUTUBE_SHOWS: Record<string, { tab: Tab | Tab[]; hosts: string[]; notes?: string[]; titleMatch?: RegExp }> = {
-  kostos: { tab: 'streams', hosts: ['Nick Kostos'] },
+/**
+ * whisperAfterMin: transcribe a finished stream ourselves (Whisper, paid) this many minutes after
+ * it ends instead of waiting for YouTube's captions. YouTube can take ~13 hours to process a
+ * 3-hour live stream, so a morning show's picks used to land overnight, after its games.
+ */
+export const YOUTUBE_SHOWS: Record<string, { tab: Tab | Tab[]; hosts: string[]; notes?: string[]; titleMatch?: RegExp; whisperAfterMin?: number }> = {
+  kostos: { tab: 'streams', hosts: ['Nick Kostos'], whisperAfterMin: 10 },
   allin: {
     tab: 'videos',
     hosts: ['Million Dollar Marco', 'Tony Sharp'],
@@ -74,6 +79,8 @@ export interface YoutubeSource extends Source {
   hosts: string[];
   notes: string[];
   titleMatch: RegExp | null;
+  /** See YOUTUBE_SHOWS; null = wait for YouTube's captions (CAPTION_GRACE_HOURS). */
+  whisperAfterMin: number | null;
 }
 
 /** Channel-root URL → the tab that lists full episodes. Unknown shows default to /videos. */
@@ -88,6 +95,7 @@ export function youtubeSource(s: Source): YoutubeSource {
     hosts: show?.hosts ?? [s.name],
     notes: show?.notes ?? [],
     titleMatch: show?.titleMatch ?? null,
+    whisperAfterMin: show?.whisperAfterMin ?? null,
   };
 }
 

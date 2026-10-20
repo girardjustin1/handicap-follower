@@ -633,6 +633,13 @@ the watcher; the watcher skips its turn while a full run is going. A YouTube rat
 (HTTP 429) is not a strike against a video (`failureRecord`): it is simply tried again, and
 captions are asked for one track at a time if both at once is refused (`CAPTION_TRIES`).
 
+A show can skip the wait for YouTube's captions: `whisperAfterMin` in `YOUTUBE_SHOWS`
+(src/sources.ts) sends a stream to Whisper that many minutes after it ends, even while YouTube
+is still processing it (`post_live`). Nick Kostos's show is set to 10: YouTube took ~13 hours
+to caption his 3-hour streams, so his picks landed overnight. The audio is the low-bitrate
+track fetched 8 fragments at a time (`fetchAudio`): ~5 minutes for a 3-hour stream still in
+processing, ~$1.10 of Whisper.
+
 Install or update the watcher:
 
 ```zsh
