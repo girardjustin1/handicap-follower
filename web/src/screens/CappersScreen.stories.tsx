@@ -4,6 +4,7 @@ import { CappersScreen } from './CappersScreen';
 import type { BetIdea } from '../domain/types';
 import { handicappers, ideas } from '../fixtures';
 import { screenMeta } from './storyData';
+import { streakIdeas } from '../fixtures/streaks';
 
 export default { title: 'Screens/Cappers/Cappers', ...screenMeta } satisfies Meta;
 type Story = StoryObj;
@@ -24,4 +25,11 @@ const graded = ideas.map((i, k) => ({ ...i, result: RESULTS[(k * 3 + i.handicapp
 export const CappersRecords: Story = {
   name: 'With records (sample results)',
   render: () => <CappersScreen handicappers={handicappers} ideas={graded} following={['kostos', 'abebefe', 'allin', 'codybrown']} onToggleFollow={fn()} onOpen={fn()} />,
+};
+
+// Each capper's last 10 (SAMPLE streaks, fixtures/streaks.ts): Nick 🔥 W5 · 8-2, Femi 7-3 (no
+// streak: lost the latest), Cody 🔥 W4, All In cold (L4), Ken nothing graded, Cowherd W1.
+export const CappersStreaks: Story = {
+  name: 'Streaks · last 10 (sample)',
+  render: () => <CappersScreen handicappers={handicappers} ideas={streakIdeas} following={['kostos', 'abebefe', 'allin', 'codybrown']} onToggleFollow={fn()} onOpen={fn()} />,
 };

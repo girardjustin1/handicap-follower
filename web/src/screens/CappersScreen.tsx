@@ -9,8 +9,9 @@ import type { BetIdea, Handicapper } from '../domain/types';
 import { fmtCount } from '../domain/format';
 import { insights } from '../domain/derive';
 import { BottomNav, FeedTopBar, Screen, type NavKey } from '../components/chrome';
-import { PersonAvatar } from '../components/social';
 import { srOnly } from '../components/a11y';
+import { streakOf } from '../domain/streak';
+import { FlameAvatar, StreakStream } from '../components/streak';
 
 interface Props {
   handicappers: Handicapper[];
@@ -36,13 +37,14 @@ export function CappersScreen({ handicappers, ideas, following, onToggleFollow, 
       </Typography>
       {handicappers.map((h) => {
         const s = insights(ideas, h.id);
+        const st = streakOf(ideas, h.id);
         const graded = s.won + s.lost + s.push;
         const pct = winPct(s);
         const on = following.includes(h.id);
         return (
           <Box key={h.id} sx={{ px: 2, py: 1.75, borderBottom: 1, borderColor: 'divider' }}>
             <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-              <ButtonBase onClick={() => onOpen?.(h)} sx={{ borderRadius: 99 }}><PersonAvatar person={h} size={52} /></ButtonBase>
+              <ButtonBase onClick={() => onOpen?.(h)} sx={{ borderRadius: 99, overflow: 'visible' }}><FlameAvatar person={h} size={52} hot={st.hot} /></ButtonBase>
               <ButtonBase onClick={() => onOpen?.(h)} sx={{ flex: 1, minWidth: 0, display: 'block', textAlign: 'left' }}>
                 <Typography variant="subtitle1" noWrap>{h.name}</Typography>
                 <Typography variant="caption" color="text.secondary" noWrap component="div">@{h.handle} · {fmtCount(h.followers)} followers</Typography>
@@ -67,6 +69,8 @@ export function CappersScreen({ handicappers, ideas, following, onToggleFollow, 
                 {s.betTypes.length > 0 && !graded && ` · ${s.betTypes.length} ${s.betTypes.length === 1 ? 'bet type' : 'bet types'}`}
               </Typography>
             </Stack>
+            {/* The last 10: hit rate, one dash per result (newest on the right), and the run. */}
+            <StreakStream s={st} />
           </Box>
         );
       })}
