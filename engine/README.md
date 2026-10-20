@@ -616,12 +616,17 @@ pnpm make-admin --remove you@example.com
 Versioned copies of both scripts live in `engine/launchd/` (edit there, then copy to
 `~/Library/Application Support/ROAR/`):
 
-- `engine-run.sh` (launchd `com.roar.engine`, 9 times a day): ingest, discord-import, grade,
-  refresh-lines, notify, push.
-- `captions-run.sh` (launchd `com.roar.captions`, every 15 minutes, quiet 1–8 AM): only
-  `ingest --sources youtube --spend --max-usd 2`, so a show is imported within ~15 minutes of
-  YouTube publishing its captions (a live stream gets them some time after it ends) instead
-  of waiting for the next full run. Same one-time cost per episode; listing channels is free.
+- `engine-run.sh` (launchd `com.roar.engine`, 9 times a day): ingest, grade, refresh-lines,
+  notify, push.
+- `captions-run.sh` (launchd `com.roar.captions`, every 15 minutes, quiet 1–8 AM):
+  `ingest --spend --max-usd 2 --x-daily-usd 10`, then `notify --no-daily` and `push`. A show
+  is imported within ~15 minutes of YouTube publishing its captions (a live stream gets them
+  some time after it ends), and an X post within ~15 minutes of going up, instead of waiting
+  for the next full run. Same one-time cost per episode or batch; listing channels is free.
+
+`--x-daily-usd 10` (both scripts): X extraction stops for the day (US Eastern) once that
+day's X batches have cost $10 (their `ingest_jobs.cost_usd`); the next morning it picks up
+the posts that waited. YouTube keeps each run's `--max-usd` cap.
 
 Both take `engine.lock`, so they never run at once. The full run waits up to 20 minutes for
 the watcher; the watcher skips its turn while a full run is going. A YouTube rate limit

@@ -344,11 +344,15 @@ export function trackLeg(leg: Leg, betType: BetType, g: GameState, bookLines: nu
 
   if (kind === 'total') {
     const ou = /\bunder\b/i.test(sel) ? 'under' : /\bover\b/i.test(sel) ? 'over' : null;
-    if (!ou || teamsNamed(leg) === 1) return null; // no side said, or a team total
+    if (!ou) return null; // no side said
     const fromText = /\b(?:over|under)\s+(\d+(?:\.\d+)?)/i.exec(sel);
-    const lines = linesFor(leg.statedLine ?? (fromText ? Number(fromText[1]) : null), bookLines);
+    // A team total: that team's points, at its own line only (the stored book lines are the game total's).
+    const side = teamsNamed(leg) === 1 ? legSide(leg) : null;
+    if (teamsNamed(leg) === 1 && !side) return null;
+    const lines = linesFor(leg.statedLine ?? (fromText ? Number(fromText[1]) : null), side ? [] : bookLines);
     if (!lines.length) return null;
-    const pts = g.score.away + g.score.home;
+    const pts = side === 'home' ? g.score.home : side === 'away' ? g.score.away : g.score.away + g.score.home;
+    const what = side ? `${side === 'home' ? leg.game.home : leg.game.away} ${pts} points` : `${pts} total points`;
     const over = ou === 'over';
     // An over can hit early; an under can only lose early.
     const at = (line: number): TrackStatus => {
@@ -356,8 +360,8 @@ export function trackLeg(leg: Leg, betType: BetType, g: GameState, bookLines: nu
       return final ? settle(diff, true) : over ? (diff > 0 ? 'won' : 'behind') : diff < 0 ? 'lost' : 'ahead';
     };
     const statuses = new Set(lines.map(at));
-    if (statuses.size > 1) return { status: 'pending', label: `${pts} total points · depends on the line (${lines.join(' / ')})` };
-    return { status: [...statuses][0], label: `${pts} total points`, ...(lines.length === 1 ? { meter: { value: pts, target: lines[0], unit: 'pts' } } : {}) };
+    if (statuses.size > 1) return { status: 'pending', label: `${what} · depends on the line (${lines.join(' / ')})` };
+    return { status: [...statuses][0], label: what, ...(lines.length === 1 ? { meter: { value: pts, target: lines[0], unit: 'pts' } } : {}) };
   }
 
   if (kind === 'anytime_td') {

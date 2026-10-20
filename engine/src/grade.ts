@@ -36,7 +36,12 @@
  *                         out: if every remaining leg won → won; if every leg pushed
  *                         or was void → push (void if all void). Any leg still
  *                         pending → pending.
- * Anything not covered (first-half bets, team totals, sacks, a player who never appears
+ *   period bets           1st / 2nd half, quarters, MLB first 5 innings, NHL 1st period: the
+ *                         spread, moneyline or total over those periods' scores (TheRundown's
+ *                         score_*_by_period). A 2nd half includes overtime; a quarter doesn't.
+ *                         Only at a stated line (the stored book lines are the full game's).
+ *   team totals           one team's points (over the game or a period) vs the stated line.
+ * Anything not covered (period props, sacks, a player who never appears
  * in the play-by-play or box score, a game that isn't final…) stays pending and the
  * reason is printed. Nothing is guessed.
  *
@@ -89,6 +94,8 @@ export interface GameResult {
   status: string | null;
   teams: Team[];
   score: { away: number; home: number } | null;
+  /** Points per period (quarters, halves, innings, periods; overtime appended), when known. */
+  byPeriod?: { away: number[]; home: number[] } | null;
   /** NFL play-by-play, when a leg needs it. */
   plays: Play[] | null;
   /** MLB / basketball player box score, when a leg needs it (null: not fetched or not available). */
@@ -131,6 +138,41 @@ const statOf = (sel: string) =>
   /\brec(eiving)?\s*(yds|yards)\b/i.test(sel) ? 'rec yds'
     : /\brush(ing)?\s*(yds|yards)\b/i.test(sel) ? 'rush yds'
       : /\bpass(ing)?\s*(yds|yards)\b/i.test(sel) ? 'pass yds' : null;
+
+/** The part of a game a bet is on: periods `from`..`to` (0-based, inclusive; `to` null = to the end, overtime included). */
+export interface Period { label: string; from: number; to: number | null }
+
+const QUARTER = /\b(?:([1-4])q|q([1-4])|(1st|2nd|3rd|4th|first|second|third|fourth) quarter)\b/i;
+const ORDINAL: Record<string, number> = { '1st': 1, first: 1, '2nd': 2, second: 2, '3rd': 3, third: 3, '4th': 4, fourth: 4 };
+
+/**
+ * A period bet's periods, by sport: null for a full-game bet, 'unsupported' for a period this
+ * can't grade (a half in hockey, say). College basketball plays halves; the others here quarters.
+ */
+export function periodOf(sel: string, sport?: string | null): Period | 'unsupported' | null {
+  if (!PERIOD.test(sel)) return null;
+  const quarters = sport === 'NFL' || sport === 'NCAAF' || sport === 'NBA' || sport === 'WNBA';
+  const halves = sport === 'NCAAB';
+  if (/\b(1h|1st half|first half)\b/i.test(sel)) return quarters ? { label: '1st half', from: 0, to: 1 } : halves ? { label: '1st half', from: 0, to: 0 } : 'unsupported';
+  if (/\b(2h|2nd half|second half)\b/i.test(sel)) return quarters ? { label: '2nd half', from: 2, to: null } : halves ? { label: '2nd half', from: 1, to: null } : 'unsupported';
+  const q = QUARTER.exec(sel);
+  if (q && quarters) {
+    const n = Number(q[1] ?? q[2]) || ORDINAL[q[3].toLowerCase()];
+    return { label: `Q${n}`, from: n - 1, to: n - 1 };
+  }
+  if (/\b(f5|first (5|five))\b/i.test(sel) && sport === 'MLB') return { label: 'first 5 innings', from: 0, to: 4 };
+  if (/\b(1p|first period)\b/i.test(sel) && sport === 'NHL') return { label: '1st period', from: 0, to: 0 };
+  return 'unsupported';
+}
+
+/** Both teams' points over a period, or null when the periods aren't all in the score yet. */
+export function periodScore(by: GameResult['byPeriod'], p: Period): { away: number; home: number } | null {
+  if (!by || by.away.length !== by.home.length) return null;
+  const end = p.to === null ? by.away.length - 1 : p.to;
+  if (end >= by.away.length || p.from > end) return null;
+  const sum = (xs: number[]) => xs.slice(p.from, end + 1).reduce((n, x) => n + x, 0);
+  return { away: sum(by.away), home: sum(by.home) };
+}
 
 const PERIOD = /\b(1h|2h|1st half|first half|2nd half|second half|1q|2q|3q|4q|q[1-4]|1st quarter|first quarter|f5|first (5|five)|1p|first period)\b/i;
 
@@ -207,10 +249,21 @@ export function gradeLeg(leg: LegInput, betType: string, g: GameResult): Graded 
   if (!g.status || !/^STATUS_FINAL/.test(g.status)) return { result: 'pending', why: `game not final (${g.status ?? 'no status'})` };
   if (!g.score) return { result: 'pending', why: 'final but no score' };
   const sel = leg.selection;
-  if (PERIOD.test(sel)) return { result: 'pending', why: 'period bet (half/quarter) — not graded' };
   const kind = kindOf(leg, betType);
-  const { away, home } = g.score;
-  const spec = parseProp(sel, leg.sport);
+  const period = periodOf(sel, leg.sport);
+  if (period === 'unsupported') return { result: 'pending', why: 'period bet — not graded for this sport' };
+  if (period && kind !== 'spread' && kind !== 'moneyline' && kind !== 'total') return { result: 'pending', why: `${period.label} prop — not graded` };
+  const scored = period ? periodScore(g.byPeriod, period) : g.score;
+  if (!scored) return { result: 'pending', why: `no ${period!.label} score` };
+  const { away, home } = scored;
+  // A period bet or a team total is only graded at its own line: the books' stored lines are
+  // the full game's. With no stated line, the number in the selection ("Dolphins 1H +7").
+  const scoped = (l: LegInput, text: RegExp): LegInput => {
+    const m = text.exec(sel);
+    return { ...l, book_lines: [], stated_line: l.stated_line ?? (m ? Number(m[1]) : null) };
+  };
+  const at = period ? `${period.label}: ` : '';
+  const spec = period ? null : parseProp(sel, leg.sport);
   if (spec && kind !== 'spread' && kind !== 'moneyline' && kind !== 'total') return gradeProp(spec, leg, g);
 
   if (kind === 'spread' || kind === 'moneyline') {
@@ -223,20 +276,26 @@ export function gradeLeg(leg: LegInput, betType: string, g: GameResult): Graded 
     const a = g.teams.find((t) => t.is_away);
     const h = g.teams.find((t) => t.is_home);
     const final = `${a?.abbreviation ?? 'away'} ${away}–${home} ${h?.abbreviation ?? 'home'}`;
-    const tag = margin === 0 ? `tied (${final})` : `${team.mascot} ${margin > 0 ? 'won' : 'lost'} by ${Math.abs(margin)} (${final})`;
+    const tag = `${at}${margin === 0 ? `tied (${final})` : `${team.mascot} ${margin > 0 ? 'won' : 'lost'} by ${Math.abs(margin)} (${final})`}`;
     if (kind === 'moneyline') return { result: settle(margin), why: tag };
-    return atLine(leg, (line) => margin + line, (line) => `${tag} at ${signed(line)}`);
+    return atLine(period ? scoped(leg, /([+-]\d+(?:\.\d+)?)\s*(?:\(|$)/) : leg, (line) => margin + line, (line) => `${tag} at ${signed(line)}`);
   }
 
   if (kind === 'total') {
     const ou = /\bunder\b/i.test(sel) ? 'under' : /\bover\b/i.test(sel) ? 'over' : null;
     if (!ou) return { result: 'pending', why: 'total without Over/Under' };
     const named = g.teams.filter((t) => ` ${norm(sel)} `.includes(` ${norm(t.mascot)} `) || ` ${norm(sel)} `.includes(` ${norm(t.name)} `));
-    if (named.length === 1) return { result: 'pending', why: `team total (${named[0].mascot}) — not graded` };
+    const OU_LINE = /\b(?:over|under)\s+(\d+(?:\.\d+)?)/i;
+    if (named.length === 1) {
+      // A team total: that team's points.
+      const team = named[0];
+      const pts = team.is_home ? home : away;
+      return atLine(scoped(leg, OU_LINE), (line) => (ou === 'over' ? pts - line : line - pts), (line) => `${at}${team.mascot} scored ${pts} vs ${ou} ${line}`);
+    }
     const pts = away + home;
-    const fromText = /\b(?:over|under)\s+(\d+(?:\.\d+)?)/i.exec(sel);
-    const withLine = leg.stated_line === null && fromText ? { ...leg, stated_line: Number(fromText[1]) } : leg;
-    return atLine(withLine, (line) => (ou === 'over' ? pts - line : line - pts), (line) => `${pts} points vs ${ou} ${line}`);
+    const fromText = OU_LINE.exec(sel);
+    const withLine = period ? scoped(leg, OU_LINE) : leg.stated_line === null && fromText ? { ...leg, stated_line: Number(fromText[1]) } : leg;
+    return atLine(withLine, (line) => (ou === 'over' ? pts - line : line - pts), (line) => `${at}${pts} points vs ${ou} ${line}`);
   }
 
   if (kind === 'rec yds' || kind === 'rush yds' || kind === 'pass yds' || kind === 'anytime_td') {
@@ -332,6 +391,7 @@ async function fetchGame(eventId: string, needPlays: boolean, needBox: string[] 
   const status = ev?.score?.event_status ?? null;
   const s = ev?.score;
   const score = s && typeof s.score_away === 'number' && typeof s.score_home === 'number' ? { away: s.score_away, home: s.score_home } : null;
+  const byPeriod = Array.isArray(s?.score_away_by_period) && Array.isArray(s?.score_home_by_period) ? { away: s.score_away_by_period, home: s.score_home_by_period } : null;
   let plays: Play[] | null = null;
   if (needPlays && status && /^STATUS_FINAL/.test(status)) {
     // Walk back through the play-by-play 500 at a time (as engine/src/game.ts does).
@@ -352,7 +412,7 @@ async function fetchGame(eventId: string, needPlays: boolean, needBox: string[] 
     if (got.why) console.log(`  box score ${eventId}: ${got.why}`);
     box = got.box;
   }
-  return { status, teams: ev?.teams ?? [], score, plays, box };
+  return { status, teams: ev?.teams ?? [], score, byPeriod, plays, box };
 }
 
 async function main() {
