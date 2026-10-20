@@ -1,4 +1,4 @@
-import type { BetIdea, BetType, Episode, Game, Handicapper, Leg, Line, Notice, Sport } from './types';
+import type { BetIdea, BetType, Episode, Game, Handicapper, Leg, Line, Notice, Sport, PickLike } from './types';
 import { etDay, fmtDay, implied } from './format.js';
 import { isParlay, parlayHeadline } from './parlay.js';
 
@@ -72,7 +72,7 @@ export const followedIdeas = (ideas: BetIdea[], following: string[]) => {
   return ideas.filter((i) => on.has(pickerOf(i)));
 };
 
-export const ownPicks = (ideas: BetIdea[], handicapperId: string) =>
+export const ownPicks = <T extends PickLike>(ideas: T[], handicapperId: string): T[] =>
   ideas.filter((i) => (i.handicapperId === handicapperId && i.attribution === 'own') || (i.guestId === handicapperId && i.attribution !== 'lean'));
 
 /** The show an episode is from: its host's YouTube channel label ("You Better You Bet"), else the host's name. */
@@ -86,7 +86,7 @@ export const guestCredits = (ideas: BetIdea[], handicapperId: string) =>
   ideas.filter((i) => i.guestId === handicapperId && i.handicapperId !== handicapperId && i.attribution !== 'lean');
 
 /** What a handicapper bets on — from their own picks only. */
-export function insights(ideas: BetIdea[], handicapperId?: string) {
+export function insights(ideas: PickLike[], handicapperId?: string) {
   const own = handicapperId ? ownPicks(ideas, handicapperId) : ideas.filter((i) => i.attribution === 'own');
   return {
     total: own.length,
@@ -130,9 +130,9 @@ export function recordBy<T extends Graded, K extends string>(items: T[], keyOf: 
 }
 
 /** A handicapper's own record overall, by league, by bet type, and by bet type within each league. */
-export function recordBreakdown(ideas: BetIdea[], handicapperId: string) {
+export function recordBreakdown(ideas: PickLike[], handicapperId: string) {
   const own = ownPicks(ideas, handicapperId);
-  const sportOf = (i: BetIdea) => i.legs[0].game.sport;
+  const sportOf = (i: PickLike) => i.legs[0].game.sport;
   const sports = recordBy(own, sportOf);
   return {
     overall: sliceOf('all', own),

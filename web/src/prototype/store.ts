@@ -122,6 +122,8 @@ export type Action =
   | { type: 'reset' }
   /** Live data arrived (first load or a reload): the viewer, and newest-first episodes, moments and ideas. */
   | { type: 'seed'; me: string; episodes: Episode[]; moments: Moment[]; ideas: BetIdea[] }
+  /** More live posts (a profile's older ones): updated in place, new ones after the rest. */
+  | { type: 'more'; episodes: Episode[]; moments: Moment[]; ideas: BetIdea[] }
   /** One idea loaded on its own (a direct link): add or replace it, its moment and episode. */
   | { type: 'addDetail'; episode: Episode | null; moment: Moment; ideas: BetIdea[] }
   /** The idea's counters as the database has them (after a write, or from Realtime). */
@@ -156,6 +158,13 @@ export function replyCount(s: State, ref: ThreadRef) {
 const mergeById = <T extends { id: string }>(old: T[], fresh: T[]) => {
   const ids = new Set(fresh.map((x) => x.id));
   return [...fresh, ...old.filter((x) => !ids.has(x.id))];
+};
+
+/** Like mergeById, but the list keeps its order: known ones are replaced where they sit. */
+const appendById = <T extends { id: string }>(old: T[], more: T[]) => {
+  const byId = new Map(more.map((x) => [x.id, x]));
+  const had = new Set(old.map((x) => x.id));
+  return [...old.map((x) => byId.get(x.id) ?? x), ...more.filter((x) => !had.has(x.id))];
 };
 
 export function reducer(s: State, a: Action): State {
@@ -310,6 +319,10 @@ export function reducer(s: State, a: Action): State {
         ...(fresh ? { takes: [], replies: [], momentReactions: {}, notices: [], people: [], momentReplies: {}, live: null, now: Date.now() } : { now: Date.now() }),
       };
     }
+    case 'more':
+      // Only onto live data: a late page must not land on fixtures or a signed-out store.
+      if (s.data !== 'live') return s;
+      return { ...s, episodes: appendById(s.episodes, a.episodes), moments: appendById(s.moments, a.moments), ideas: appendById(s.ideas, a.ideas) };
     case 'addDetail': {
       const episodes = a.episode ? mergeById(s.episodes, [a.episode]) : s.episodes;
       const keep = new Map(s.ideas.map((i) => [i.id, i]));

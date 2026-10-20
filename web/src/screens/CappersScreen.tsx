@@ -5,7 +5,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import YouTube from '@mui/icons-material/YouTube';
 import XIcon from '@mui/icons-material/X';
-import type { BetIdea, Handicapper } from '../domain/types';
+import type { Handicapper, PickLike } from '../domain/types';
 import { fmtCount } from '../domain/format';
 import { insights } from '../domain/derive';
 import { BottomNav, FeedTopBar, Screen, type NavKey } from '../components/chrome';
@@ -19,7 +19,8 @@ import { useRemembered } from '../components/screenMemory';
 
 interface Props {
   handicappers: Handicapper[];
-  ideas: BetIdea[];
+  /** Every published pick (capper_results in the app), for records, streaks and sorting. */
+  ideas: PickLike[];
   following: string[];
   onToggleFollow?: (h: Handicapper) => void;
   onOpen?: (h: Handicapper) => void;
