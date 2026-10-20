@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.28.0',
-    releasedAt: null,
+    releasedAt: '2026-10-20T14:13:40Z',
     title: 'New: Daft Previews',
     items: [
       'Daft Previews (@daft_previews) is now a capper you can follow: NBA player props, with every bet tracked in public. Picks they post on X come in automatically.',
