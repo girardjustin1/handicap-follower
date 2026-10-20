@@ -92,3 +92,9 @@ const streakProfile = (id: string) => () => (
 );
 export const ProfileStreakHot = { name: 'Hot streak · C profile card · hot (Nick W5, 8-2)', render: streakProfile('kostos') } satisfies Story;
 export const ProfileStreakCold = { name: 'Hot streak · C profile card · cold (All In L4)', render: streakProfile('allin') } satisfies Story;
+const streamProfile = (id: string, collapsed: boolean) => () => (
+  <ProfileScreen handicapper={handicappers.find((x) => x.id === id)!} ideas={streakIdeas} moments={moments} now={NOW} initialTab="insights" collapsed={collapsed} isFollowing streakCard="stream" onBack={fn()} onFollow={fn()} onOpenIdea={fn()} />
+);
+export const ProfileStreamHot = { name: 'Hot streak · D profile · hot (Nick)', render: streamProfile('kostos', false) } satisfies Story;
+export const ProfileStreamHotInsights = { name: 'Hot streak · D profile Insights · hot (Nick)', render: streamProfile('kostos', true) } satisfies Story;
+export const ProfileStreamCold = { name: 'Hot streak · D profile Insights · cold (All In)', render: streamProfile('allin', true) } satisfies Story;
