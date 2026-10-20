@@ -494,6 +494,10 @@ posts → match → load → `new_call` Inbox rows → (function only) Web Push 
 
 ### Picks posted in Discord (`src/discord-import.ts`)
 
+> **Off since Oct 20:** the owner dropped Discord as a source (Cody Brown's picks come from X only).
+> `discord-import` is no longer in `engine-run.sh`, and the imported Discord post was removed
+> (migration `20261020170000_remove_discord_picks.sql`). The code stays, unscheduled.
+
 Discord channels the owner can read but doesn't run (Cody Brown's server, no bot possible)
 reach ROAR through **ROAR Capture**, a menu-bar app on the owner's Mac (`mac/RoarCapture`,
 see its README) that keeps the Discord notifications macOS already shows. It never logs in

@@ -106,6 +106,19 @@ export function teamFromSelection(selection: string): string | null {
   return team;
 }
 
+/**
+ * The teams a pick names in its selection when the extractor gave none: a total that names the
+ * game ("Cowboys vs Packers Over 52.5", "Titans/Colts Under 43.5") → both, else the one team of a
+ * side or moneyline (teamFromSelection), else none.
+ */
+export function teamsFromSelection(selection: string): string[] {
+  const g = selection.match(/^(.+?)\s+(?:vs\.?|v|@|at|\/)\s+(.+?)\s+(?:over|under|o|u)\s*\d/i)
+    ?? selection.match(/^([^/]+?)\s*\/\s*(.+?)\s+(?:over|under|o|u)\s*\d/i);
+  if (g) return [g[1].trim(), g[2].trim()];
+  const one = teamFromSelection(selection);
+  return one ? [one] : [];
+}
+
 /** The first game on or after `gameDate` (US Eastern days, LOOK_AHEAD_DAYS at most) that every named team plays in. */
 export function firstGameWith(teams: string[], days: { date: string; events: RundownEvent[] }[]): { ev: RundownEvent; flipped: boolean } | null {
   for (const { events } of days) {
@@ -361,18 +374,27 @@ export async function matchBets<B extends Bet>(bets: B[], get: RundownGet, now =
    * TheRundown's rosters win over the extractor's team. `markets/participants` is free.
    */
   async function findEventByPlayer(sport: string, player: string, gameDate: string, marketId: number) {
-    const games: { ev: RundownEvent; names: string[] }[] = [];
     const markets = sport === 'NFL' && marketId !== 55 ? `${marketId},55` : String(marketId);
-    for (const sid of SPORTS[sport] ?? []) {
-      for (const d of [gameDate, nextDay(gameDate)]) {
-        for (const ev of await eventsOn(sid, d)) {
-          if (etDate(ev.event_date) !== gameDate || games.some((g) => g.ev.event_id === ev.event_id)) continue;
-          const body = await get<{ participants?: { participant_name: string }[] }>(`markets/participants?event_id=${ev.event_id}&market_ids=${markets}&participant_type=TYPE_PLAYER`);
-          games.push({ ev, names: (body.participants ?? []).map((p) => p.participant_name) });
+    // The posting day first; a player in none of that day's games may be playing in the days
+    // after (picks go up early), up to LOOK_AHEAD_DAYS. In several games on one day: ambiguous, stop.
+    let first: ReturnType<typeof resolveByPlayer> | null = null;
+    let d = gameDate;
+    for (let k = 0; k < LOOK_AHEAD_DAYS; k++, d = nextDay(d)) {
+      const games: { ev: RundownEvent; names: string[] }[] = [];
+      for (const sid of SPORTS[sport] ?? []) {
+        for (const q of [d, nextDay(d)]) {
+          for (const ev of await eventsOn(sid, q)) {
+            if (etDate(ev.event_date) !== d || games.some((g) => g.ev.event_id === ev.event_id)) continue;
+            const body = await get<{ participants?: { participant_name: string }[] }>(`markets/participants?event_id=${ev.event_id}&market_ids=${markets}&participant_type=TYPE_PLAYER`);
+            games.push({ ev, names: (body.participants ?? []).map((p) => p.participant_name) });
+          }
         }
       }
+      const r = resolveByPlayer(player, games);
+      first ??= r;
+      if (r.ev || games.some((g) => g.names.some((n) => samePlayer(n, player)))) return r;
     }
-    return resolveByPlayer(player, games);
+    return first ?? resolveByPlayer(player, []);
   }
 
   /**
@@ -417,7 +439,7 @@ export async function matchBets<B extends Bet>(bets: B[], get: RundownGet, now =
       if (!found && !byPlayer) {
         // Not on the posting day: the named team(s) — or the team in the pick itself — next game.
         const named = [leg.away, leg.home].filter((t) => !isPlaceholderTeam(t));
-        const teams = named.length ? named : [teamFromSelection(leg.selection)].filter((t): t is string => !!t);
+        const teams = named.length ? named : teamsFromSelection(leg.selection);
         if (teams.length) {
           const hit = await findEventAhead(leg.sport, teams, leg.game_date);
           if (hit) { found = hit; foundBy = 'team'; } else why = `no ${teams.join(' / ')} game within ${LOOK_AHEAD_DAYS} days`;
