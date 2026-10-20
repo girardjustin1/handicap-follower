@@ -13,8 +13,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.30.2',
+    releasedAt: '2026-10-20T15:33:54Z',
+    title: 'Picks posted days early find their game',
+    items: [
+      'A pick that names one team — “Commanders +9”, “Penn State ML” — posted a few days before the game now finds that team’s next game (up to a week out), with its lines. Before, it was skipped.',
+    ],
+  },
+  {
     version: '0.30.1',
-    releasedAt: '2026-10-20T15:15:37Z',
+    releasedAt: '2026-10-20T15:14:04Z',
     title: 'Fix: one unreadable pick no longer drops a capper’s posts',
     items: [
       'When a pick on X couldn’t be placed in a game (no teams named), we skipped that capper’s whole batch of posts. Now only that one pick is skipped, and the rest come in.',
