@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { BOOKS, bookLink, firstGameWith, lineForBook, pickLine, priceBooks, resolveByPlayer, selectedTeam, teamFromSelection, type Market, type Participant, type Team } from './match.ts';
+import { BOOKS, bookLink, firstGameWith, lineForBook, pickLine, priceBooks, resolveByPlayer, selectedTeam, teamFromSelection, teamsFromSelection, type Market, type Participant, type Team } from './match.ts';
 
 const DK = BOOKS.draftkings;
 const FD = BOOKS.fanduel;
@@ -248,5 +248,18 @@ describe('a pick that names one team: its next game', () => {
   it('two named teams must both play; given the wrong way round it is a flip', () => {
     assert.deepEqual(firstGameWith(['Atlanta Falcons', 'Baltimore Ravens'], days), { ev: days[2].events[0], flipped: true });
     assert.equal(firstGameWith(['Atlanta Falcons', 'Saints'], days)?.ev.event_id, 'next');
+  });
+});
+
+describe('teamsFromSelection — the game a total names', () => {
+  it('reads both teams from "A vs B Over N" and "A/B Under N"; one team from a side; none from a bare total', () => {
+    assert.deepEqual(teamsFromSelection('Cowboys vs Packers Over 52.5'), ['Cowboys', 'Packers']);
+    assert.deepEqual(teamsFromSelection('Titans vs Colts Over 43.5'), ['Titans', 'Colts']);
+    assert.deepEqual(teamsFromSelection('Valkyries vs Dream Over 152.5'), ['Valkyries', 'Dream']);
+    assert.deepEqual(teamsFromSelection('Ravens/Falcons Under 45.5'), ['Ravens', 'Falcons']);
+    assert.deepEqual(teamsFromSelection('Raiders @ Patriots o45'), ['Raiders', 'Patriots']);
+    assert.deepEqual(teamsFromSelection('Commanders +9'), ['Commanders']);
+    assert.deepEqual(teamsFromSelection('Over 54.5'), []);
+    assert.deepEqual(teamsFromSelection('Over 6.5 Runs'), []);
   });
 });
