@@ -40,7 +40,6 @@ import KeyboardArrowDownRounded from '@mui/icons-material/KeyboardArrowDownRound
 import LaptopMacRounded from '@mui/icons-material/LaptopMacRounded';
 import LinkOffRounded from '@mui/icons-material/LinkOffRounded';
 import LockOutlined from '@mui/icons-material/LockOutlined';
-import LocalFireDepartmentRounded from '@mui/icons-material/LocalFireDepartmentRounded';
 import LockRounded from '@mui/icons-material/LockRounded';
 import LogoutRounded from '@mui/icons-material/LogoutRounded';
 import MailOutlineRounded from '@mui/icons-material/MailOutlineRounded';
@@ -130,7 +129,6 @@ export const ICONS = {
   LaptopMacRounded,
   LinkOffRounded,
   LockOutlined,
-  LocalFireDepartmentRounded,
   LockRounded,
   LogoutRounded,
   MailOutlineRounded,

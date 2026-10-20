@@ -23,12 +23,14 @@ describe('streakOf', () => {
     expect(runLabel(s)).toBe('L2');
     expect(s.hot).toBe(false);
   });
-  it('7 of the last 10 is hot even without a current run; 8 is elite', () => {
+  it('a good last 10 without a current run is not a streak (no flame); 8+ of 10 is elite', () => {
     const seven = streakOf(seq('c', ['won', 'won', 'won', 'won', 'lost', 'won', 'won', 'lost', 'won', 'lost']), 'c');
     expect(seven.lastN).toEqual({ won: 7, lost: 3, push: 0 });
     expect(seven.run).toEqual({ kind: 'lost', length: 1 });
-    expect(seven.hot).toBe(true);
+    expect(seven.hot).toBe(false);
     expect(seven.elite).toBe(false);
+    const two = streakOf(seq('c', ['lost', 'won', 'won']), 'c');
+    expect(two.hot).toBe(false);
     const eight = streakOf(seq('c', ['lost', 'won', 'won', 'won', 'won', 'won', 'won', 'won', 'won', 'lost', 'won']), 'c');
     expect(eight.lastN.won).toBe(9);
     expect(eight.elite).toBe(true);

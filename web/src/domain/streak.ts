@@ -6,18 +6,18 @@
  *           A push neither extends nor breaks it.
  *   last    the latest LAST_N results, newest first (pushes included, so the form strip is honest).
  *   lastN   won-lost-push over those.
- *   hot     run of HOT_RUN+ wins, or HOT_LAST_N+ wins in the last LAST_N.
+ *   hot     on a streak: HOT_RUN+ wins in a row (the 🔥). A good last 10 without a current run
+ *           isn't a streak.
  *
  * Why these numbers: at standard -110 a bettor needs 52.4% to break even, so "beats a coin flip"
- * isn't enough. By pure chance, 3 straight wins happens 12.5% of the time and 7+ of 10 about 17%.
- * They mark a good run, not proof of skill; 8+ of 10 (about 5.5% by chance) is the rarer "elite" bar.
+ * isn't enough. By pure chance 3 straight wins happens 12.5% of the time: a good run, not proof
+ * of skill. 8+ of 10 (about 5.5% by chance) is the rarer "elite" bar.
  */
 import type { BetIdea } from './types';
 import { ownPicks } from './derive';
 
 export const LAST_N = 10;
 export const HOT_RUN = 3;
-export const HOT_LAST_N = 7;
 export const ELITE_LAST_N = 8;
 
 export type Outcome = 'won' | 'lost' | 'push';
@@ -48,7 +48,7 @@ export function streakOf(ideas: BetIdea[], handicapperId: string): Streak {
   }
   const last = results.slice(0, LAST_N);
   const lastN = { won: last.filter((r) => r === 'won').length, lost: last.filter((r) => r === 'lost').length, push: last.filter((r) => r === 'push').length };
-  const hot = (run?.kind === 'won' && run.length >= HOT_RUN) || lastN.won >= HOT_LAST_N;
+  const hot = run?.kind === 'won' && run.length >= HOT_RUN;
   return { run, last, lastN, hot, elite: lastN.won >= ELITE_LAST_N };
 }
 
