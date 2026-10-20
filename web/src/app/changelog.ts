@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.31.0',
-    releasedAt: null,
+    releasedAt: '2026-10-20T17:41:11Z',
     title: 'Full records for every capper',
     items: [
       'Records, win %, streaks and the Cappers list now count every pick a capper has made, not just their latest posts. Before, the app only saw the newest 200 posts, so most older picks were left out of the numbers.',
