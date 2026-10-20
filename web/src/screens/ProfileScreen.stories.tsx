@@ -4,6 +4,7 @@ import { ProfileScreen } from './ProfileScreen';
 import { NOW, appearances, handicappers, ideas, kenSample, moments, showEpisodes } from '../fixtures';
 import type { Appearance, Episode } from '../domain/types';
 import { showNameOf } from '../domain/derive';
+import { streakIdeas } from '../fixtures/streaks';
 import { sampleRecord } from '../fixtures/records';
 import { episodes, femi, nick, screenMeta, videoAtAny, videoAtEp } from './storyData';
 
@@ -84,3 +85,10 @@ export const ProfileInsightsNoResults: Story = { name: 'Insights · no results y
 
 const cowherd = handicappers.find((h) => h.id === 'cowherd')!;
 export const ProfileCowherd: Story = { name: 'Colin Cowherd (top of profile, no picks yet)', render: profile(cowherd, 'bets', false, false) };
+
+// Hot streak C on a profile: the streak card at the top of Insights (SAMPLE streaks).
+const streakProfile = (id: string) => () => (
+  <ProfileScreen handicapper={handicappers.find((x) => x.id === id)!} ideas={streakIdeas} moments={moments} now={NOW} initialTab="insights" collapsed isFollowing streakCard onBack={fn()} onFollow={fn()} onOpenIdea={fn()} />
+);
+export const ProfileStreakHot = { name: 'Hot streak · C profile card · hot (Nick W5, 8-2)', render: streakProfile('kostos') } satisfies Story;
+export const ProfileStreakCold = { name: 'Hot streak · C profile card · cold (All In L4)', render: streakProfile('allin') } satisfies Story;
