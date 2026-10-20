@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.27.0',
-    releasedAt: null,
+    releasedAt: '2026-10-20T13:51:37Z',
     title: 'Streaks on the Cappers list',
     items: [
       'Every capper on the Cappers list now shows their last 10 bets: the hit rate, and one dash per bet (green won, red lost, grey push, newest on the right).',
