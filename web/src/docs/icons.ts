@@ -81,6 +81,7 @@ import SportsScoreRounded from '@mui/icons-material/SportsScoreRounded';
 import StarOutlineRounded from '@mui/icons-material/StarOutlineRounded';
 import StarRounded from '@mui/icons-material/StarRounded';
 import StopRounded from '@mui/icons-material/StopRounded';
+import SwapVertRounded from '@mui/icons-material/SwapVertRounded';
 import ThumbDownRounded from '@mui/icons-material/ThumbDownRounded';
 import ThumbUpRounded from '@mui/icons-material/ThumbUpRounded';
 import TrendingUpRounded from '@mui/icons-material/TrendingUpRounded';
@@ -170,6 +171,7 @@ export const ICONS = {
   StarOutlineRounded,
   StarRounded,
   StopRounded,
+  SwapVertRounded,
   ThumbDownRounded,
   ThumbUpRounded,
   TrendingUpRounded,
