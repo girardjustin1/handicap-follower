@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.33.1',
-    releasedAt: null,
+    releasedAt: '2026-10-20T22:09:34Z',
     title: 'Nick Kostos’s picks the same day',
     items: [
       'We now transcribe You Better You Bet ourselves about 10 minutes after each show ends, instead of waiting for YouTube’s captions. Those took about 13 hours, so his picks showed up overnight. Now they should show up about 30 minutes after the show.',
