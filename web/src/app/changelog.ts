@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.30.2',
-    releasedAt: null,
+    releasedAt: '2026-10-20T15:33:54Z',
     title: 'Picks posted days early find their game',
     items: [
       'A pick that names one team — “Commanders +9”, “Penn State ML” — posted a few days before the game now finds that team’s next game (up to a week out), with its lines. Before, it was skipped.',
