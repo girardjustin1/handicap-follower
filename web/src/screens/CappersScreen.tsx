@@ -12,6 +12,10 @@ import { BottomNav, FeedTopBar, Screen, type NavKey } from '../components/chrome
 import { srOnly } from '../components/a11y';
 import { streakOf } from '../domain/streak';
 import { FlameAvatar, StreakStream } from '../components/streak';
+import { useState } from 'react';
+import { NO_FILTER, capperRows, filterCappers, sortCappers, type CapperFilter, type CapperSort } from '../domain/capperList';
+import { ChipBar, SortSheet } from '../components/capperControls';
+import { useRemembered } from '../components/screenMemory';
 
 interface Props {
   handicappers: Handicapper[];
@@ -20,6 +24,12 @@ interface Props {
   onToggleFollow?: (h: Handicapper) => void;
   onOpen?: (h: Handicapper) => void;
   onNavigate?: (k: NavKey) => void;
+  /** The clock, for "Most active" (stories pass a fixed one). */
+  now?: number;
+  initialSort?: CapperSort;
+  initialFilter?: CapperFilter;
+  /** Storybook: open the Sort sheet. */
+  initialSortOpen?: boolean;
 }
 
 type Rec = { won: number; lost: number; push: number };
@@ -29,13 +39,25 @@ const recordText = (r: Rec) => `${r.won}-${r.lost}${r.push ? `-${r.push}` : ''}`
 const winPct = (r: Rec) => (r.won + r.lost ? Math.round((r.won / (r.won + r.lost)) * 100) : null);
 const spoken = (r: Rec) => `Record ${r.won} won, ${r.lost} lost${r.push ? `, ${r.push} push` : ''}${winPct(r) === null ? '' : `, ${winPct(r)}% won`}`;
 
-export function CappersScreen({ handicappers, ideas, following, onToggleFollow, onOpen, onNavigate }: Props) {
+export function CappersScreen({ handicappers, ideas, following, onToggleFollow, onOpen, onNavigate, now = Date.now(), initialSort = 'hot', initialFilter = NO_FILTER, initialSortOpen = false }: Props) {
+  // Back from a profile returns to the same sort and filters (screenMemory).
+  const [sort, setSort] = useRemembered<CapperSort>('cappers.sort', initialSort);
+  const [filter, setFilter] = useRemembered<CapperFilter>('cappers.filter', initialFilter);
+  const [sortOpen, setSortOpen] = useState(initialSortOpen);
+  const shown = sortCappers(filterCappers(capperRows(handicappers, ideas, now), filter, following), sort).map((r) => r.h);
   return (
     <Screen top={<FeedTopBar title="Cappers" />} nav={<BottomNav value="cappers" onChange={onNavigate} />}>
       <Typography variant="body2" color="text.secondary" sx={{ px: 2.5, pb: 1 }}>
         Follow a handicapper and every bet they name — on air or on X — lands in your feed with the lines attached.
       </Typography>
-      {handicappers.map((h) => {
+      <ChipBar sort={sort} filter={filter} onSort={() => setSortOpen(true)} onFilter={setFilter} />
+      {!shown.length && (
+        <Box sx={{ px: 2.5, py: 4, textAlign: 'center' }}>
+          <Typography color="text.secondary">No cappers match these filters.</Typography>
+          <Button onClick={() => setFilter(NO_FILTER)} sx={{ mt: 1, fontWeight: 700 }}>Clear filters</Button>
+        </Box>
+      )}
+      {shown.map((h) => {
         const s = insights(ideas, h.id);
         const st = streakOf(ideas, h.id);
         const graded = s.won + s.lost + s.push;
@@ -74,6 +96,7 @@ export function CappersScreen({ handicappers, ideas, following, onToggleFollow, 
           </Box>
         );
       })}
+      <SortSheet open={sortOpen} value={sort} onChange={setSort} onClose={() => setSortOpen(false)} />
     </Screen>
   );
 }

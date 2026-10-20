@@ -5,6 +5,7 @@ import type { BetIdea } from '../domain/types';
 import { handicappers, ideas } from '../fixtures';
 import { screenMeta } from './storyData';
 import { streakIdeas } from '../fixtures/streaks';
+import { LIST_NOW, listIdeas } from '../fixtures/capperList';
 
 export default { title: 'Screens/Cappers/Cappers', ...screenMeta } satisfies Meta;
 type Story = StoryObj;
@@ -33,3 +34,14 @@ export const CappersStreaks: Story = {
   name: 'Streaks · last 10 (sample)',
   render: () => <CappersScreen handicappers={handicappers} ideas={streakIdeas} following={['kostos', 'abebefe', 'allin', 'codybrown']} onToggleFollow={fn()} onOpen={fn()} />,
 };
+
+// Sort & filter (SAMPLE records for every capper, fixtures/capperList.ts).
+const list = (name: string, extra: Partial<Parameters<typeof CappersScreen>[0]> = {}): Story => ({
+  name,
+  render: () => <CappersScreen handicappers={handicappers} ideas={listIdeas} now={LIST_NOW} following={['kostos', 'abebefe', 'allin', 'codybrown', 'hedginghenry']} onToggleFollow={fn()} onOpen={fn()} {...extra} />,
+});
+export const SortHottest = list('Sort & filter · Hottest (default)');
+export const SortSheetOpen = list('Sort & filter · Sort sheet', { initialSortOpen: true });
+export const SortNbaLast10 = list('Sort & filter · NBA, Last 10', { initialSort: 'last10', initialFilter: { following: 'all', sports: ['NBA'], source: 'any', streakOnly: false, minGraded: false } });
+export const SortFollowingStreak = list('Sort & filter · Following + On a streak', { initialFilter: { following: 'following', sports: [], source: 'any', streakOnly: true, minGraded: false } });
+export const SortNoMatch = list('Sort & filter · nothing matches', { initialFilter: { following: 'following', sports: ['NHL'], source: 'any', streakOnly: true, minGraded: false } });
