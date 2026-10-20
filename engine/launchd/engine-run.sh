@@ -1,7 +1,7 @@
 #!/bin/zsh
 # ROAR engine: scheduled run on this Mac (launchd: com.roar.engine), 9 times a day.
-# Finds and processes new episodes (Claude spend capped at $2 per run), grades finished
-# games, refreshes lines and sends alerts.
+# Finds and processes new episodes and X posts (Claude spend capped at $2 per run), grades
+# finished games, refreshes lines and sends alerts. (Discord was dropped as a source on Oct 20.)
 #
 # Installed at ~/Library/Application Support/ROAR/engine-run.sh; this copy in the repo
 # (engine/launchd/engine-run.sh) is the versioned one — edit here, then copy it there.
@@ -39,8 +39,6 @@ cd "$RUNNER/engine" || exit 1
 pnpm install --frozen-lockfile --silent || echo "warning: pnpm install failed"
 echo "--- ingest"
 pnpm -s ingest --spend --max-usd 2 || echo "ingest exited $?"
-echo "--- discord-import"
-pnpm -s discord-import --spend --max-usd 0.5 || echo "discord-import exited $?"
 echo "--- grade"
 pnpm -s grade || echo "grade exited $?"
 echo "--- refresh-lines"
