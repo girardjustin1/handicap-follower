@@ -13,8 +13,17 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.27.0',
+    releasedAt: null,
+    title: 'Streaks on the Cappers list',
+    items: [
+      'Every capper on the Cappers list now shows their last 10 bets: the hit rate, and one dash per bet (green won, red lost, grey push, newest on the right).',
+      'A 🔥 on their photo means they’re on a streak: 3 or more wins in a row. Pushes don’t break a streak.',
+    ],
+  },
+  {
     version: '0.26.0',
-    releasedAt: '2026-10-14T21:28:51Z',
+    releasedAt: '2026-10-14T21:27:56Z',
     title: 'Records up front on Insights',
     items: [
       'A capper’s Insights tab now shows their record by league and by bet type right away, losses in red and wins in green from a centre line, instead of the blue bars. No more tapping Record to see it.',

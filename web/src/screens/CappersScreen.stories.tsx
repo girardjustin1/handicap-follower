@@ -27,13 +27,9 @@ export const CappersRecords: Story = {
   render: () => <CappersScreen handicappers={handicappers} ideas={graded} following={['kostos', 'abebefe', 'allin', 'codybrown']} onToggleFollow={fn()} onOpen={fn()} />,
 };
 
-// Hot streak, design exploration (SAMPLE streaks, fixtures/streaks.ts): Nick W5 · 8-2, Femi 7-3,
-// Cody W4, All In cold (L4), Ken nothing graded, Cowherd neither.
-const streaks = (streakStyle: 'badge' | 'strip' | 'hot' | 'stream', name: string): Story => ({
-  name,
-  render: () => <CappersScreen handicappers={handicappers} ideas={streakIdeas} following={['kostos', 'abebefe', 'allin', 'codybrown']} streakStyle={streakStyle} onToggleFollow={fn()} onOpen={fn()} />,
-});
-export const StreakBadge = streaks('badge', 'Hot streak · A flame badge + L10');
-export const StreakStrip = streaks('strip', 'Hot streak · B last-10 form strip');
-export const StreakHotRow = streaks('hot', 'Hot streak · C Hot right now row');
-export const StreakStreamD = streaks('stream', 'Hot streak · D 🔥 avatar + streak stream');
+// Each capper's last 10 (SAMPLE streaks, fixtures/streaks.ts): Nick 🔥 W5 · 8-2, Femi 7-3 (no
+// streak: lost the latest), Cody 🔥 W4, All In cold (L4), Ken nothing graded, Cowherd W1.
+export const CappersStreaks: Story = {
+  name: 'Streaks · last 10 (sample)',
+  render: () => <CappersScreen handicappers={handicappers} ideas={streakIdeas} following={['kostos', 'abebefe', 'allin', 'codybrown']} onToggleFollow={fn()} onOpen={fn()} />,
+};

@@ -1,8 +1,8 @@
 /**
  * SAMPLE streaks for the hot-streak designs (invented; the fixtures' real calls are mostly
  * ungraded). Results are listed oldest first, a day apart, ending Oct 18.
- *   Nick Kostos  W5 · 8-2 last 10 (elite)        Femi    7-3 last 10, lost the latest (hot by L10)
- *   All In       L4 · 3-7 (cold)                 Cody    W4 · 6-4 (hot by the run)
+ *   Nick Kostos  🔥 W5 · 8-2 last 10 (elite)     Femi    7-3 last 10, lost the latest (no streak)
+ *   All In       L4 · 3-7 (cold)                 Cody    🔥 W4 · 6-4
  *   Ken          nothing graded                  Cowherd W1 · 5-4-1 (neither)
  */
 import type { BetIdea } from '../domain/types';
