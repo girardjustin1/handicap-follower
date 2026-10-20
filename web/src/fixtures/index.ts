@@ -32,6 +32,7 @@ import dinsickAvatar from '../assets/cappers/drewdinsick.jpg';
 import fortenbaughAvatar from '../assets/cappers/joefortenbaugh.jpg';
 import molitorAvatar from '../assets/cappers/andymolitor.jpg';
 import holdThePhoneAvatar from '../assets/cappers/holdthephone.jpg';
+import daftAvatar from '../assets/cappers/daftpreviews.jpg';
 
 export const handicappers: Handicapper[] = [
   {
@@ -173,6 +174,20 @@ export const handicappers: Handicapper[] = [
     followers: 0,
     following: 0,
     sources: [{ kind: 'youtube', label: 'Hold The Phone', url: 'https://www.youtube.com/@HoldthePhoneShow' }],
+  },
+  {
+    id: 'daftpreviews',
+    kind: 'handicapper',
+    name: 'Daft Previews',
+    handle: 'daft_previews',
+    hue: '#2F4BFF',
+    avatarUrl: daftAvatar,
+    verified: false,
+    tagline: 'NBA player props · every bet tracked in public',
+    bio: 'NBA player props from Sydney. A losing bettor for 10 years until they tracked every bet: +594 units over two seasons, all public. A free play every day.',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'x', label: '@daft_previews', url: 'https://x.com/daft_previews' }],
   },
   {
     id: 'martyhurney',
