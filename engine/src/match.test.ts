@@ -251,6 +251,41 @@ describe('a pick that names one team: its next game', () => {
   });
 });
 
+describe('college teams — a shared mascot is not a match', () => {
+  const team = (name: string, mascot: string, abbreviation: string, away: boolean) => ({ name, mascot, abbreviation, is_away: away, is_home: !away });
+  const cfb = (id: string, a: ReturnType<typeof team>, h: ReturnType<typeof team>) => ({ event_id: id, sport_id: 1, event_date: '2026-10-10T17:00:00Z', teams: [a, h] });
+  // Real wrong links from October: each pick had been put on a small-school game with the same mascot.
+  const day = [{ date: '2026-10-10', events: [
+    cfb('d3', team('FDU-Florham', 'Devils', 'FDU', true), team('Delaware Valley', 'Aggies', 'DV', false)),
+    cfb('ivy', team('Brown', 'Bears', 'BRWN', true), team('Princeton', 'Tigers', 'PRIN', false)),
+    cfb('lincoln', team('Lincoln (PA)', 'Lions', 'LIN', true), team('Elizabeth City State', 'Vikings', 'ECSU', false)),
+    cfb('sec', team('Ole Miss', 'Rebels', 'MISS', true), team('Vanderbilt', 'Commodores', 'VAN', false)),
+    cfb('real', team('Arizona State', 'Sun Devils', 'ASU', true), team('Texas Tech', 'Red Raiders', 'TTU', false)),
+    cfb('acc', team('Florida State', 'Seminoles', 'FSU', true), team('Miami (FL)', 'Hurricanes', 'MIA', false)),
+    cfb('mwc', team('Wyoming', 'Cowboys', 'WYO', true), team('San José State', 'Spartans', 'SJSU', false)),
+  ] }];
+  it('needs the school as well as the mascot', () => {
+    assert.equal(firstGameWith(['Arizona State Sun Devils'], day)?.ev.event_id, 'real');
+    assert.equal(firstGameWith(['Duke Blue Devils'], day), null);
+    assert.equal(firstGameWith(['LSU Tigers'], day), null);
+    assert.equal(firstGameWith(['Cal Bears'], day), null);
+    assert.equal(firstGameWith(['Penn State Nittany Lions'], day), null);
+    assert.equal(firstGameWith(['UNLV Rebels'], day), null);
+    assert.equal(firstGameWith(['Tigers'], day), null);
+  });
+  it('still finds a school written its own way', () => {
+    assert.equal(firstGameWith(['Arizona State'], day)?.ev.event_id, 'real');
+    assert.equal(firstGameWith(['Miami Hurricanes'], day)?.ev.event_id, 'acc');
+    assert.equal(firstGameWith(['San Jose State'], day)?.ev.event_id, 'mwc');
+    assert.equal(firstGameWith(['Ole Miss Rebels'], day)?.ev.event_id, 'sec');
+  });
+  it('the pros keep matching on the mascot', () => {
+    const nfl = [{ date: '2026-10-11', events: [{ event_id: 'rams', sport_id: 2, event_date: '2026-10-11T20:00:00Z', teams: [team('Los Angeles', 'Rams', 'LAR', true), team('Baltimore', 'Ravens', 'BAL', false)] }] }];
+    assert.equal(firstGameWith(['LA Rams'], nfl)?.ev.event_id, 'rams');
+    assert.equal(firstGameWith(['Rams'], nfl)?.ev.event_id, 'rams');
+  });
+});
+
 describe('teamsFromSelection — the game a total names', () => {
   it('reads both teams from "A vs B Over N" and "A/B Under N"; one team from a side; none from a bare total', () => {
     assert.deepEqual(teamsFromSelection('Cowboys vs Packers Over 52.5'), ['Cowboys', 'Packers']);

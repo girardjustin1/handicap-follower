@@ -53,14 +53,28 @@ export { DISPLAY_ABBR, displayAbbr };
 export const isPlaceholderTeam = (name: string | null | undefined) =>
   !name || /^\s*(unknown|tbd|tba|n\/?a|none|opponent|\?+)\s*$/i.test(name);
 
-export const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+export const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 const has = (text: string, word: string) => !!word && ` ${norm(text)} `.includes(` ${norm(word)} `);
-/** Does a free-text team name refer to this TheRundown team? */
-export function teamIs(text: string, t: Team) {
+/** TheRundown sport ids for college sports, where many schools share a mascot. */
+const COLLEGE_SPORT_IDS = new Set([1]);
+export const isCollege = (ev: Pick<RundownEvent, 'sport_id'>) => COLLEGE_SPORT_IDS.has(ev.sport_id);
+
+/**
+ * Does a free-text team name refer to this TheRundown team? In the pros a mascot is enough
+ * ("Cowboys", "LA Rams"). In college it isn't: Tigers, Bulldogs and Devils are dozens of schools,
+ * so "Arizona State Sun Devils" must not match FDU-Florham's Devils. There the words beside the
+ * mascot must be the school's name ("Miami Hurricanes" fits "Miami (FL)").
+ */
+export function teamIs(text: string, t: Team, college = false) {
   const x = norm(text);
   const mascot = norm(t.mascot);
-  const full = norm(`${t.name} ${t.mascot}`);
-  return x === full || x === norm(t.name) || (mascot && (` ${x} `).includes(` ${mascot} `)) || x === norm(t.abbreviation);
+  const name = norm(t.name);
+  if (x === norm(`${t.name} ${t.mascot}`) || x === name || x === norm(t.abbreviation)) return true;
+  if (!mascot || !` ${x} `.includes(` ${mascot} `)) return false;
+  if (!college) return true;
+  const school = ` ${x} `.replace(` ${mascot} `, ' ').trim().split(' ').filter(Boolean);
+  const nameWords = new Set(name.split(' '));
+  return school.length > 0 && school.every((w) => nameWords.has(w));
 }
 
 /**
@@ -125,9 +139,10 @@ export function firstGameWith(teams: string[], days: { date: string; events: Run
     for (const ev of events) {
       const [a, h] = [ev.teams.find((t) => t.is_away), ev.teams.find((t) => t.is_home)];
       if (!a || !h) continue;
-      if (teams.every((x) => teamIs(x, a) || teamIs(x, h))) {
+      const c = isCollege(ev);
+      if (teams.every((x) => teamIs(x, a, c) || teamIs(x, h, c))) {
         // Two teams named the wrong way round (away given as home) is a flip, as in findEvent.
-        const flipped = teams.length === 2 && teamIs(teams[0], h) && teamIs(teams[1], a);
+        const flipped = teams.length === 2 && teamIs(teams[0], h, c) && teamIs(teams[1], a, c);
         return { ev, flipped };
       }
     }
@@ -360,8 +375,9 @@ export async function matchBets<B extends Bet>(bets: B[], get: RundownGet, now =
           if (etDate(ev.event_date) !== gameDate) continue;
           const [a, h] = [ev.teams.find((t) => t.is_away)!, ev.teams.find((t) => t.is_home)!];
           if (!a || !h) continue;
-          if (teamIs(away, a) && teamIs(home, h)) return { ev, flipped: false };
-          if (teamIs(away, h) && teamIs(home, a)) return { ev, flipped: true };
+          const c = isCollege(ev);
+          if (teamIs(away, a, c) && teamIs(home, h, c)) return { ev, flipped: false };
+          if (teamIs(away, h, c) && teamIs(home, a, c)) return { ev, flipped: true };
         }
       }
     }
