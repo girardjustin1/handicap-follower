@@ -13,8 +13,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.35.1',
+    releasedAt: '2026-10-21T12:53:50Z',
+    title: 'A parlay posted twice counts once',
+    items: [
+      'A parlay or SGP posted again with the same legs (like an update “at halftime”) now counts once: the first post stays. 4 such repeats from the last week were removed.',
+    ],
+  },
+  {
     version: '0.35.0',
-    releasedAt: '2026-10-21T02:58:26Z',
+    releasedAt: '2026-10-21T02:54:19Z',
     title: 'Review queue: why you reject, and what it’s teaching',
     items: [
       'Rejecting a pick now offers one-tap reasons: Already played, Not a bet, Wrong game or line, Duplicate, Just a lean, Other. A reason is optional; it’s saved with your decision.',
