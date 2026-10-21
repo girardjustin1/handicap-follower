@@ -10,8 +10,10 @@
  * within REPEAT_DAYS of the first, from a different post or show, and the same bet —
  * the same selection, or the same player and market with no line said on one of them
  * ("Michael Wilson Over Receiving Yards" after "Michael Wilson Over 67.5 Receiving Yards").
- * Different lines are different bets (5+ vs 6+ receptions, over 67.5 vs 74.5). Parlays and
- * teasers are never repeats. Leans and rejected picks are left out.
+ * Different lines are different bets (5+ vs 6+ receptions, over 67.5 vs 74.5). A parlay or teaser
+ * is a repeat only of the same kind with exactly the same legs, in any order (the same games,
+ * selections and lines), e.g. an SGP posted again "at halftime"; never of a single. Leans and
+ * rejected picks are left out.
  */
 import { rest, selectAll } from './supabase.ts';
 
@@ -62,6 +64,37 @@ export function repeats(picks: Pick[]): { keep: Pick; repeat: Pick }[] {
   return out;
 }
 
+/** A parlay or teaser: its legs, each on its own game. */
+export interface Combo {
+  id: string;
+  capper: string;
+  momentId: string;
+  postedAt: string;
+  betType: string;
+  legs: { selection: string; statedLine: number | null; event: string | null }[];
+}
+
+/** The legs as a set: game, the bet written plainly, and its line. */
+const legSet = (c: Combo) => c.legs.map((l) => `${l.event ?? '?'}|${core(l.selection)}|${l.statedLine ?? ''}`).sort().join('\n');
+
+/** Later copies of the same parlay or teaser (same kind, same capper, the same legs in any order). */
+export function comboRepeats(combos: Combo[]): { keep: Combo; repeat: Combo }[] {
+  const all = combos.filter((c) => c.legs.length > 1 && c.legs.every((l) => l.event)).sort((x, y) => x.postedAt.localeCompare(y.postedAt) || x.id.localeCompare(y.id));
+  const out: { keep: Combo; repeat: Combo }[] = [];
+  const dropped = new Set<string>();
+  for (let i = 0; i < all.length; i++) {
+    const a = all[i];
+    if (dropped.has(a.id)) continue;
+    for (let j = i + 1; j < all.length; j++) {
+      const b = all[j];
+      if (dropped.has(b.id) || b.capper !== a.capper || b.betType !== a.betType || b.momentId === a.momentId) continue;
+      if (Date.parse(b.postedAt) - Date.parse(a.postedAt) > REPEAT_DAYS * 86_400_000) continue;
+      if (legSet(a) === legSet(b)) { out.push({ keep: a, repeat: b }); dropped.add(b.id); }
+    }
+  }
+  return out;
+}
+
 interface Row {
   id: string; handicapper_id: string; moment_id: string; bet_type: string; attribution: string; guest_name: string | null;
   guest_handicapper_id: string | null; stated_price: number | null; review_status: string;
@@ -87,11 +120,17 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     id: r.id, capper: r.attribution === 'guest' && r.guest_handicapper_id ? r.guest_handicapper_id : r.handicapper_id, momentId: r.moment_id,
     postedAt: r.moments!.posted_at, betType: r.bet_type, event: r.bet_legs[0].rundown_event_id, selection: r.bet_legs[0].selection, statedLine: r.bet_legs[0].stated_line,
   }));
-  const found = repeats(picks);
+  const combos: Combo[] = rows.filter((r) => r.bet_legs.length > 1 && r.moments).map((r) => ({
+    id: r.id, capper: r.attribution === 'guest' && r.guest_handicapper_id ? r.guest_handicapper_id : r.handicapper_id, momentId: r.moment_id,
+    postedAt: r.moments!.posted_at, betType: r.bet_type,
+    legs: r.bet_legs.map((l) => ({ selection: l.selection, statedLine: l.stated_line, event: l.rundown_event_id })),
+  }));
+  const label = (x: Pick | Combo) => ('selection' in x ? x.selection : x.legs.map((l) => l.selection).join(' + '));
+  const found: { keep: Pick | Combo; repeat: Pick | Combo }[] = [...repeats(picks), ...comboRepeats(combos)];
   const byId = new Map(rows.map((r) => [r.id, r]));
   const names = new Map((await selectAll<{ id: string; name: string }>('handicappers?select=id,name')).map((h) => [h.id, h.name]));
   for (const { keep, repeat } of found) {
-    console.log(`${dry ? 'would reject' : 'reject'} ${names.get(repeat.capper) ?? repeat.capper}: "${repeat.selection}" (${repeat.postedAt.slice(0, 16)}Z) — repeat of "${keep.selection}" (${keep.postedAt.slice(0, 16)}Z)`);
+    console.log(`${dry ? 'would reject' : 'reject'} ${names.get(repeat.capper) ?? repeat.capper}: "${label(repeat)}" (${repeat.postedAt.slice(0, 16)}Z) — repeat of "${label(keep)}" (${keep.postedAt.slice(0, 16)}Z)`);
     if (dry) continue;
     const r = byId.get(repeat.id)!;
     await rest('PATCH', `bet_ideas?id=eq.${r.id}`, { review_status: 'rejected' });
@@ -101,5 +140,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       before: snapshot(r, r.review_status), after: snapshot(r, 'rejected'),
     }]);
   }
-  console.log(`${picks.length} single picks from the last 7 days · ${found.length} repeat(s)${dry ? ' (dry run)' : ' rejected'}`);
+  console.log(`${picks.length} single picks and ${combos.length} parlays/teasers from the last 7 days · ${found.length} repeat(s)${dry ? ' (dry run)' : ' rejected'}`);
 }
