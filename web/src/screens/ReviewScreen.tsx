@@ -19,6 +19,9 @@ import { Segmented } from '../components/chrome';
 import type { BetType, Handicapper, Line, Person } from '../domain/types';
 import { BET_TYPE_LABEL, BOOKS, fmtKickoff, fmtLine, fmtPrice } from '../domain/format';
 import { ideaTitle } from '../domain/derive';
+import { noteWithReason, REJECT_REASONS, type RejectReason } from '../domain/rejectReasons';
+import type { ReviewReport } from '../domain/reviewReport';
+import { ReviewReportRow } from '../components/reviewReport';
 import {
   draftOf,
   filterOptions,
@@ -40,7 +43,7 @@ import {
  * lines — then Confirm, Fix (edit, then confirm) or Reject. Friends only see
  * confirmed ideas. Keys on a laptop: C confirm · F fix · R reject · S skip · U undo.
  */
-export function ReviewScreen({ api, handicappers, onBack, initialEditing = false, initialRejecting = false, initialFilters = {} }: {
+export function ReviewScreen({ api, handicappers, onBack, initialEditing = false, initialRejecting = false, initialRejectReason = null, initialFilters = {}, report: reportProp, initialReportOpen = false }: {
   /** Null (signed out / no Supabase) shows "Not available", like a non-admin. */
   api: ReviewApi | null;
   /** For the guest picker and avatars. */
@@ -48,9 +51,24 @@ export function ReviewScreen({ api, handicappers, onBack, initialEditing = false
   onBack?: () => void;
   initialEditing?: boolean;
   initialRejecting?: boolean;
+  /** Storybook: a reason already picked in the Reject sheet. */
+  initialRejectReason?: RejectReason | null;
+  /** Last week's review report; omitted: loaded from the api (latestReport), null: none. */
+  report?: ReviewReport | null;
+  /** Storybook: the report sheet open. */
+  initialReportOpen?: boolean;
   initialFilters?: ReviewFilters;
 }) {
   const q = useReviewQueue(api);
+  // The engine's weekly report, once the queue knows you're an admin.
+  const [loadedReport, setLoadedReport] = useState<ReviewReport | null>(null);
+  useEffect(() => {
+    if (reportProp !== undefined || q.access !== 'admin' || !api) return;
+    let live = true;
+    api.latestReport().then((r) => live && setLoadedReport(r), () => undefined);
+    return () => { live = false; };
+  }, [api, q.access, reportProp]);
+  const report = reportProp !== undefined ? reportProp : loadedReport;
   const [filters, setFilters] = useState<ReviewFilters>(initialFilters);
   const [editing, setEditing] = useState(initialEditing);
   const [rejecting, setRejecting] = useState(initialRejecting);
@@ -152,6 +170,7 @@ export function ReviewScreen({ api, handicappers, onBack, initialEditing = false
 
   return (
     <SettingsPage left={back} title="Review queue" footer={footer}>
+      {report && <ReviewReportRow report={report} initialOpen={initialReportOpen} />}
       {q.items.length > 0 && (
         <>
           <Progress left={pending.length} total={inFilter.length} done={done} filtered={filtered} />
@@ -197,6 +216,7 @@ export function ReviewScreen({ api, handicappers, onBack, initialEditing = false
         <RejectSheet
           key={`reject-${current.idea.id}`}
           open={rejecting}
+          initialReason={initialRejectReason}
           title={ideaTitle(current.idea)}
           busy={q.busy === 'reject'}
           onClose={() => setRejecting(false)}
@@ -642,15 +662,26 @@ function Editor({ item, handicappers, busy, onCancel, onSave, onConfirmOnly }: {
 
 // ---- reject & done ------------------------------------------------------------------------
 
-function RejectSheet({ open, title, busy, onClose, onReject }: { open: boolean; title: string; busy: boolean; onClose: () => void; onReject: (note: string) => void }) {
+function RejectSheet({ open, title, busy, onClose, onReject, initialReason = null }: { open: boolean; title: string; busy: boolean; onClose: () => void; onReject: (note: string) => void; initialReason?: RejectReason | null }) {
   const [note, setNote] = useState('');
+  // Why, in one tap: saved with the decision so the engine's review report (and later a model)
+  // can learn what isn't a pick. Optional, so Reject is never blocked.
+  const [reason, setReason] = useState<RejectReason | null>(initialReason);
+  const hint = REJECT_REASONS.find((r) => r.key === reason)?.hint;
   return (
     <BottomSheet open={open} onClose={busy ? () => {} : onClose} label="Reject this bet">
       <Typography sx={{ fontSize: 22, fontWeight: 800, letterSpacing: '-0.02em' }}>Reject {title}?</Typography>
       <Typography sx={{ color: 'text.secondary', mt: 0.75 }}>Nobody will see it. You can undo straight after.</Typography>
-      <Field label="Note (optional)" placeholder="Not a bet, wrong game, joke…" value={note} onChange={(e) => setNote(e.target.value)} sx={{ mt: 2 }} slotProps={{ htmlInput: { maxLength: 1000 } }} />
+      <Typography variant="subtitle2" sx={{ mt: 2, mb: 1 }}>Why? <Box component="span" sx={{ color: 'text.secondary', fontWeight: 400 }}>Helps ROAR learn what isn’t a pick</Box></Typography>
+      <Box role="radiogroup" aria-label="Why reject" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+        {REJECT_REASONS.map((r) => (
+          <Chip key={r.key} on={reason === r.key} onClick={() => setReason(reason === r.key ? null : r.key)}>{r.label}</Chip>
+        ))}
+      </Box>
+      {hint && <Typography variant="caption" color="text.secondary" component="div" sx={{ mt: 1 }}>{hint}</Typography>}
+      <Field label="Note (optional)" placeholder="Anything else worth saying" value={note} onChange={(e) => setNote(e.target.value)} sx={{ mt: 2 }} slotProps={{ htmlInput: { maxLength: 980 } }} />
       <Stack spacing={1} sx={{ mt: 2 }}>
-        <Pill tone="danger" fullWidth busy={busy} busyLabel="Rejecting" onClick={() => onReject(note)}>Reject</Pill>
+        <Pill tone="danger" fullWidth busy={busy} busyLabel="Rejecting" onClick={() => onReject(noteWithReason(reason, note))}>Reject</Pill>
         <Pill tone="secondary" fullWidth disabled={busy} onClick={onClose} sx={{ bgcolor: 'transparent !important' }}>Cancel</Pill>
       </Stack>
     </BottomSheet>
