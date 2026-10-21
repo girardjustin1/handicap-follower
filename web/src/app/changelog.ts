@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.35.3',
-    releasedAt: null,
+    releasedAt: '2026-10-21T20:32:41Z',
     title: 'Repeats never send an alert',
     items: [
       'When a capper posts the same pick again (like an SGP re-posted at halftime), the repeat is now caught before anyone is alerted, including for Cody Brown, whose posts are read in the cloud.',
