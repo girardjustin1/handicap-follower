@@ -55,12 +55,14 @@ export const YOUTUBE_SHOWS: Record<string, { tab: Tab | Tab[]; hosts: string[]; 
     extractNote: 'This is a daily-fantasy (DFS) show. Lineup plays, salaries, values, stacks, ownership and "I like X at $6,500" are not bets: skip them entirely, not even as leans. Extract only real sports bets the host says he placed or recommends (a player prop at a line, a spread, a total, a moneyline).',
     notes: ['DK DFS: DFS lineup plays are skipped; only real bets the host names are extracted.'],
   },
-  // SportsLine (CBS Sports): one capper for the network's hosts. Three picks shows from Streams:
+  // SportsLine (CBS Sports): one capper for the network's hosts.
+  // The network's regulars who rotate through (Will Brinson, Chip Patterson, A-Max…) count as
+  // hosts too (owner, 2026-10-20); a capper with their own ROAR profile is credited to themselves. Three picks shows from Streams:
   // the daily Early Edge, the weekly "NFL Picks: Bets for Every Week N Game" and NFL Player
   // Props. Golf and other one-offs (The Early Wedge) are skipped.
   sportsline: {
     tab: 'streams',
-    hosts: ['Sia Nejad', 'Mike McClure', 'Matt Snyder', 'Snyper', 'Buckets', 'Brad Thomas', 'R.J. White', 'RJ White', 'Mackenzie Brooks', 'Larry Hartstein', 'Eric Cohen', 'Dave Richard', 'Propstarz', 'SportsLine'],
+    hosts: ['Sia Nejad', 'Mike McClure', 'Matt Snyder', 'Snyper', 'Buckets', 'Brad Thomas', 'R.J. White', 'RJ White', 'Mackenzie Brooks', 'Larry Hartstein', 'Eric Cohen', 'Dave Richard', 'Propstarz', 'A-Max', 'A-Mags', 'Will Brinson', 'Chip Patterson', 'Mikey B', 'Meg Shapiro', 'Calvin Wetzel', 'Danny Brasco', 'Emory Hunt', 'Todd Fuhrman', 'Tom Casale', "Ally O'Neal", 'SportsLine'],
     titleMatch: /\bearly edge\b|\bnfl picks\b|\bplayer props\b|\bpicks and predictions\b/i,
     notes: ['SportsLine: only Early Edge, NFL Picks (every game) and NFL Player Props streams; other shows are skipped.'],
   },
