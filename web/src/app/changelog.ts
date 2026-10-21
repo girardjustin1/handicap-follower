@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.34.2',
-    releasedAt: null,
+    releasedAt: '2026-10-21T01:28:37Z',
     title: 'SportsLine counts its whole crew; win posts aren’t picks',
     items: [
       'Picks from SportsLine’s network regulars (Will Brinson, Chip Patterson, A-Max, Meg Shapiro and others) now count on the SportsLine record. 46 earlier picks moved over, and new shows count them too. Cappers with their own ROAR profile still get their own credit.',
