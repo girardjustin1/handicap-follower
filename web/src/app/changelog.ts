@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.35.1',
-    releasedAt: null,
+    releasedAt: '2026-10-21T12:53:50Z',
     title: 'A parlay posted twice counts once',
     items: [
       'A parlay or SGP posted again with the same legs (like an update “at halftime”) now counts once: the first post stays. 4 such repeats from the last week were removed.',
