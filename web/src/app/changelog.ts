@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.34.0',
-    releasedAt: null,
+    releasedAt: '2026-10-21T00:36:40Z',
     title: 'New cappers: SportsLine, John Hyslop (Slop), Prop Bet Guy and DK DFS',
     items: [
       'SportsLine (CBS Sports) is on the Cappers list, with picks from The Early Edge, NFL Picks for every game and the NFL Player Props show since last Thursday.',
