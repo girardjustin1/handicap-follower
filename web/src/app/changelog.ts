@@ -13,8 +13,19 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.34.0',
+    releasedAt: '2026-10-21T00:36:40Z',
+    title: 'New cappers: SportsLine, John Hyslop (Slop), Prop Bet Guy and DK DFS',
+    items: [
+      'SportsLine (CBS Sports) is on the Cappers list, with picks from The Early Edge, NFL Picks for every game and the NFL Player Props show since last Thursday.',
+      'Prop Bet Guy (@PropBetGuy on X), who bets player props for SportsLine, is on the list too. His picks from the last two weeks are in, and new ones arrive within about 15 minutes of his posts.',
+      'John Hyslop (“Slop”, @sloprules) is on the list with his Slop’s Locks videos and X posts from the last two weeks: SGPs, parlays and his “Play of the Century”.',
+      'DK DFS (DraftKings daily-fantasy breakdowns) is on the list from the last three weeks. Only the real bets he names count, not his fantasy lineup plays.',
+    ],
+  },
+  {
     version: '0.33.1',
-    releasedAt: '2026-10-20T22:09:34Z',
+    releasedAt: '2026-10-20T22:08:31Z',
     title: 'Nick Kostos’s picks the same day',
     items: [
       'We now transcribe You Better You Bet ourselves about 10 minutes after each show ends, instead of waiting for YouTube’s captions. Those took about 13 hours, so his picks showed up overnight. Now they should show up about 30 minutes after the show.',

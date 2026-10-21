@@ -67,6 +67,13 @@ import capadingcarusoAvatar from '../assets/cappers/fadingcaruso.jpg';
 import capadingcarusoBanner from '../assets/cappers/fadingcaruso-banner.jpg';
 import capatealgopicksAvatar from '../assets/cappers/natealgopicks.jpg';
 import capatealgopicksBanner from '../assets/cappers/natealgopicks-banner.jpg';
+import propBetGuyAvatar from '../assets/cappers/propbetguy.jpg';
+import propBetGuyBanner from '../assets/cappers/propbetguy-banner.jpg';
+import sportsLineAvatar from '../assets/cappers/sportsline.jpg';
+import sportsLineBanner from '../assets/cappers/sportsline-banner.jpg';
+import dkDfsAvatar from '../assets/cappers/dkdfs.jpg';
+import slopAvatar from '../assets/cappers/sloprules.jpg';
+import slopBanner from '../assets/cappers/sloprules-banner.jpg';
 
 export const handicappers: Handicapper[] = [
   {
@@ -477,6 +484,68 @@ export const handicappers: Handicapper[] = [
     followers: 0,
     following: 0,
     sources: [{ kind: 'x', label: '@NateAlgoPicks', url: 'https://x.com/NateAlgoPicks' }],
+  },
+  {
+    id: 'propbetguy',
+    kind: 'handicapper',
+    name: 'Prop Bet Guy',
+    handle: 'PropBetGuy',
+    hue: '#7C3AED',
+    avatarUrl: propBetGuyAvatar,
+    bannerUrl: propBetGuyBanner,
+    verified: false,
+    tagline: 'Player props · SportsLine',
+    bio: 'Bets props for SportsLine (previously Action Network). 1–1.5 unit bets, daily recaps and an updated public tracker.',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'x', label: '@PropBetGuy', url: 'https://x.com/PropBetGuy' }],
+  },
+  {
+    id: 'sportsline',
+    kind: 'handicapper',
+    name: 'SportsLine',
+    handle: 'SportsLine',
+    hue: '#10B981',
+    avatarUrl: sportsLineAvatar,
+    bannerUrl: sportsLineBanner,
+    verified: false,
+    tagline: 'CBS Sports · Early Edge, NFL picks & props',
+    bio: 'CBS Sports’ betting network. The Early Edge every weekday morning, NFL picks for every game, and the weekly NFL player props show.',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'youtube', label: 'SportsLine', url: 'https://www.youtube.com/@SportsLine' }],
+  },
+  {
+    id: 'dkdfs',
+    kind: 'handicapper',
+    name: 'DK DFS',
+    handle: 'DK_DFS',
+    hue: '#F59E0B',
+    avatarUrl: dkDfsAvatar,
+    verified: false,
+    tagline: 'DraftKings DFS breakdowns · the bets he takes',
+    bio: 'DraftKings daily-fantasy slate breakdowns for the NFL and NBA. ROAR tracks only the real bets he names (props, sides, totals), not his DFS lineup plays.',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'youtube', label: 'DK DFS', url: 'https://www.youtube.com/@DK_DFS' }],
+  },
+  {
+    id: 'sloprules',
+    kind: 'handicapper',
+    name: 'John Hyslop',
+    handle: 'sloprules',
+    hue: '#16A34A',
+    avatarUrl: slopAvatar,
+    bannerUrl: slopBanner,
+    verified: false,
+    tagline: 'Slop’s Locks · SGPs, parlays & the Play of the Century',
+    bio: 'Bets every day across the NFL, NBA and MLB: same-game parlays, home-run parlays and his “Play of the Century”. “If you like to bet games, we could hang out every day.”',
+    followers: 0,
+    following: 0,
+    sources: [
+      { kind: 'youtube', label: 'Slop’s Locks', url: 'https://www.youtube.com/@sloprules' },
+      { kind: 'x', label: '@sloprules', url: 'https://x.com/sloprules' },
+    ],
   },
   {
     id: 'martyhurney',
