@@ -15,6 +15,7 @@
     "game": "node src/game.ts",
     "test": "node --test src/*.test.ts",
     "rematch": "node src/rematch.ts",
+    "dedupe": "node src/dedupe.ts",
     "grade": "node src/grade.ts",
     "notify": "node src/notify.ts",
     "ingest": "node src/ingest.ts",
