@@ -59,6 +59,7 @@ export const CHANNELS: { match: RegExp; slug: string; hosts: string[] }[] = [
   { match: /deep dive/i, slug: 'drewdinsick', hosts: ['Drew Dinsick'] },
   { match: /gm shuffle/i, slug: 'abebefe', hosts: ['Femi Abebefe'] },
   { match: /dk dfs/i, slug: 'dkdfs', hosts: ['DK DFS'] },
+  { match: /slop'?s locks/i, slug: 'sloprules', hosts: ['John Hyslop', 'Slop'] },
   { match: /sportsline/i, slug: 'sportsline', hosts: ['Sia Nejad', 'Mike McClure', 'Matt Snyder', 'Snyper', 'Buckets', 'Brad Thomas', 'R.J. White', 'RJ White', 'Mackenzie Brooks', 'Larry Hartstein', 'Eric Cohen', 'Dave Richard', 'Propstarz', 'SportsLine'] },
   { match: /hold the phone/i, slug: 'holdthephone', hosts: ['Gavin', 'Gavin McHugh', 'Loops', 'Loop', 'Danny', 'Dr. Locks', 'Glue Guy', 'Hold The Phone'] },
 ];

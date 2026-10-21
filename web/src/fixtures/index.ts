@@ -72,6 +72,8 @@ import propBetGuyBanner from '../assets/cappers/propbetguy-banner.jpg';
 import sportsLineAvatar from '../assets/cappers/sportsline.jpg';
 import sportsLineBanner from '../assets/cappers/sportsline-banner.jpg';
 import dkDfsAvatar from '../assets/cappers/dkdfs.jpg';
+import slopAvatar from '../assets/cappers/sloprules.jpg';
+import slopBanner from '../assets/cappers/sloprules-banner.jpg';
 
 export const handicappers: Handicapper[] = [
   {
@@ -526,6 +528,24 @@ export const handicappers: Handicapper[] = [
     followers: 0,
     following: 0,
     sources: [{ kind: 'youtube', label: 'DK DFS', url: 'https://www.youtube.com/@DK_DFS' }],
+  },
+  {
+    id: 'sloprules',
+    kind: 'handicapper',
+    name: 'John Hyslop',
+    handle: 'sloprules',
+    hue: '#16A34A',
+    avatarUrl: slopAvatar,
+    bannerUrl: slopBanner,
+    verified: false,
+    tagline: 'Slop’s Locks · SGPs, parlays & the Play of the Century',
+    bio: 'Bets every day across the NFL, NBA and MLB: same-game parlays, home-run parlays and his “Play of the Century”. “If you like to bet games, we could hang out every day.”',
+    followers: 0,
+    following: 0,
+    sources: [
+      { kind: 'youtube', label: 'Slop’s Locks', url: 'https://www.youtube.com/@sloprules' },
+      { kind: 'x', label: '@sloprules', url: 'https://x.com/sloprules' },
+    ],
   },
   {
     id: 'martyhurney',

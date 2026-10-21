@@ -43,6 +43,9 @@ export const YOUTUBE_SHOWS: Record<string, { tab: Tab | Tab[]; hosts: string[]; 
     titleMatch: /^(?!.*\b(2nd|second)[- ]half\b)/i,
     notes: ['Deep Dive\'s "2nd Half Bets" streams are skipped (second-half bets can\'t be graded yet).'],
   },
+  // John Hyslop ("Slop"), Slop's Locks: every video is a picks video (SGPs, parlays, "Play of
+  // the Century"). His X posts (@sloprules) are read too.
+  sloprules: { tab: 'videos', hosts: ['John Hyslop', 'Slop'] },
   // DK DFS (DraftKings daily fantasy, sold on OddsShopper): mostly DFS lineup plays, which aren't
   // bets. Only the real wagers the host names (a prop he took, a side) are extracted.
   dkdfs: {
