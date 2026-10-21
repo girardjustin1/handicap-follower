@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { fn } from 'storybook/test';
+import { expect, fn } from 'storybook/test';
 import { BoardScreen } from './BoardScreen';
 import { feedIdFor, gradedSamples, handicappers, ideaById, ideas } from '../fixtures';
 import { screenMeta } from './storyData';
@@ -56,4 +56,16 @@ export const BoardLiveGame: Story = {
     <BoardScreen ideas={realConfirmed} view="games" handicappers={handicappers} onOpenIdea={fn()} onOpenGame={fn()} hasGame={() => true} onNavigate={fn()} now={Date.parse('2026-10-09T01:40:00Z')} initialStatus="live"
       scoreOf={(g) => liveChip(rowFor(g, sampleGameRows.map((r) => (r.away_abbr === 'TB' ? { ...r, status: 'STATUS_HALFTIME', score_away: 7, score_home: 10, period: 2, clock: '0:00' } : r))))} />
   ),
+};
+
+// Guard: the page never slides sideways, even with very long pick names (SAMPLE titles).
+const LONG = ideas.map((i) => ({ ...i, legs: i.legs.map((l) => ({ ...l, selection: `${l.selection} Alternate Receiving Yards Ladder Over 74.5 (75+) First Half` })) }));
+export const BoardLongNames: Story = {
+  name: 'All games · very long pick names (no sideways scroll)',
+  render: () => <BoardScreen ideas={LONG} tailed={tailed} view="games" handicappers={handicappers} onOpenIdea={fn()} onOpenGame={fn()} hasGame={(g) => !!feedIdFor(g)} onNavigate={fn()} />,
+  play: async ({ canvasElement }) => {
+    const scrollers = [...canvasElement.querySelectorAll<HTMLElement>('*')].filter((e) => getComputedStyle(e).overflowY === 'auto');
+    const page = scrollers.sort((a, b) => b.scrollHeight - a.scrollHeight)[0];
+    await expect(getComputedStyle(page).overflowX).toBe('hidden');
+  },
 };

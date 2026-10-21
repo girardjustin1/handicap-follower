@@ -64,6 +64,9 @@ export const YOUTUBE_SHOWS: Record<string, { tab: Tab | Tab[]; hosts: string[]; 
     tab: 'streams',
     hosts: ['Sia Nejad', 'Mike McClure', 'Matt Snyder', 'Snyper', 'Buckets', 'Brad Thomas', 'R.J. White', 'RJ White', 'Mackenzie Brooks', 'Larry Hartstein', 'Eric Cohen', 'Dave Richard', 'Propstarz', 'A-Max', 'A-Mags', 'Will Brinson', 'Chip Patterson', 'Mikey B', 'Meg Shapiro', 'Calvin Wetzel', 'Danny Brasco', 'Emory Hunt', 'Todd Fuhrman', 'Tom Casale', "Ally O'Neal", 'SportsLine'],
     titleMatch: /\bearly edge\b|\bnfl picks\b|\bplayer props\b|\bpicks and predictions\b/i,
+    // Early Edge streams at 10 AM ET; transcribed 10 minutes after it ends rather than waiting
+    // hours for YouTube's captions (owner, 2026-10-20: ~$0.20 a show).
+    whisperAfterMin: 10,
     notes: ['SportsLine: only Early Edge, NFL Picks (every game) and NFL Player Props streams; other shows are skipped.'],
   },
   // Gavin McHugh, Loops ("Dr. Locks") and Danny ("Glue Guy"), credited as one capper: the show.
