@@ -15,6 +15,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { BetIdea, BetType, Episode, Handicapper, Line, Moment } from '../domain/types';
+import type { ReviewReport } from '../domain/reviewReport';
 import type { AuthAdapter } from '../auth/types';
 import * as fx from '../fixtures';
 import { num, rowToEpisode, rowToIdea, rowToMoment, videoAt, type LiveIdea } from './bets';
@@ -85,6 +86,8 @@ export interface ReviewApi {
   undo(logId: number): Promise<ReviewWrite>;
   /** Called after every successful write. Returns unsubscribe. */
   subscribe(fn: () => void): () => void;
+  /** The engine's latest weekly review report (review_reports, admin-only), or null. */
+  latestReport(): Promise<ReviewReport | null>;
 }
 
 // ---- rows (what review_queue returns) ------------------------------------------------
@@ -352,6 +355,11 @@ export function liveReviewApi(sb: SupabaseClient): ReviewApi {
       listeners.add(fn);
       return () => listeners.delete(fn);
     },
+    async latestReport() {
+      const { data, error } = await sb.from('review_reports').select('report').order('week_start', { ascending: false }).limit(1).maybeSingle();
+      if (error) return null; // no report yet, or the table isn't there: the queue works without it
+      return (data?.report as ReviewReport | undefined) ?? null;
+    },
   };
 }
 
@@ -396,6 +404,8 @@ export interface DemoReviewSeed {
   hang?: boolean;
   /** Fake latency per call, ms (default 120; 0 in tests). */
   delayMs?: number;
+  /** The weekly report the demo returns (default none). */
+  report?: ReviewReport | null;
 }
 
 /** In-memory ReviewApi on fixtures. Same rules as the RPCs for undo. */
@@ -418,6 +428,10 @@ export function demoReviewApi(seed: DemoReviewSeed = {}): ReviewApi {
   const find = (id: string) => items.find((x) => x.idea.id === id);
   return {
     kind: 'demo',
+    async latestReport() {
+      await wait();
+      return seed.report ?? null;
+    },
     async isAdmin() {
       await wait();
       return admin;
