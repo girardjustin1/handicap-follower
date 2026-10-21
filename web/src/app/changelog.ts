@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.35.2',
-    releasedAt: null,
+    releasedAt: '2026-10-21T14:40:04Z',
     title: 'Behind the scenes: scheduled streams wait quietly',
     items: [
       'A show that’s scheduled but hasn’t started yet (like tomorrow’s Early Edge) now just waits for its start time. Before, every import run marked it as an error until it aired.',
