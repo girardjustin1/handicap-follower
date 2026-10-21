@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { applyInMemory, emptyExisting, planChanges, type Existing, type MatchedFile } from './load.ts';
 import {
-  asPlanned, batchId, cleanText, etStamp, idCmp, maxId, newPosts, nextCursor, parsePage, photosContent, planPost,
+  asPlanned, batchId, cleanText, etStamp, idCmp, maxId, newPosts, nextCursor, parsePage, photosContent, planPost, withoutSettled,
   postsPrompt, readTimeline, timelineUrl, toBets, xEstimate, xMomentRow, X_SCHEMA,
   type BatchFile, type TimelinePage, type XPost,
 } from './x.ts';
@@ -308,5 +308,21 @@ describe('x — load', () => {
   it('a post without bets is not loaded', () => {
     const { posts, batch, matched } = fixture();
     assert.equal(planChanges(planPost(batch, matched, posts[1], emptyExisting(), ctx, { newId }).plan), 0);
+  });
+});
+
+describe('withoutSettled — ✅/❌ lines are results, not picks', () => {
+  it('drops the marked lines and keeps the new picks (Blaise, Oct 11)', () => {
+    const post = "Here’s my remaining card for today:\n\n👉 Jalen Waddle o49.5recy -118\n👉 Jameson Williams o50.5recy -113\n\nSo far today: 6-2, +3.73\n\n✅ Nabers o54.5recy -114\n✅️ Likely o40.5recy -114\n❌ Vele o35.5recy -112";
+    const r = withoutSettled(post);
+    assert.equal(r.removed, 3);
+    assert.match(r.text, /Jalen Waddle o49.5recy/);
+    assert.doesNotMatch(r.text, /Nabers|Likely|Vele/);
+  });
+  it('a recap keeps only its words', () => {
+    assert.deepEqual(withoutSettled('Bang Bang! 🔥💰\n✅️ Kittle Anytime TD'), { text: 'Bang Bang! 🔥💰', removed: 1 });
+  });
+  it('a post without marks is unchanged', () => {
+    assert.deepEqual(withoutSettled('Lions -3\nUnder 47.5'), { text: 'Lions -3\nUnder 47.5', removed: 0 });
   });
 });

@@ -13,8 +13,17 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.34.1',
+    releasedAt: '2026-10-21T01:09:45Z',
+    title: 'Fix: recaps of cashed bets aren’t new picks',
+    items: [
+      'A line marked ✅ or ❌ in an X post is a result of a bet already played (“Recap: ✅ Guardians ML”), so it’s no longer read as a new pick. New picks in the same post still count.',
+      'We removed 138 picks that came from those result lines. They were mostly wins, so some cappers’ records dropped to what they really are.',
+    ],
+  },
+  {
     version: '0.34.0',
-    releasedAt: '2026-10-21T00:36:40Z',
+    releasedAt: '2026-10-21T00:34:31Z',
     title: 'New cappers: SportsLine, John Hyslop (Slop), Prop Bet Guy and DK DFS',
     items: [
       'SportsLine (CBS Sports) is on the Cappers list, with picks from The Early Edge, NFL Picks for every game and the NFL Player Props show since last Thursday.',
