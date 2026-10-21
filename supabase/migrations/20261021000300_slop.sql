@@ -10,9 +10,9 @@ insert into public.handicappers (slug, name, handle, tagline, bio, hue, verified
 on conflict (slug) do nothing;
 
 insert into public.handicapper_sources (handicapper_id, kind, label, url, external_id)
-select h.id, s.kind, s.label, s.url, s.external_id
+select h.id, s.kind::public.source_kind, s.label, s.url, s.external_id
 from public.handicappers h,
   (values ('youtube', 'Slop''s Locks', 'https://www.youtube.com/@sloprules', 'UCbMZjgianqzxQ4shc4ui97w'),
           ('x', '@sloprules', 'https://x.com/sloprules', '423571492')) as s(kind, label, url, external_id)
 where h.slug = 'sloprules'
-  and not exists (select 1 from public.handicapper_sources x where x.handicapper_id = h.id and x.kind = s.kind);
+  and not exists (select 1 from public.handicapper_sources x where x.handicapper_id = h.id and x.kind = s.kind::public.source_kind);
