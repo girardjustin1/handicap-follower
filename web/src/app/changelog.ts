@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.34.4',
-    releasedAt: null,
+    releasedAt: '2026-10-21T02:37:44Z',
     title: 'Early Edge picks within the hour; repeats count once; no sideways scrolling',
     items: [
       'The Early Edge (weekdays at 10 AM ET) is now transcribed 10 minutes after the stream ends, so its picks show up around 11 AM instead of whenever YouTube’s captions arrive.',
