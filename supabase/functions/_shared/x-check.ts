@@ -27,6 +27,7 @@
  * call once it is spent). Over a cap → skipped and logged, the cursor stays, nothing is lost —
  * and the pass reports itself as not covering the account, so the Mac's next run picks it up.
  */
+import { labelOf, rejectRepeats } from './dedupe-core.ts';
 import { claudeCost, countInputTokens, type ClaudeClient } from './claude-core.ts';
 import type { Db } from './db.ts';
 import { matchBets, type Bet, type RundownGet } from './match-core.ts';
@@ -293,6 +294,8 @@ export interface PassSummary {
   confirmed: number;
   needs_review: number;
   alerts: number;
+  /** Repeats of earlier picks rejected before alerting (dedupe-core.ts). */
+  repeats: number;
   x_calls: number;
   claude_usd: number;
   rundown_points: number;
@@ -313,7 +316,7 @@ const jobsFor = (db: Db, ids: string[]) =>
 export async function xCheckPass(slug: string, d: PassDeps): Promise<PassSummary> {
   const s: PassSummary = {
     slug, holder: d.holder, dry: !!d.dry, ran: false, covering: false, read: 0, fresh: 0, extracted: 0, bets: 0, loaded_ideas: 0, confirmed: 0,
-    needs_review: 0, alerts: 0, x_calls: 0, claude_usd: 0, rundown_points: 0, cursor_from: null, cursor_to: null, skipped: [], errors: [],
+    needs_review: 0, alerts: 0, repeats: 0, x_calls: 0, claude_usd: 0, rundown_points: 0, cursor_from: null, cursor_to: null, skipped: [], errors: [],
   };
   const acct = X_ACCOUNTS[slug];
   if (!acct) {
@@ -475,7 +478,22 @@ export async function xCheckPass(slug: string, d: PassDeps): Promise<PassSummary
       s.cursor_to = cursor;
     }
 
-    // 5. new_call alerts for what was just loaded (pnpm notify would find the same; dedupe keys match)
+    // 5. The same pick posted again (an SGP re-posted "at halftime") counts once: reject the
+    // repeats among this capper's last week before anyone is alerted (dedupe-core.ts; the Mac's
+    // pnpm dedupe runs the same check for everyone).
+    if (!d.dry && ideaIds.length) {
+      try {
+        const r = await rejectRepeats(d.db, { since: new Date(now.getTime() - 7 * 86_400_000).toISOString(), handicapperId: src.handicapper_id });
+        const gone = new Set(r.found.map((f) => f.repeat.id));
+        s.repeats = gone.size;
+        for (const f of r.found) d.log(`${slug}: repeat rejected: "${labelOf(f.repeat)}" (same as ${f.keep.id})`);
+        ideaIds.splice(0, ideaIds.length, ...ideaIds.filter((id) => !gone.has(id)));
+      } catch (e) {
+        s.errors.push(`dedupe: ${(e as Error).message.slice(0, 200)}`);
+      }
+    }
+
+    // 6. new_call alerts for what was just loaded (pnpm notify would find the same; dedupe keys match)
     if (!d.dry && ideaIds.length) {
       const n = await notifyNewCalls(d.db, ideaIds, now.getTime());
       s.alerts = n.inserted;

@@ -12,7 +12,7 @@ function eq(a: unknown, b: unknown, msg = "") {
 const ALL: KeysPresent = { x: true, anthropic: true, rundown: true, vapid: true };
 const summary = (slug: string, dry: boolean): PassSummary => ({
   slug, holder: "cloud", dry, ran: true, covering: true, read: 0, fresh: 0, extracted: 0, bets: 0, loaded_ideas: 0, confirmed: 0, needs_review: 0,
-  alerts: 0, x_calls: 1, claude_usd: 0, rundown_points: 0, cursor_from: "1", cursor_to: "1", skipped: [], errors: [],
+  alerts: 0, repeats: 0, x_calls: 1, claude_usd: 0, rundown_points: 0, cursor_from: "1", cursor_to: "1", skipped: [], errors: [],
 });
 
 function deps(over: Partial<HandlerDeps> = {}, at = "2026-10-10T12:33:04Z") {
