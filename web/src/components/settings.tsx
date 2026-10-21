@@ -491,7 +491,7 @@ export function BottomSheet({ open, onClose, label, children }: { open: boolean;
 
 /** The scrolling middle of a BottomSheet: takes what height is left between its header and footer. */
 export function SheetBody({ children }: { children: ReactNode }) {
-  return <Box sx={{ flex: '1 1 auto !important', minHeight: 0, overflowY: 'auto', mx: -2.5, px: 2.5, WebkitOverflowScrolling: 'touch' }}>{children}</Box>;
+  return <Box sx={{ flex: '1 1 auto !important', minHeight: 0, overflowY: 'auto', overflowX: 'hidden', mx: -2.5, px: 2.5, WebkitOverflowScrolling: 'touch' }}>{children}</Box>;
 }
 
 /** "Remove (201) 555-0188?" with a red confirm and Cancel. */

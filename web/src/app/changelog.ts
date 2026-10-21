@@ -13,8 +13,18 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.34.4',
+    releasedAt: '2026-10-21T02:37:44Z',
+    title: 'Early Edge picks within the hour; repeats count once; no sideways scrolling',
+    items: [
+      'The Early Edge (weekdays at 10 AM ET) is now transcribed 10 minutes after the stream ends, so its picks show up around 11 AM instead of whenever YouTube’s captions arrive.',
+      'The same pick posted twice (on X and YouTube, said again later in a show, or named by two hosts of one show) now counts once: the first one stays. 37 repeats from the last week were removed.',
+      'Fix: pages like the Board could slide sideways on a phone when a pick’s name was long. Now they only scroll up and down.',
+    ],
+  },
+  {
     version: '0.34.3',
-    releasedAt: '2026-10-21T01:44:27Z',
+    releasedAt: '2026-10-21T01:43:20Z',
     title: 'Leans show up without waiting for review',
     items: [
       'Leans (“I like it, but I’m not betting it”) now show in the app as soon as they’re found, labeled “lean”. As before, they never count on a record and never send an alert. The review queue now holds only real picks.',
