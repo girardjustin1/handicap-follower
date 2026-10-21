@@ -259,6 +259,7 @@ describe('CHANNELS', () => {
     assert.equal(slug('Deep Dive Podcast'), 'drewdinsick');
     assert.equal(slug('The GM Shuffle'), 'abebefe');
     assert.equal(slug('Hold The Phone'), 'holdthephone');
+    assert.equal(slug('SportsLine'), 'sportsline');
     assert.equal(slug('Some Other Show'), undefined);
   });
 });

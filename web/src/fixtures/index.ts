@@ -67,6 +67,10 @@ import capadingcarusoAvatar from '../assets/cappers/fadingcaruso.jpg';
 import capadingcarusoBanner from '../assets/cappers/fadingcaruso-banner.jpg';
 import capatealgopicksAvatar from '../assets/cappers/natealgopicks.jpg';
 import capatealgopicksBanner from '../assets/cappers/natealgopicks-banner.jpg';
+import propBetGuyAvatar from '../assets/cappers/propbetguy.jpg';
+import propBetGuyBanner from '../assets/cappers/propbetguy-banner.jpg';
+import sportsLineAvatar from '../assets/cappers/sportsline.jpg';
+import sportsLineBanner from '../assets/cappers/sportsline-banner.jpg';
 
 export const handicappers: Handicapper[] = [
   {
@@ -477,6 +481,36 @@ export const handicappers: Handicapper[] = [
     followers: 0,
     following: 0,
     sources: [{ kind: 'x', label: '@NateAlgoPicks', url: 'https://x.com/NateAlgoPicks' }],
+  },
+  {
+    id: 'propbetguy',
+    kind: 'handicapper',
+    name: 'Prop Bet Guy',
+    handle: 'PropBetGuy',
+    hue: '#7C3AED',
+    avatarUrl: propBetGuyAvatar,
+    bannerUrl: propBetGuyBanner,
+    verified: false,
+    tagline: 'Player props · SportsLine',
+    bio: 'Bets props for SportsLine (previously Action Network). 1–1.5 unit bets, daily recaps and an updated public tracker.',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'x', label: '@PropBetGuy', url: 'https://x.com/PropBetGuy' }],
+  },
+  {
+    id: 'sportsline',
+    kind: 'handicapper',
+    name: 'SportsLine',
+    handle: 'SportsLine',
+    hue: '#10B981',
+    avatarUrl: sportsLineAvatar,
+    bannerUrl: sportsLineBanner,
+    verified: false,
+    tagline: 'CBS Sports · Early Edge, NFL picks & props',
+    bio: 'CBS Sports’ betting network. The Early Edge every weekday morning, NFL picks for every game, and the weekly NFL player props show.',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'youtube', label: 'SportsLine', url: 'https://www.youtube.com/@SportsLine' }],
   },
   {
     id: 'martyhurney',

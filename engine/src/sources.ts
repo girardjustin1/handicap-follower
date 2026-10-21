@@ -43,6 +43,15 @@ export const YOUTUBE_SHOWS: Record<string, { tab: Tab | Tab[]; hosts: string[]; 
     titleMatch: /^(?!.*\b(2nd|second)[- ]half\b)/i,
     notes: ['Deep Dive\'s "2nd Half Bets" streams are skipped (second-half bets can\'t be graded yet).'],
   },
+  // SportsLine (CBS Sports): one capper for the network's hosts. Three picks shows from Streams:
+  // the daily Early Edge, the weekly "NFL Picks: Bets for Every Week N Game" and NFL Player
+  // Props. Golf and other one-offs (The Early Wedge) are skipped.
+  sportsline: {
+    tab: 'streams',
+    hosts: ['Sia Nejad', 'Mike McClure', 'Matt Snyder', 'Snyper', 'Buckets', 'Brad Thomas', 'R.J. White', 'RJ White', 'Mackenzie Brooks', 'Larry Hartstein', 'Eric Cohen', 'Dave Richard', 'Propstarz', 'SportsLine'],
+    titleMatch: /\bearly edge\b|\bnfl picks\b|\bplayer props\b|\bpicks and predictions\b/i,
+    notes: ['SportsLine: only Early Edge, NFL Picks (every game) and NFL Player Props streams; other shows are skipped.'],
+  },
   // Gavin McHugh, Loops ("Dr. Locks") and Danny ("Glue Guy"), credited as one capper: the show.
   // Picks episodes on Videos (Monday picks, TNF, college, Saturday best bets, MNF) and the
   // Sunday live call-in on Streams; callers' picks are guest picks. Clips without picks skipped.
