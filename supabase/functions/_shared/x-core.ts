@@ -304,6 +304,7 @@ Rules:
 - post_id is the id of the post the bet is in. quote is copied from that post. reasons are short paraphrases of any why the post gives, with t null; empty if it gives none.
 - Output one entry per bet; a post may name several. Do not merge different bets; do not repeat the same bet.
 - A bet marked ✅ or ❌ (in the text or on a slip in a photo), or posted as a result ("cashed", "recap", "hit", "we split"), has already been played: never extract it. A recap names no new bet unless it also names one still to come.
+- 💰 and 🤑 can go either way: on a new pick they mark the stake ("💰 Risk 0.5U") or hype ("💰 +450 SGP tonight"), so extract it; on a post that announces a win ("BLOWOUT WINNER 💰", "PrizePicks winner! 💰", "we hit our lineup"), it is a result, so don't. 🪜 marks a ladder (stepped lines on one player, "🪜 4+ Rec"), a new bet unless it is also marked ✅/❌.
 - Photos that are not shown are marked [photo not shown]. When a post's words point to a pick in its photo (a bet slip, "my card", "today's plays 👇", "POTD"), put the post in image_checks with why, and do not guess the bet from the words alone. Promo graphics, guest announcements and memes are not image_checks.`;
 
 const etFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });

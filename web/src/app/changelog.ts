@@ -15,9 +15,10 @@ export const CHANGELOG: Release[] = [
   {
     version: '0.34.2',
     releasedAt: null,
-    title: 'SportsLine’s record counts its whole crew',
+    title: 'SportsLine counts its whole crew; win posts aren’t picks',
     items: [
       'Picks from SportsLine’s network regulars (Will Brinson, Chip Patterson, A-Max, Meg Shapiro and others) now count on the SportsLine record. 46 earlier picks moved over, and new shows count them too. Cappers with their own ROAR profile still get their own credit.',
+      'Posts that announce a win (“BLOWOUT WINNER 💰”, “we hit our lineup”) no longer count as new picks; 4 such picks were removed. Ladders (🪜) and stake lines (“💰 Risk 0.5U”) still count as the new bets they are.',
     ],
   },
   {
