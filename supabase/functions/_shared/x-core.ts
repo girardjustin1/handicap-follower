@@ -303,6 +303,7 @@ Rules:
 - game_date: resolve "tonight", "Sunday", "TNF" etc. against the post's own date (US Eastern).
 - post_id is the id of the post the bet is in. quote is copied from that post. reasons are short paraphrases of any why the post gives, with t null; empty if it gives none.
 - Output one entry per bet; a post may name several. Do not merge different bets; do not repeat the same bet.
+- A bet marked ✅ or ❌ (in the text or on a slip in a photo), or posted as a result ("cashed", "recap", "hit", "we split"), has already been played: never extract it. A recap names no new bet unless it also names one still to come.
 - Photos that are not shown are marked [photo not shown]. When a post's words point to a pick in its photo (a bet slip, "my card", "today's plays 👇", "POTD"), put the post in image_checks with why, and do not guess the bet from the words alone. Promo graphics, guest announcements and memes are not image_checks.`;
 
 const etFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
@@ -313,8 +314,22 @@ export function etStamp(iso: string) {
 }
 export const etDate = (iso: string) => etStamp(iso).slice(0, 10);
 
+/**
+ * A line marked ✅ or ❌ is a result: a bet that has already been played (a recap, a cashed
+ * slip, "✅ Kittle Anytime TD"), never a new pick. Those lines are taken out before the model
+ * reads the post, and it is told how many; new picks in the same post still count.
+ */
+const SETTLED = /[\u2705\u274C]/u;
+export function withoutSettled(text: string): { text: string; removed: number } {
+  const lines = text.split('\n');
+  const kept = lines.filter((l) => !SETTLED.test(l));
+  return { text: kept.join('\n').replace(/\n{3,}/g, '\n\n').trim(), removed: lines.length - kept.length };
+}
+
 function postBlock(p: XPost, showPhotos: boolean) {
-  const lines = [`<post id="${p.id}" at="${etStamp(p.created_at)}">`, p.text || '(no text)'];
+  const own = withoutSettled(p.text);
+  const lines = [`<post id="${p.id}" at="${etStamp(p.created_at)}">`, own.text || '(no text)'];
+  if (own.removed) lines.push(`[${own.removed} result line${own.removed === 1 ? '' : 's'} marked ✅/❌ removed: bets already played]`);
   if (p.replyTo) lines.push(`[in reply to ${p.replyTo.author ? `@${p.replyTo.author}` : 'a post'}: "${p.replyTo.text.slice(0, 400)}"]`);
   if (p.quoted) lines.push(`[quoting ${p.quoted.author ? `@${p.quoted.author}` : 'a post'}: "${p.quoted.text.slice(0, 600)}"]`);
   for (const ph of p.photos) lines.push(showPhotos ? `[photo shown below${ph.alt ? ` — alt text: ${ph.alt}` : ''}]` : `[photo not shown${ph.alt ? ` — alt text: ${ph.alt}` : ''}]`);
