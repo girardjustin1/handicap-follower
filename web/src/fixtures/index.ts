@@ -71,6 +71,7 @@ import propBetGuyAvatar from '../assets/cappers/propbetguy.jpg';
 import propBetGuyBanner from '../assets/cappers/propbetguy-banner.jpg';
 import sportsLineAvatar from '../assets/cappers/sportsline.jpg';
 import sportsLineBanner from '../assets/cappers/sportsline-banner.jpg';
+import dkDfsAvatar from '../assets/cappers/dkdfs.jpg';
 
 export const handicappers: Handicapper[] = [
   {
@@ -511,6 +512,20 @@ export const handicappers: Handicapper[] = [
     followers: 0,
     following: 0,
     sources: [{ kind: 'youtube', label: 'SportsLine', url: 'https://www.youtube.com/@SportsLine' }],
+  },
+  {
+    id: 'dkdfs',
+    kind: 'handicapper',
+    name: 'DK DFS',
+    handle: 'DK_DFS',
+    hue: '#F59E0B',
+    avatarUrl: dkDfsAvatar,
+    verified: false,
+    tagline: 'DraftKings DFS breakdowns · the bets he takes',
+    bio: 'DraftKings daily-fantasy slate breakdowns for the NFL and NBA. ROAR tracks only the real bets he names (props, sides, totals), not his DFS lineup plays.',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'youtube', label: 'DK DFS', url: 'https://www.youtube.com/@DK_DFS' }],
   },
   {
     id: 'martyhurney',

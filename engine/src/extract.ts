@@ -1,7 +1,7 @@
 /**
  * Read one episode transcript and pull out every bet named on air.
  *
- *   pnpm extract <transcript.md> [--aired YYYY-MM-DD] [--dry-run]
+ *   pnpm extract <transcript.md> [--aired YYYY-MM-DD] [--host "A, B"] [--note "about the show"] [--dry-run]
  *
  * --dry-run counts tokens and prints the estimated cost without calling the model.
  * Output: engine/out/<video id>.bets.json
@@ -77,6 +77,8 @@ const file = args.find((a) => !a.startsWith('--'));
 const aired = args[args.indexOf('--aired') + 1] && args.includes('--aired') ? args[args.indexOf('--aired') + 1] : null;
 const dryRun = args.includes('--dry-run');
 const host = args.includes('--host') ? args[args.indexOf('--host') + 1] : null;
+// A show's own rule for the extractor (YOUTUBE_SHOWS.extractNote), e.g. what isn't a bet there.
+const note = args.includes('--note') ? args[args.indexOf('--note') + 1] : null;
 if (!file) {
   console.error('usage: pnpm extract <transcript.md> [--aired YYYY-MM-DD] [--dry-run]');
   process.exit(1);
@@ -96,7 +98,7 @@ const transcript = toPromptText(tr);
 const user = `Show: ${tr.title}
 Air date: ${aired ?? 'unknown — infer from the title'}
 Host(s): ${host ?? "the show's host (the person the show is named after)"}. Bets from any host count as "own".
-
+${note ? `About this show: ${note}\n` : ''}
 ${aliasNote(await readAliasPeople())}Transcript (one line per segment, prefixed with its second into the video):
 ${transcript}`;
 

@@ -15,10 +15,11 @@ export const CHANGELOG: Release[] = [
   {
     version: '0.34.0',
     releasedAt: null,
-    title: 'New cappers: SportsLine and Prop Bet Guy',
+    title: 'New cappers: SportsLine, Prop Bet Guy and DK DFS',
     items: [
       'SportsLine (CBS Sports) is on the Cappers list, with picks from The Early Edge, NFL Picks for every game and the NFL Player Props show since last Thursday.',
       'Prop Bet Guy (@PropBetGuy on X), who bets player props for SportsLine, is on the list too. His picks from the last two weeks are in, and new ones arrive within about 15 minutes of his posts.',
+      'DK DFS (DraftKings daily-fantasy breakdowns) is on the list from the last three weeks. Only the real bets he names count, not his fantasy lineup plays.',
     ],
   },
   {

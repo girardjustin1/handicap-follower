@@ -21,7 +21,7 @@ type Tab = 'streams' | 'videos';
  * it ends instead of waiting for YouTube's captions. YouTube can take ~13 hours to process a
  * 3-hour live stream, so a morning show's picks used to land overnight, after its games.
  */
-export const YOUTUBE_SHOWS: Record<string, { tab: Tab | Tab[]; hosts: string[]; notes?: string[]; titleMatch?: RegExp; whisperAfterMin?: number }> = {
+export const YOUTUBE_SHOWS: Record<string, { tab: Tab | Tab[]; hosts: string[]; notes?: string[]; titleMatch?: RegExp; whisperAfterMin?: number; extractNote?: string }> = {
   kostos: { tab: 'streams', hosts: ['Nick Kostos'], whisperAfterMin: 10 },
   allin: {
     tab: 'videos',
@@ -42,6 +42,15 @@ export const YOUTUBE_SHOWS: Record<string, { tab: Tab | Tab[]; hosts: string[]; 
     hosts: ['Drew Dinsick'],
     titleMatch: /^(?!.*\b(2nd|second)[- ]half\b)/i,
     notes: ['Deep Dive\'s "2nd Half Bets" streams are skipped (second-half bets can\'t be graded yet).'],
+  },
+  // DK DFS (DraftKings daily fantasy, sold on OddsShopper): mostly DFS lineup plays, which aren't
+  // bets. Only the real wagers the host names (a prop he took, a side) are extracted.
+  dkdfs: {
+    tab: 'videos',
+    hosts: ['DK DFS'],
+    titleMatch: /\bdfs picks\b/i,
+    extractNote: 'This is a daily-fantasy (DFS) show. Lineup plays, salaries, values, stacks, ownership and "I like X at $6,500" are not bets: skip them entirely, not even as leans. Extract only real sports bets the host says he placed or recommends (a player prop at a line, a spread, a total, a moneyline).',
+    notes: ['DK DFS: DFS lineup plays are skipped; only real bets the host names are extracted.'],
   },
   // SportsLine (CBS Sports): one capper for the network's hosts. Three picks shows from Streams:
   // the daily Early Edge, the weekly "NFL Picks: Bets for Every Week N Game" and NFL Player
@@ -90,6 +99,8 @@ export interface YoutubeSource extends Source {
   titleMatch: RegExp | null;
   /** See YOUTUBE_SHOWS; null = wait for YouTube's captions (CAPTION_GRACE_HOURS). */
   whisperAfterMin: number | null;
+  /** A rule for the extractor about this show (YOUTUBE_SHOWS.extractNote), or null. */
+  extractNote: string | null;
 }
 
 /** Channel-root URL → the tab that lists full episodes. Unknown shows default to /videos. */
@@ -105,6 +116,7 @@ export function youtubeSource(s: Source): YoutubeSource {
     notes: show?.notes ?? [],
     titleMatch: show?.titleMatch ?? null,
     whisperAfterMin: show?.whisperAfterMin ?? null,
+    extractNote: show?.extractNote ?? null,
   };
 }
 
