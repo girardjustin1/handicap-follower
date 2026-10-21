@@ -286,11 +286,14 @@ describe('x — load', () => {
     assert.match(skipped[0].problems.join(' '), /teams missing/);
   });
 
-  it('a lean or a low-confidence bet needs review', () => {
+  it('a low-confidence bet needs review; a lean publishes without review, whatever its confidence', () => {
     const { posts, batch, matched } = fixture();
     batch.bets[0] = { ...batch.bets[0], confidence: 0.6 };
     matched.bets[0] = { ...matched.bets[0], confidence: 0.6 };
     assert.equal(planPost(batch, matched, posts[0], emptyExisting(), ctx, { newId }).plan.ideaInserts[0].review_status, 'needs_review');
+    batch.bets[0] = { ...batch.bets[0], attribution: 'lean' };
+    matched.bets[0] = { ...matched.bets[0], attribution: 'lean' };
+    assert.equal(planPost(batch, matched, posts[0], emptyExisting(), ctx, { newId }).plan.ideaInserts[0].review_status, 'confirmed');
   });
 
   it('reloading the same batch changes nothing (idempotent), and keeps a reviewer\'s decision', () => {
