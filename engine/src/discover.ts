@@ -87,6 +87,17 @@ export function airedOn(epochSec: number): string {
 /** When the episode went out: stream start if it was live, else publish time. */
 export const airedAt = (v: Pick<VideoInfo, 'releaseTimestamp' | 'timestamp'>) => v.releaseTimestamp ?? v.timestamp ?? null;
 
+/**
+ * A stream or premiere that hasn't started: yt-dlp refuses its details ("This live event will begin
+ * in 10 hours.", "Premieres in 2 hours"). That's not a failure — it's listed as scheduled and
+ * looked at again next run. Returns "in 10 hours" (or "later"), else null for a real error.
+ */
+export function scheduledStart(message: string): string | null {
+  const m = /(?:live event will begin|premieres?|premiere will begin|will begin)\s+(in\s+[^.\n]+|a few moments|shortly)/i.exec(message);
+  if (m) return m[1].trim();
+  return /\b(this live event|premiere) will begin\b|\bis scheduled\b|upcoming live/i.test(message) ? 'later' : null;
+}
+
 /** The video id from a job's source_url, for rows written before external_id existed. */
 export const videoIdFromUrl = (url: string) => url.match(/[?&]v=([\w-]{11})/)?.[1] ?? null;
 

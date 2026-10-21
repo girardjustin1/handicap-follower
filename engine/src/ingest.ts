@@ -38,7 +38,7 @@ import { promisify } from 'node:util';
 import { Budget, DEFAULT_MAX_USD, etDayStart, xBudget, estimate, makeEstimator, planSpend, readPastRuns, whisperCost, type Estimate, type PastRun } from './budget.ts';
 import {
   MAX_ATTEMPTS, failureRecord, airedAt, airedOn, captionStatus, fetchAudio, fetchCaptions, latestJobs, listChannel, localCaptionFile,
-  parseSince, skipReason, videoInfo, writeTsvRows, type CaptionStatus, type JobRow, type Known, type VideoInfo,
+  parseSince, scheduledStart, skipReason, videoInfo, writeTsvRows, type CaptionStatus, type JobRow, type Known, type VideoInfo,
 } from './discover.ts';
 import { Supabase, channelHandle, readSources, wantsTitle, youtubeSource, type YoutubeSource } from './sources.ts';
 import { ingestX } from './x.ts';
@@ -400,6 +400,12 @@ for (const src of youtube) {
       if (!only && at && at * 1000 < since.getTime()) continue;
       candidates.push({ src, v, infoPath, job: known.jobs.get(e.id) });
     } catch (err) {
+      // A scheduled stream isn't up yet: list it, don't count it as a failure (it's tried next run).
+      const when = scheduledStart((err as Error).message);
+      if (when) {
+        rows.push({ slug: src.slug, id: e.id, title: e.title, aired: '', status: `scheduled — starts ${when}`, est: null, pending: false });
+        continue;
+      }
       failed.n++;
       rows.push({ slug: src.slug, id: e.id, title: e.title, aired: '', status: `failed at metadata: ${(err as Error).message.slice(0, 60)}`, est: null, pending: false, failed: true });
     }
