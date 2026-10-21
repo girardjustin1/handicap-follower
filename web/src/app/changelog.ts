@@ -13,8 +13,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.34.2',
+    releasedAt: null,
+    title: 'SportsLine’s record counts its whole crew',
+    items: [
+      'Picks from SportsLine’s network regulars (Will Brinson, Chip Patterson, A-Max, Meg Shapiro and others) now count on the SportsLine record. 46 earlier picks moved over, and new shows count them too. Cappers with their own ROAR profile still get their own credit.',
+    ],
+  },
+  {
     version: '0.34.1',
-    releasedAt: '2026-10-21T01:09:45Z',
+    releasedAt: '2026-10-21T01:08:37Z',
     title: 'Fix: recaps of cashed bets aren’t new picks',
     items: [
       'A line marked ✅ or ❌ in an X post is a result of a bet already played (“Recap: ✅ Guardians ML”), so it’s no longer read as a new pick. New picks in the same post still count.',
