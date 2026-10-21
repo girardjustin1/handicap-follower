@@ -19,7 +19,7 @@
 //          x-checks/index.ts, x-checks/handler.ts, _shared/x-check.ts, _shared/x-core.ts,
 //          _shared/claude-core.ts, _shared/load-core.ts, _shared/match-core.ts, _shared/props.ts,
 //          _shared/display-abbr.ts, _shared/notify-core.ts, _shared/sha256.ts, _shared/push-core.ts,
-//          _shared/rundown-client.ts, _shared/db.ts
+//          _shared/rundown-client.ts, _shared/db.ts, _shared/dedupe-core.ts
 //          (or: supabase functions deploy x-checks --no-verify-jwt --project-ref onrsnvfdrmdabdfpbmfv)
 // Tests:   deno test supabase/functions/x-checks · cd engine && pnpm test (x-checks.test.ts)
 
