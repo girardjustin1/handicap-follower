@@ -13,8 +13,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.34.4',
+    releasedAt: null,
+    title: 'SportsLine’s Early Edge picks within the hour',
+    items: [
+      'The Early Edge (weekdays at 10 AM ET) is now transcribed 10 minutes after the stream ends, so its picks show up around 11 AM instead of whenever YouTube’s captions arrive.',
+    ],
+  },
+  {
     version: '0.34.3',
-    releasedAt: '2026-10-21T01:44:27Z',
+    releasedAt: '2026-10-21T01:43:20Z',
     title: 'Leans show up without waiting for review',
     items: [
       'Leans (“I like it, but I’m not betting it”) now show in the app as soon as they’re found, labeled “lean”. As before, they never count on a record and never send an alert. The review queue now holds only real picks.',
