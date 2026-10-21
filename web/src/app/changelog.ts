@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.34.1',
-    releasedAt: null,
+    releasedAt: '2026-10-21T01:09:45Z',
     title: 'Fix: recaps of cashed bets aren’t new picks',
     items: [
       'A line marked ✅ or ❌ in an X post is a result of a bet already played (“Recap: ✅ Guardians ML”), so it’s no longer read as a new pick. New picks in the same post still count.',
