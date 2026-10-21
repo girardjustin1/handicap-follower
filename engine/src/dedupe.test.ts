@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { comboRepeats, repeats, sameBet, type Combo, type Pick } from './dedupe.ts';
+import { comboRepeats, rejectRepeats, repeats, sameBet, type Combo, type Pick } from './dedupe.ts';
 
 const p = (id: string, selection: string, postedAt: string, extra: Partial<Pick> = {}): Pick => ({
   id, capper: 'slop', momentId: `m-${id}`, postedAt, betType: 'player_prop', event: 'ev1', selection, statedLine: null, ...extra,
@@ -48,5 +48,34 @@ describe('dedupe — the same parlay posted twice', () => {
     assert.equal(comboRepeats([sgp, { ...half, betType: 'teaser' }]).length, 0);
     assert.equal(comboRepeats([sgp, { ...half, capper: 'slop' }]).length, 0);
     assert.equal(comboRepeats([sgp, c('one', [['nyk', 'Jalen Brunson 25+ Points']], '2026-10-21T00:40:00Z')]).length, 0);
+  });
+});
+
+describe('rejectRepeats — what the cloud X check and pnpm dedupe write', () => {
+  const row = (id: string, at: string, selection: string, moment = `m-${id}`) => ({
+    id, handicapper_id: 'h-cody', moment_id: moment, bet_type: 'player_prop', attribution: 'own', guest_name: null, guest_handicapper_id: null,
+    stated_price: null, review_status: 'confirmed', moments: { posted_at: at },
+    bet_legs: [{ id: `l-${id}`, position: 0, selection, stated_line: null, rundown_event_id: 'ev1' }],
+  });
+  it('rejects the later copy and logs it as a duplicate; one capper\'s picks only', async () => {
+    const calls: { method: string; path: string; body?: unknown }[] = [];
+    const db = (async (method: string, path: string, body?: unknown) => {
+      calls.push({ method, path, body });
+      return method === 'GET' ? [row('a', '2026-10-20T15:00:00Z', 'RJ Harvey 3+ Receptions'), row('b', '2026-10-21T00:30:00Z', 'RJ Harvey 3+ Receptions')] : null;
+    }) as Parameters<typeof rejectRepeats>[0];
+    const r = await rejectRepeats(db, { since: '2026-10-14T00:00:00Z', handicapperId: 'h-cody' });
+    assert.deepEqual(r.found.map((f) => [f.keep.id, f.repeat.id]), [['a', 'b']]);
+    assert.match(calls[0].path, /handicapper_id=eq\.h-cody/);
+    assert.deepEqual(calls.filter((c) => c.method === 'PATCH').map((c) => [c.path, c.body]), [['bet_ideas?id=eq.b', { review_status: 'rejected' }]]);
+    const log = (calls.find((c) => c.method === 'POST')!.body as { actor_id: string; action: string; note: string }[])[0];
+    assert.equal(log.actor_id, 'engine:dedupe');
+    assert.equal(log.action, 'reject');
+    assert.match(log.note, /^\[reason:duplicate\]/);
+  });
+  it('a dry run writes nothing', async () => {
+    const writes: string[] = [];
+    const db = (async (method: string) => { if (method !== 'GET') writes.push(method); return method === 'GET' ? [row('a', '2026-10-20T15:00:00Z', 'X'), row('b', '2026-10-20T16:00:00Z', 'X')] : null; }) as Parameters<typeof rejectRepeats>[0];
+    assert.equal((await rejectRepeats(db, { since: 't', dry: true })).found.length, 1);
+    assert.deepEqual(writes, []);
   });
 });

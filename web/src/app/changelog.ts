@@ -13,8 +13,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.35.3',
+    releasedAt: null,
+    title: 'Repeats never send an alert',
+    items: [
+      'When a capper posts the same pick again (like an SGP re-posted at halftime), the repeat is now caught before anyone is alerted, including for Cody Brown, whose posts are read in the cloud.',
+    ],
+  },
+  {
     version: '0.35.2',
-    releasedAt: '2026-10-21T14:40:04Z',
+    releasedAt: '2026-10-21T14:44:32Z',
     title: 'Behind the scenes: scheduled streams wait quietly',
     items: [
       'A show that’s scheduled but hasn’t started yet (like tomorrow’s Early Edge) now just waits for its start time. Before, every import run marked it as an error until it aired.',
