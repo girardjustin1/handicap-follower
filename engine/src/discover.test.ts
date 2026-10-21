@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   CAPTION_TRIES, MAX_ATTEMPTS, airedOn, captionStatus, failureRecord, latestJobs, parseInfo, parseSince, skipReason, upsertTsv, videoIdFromUrl,
-  type JobRow, type Known, type VideoInfo,
+  type JobRow, type Known, type VideoInfo, scheduledStart,
 } from './discover.ts';
 import { channelHandle, wantsTitle, youtubeSource } from './sources.ts';
 
@@ -171,4 +171,13 @@ test('Hold The Phone: Videos and Streams, picks episodes only', () => {
   for (const t of ['Turning $10 into $10,000 (NFL Ladder Challenge)', '76ers - Knicks: End Game Reaction LIVE']) assert.ok(!wantsTitle(s, t), t);
   // One-tab shows keep a single list.
   assert.deepEqual(youtubeSource({ ...s, slug: 'kostos', url: 'https://www.youtube.com/@TheKostos' }).listUrls, ['https://www.youtube.com/@TheKostos/streams']);
+});
+
+test('scheduledStart: a stream that hasn\'t started is scheduled, not a failure', () => {
+  // The real yt-dlp error for SportsLine's next Early Edge, Oct 20.
+  assert.equal(scheduledStart('ERROR: [youtube] VjXU7zCn70c: This live event will begin in 10 hours.'), 'in 10 hours');
+  assert.equal(scheduledStart('ERROR: [youtube] abc: Premieres in 2 hours'), 'in 2 hours');
+  assert.equal(scheduledStart('ERROR: [youtube] abc: This live event will begin in a few moments.'), 'in a few moments');
+  assert.equal(scheduledStart('ERROR: [youtube] abc: Video unavailable'), null);
+  assert.equal(scheduledStart('HTTP Error 429: Too Many Requests'), null);
 });
