@@ -159,9 +159,9 @@ export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onVi
                 key={i.id}
                 component="div"
                 onClick={() => onOpenIdea?.(i)}
-                sx={(t) => ({ justifyContent: 'space-between', px: 1.25, py: 0.9, borderRadius: 2, bgcolor: alpha(t.palette.primary.main, i.attribution === 'own' ? 0.06 : 0.025), gap: 1 })}
+                sx={(t) => ({ justifyContent: 'space-between', minWidth: 0, maxWidth: '100%', px: 1.25, py: 0.9, borderRadius: 2, bgcolor: alpha(t.palette.primary.main, i.attribution === 'own' ? 0.06 : 0.025), gap: 1 })}
               >
-                <Typography variant="body2" sx={{ fontWeight: 700 }} noWrap>
+                <Typography variant="body2" sx={{ fontWeight: 700, minWidth: 0 }} noWrap>
                   {/* A parlay under a game: just its leg(s) on this game, in short; "Parlay" says the rest. */}
                   {isParlay(i) ? i.legs.filter((l) => gameKey(l.game) === gameKey(game)).map((l) => legChip(l.selection)).join(' + ') : ideaTitle(i)}
                 </Typography>

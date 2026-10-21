@@ -162,7 +162,10 @@ export function Screen({ top, children, nav, onRefresh, refreshing = false, memo
       {top && <Box sx={{ flexShrink: 0 }}>{top}</Box>}
       <Box
         ref={scroller}
-        sx={{ flex: 1, overflowY: 'auto', overscrollBehavior: 'contain', position: 'relative', '&::-webkit-scrollbar': { display: 'none' } }}
+        // overflowX hidden: with only overflowY set, the browser makes the other axis scroll too, so
+        // one row a few pixels too wide (long pick names on a phone's fonts) let the whole page slide
+        // sideways. Chip rows keep their own sideways scroll.
+        sx={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', overscrollBehavior: 'contain', position: 'relative', '&::-webkit-scrollbar': { display: 'none' } }}
       >
         {onRefresh && (
           <Box

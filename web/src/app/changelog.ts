@@ -15,10 +15,11 @@ export const CHANGELOG: Release[] = [
   {
     version: '0.34.4',
     releasedAt: null,
-    title: 'Early Edge picks within the hour; repeats count once',
+    title: 'Early Edge picks within the hour; repeats count once; no sideways scrolling',
     items: [
       'The Early Edge (weekdays at 10 AM ET) is now transcribed 10 minutes after the stream ends, so its picks show up around 11 AM instead of whenever YouTube’s captions arrive.',
       'The same pick posted twice (on X and YouTube, said again later in a show, or named by two hosts of one show) now counts once: the first one stays. 37 repeats from the last week were removed.',
+      'Fix: pages like the Board could slide sideways on a phone when a pick’s name was long. Now they only scroll up and down.',
     ],
   },
   {
