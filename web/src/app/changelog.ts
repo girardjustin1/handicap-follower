@@ -13,8 +13,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.35.2',
+    releasedAt: null,
+    title: 'Behind the scenes: scheduled streams wait quietly',
+    items: [
+      'A show that’s scheduled but hasn’t started yet (like tomorrow’s Early Edge) now just waits for its start time. Before, every import run marked it as an error until it aired.',
+    ],
+  },
+  {
     version: '0.35.1',
-    releasedAt: '2026-10-21T12:53:50Z',
+    releasedAt: '2026-10-21T12:54:08Z',
     title: 'A parlay posted twice counts once',
     items: [
       'A parlay or SGP posted again with the same legs (like an update “at halftime”) now counts once: the first post stays. 4 such repeats from the last week were removed.',
