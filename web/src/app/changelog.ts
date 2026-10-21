@@ -13,8 +13,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.34.3',
+    releasedAt: '2026-10-21T01:44:27Z',
+    title: 'Leans show up without waiting for review',
+    items: [
+      'Leans (“I like it, but I’m not betting it”) now show in the app as soon as they’re found, labeled “lean”. As before, they never count on a record and never send an alert. The review queue now holds only real picks.',
+    ],
+  },
+  {
     version: '0.34.2',
-    releasedAt: '2026-10-21T01:28:37Z',
+    releasedAt: '2026-10-21T01:27:30Z',
     title: 'SportsLine counts its whole crew; win posts aren’t picks',
     items: [
       'Picks from SportsLine’s network regulars (Will Brinson, Chip Patterson, A-Max, Meg Shapiro and others) now count on the SportsLine record. 46 earlier picks moved over, and new shows count them too. Cappers with their own ROAR profile still get their own credit.',

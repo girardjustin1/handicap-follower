@@ -261,7 +261,9 @@ export function buildDesired(input: BetsFile, matched: MatchedFile, ctx: Context
         stated_price: b.stated_price,
         match_status: matchStatus,
         market_label: mlegs[0].rundown?.market ?? null,
-        review_status: b.confidence >= CONFIRM_AT && b.attribution !== 'lean' ? 'confirmed' : 'needs_review',
+        // Leans publish without review (owner, 2026-10-20): they're shown as leans and never count on
+        // a record or send a new-call alert, so the queue only holds real picks.
+        review_status: b.attribution === 'lean' || b.confidence >= CONFIRM_AT ? 'confirmed' : 'needs_review',
         extraction_confidence: b.confidence,
       },
       legs: mlegs.map((l, position) => {
@@ -553,7 +555,7 @@ export function planLoad(existing: Existing, desired: Desired, opts: PlanOptions
       Object.assign(want, {
         bet_type: d.idea.bet_type, attribution: d.idea.attribution, guest_name: d.idea.guest_name,
         guest_handicapper_id: d.idea.guest_handicapper_id, stated_price: d.idea.stated_price, teaser_points: d.idea.teaser_points,
-        review_status: 'needs_review', result: 'pending', graded_at: null,
+        review_status: d.idea.attribution === 'lean' ? 'confirmed' : 'needs_review', result: 'pending', graded_at: null,
       });
     }
     const patch = diff(cur, want, [
