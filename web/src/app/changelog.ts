@@ -13,8 +13,17 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.35.0',
+    releasedAt: '2026-10-21T02:58:26Z',
+    title: 'Review queue: why you reject, and what it’s teaching',
+    items: [
+      'Rejecting a pick now offers one-tap reasons: Already played, Not a bet, Wrong game or line, Duplicate, Just a lean, Other. A reason is optional; it’s saved with your decision.',
+      'A “Last week” card at the top of the queue shows how your reviews went: how much you kept at each engine confidence, by capper, and why you rejected. When you nearly always keep a confidence range, it suggests letting those picks publish on their own.',
+    ],
+  },
+  {
     version: '0.34.4',
-    releasedAt: '2026-10-21T02:37:44Z',
+    releasedAt: '2026-10-21T02:36:37Z',
     title: 'Early Edge picks within the hour; repeats count once; no sideways scrolling',
     items: [
       'The Early Edge (weekdays at 10 AM ET) is now transcribed 10 minutes after the stream ends, so its picks show up around 11 AM instead of whenever YouTube’s captions arrive.',

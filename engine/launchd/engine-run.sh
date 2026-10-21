@@ -49,4 +49,9 @@ echo "--- notify"
 pnpm -s notify || echo "notify exited $?"
 echo "--- push"
 pnpm -s push || echo "push exited $?"
+# Mondays, once: how the review queue went last week (engine/out/review-report-<date>.md).
+if [ "$(date +%u)" = 1 ] && [ ! -e "out/review-report-$(date -u +%Y-%m-%d).md" ]; then
+  echo "--- review-report"
+  pnpm -s review-report --days 7 --save > /dev/null || echo "review-report exited $?"
+fi
 echo "=== $(date '+%H:%M:%S') run end"
