@@ -131,8 +131,9 @@ async function scanAppearances(id: string) {
 const indent = (s: string) => s.trim().split('\n').filter(Boolean).map((l) => `    ${l}`).join('\n');
 
 /** extract --dry-run counts tokens with the Anthropic API (free) and prints them. */
-async function countInputTokens(file: URL, aired: string, hosts: string[]): Promise<number> {
-  const out = await node('src/extract.ts', [file.pathname, '--aired', aired, '--host', hosts.join(', '), '--dry-run']);
+const noteArgs = (note: string | null) => (note ? ['--note', note] : []);
+async function countInputTokens(file: URL, aired: string, hosts: string[], note: string | null = null): Promise<number> {
+  const out = await node('src/extract.ts', [file.pathname, '--aired', aired, '--host', hosts.join(', '), ...noteArgs(note), '--dry-run']);
   const m = out.match(/([\d,]+) input tokens/);
   if (!m) throw new Error(`extract --dry-run printed no token count: ${out.trim().slice(0, 200)}`);
   return Number(m[1].replace(/,/g, ''));
@@ -234,7 +235,7 @@ async function processVideo(c: Candidate, est: ReturnType<typeof makeEstimator>,
     let inputTokens: number | null = null;
     if (!haveBets && file) {
       try {
-        inputTokens = await countInputTokens(file, aired, src.hosts);
+        inputTokens = await countInputTokens(file, aired, src.hosts, src.extractNote);
       } catch (e) {
         log(`  token count unavailable (${(e as Error).message.slice(0, 120)}) — estimating from duration; confidence lower`);
       }
@@ -288,7 +289,7 @@ async function processVideo(c: Candidate, est: ReturnType<typeof makeEstimator>,
       }
       step = 'extracting';
       await patchJob(jobId, { stage: 'extracting' });
-      log(indent(await node('src/extract.ts', [file.pathname, '--aired', aired, '--host', src.hosts.join(', ')])));
+      log(indent(await node('src/extract.ts', [file.pathname, '--aired', aired, '--host', src.hosts.join(', '), ...noteArgs(src.extractNote)])));
       const usage = (JSON.parse(readFileSync(bets, 'utf8')) as { usage?: { input_tokens?: number; output_tokens?: number; cost_usd?: number } }).usage ?? {};
       budget.record(usage.cost_usd ?? 0);
       spentHere += usage.cost_usd ?? 0;

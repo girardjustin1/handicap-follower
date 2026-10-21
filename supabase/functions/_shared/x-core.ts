@@ -48,6 +48,8 @@ export const X_ACCOUNTS: Record<string, { userId: string; handle: string }> = {
   betshewins: { userId: '1787952613247369218', handle: 'BetSheWins' },
   fadingcaruso: { userId: '1926382499841671168', handle: 'FadingCaruso' },
   natealgopicks: { userId: '1721211317195829248', handle: 'NateAlgoPicks' },
+  propbetguy: { userId: '1214023388605206529', handle: 'PropBetGuy' },
+  sloprules: { userId: '423571492', handle: 'sloprules' },
 };
 /** Posts read per account per run (one or more pages of up to 100); the Mac's X_MAX_POSTS can raise it for a backfill. */
 export const MAX_POSTS_DEFAULT = 100;
