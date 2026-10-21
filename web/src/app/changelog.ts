@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.35.0',
-    releasedAt: null,
+    releasedAt: '2026-10-21T02:58:26Z',
     title: 'Review queue: why you reject, and what it’s teaching',
     items: [
       'Rejecting a pick now offers one-tap reasons: Already played, Not a bet, Wrong game or line, Duplicate, Just a lean, Other. A reason is optional; it’s saved with your decision.',
