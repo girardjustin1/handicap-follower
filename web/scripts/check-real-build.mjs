@@ -34,7 +34,10 @@ if (!files.length) {
 }
 const hits = files.flatMap((f) => {
   const text = readFileSync(f, 'utf8');
-  return FORBIDDEN.filter((s) => text.includes(s)).map((s) => `${f}: "${s}"`);
+  return FORBIDDEN.filter((s) => text.includes(s)).map((s) => {
+    const i = text.indexOf(s);
+    return `${f}: "${s}"\n    …${text.slice(Math.max(0, i - 300), i + 80)}…`;
+  });
 });
 if (hits.length) {
   console.error('The real build contains prototype tools:\n  ' + hits.join('\n  '));
