@@ -13,8 +13,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.39.0',
+    releasedAt: null,
+    title: 'New capper: Matty Betss',
+    items: [
+      'Matty Betss (@MattyBetss on X): UFC and NFL big-payout parlays, live bets and ladders. His last two weeks are in.',
+    ],
+  },
+  {
     version: '0.38.0',
-    releasedAt: '2026-10-22T22:34:57Z',
+    releasedAt: '2026-10-22T22:34:52Z',
     title: 'Log in from any browser, code first',
     items: [
       'On a laptop or a wide browser window, ROAR is now the same app you see on a phone, as a column in the middle of the page. Before, it showed an internal design tool with a list of sample screens, and the log-in was pushed down the page.',

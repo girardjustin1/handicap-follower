@@ -75,6 +75,8 @@ import dkDfsAvatar from '../assets/cappers/dkdfs.jpg';
 import slopAvatar from '../assets/cappers/sloprules.jpg';
 import slopBanner from '../assets/cappers/sloprules-banner.jpg';
 import tjAvatar from '../assets/cappers/tjjordan.jpg';
+import mattyAvatar from '../assets/cappers/mattybetss.jpg';
+import mattyBanner from '../assets/cappers/mattybetss-banner.jpg';
 
 export const handicappers: Handicapper[] = [
   {
@@ -564,6 +566,21 @@ export const handicappers: Handicapper[] = [
     followers: 0,
     following: 0,
     sources: [{ kind: 'x', label: '@thomasjordaniv', url: 'https://x.com/thomasjordaniv' }],
+  },
+  {
+    id: 'mattybetss',
+    kind: 'handicapper',
+    name: 'Matty Betss',
+    handle: 'MattyBetss',
+    hue: '#DC2626',
+    avatarUrl: mattyAvatar,
+    bannerUrl: mattyBanner,
+    verified: false,
+    tagline: 'UFC & NFL · longshots and the Cycle Parlay',
+    bio: 'UFC and NFL bettor from Boca Raton, creator of the "Cycle Parlay". Big-payout parlays, live bets and ladders, with longshot action most weekends.',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'x', label: '@MattyBetss', url: 'https://x.com/MattyBetss' }],
   },
   {
     id: 'martyhurney',
