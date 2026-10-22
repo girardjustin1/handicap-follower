@@ -17,7 +17,7 @@ and comments are sample data. Nothing is saved or sent.
 | --- | --- | --- |
 | The app (real log-in) | — | https://www.roarbet.app (Vercel project `roar`) |
 | Clickable prototype (sample data) | `pnpm prototype` → http://localhost:5317, with no Clerk key in `.env.local` | not hosted |
-| Storybook | `pnpm storybook` → http://localhost:6006 | Vercel project `roar-storybook`, behind a Vercel login |
+| Storybook | `pnpm storybook` → http://localhost:6006 | https://roar-storybook.vercel.app (Vercel project `roar-storybook`, behind a Vercel login) |
 
 The prototype's frame and "Prototype controls" exist only in a build with no Clerk key; the real
 site is the phone layout at every width, and `pnpm build` fails if the controls ever end up in a
