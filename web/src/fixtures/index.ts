@@ -74,6 +74,7 @@ import sportsLineBanner from '../assets/cappers/sportsline-banner.jpg';
 import dkDfsAvatar from '../assets/cappers/dkdfs.jpg';
 import slopAvatar from '../assets/cappers/sloprules.jpg';
 import slopBanner from '../assets/cappers/sloprules-banner.jpg';
+import tjAvatar from '../assets/cappers/tjjordan.jpg';
 
 export const handicappers: Handicapper[] = [
   {
@@ -549,6 +550,20 @@ export const handicappers: Handicapper[] = [
       { kind: 'youtube', label: 'Slop’s Locks', url: 'https://www.youtube.com/@sloprules' },
       { kind: 'x', label: '@sloprules', url: 'https://x.com/sloprules' },
     ],
+  },
+  {
+    id: 'tjjordan',
+    kind: 'handicapper',
+    name: 'TJ Jordan',
+    handle: 'thomasjordaniv',
+    hue: '#7C3AED',
+    avatarUrl: tjAvatar,
+    verified: false,
+    tagline: 'PrizePicks & pick’em slips · +EV by the math',
+    bio: 'Builds DFS pick’em slips (PrizePicks, Betr, Underdog) and sportsbook plays from +EV discrepancies, using the UpsideTools software he helped build. Posts his slips as screenshots; ROAR reads them.',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'x', label: '@thomasjordaniv', url: 'https://x.com/thomasjordaniv' }],
   },
   {
     id: 'martyhurney',

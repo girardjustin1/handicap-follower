@@ -18,6 +18,7 @@ export const CHANGELOG: Release[] = [
     title: 'Daft Previews on YouTube, and repeats really skipped',
     items: [
       'Daft Previews’ YouTube picks videos (NBA props, NFL games, WNBA parlays) now count alongside his X posts. His last two weeks are in.',
+      'New capper: TJ Jordan (@thomasjordaniv on X). He posts his picks as slip screenshots, which ROAR now reads; his PrizePicks and other pick’em slips count as parlays.',
       'The same pick posted twice now counts once on every capper, as intended. The check had been silently skipped since Oct 20; 15 repeats from the last week were removed.',
     ],
   },
