@@ -14,7 +14,7 @@
  * reload keeps you logged in (and asks for the PIN, like the real app).
  */
 import { useMemo, useRef, useState, type ReactNode } from 'react';
-import { AuthContext, type AuthAdapter, type AuthUser } from './types';
+import { AuthContext, NO_CODE, NO_CODE_CODE, type AuthAdapter, type AuthUser } from './types';
 import { DemoAccountContext, PIN_MESSAGES, SAVE_MESSAGES, type AccountApi, type AccountState, type PinState } from './account';
 import { MIN_AGE, PIN_MAX_ATTEMPTS, ageOn, isWeakPin, localToday, normalizeHandle, toE164, type Identifier } from './format';
 
@@ -96,8 +96,13 @@ export function DemoAuthProvider({ seed, children }: { seed?: DemoSeed; children
   const fails = useRef(0);
   // Who's logged in (the demo has no server to ask after a reload).
   const [pending, setPending] = useState<Identifier | null>(() => (!seed && read(SESSION_KEY) === '1' ? readIdentifier() : null));
-  const [flow, setFlow] = useState<'signIn' | 'signUp' | null>(null);
+  const [flow, setFlowState] = useState<'signIn' | 'signUp' | null>(null);
+  const [verified, setVerified] = useState(false);
   const [name, setName] = useState<{ first: string; last: string } | null>(null);
+  const setFlow = (f: 'signIn' | 'signUp' | null) => {
+    setFlowState(f);
+    setVerified(false);
+  };
 
   const auth = useMemo<AuthAdapter>(() => {
     const user: AuthUser | null = signedIn
@@ -115,40 +120,45 @@ export function DemoAuthProvider({ seed, children }: { seed?: DemoSeed; children
       user,
       pending,
       flow,
+      verified,
       start: async (id) => {
         setPending(id);
-        if (knownAccounts().includes(keyOf(id))) {
-          setFlow('signIn');
-          return wait({ ok: true, next: 'code' });
-        }
-        setFlow(null);
-        return wait({ ok: true, next: 'signup' });
+        const f = knownAccounts().includes(keyOf(id)) ? 'signIn' : 'signUp';
+        setFlow(f);
+        return wait({ ok: true, flow: f });
       },
       createAccount: async (n) => {
-        setName(n);
-        setFlow('signUp');
-        return wait({ ok: true, existing: false });
-      },
-      verifyCode: async (code) => {
-        if (!/^\d{6}$/.test(code)) return { ok: false, error: 'Enter the 6-digit code.' };
-        if (code === '000000') return wait({ ok: false, error: 'That code isn’t right. Check it and try again.', code: 'form_code_incorrect' });
+        if (flow !== 'signUp' || !verified || !pending) return { ok: false, error: NO_CODE, code: NO_CODE_CODE };
         await wait(null);
-        if (flow === 'signUp' && pending) {
-          write(KNOWN_KEY, JSON.stringify([...knownAccounts().filter((k) => !FIXED_ACCOUNTS.includes(k)), keyOf(pending)]));
-          setProfile(null);
-          setPinState('none');
-        } else {
-          const p = readProfile() ?? JORDAN;
-          setProfile(p);
-          setPinState((s) => (s === 'none' ? 'set' : s));
-        }
+        setName(n);
+        write(KNOWN_KEY, JSON.stringify([...knownAccounts().filter((k) => !FIXED_ACCOUNTS.includes(k)), keyOf(pending)]));
         write(SESSION_KEY, '1');
-        if (pending) write(ID_KEY, JSON.stringify(pending));
+        write(ID_KEY, JSON.stringify(pending));
+        setProfile(null);
+        setPinState('none');
         setSignedIn(true);
         setFlow(null);
         return { ok: true };
       },
-      resendCode: async () => wait({ ok: true }),
+      verifyCode: async (code) => {
+        if (!flow || !pending) return { ok: false, error: NO_CODE, code: NO_CODE_CODE };
+        if (!/^\d{6}$/.test(code)) return { ok: false, error: 'Enter the 6-digit code.' };
+        if (code === '000000') return wait({ ok: false, error: 'That code isn’t right. Check it and try again.', code: 'form_code_incorrect' });
+        await wait(null);
+        // A sign-up's code only proves the number is theirs; the account comes after the 21+ check.
+        if (flow === 'signUp') {
+          setVerified(true);
+          return { ok: true, next: 'profile' };
+        }
+        setProfile(readProfile() ?? JORDAN);
+        setPinState((s) => (s === 'none' ? 'set' : s));
+        write(SESSION_KEY, '1');
+        write(ID_KEY, JSON.stringify(pending));
+        setSignedIn(true);
+        setFlow(null);
+        return { ok: true, next: 'in' };
+      },
+      resendCode: async () => (flow ? wait({ ok: true }) : { ok: false, error: NO_CODE, code: NO_CODE_CODE }),
       signOut: async () => {
         write(SESSION_KEY, null);
         setSignedIn(false);
@@ -156,7 +166,7 @@ export function DemoAuthProvider({ seed, children }: { seed?: DemoSeed; children
       },
       getToken: async () => null,
     };
-  }, [signedIn, profile, pending, flow, name]);
+  }, [signedIn, profile, pending, flow, verified, name]);
 
   const account = useMemo<AccountApi>(() => {
     const state: AccountState = signedIn

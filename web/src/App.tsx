@@ -50,7 +50,7 @@ import { FeedbackButton, FeedbackSheet, InstallSheet, WelcomeSheet, type SendFee
 import { useInstall } from './prototype/install';
 import { routeLabel } from './prototype/manifest';
 import { toHash } from './prototype/router';
-import { AuthContext, useAuthAdapter } from './auth/types';
+import { AuthContext, NO_CODE, useAuthAdapter } from './auth/types';
 import { DemoAuthProvider, type DemoSeed } from './auth/demo';
 import { DemoAccountContext } from './auth/account';
 import { gate as gateFor, SIGNED_OUT_STEPS } from './auth/gate';
@@ -80,6 +80,14 @@ import { isParlay } from './domain/parlay';
 /** Someone whose profile hasn't loaded (or was deleted): a neutral stand-in, never a crash. */
 const unknownPerson = (id: string): Person => ({ id, kind: 'user', name: 'ROAR member', handle: 'member', hue: '#5B6478' });
 const DEFAULT: Route = { name: 'tab', tab: 'feed' };
+/**
+ * The clickable prototype (phone frame + Prototype controls) is the demo build only: no Clerk key.
+ * Vite inlines the key at build time, so on the real site this is `false` and the controls aren't
+ * even in the bundle (checked in CI by scripts/check-real-build.mjs).
+ */
+const PROTOTYPE = !import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
+/** The real app on a wide screen: a phone-width column (iPhone Pro Max width). */
+const COLUMN_WIDTH = 440;
 const auth$ = (step: AuthStep): Route => ({ name: 'auth', step });
 
 /** What sign-up has collected so far. Held in memory only, until the account exists. */
@@ -241,7 +249,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
   /** A failed profile save waits for a new handle instead of retrying in a loop. */
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  const g = gateFor({ status: auth.status, account: acct, unlocked: unlocked || lockOff, freshLogin, forgotPin, newAccount, lockedOut, draftReady });
+  const g = gateFor({ status: auth.status, account: acct, unlocked: unlocked || lockOff, freshLogin, forgotPin, newAccount, lockedOut, draftReady, codeSent: !!auth.flow, verified: auth.verified, anyStep: demo });
 
   // Redirect to whatever step the gate requires; remember app links for after log-in.
   useEffect(() => {
@@ -358,6 +366,11 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
       if (r.step === 'onboard') setNewAccount(true);
     }
     go(r);
+  };
+  /** The code screen's way out of a dead end (no code waiting, wrong number): enter it again. */
+  const startOver = () => {
+    setMessage(null);
+    go(auth$('start'));
   };
   const helpToast = () => say('Need a hand?', 'Help isn’t set up yet in this beta. Ask whoever invited you.');
 
@@ -547,11 +560,12 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
             onHelp={helpToast}
             onTerms={() => say('Terms and Privacy', 'The beta’s terms and privacy policy are on the way.')}
             onNext={(id) =>
-              void run('start', auth.start(id), (r) => {
+              void run('start', auth.start(id), () => {
                 setLastId(null);
                 setDraft({ ...EMPTY_DRAFT });
                 setSaveError(null);
-                go(auth$(r.next === 'code' ? 'code' : 'name'));
+                // New or returning, the code comes first (owner, 2026-10-22).
+                go(auth$('code'));
               })
             }
           />
@@ -570,19 +584,21 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
             onEdit={clearError}
             onBack={back}
             onHelp={helpToast}
+            onStartOver={startOver}
+            stale={authError === NO_CODE}
             onSubmit={(code) => {
               const signingUp = auth.flow === 'signUp';
-              // Set before verifying: the session goes live inside verifyCode(), and the gate must
-              // already know this is a fresh code log-in (PIN reset allowed) and whether to onboard.
+              // Set before verifying: a log-in's session goes live inside verifyCode(), and the gate
+              // must already know this is a fresh code log-in (PIN reset allowed) and whether to onboard.
               setFreshLogin(true);
               setNewAccount(signingUp);
-              void (async () => {
-                await run('code', auth.verifyCode(code), () => {
-                  setStartNotice(null);
-                  setLockedOut(false);
-                  dispatch({ type: 'signIn', fresh: signingUp });
-                });
-              })();
+              void run('code', auth.verifyCode(code), (r) => {
+                setStartNotice(null);
+                setLockedOut(false);
+                // A sign-up's code proves the number; name, birthday and handle come next.
+                if (r.next === 'profile') go(auth$('name'));
+                else dispatch({ type: 'signIn', fresh: false });
+              });
             }}
             onResend={async () => {
               setSending(true);
@@ -646,8 +662,11 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
                 void saveProfile(d);
                 return;
               }
-              // Nothing is created before this point. Now start the account and send the code.
-              void run('handle', auth.createAccount({ first: d.first, last: d.last }), () => go(auth$('code')));
+              // Nothing is created before this point (the number is verified, the birthday is 21+):
+              // finish the account. The profile saves once the session is live.
+              setFreshLogin(true);
+              setNewAccount(true);
+              void run('handle', auth.createAccount({ first: d.first, last: d.last }), () => dispatch({ type: 'signIn', fresh: true }));
             }}
           />
         );
@@ -1087,7 +1106,7 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
       <ScreenMemory.Provider key={entry} value={entry}>{screen}</ScreenMemory.Provider>
     </MentionLinks>
       <ToastBanner
-        toast={s.toast}
+        toast={s.toast && (inApp || !(s.toast.ideaId || s.toast.thread)) ? s.toast : null}
         onClose={() => dispatch({ type: 'dismissToast' })}
         onOpen={(t) => {
           dispatch({ type: 'dismissToast' });
@@ -1108,11 +1127,26 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
     </AutofillContext.Provider>
   );
 
-  if (phone) {
+  // The real app is the phone layout at every width: on a laptop it's a phone-width column in the
+  // middle of the page. The prototype frame and its controls exist only in the demo (no Clerk key),
+  // never on the real site (owner, 2026-10-22: a visitor on a laptop got the screen directory).
+  if (phone || !PROTOTYPE) {
     return (
-      <Box sx={{ height: '100dvh', display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'hidden', pt: 'env(safe-area-inset-top)' }}>
-        {body}
-        {inApp && !live.active && (route.name === 'tab' || route.name === 'bets') && <MobileDemoButton live={!!s.live} onStart={startLive} onStop={() => dispatch({ type: 'liveStop' })} />}
+      <Box sx={phone ? undefined : { minHeight: '100dvh', bgcolor: '#E9ECF2' }}>
+        <Box
+          sx={{
+            height: '100dvh',
+            display: 'flex',
+            flexDirection: 'column',
+            position: 'relative',
+            overflow: 'hidden',
+            pt: 'env(safe-area-inset-top)',
+            ...(phone ? {} : { maxWidth: COLUMN_WIDTH, mx: 'auto', bgcolor: 'background.default', boxShadow: '0 0 0 1px rgba(14,18,32,0.06), 0 20px 50px rgba(14,18,32,0.12)' }),
+          }}
+        >
+          {body}
+          {PROTOTYPE && inApp && !live.active && (route.name === 'tab' || route.name === 'bets') && <MobileDemoButton live={!!s.live} onStart={startLive} onStop={() => dispatch({ type: 'liveStop' })} />}
+        </Box>
       </Box>
     );
   }

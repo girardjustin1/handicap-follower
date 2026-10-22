@@ -1,19 +1,17 @@
 {
   "name": "web",
   "private": true,
-  "version": "0.37.0",
+  "version": "0.38.0",
   "type": "module",
   "scripts": {
     "prototype": "vite --port 5317 --strictPort --host",
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/check-real-build.mjs dist",
     "lint": "oxlint",
     "preview": "vite preview",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "build:prototype": "tsc -b && vite build",
     "build:storybook": "storybook build --output-dir dist/storybook --quiet",
-    "build:pages": "pnpm build:prototype && env -u VITE_BASE pnpm build:storybook",
     "test:sync": "vitest run --project=sync",
     "test": "vitest run"
   },

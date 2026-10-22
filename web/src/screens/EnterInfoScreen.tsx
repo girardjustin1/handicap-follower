@@ -110,6 +110,8 @@ export function EnterInfoScreen({ initialMode = 'phone', initialValue = '', init
         {hint && <StatusLine tone="error">{hint}</StatusLine>}
         <ErrorLine>{error}</ErrorLine>
       </Box>
+      {/* Clerk's bot protection mounts its challenge here: a new number starts the sign-up on Next. */}
+      <Box id="clerk-captcha" sx={{ mt: 2 }} />
       <Box sx={{ mt: 2 }}><TextLink onClick={onHelp}>Need help logging in?</TextLink></Box>
       <AutofillHint />
     </Page>

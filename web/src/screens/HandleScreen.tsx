@@ -123,8 +123,6 @@ export function HandleScreen({ initialHandle = '', check, firstName = '', lastNa
         </Box>
       )}
       <ErrorLine>{error}</ErrorLine>
-      {/* Clerk's bot protection mounts its challenge here when the account is created. */}
-      <Box id="clerk-captcha" sx={{ mt: 2 }} />
       <AutofillHint>Prototype: tap the field to fill it in. @nick and @kostos are taken.</AutofillHint>
     </Page>
   );

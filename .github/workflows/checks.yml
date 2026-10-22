@@ -37,6 +37,12 @@ jobs:
         run: pnpm lint
       - name: Sync test — every screen has a story and a prototype route
         run: pnpm test:sync
+      - name: The real site never ships the prototype tools
+        run: |
+          pnpm exec vite build --outDir dist-real --logLevel error
+          node scripts/check-real-build.mjs dist-real
+        env:
+          VITE_CLERK_PUBLISHABLE_KEY: pk_test_ci
       - name: Render every story
         run: |
           pnpm exec playwright install --with-deps chromium

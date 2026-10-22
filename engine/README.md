@@ -664,4 +664,4 @@ It is cheap to run every time: games checked in the last 2 hours are skipped.
 
 
 ### make-admin and the Clerk instances
-`pnpm make-admin <email-or-phone>` looks people up in the **production** Clerk instance (`CLERK_SECRET_KEY_PROD` in `.env`, the www.roarbet.app accounts). Add `--dev` for an account on the development instance (localhost, Vercel previews, the github.io copy), which uses `CLERK_SECRET_KEY`.
+`pnpm make-admin <email-or-phone>` looks people up in the **production** Clerk instance (`CLERK_SECRET_KEY_PROD` in `.env`, the www.roarbet.app accounts). Add `--dev` for an account on the development instance (localhost and Vercel previews), which uses `CLERK_SECRET_KEY`.

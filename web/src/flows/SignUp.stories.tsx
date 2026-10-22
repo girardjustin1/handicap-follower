@@ -15,13 +15,13 @@ import { flowMeta } from './flowMeta';
 
 export default {
   title: 'Flows/Sign up',
-  ...flowMeta('A new user gives an email or phone, their name, a 21+ birthday and an @handle, confirms the code, sets a PIN, picks handicappers to follow, and lands on their feed. Nothing is created for anyone under 21.', [
+  ...flowMeta('A new user gives an email or phone and confirms the code right away, then gives their name, a 21+ birthday and an @handle, sets a PIN, picks handicappers to follow, and lands on their feed. The account is only created after the 21+ check, so nothing is created for anyone under 21.', [
     'Welcome',
     'Email or phone',
+    'Enter the code',
     'Your name',
     'Your birthday',
     'Choose your @handle',
-    'Enter the code',
     'Create your PIN',
     'Confirm your PIN',
     'Pick who to follow',
@@ -34,10 +34,10 @@ type Story = StoryObj;
 
 export const Welcome: Story = { ...Splash.Splash, name: '1 · Welcome' };
 export const Details: Story = { ...EnterInfo.EmailTyped, name: '2 · Email or phone' };
-export const YourName: Story = { ...Name.Typed, name: '3 · Your name' };
-export const YourBirthday: Story = { ...Birthday.Typed, name: '4 · Your birthday' };
-export const YourHandle: Story = { ...Handle.Available, name: '5 · Choose your @handle' };
-export const EnterCode: Story = { ...Code.ByEmail, name: '6 · Enter the code' };
+export const EnterCode: Story = { ...Code.ByEmail, name: '3 · Enter the code' };
+export const YourName: Story = { ...Name.Typed, name: '4 · Your name' };
+export const YourBirthday: Story = { ...Birthday.Typed, name: '5 · Your birthday' };
+export const YourHandle: Story = { ...Handle.Available, name: '6 · Choose your @handle' };
 export const CreatePin: Story = { ...Pin.CreateThreeDigits, name: '7 · Create your PIN' };
 export const ConfirmPin: Story = { ...Pin.Confirm, name: '8 · Confirm your PIN' };
 export const PickWhoToFollow: Story = { ...Onboard.PickedOne, name: '9 · Pick who to follow' };
