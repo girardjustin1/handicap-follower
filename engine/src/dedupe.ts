@@ -1,9 +1,12 @@
 /**
- * The same pick posted twice counts once: `pnpm dedupe` runs the shared check
+ * The same pick posted twice counts once: `pnpm run dedupe` runs the shared check
  * (supabase/functions/_shared/dedupe-core.ts) over every capper's last 7 days of picks.
  *
- *   pnpm dedupe              reject the repeats among the last 7 days of picks
- *   pnpm dedupe --dry-run    list them, write nothing
+ *   pnpm run dedupe              reject the repeats among the last 7 days of picks
+ *   pnpm run dedupe --dry-run    list them, write nothing
+ *
+ * Always with `run`: `pnpm dedupe` is pnpm's built-in lockfile command and never reaches this
+ * script (the launchd jobs called it that way from 2026-10-20 to 10-22, so nothing was checked).
  *
  * Runs after ingest in both launchd scripts, before alerts. Cody Brown's cloud X check runs the
  * same check on his own posts before it alerts anyone (x-check.ts).

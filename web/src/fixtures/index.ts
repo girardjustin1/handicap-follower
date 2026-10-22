@@ -228,7 +228,10 @@ export const handicappers: Handicapper[] = [
     bio: 'NBA player props from Sydney. A losing bettor for 10 years until they tracked every bet: +594 units over two seasons, all public. A free play every day.',
     followers: 0,
     following: 0,
-    sources: [{ kind: 'x', label: '@daft_previews', url: 'https://x.com/daft_previews' }],
+    sources: [
+      { kind: 'youtube', label: 'Daft Previews', url: 'https://www.youtube.com/@daftpreviews' },
+      { kind: 'x', label: '@daft_previews', url: 'https://x.com/daft_previews' },
+    ],
   },
   {
     id: 'potdjay',
