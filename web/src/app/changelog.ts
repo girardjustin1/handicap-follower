@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.38.0',
-    releasedAt: null,
+    releasedAt: '2026-10-22T22:34:57Z',
     title: 'Log in from any browser, code first',
     items: [
       'On a laptop or a wide browser window, ROAR is now the same app you see on a phone, as a column in the middle of the page. Before, it showed an internal design tool with a list of sample screens, and the log-in was pushed down the page.',
