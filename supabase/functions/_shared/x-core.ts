@@ -21,7 +21,7 @@ import {
  * GET /2/users/by on 2026-10-09). Any other X source in handicapper_sources is skipped:
  * reading an account costs X reads and Claude spend, so it is opted in here.
  */
-export const X_ACCOUNTS: Record<string, { userId: string; handle: string }> = {
+export const X_ACCOUNTS: Record<string, XAccount> = {
   kostos: { userId: '19860307', handle: 'TheKostos' },
   abebefe: { userId: '1898745205', handle: 'FemiAbebefe' },
   codybrown: { userId: '1556995661408735233', handle: 'CodyBrownBets' },
@@ -50,7 +50,26 @@ export const X_ACCOUNTS: Record<string, { userId: string; handle: string }> = {
   natealgopicks: { userId: '1721211317195829248', handle: 'NateAlgoPicks' },
   propbetguy: { userId: '1214023388605206529', handle: 'PropBetGuy' },
   sloprules: { userId: '423571492', handle: 'sloprules' },
+  // TJ Jordan (@thomasjordaniv, owner 2026-10-22): posts his picks as slip screenshots, mostly DFS
+  // pick'em (PrizePicks, Betr, Underdog, Courtside), tracked as parlays (owner's call). Heavy on
+  // promo for his UpsideTools software and win recaps, so the extractor gets a rule, and enough
+  // photos per run to read a day of slips.
+  tjjordan: {
+    userId: '397778150',
+    handle: 'thomasjordaniv',
+    maxImages: 40,
+    note: 'Most picks are DFS pick\'em slips (PrizePicks, Betr, Underdog, Sleeper, Courtside) shown as screenshots: each slip is ONE parlay with a leg per player prop (More = Over, Less = Under, the line as shown), named for the app and payout (e.g. "PrizePicks 6-pick 25x"); stated_price null unless American odds are shown. Sportsbook-style plays (Novig, a side, a total) are ordinary bets. Not bets: screenshots of the UpsideTools optimizer, Whale Watch or Live Betting tools that he does not say he played, win or cash-out screenshots ("BANG", "cashed", "$600,000", ✅), recaps of other people\'s wins, and promo/free-trial posts. "Link to tail 👇" posts carry no bet of their own.',
+  },
 };
+
+export interface XAccount {
+  userId: string;
+  handle: string;
+  /** A rule for the extractor about this account (like YOUTUBE_SHOWS.extractNote), or none. */
+  note?: string;
+  /** Photos per run for this account, when it posts its picks as images (default MAX_IMAGES). */
+  maxImages?: number;
+}
 /** Posts read per account per run (one or more pages of up to 100); the Mac's X_MAX_POSTS can raise it for a backfill. */
 export const MAX_POSTS_DEFAULT = 100;
 /** Photos sent to Claude per account per run (second request, only flagged posts). */
@@ -339,11 +358,12 @@ function postBlock(p: XPost, showPhotos: boolean) {
   return lines.join('\n');
 }
 
-export interface Account { name: string; handle: string }
+export interface Account { name: string; handle: string; note?: string }
+const aboutLine = (acct: Account) => (acct.note ? `\nAbout this account: ${acct.note}` : '');
 
 /** First request: every new post as text. */
 export function postsPrompt(acct: Account, posts: XPost[], readAt: Date): string {
-  return `Account: @${acct.handle} (${acct.name}). Bets in these posts are "own" with who = "${acct.name}", unless a rule says otherwise.
+  return `Account: @${acct.handle} (${acct.name}). Bets in these posts are "own" with who = "${acct.name}", unless a rule says otherwise.${aboutLine(acct)}
 Read on: ${etStamp(readAt.toISOString())}
 
 Posts, oldest first:
@@ -355,11 +375,14 @@ ${posts.map((p) => postBlock(p, false)).join('\n\n')}`;
 export function photosContent(acct: Account, posts: XPost[], maxImages = MAX_IMAGES): { content: ContentBlock[]; images: number } {
   const blocks: ContentBlock[] = [{
     type: 'text',
-    text: `Account: @${acct.handle} (${acct.name}). Bets in these posts are "own" with who = "${acct.name}", unless a rule says otherwise.
+    text: `Account: @${acct.handle} (${acct.name}). Bets in these posts are "own" with who = "${acct.name}", unless a rule says otherwise.${aboutLine(acct)}
 These posts' picks are in their photos, which are shown after each post. Read the bets from the photos and the words. image_checks must be empty.`,
   }];
   let images = 0;
   for (const p of posts) {
+    // Once some photos are in, a post whose photos don't all fit is left out rather than sent
+    // half-shown (its bet would be guessed). The first post always goes, up to the cap.
+    if (images > 0 && images + p.photos.length > maxImages) continue;
     blocks.push({ type: 'text', text: postBlock(p, true) });
     for (const ph of p.photos) {
       if (images >= maxImages) break;
@@ -525,7 +548,7 @@ export const emptyExistingX = (): Existing => ({ moments: [], ideas: [], legs: [
 
 /** Pass 1 (all posts, text) and, if it flags any, pass 2 (those posts' photos). Each pass is checked against the budget first. */
 export async function extractBatch(a: {
-  client: ClaudeClient; slug: string; acct: { userId: string; handle: string }; name: string; posts: XPost[]; readAt: Date; user: string;
+  client: ClaudeClient; slug: string; acct: XAccount; name: string; posts: XPost[]; readAt: Date; user: string;
   budget: SpendGuard; log: (s: string) => void; past: { input: number; output: number }[];
 }): Promise<BatchFile> {
   const started = Date.now();
@@ -537,7 +560,7 @@ export async function extractBatch(a: {
   let model = r1.model;
   if (checks.length) {
     const flagged = a.posts.filter((p) => checks.some((c) => c.post_id === p.id));
-    const { content, images } = photosContent({ name: a.name, handle: a.acct.handle }, flagged);
+    const { content, images } = photosContent({ name: a.name, handle: a.acct.handle, note: a.acct.note }, flagged, a.acct.maxImages ?? MAX_IMAGES);
     let inTok: number;
     try {
       inTok = await countInputTokens(a.client, X_SYSTEM, content as Content, X_SCHEMA);

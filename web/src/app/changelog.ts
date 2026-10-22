@@ -13,8 +13,18 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.37.0',
+    releasedAt: '2026-10-22T21:47:46Z',
+    title: 'Daft Previews on YouTube, and repeats really skipped',
+    items: [
+      'Daft Previews’ YouTube picks videos (NBA props, NFL games, WNBA parlays) now count alongside his X posts. His last two weeks are in.',
+      'New capper: TJ Jordan (@thomasjordaniv on X). He posts his picks as slip screenshots, which ROAR now reads; his PrizePicks and other pick’em slips count as parlays.',
+      'The same pick posted twice now counts once on every capper, as intended. The check had been silently skipped since Oct 20; 15 repeats from the last week were removed.',
+    ],
+  },
+  {
     version: '0.35.3',
-    releasedAt: '2026-10-21T20:32:41Z',
+    releasedAt: '2026-10-21T20:30:53Z',
     title: 'Repeats never send an alert',
     items: [
       'When a capper posts the same pick again (like an SGP re-posted at halftime), the repeat is now caught before anyone is alerted, including for Cody Brown, whose posts are read in the cloud.',
