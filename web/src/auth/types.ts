@@ -5,10 +5,13 @@
  * Screens never talk to either directly: App calls these methods and passes
  * `busy` / `error` down as props, so every state can be a story.
  *
- * The flow: start(identifier) asks whether the account exists. If it does, a
- * code is sent (next: 'code'). If not (next: 'signup'), the app collects name,
- * birthday and handle first, and only then createAccount() starts the Clerk
- * sign-up and sends the code — so nothing is created for someone under 21.
+ * The flow (owner, 2026-10-22: the code comes right after the phone or email):
+ * start(identifier) sends a code either way — a log-in code if the account
+ * exists (flow 'signIn'), a sign-up code if not (flow 'signUp'). verifyCode()
+ * then logs in (next: 'in'), or for a sign-up proves the number or email is
+ * theirs (next: 'profile', `verified`). The app collects name, birthday and
+ * handle, and only then createAccount() finishes the Clerk sign-up — so no
+ * account is created for someone under 21.
  */
 import { createContext, useContext } from 'react';
 import type { Identifier } from './format';
@@ -26,10 +29,14 @@ export interface AuthUser {
 }
 
 export type Fail = { ok: false; error: string; code?: string };
+/** No code is waiting (a reload, an old link): the code screen offers Start again. */
+export const NO_CODE_CODE = 'no_pending_code';
+export const NO_CODE = 'There’s no code waiting. Start again to get a new one.';
 export type AuthResult = { ok: true } | Fail;
-export type StartResult = { ok: true; next: 'code' | 'signup' } | Fail;
-/** `existing`: the identifier turned out to have an account after all, so a log-in code was sent instead. */
-export type CreateResult = { ok: true; existing: boolean } | Fail;
+/** A code is on its way; `flow` says whether it logs in or starts a sign-up. */
+export type StartResult = { ok: true; flow: 'signIn' | 'signUp' } | Fail;
+/** 'in': logged in. 'profile': a sign-up's code checked out; collect name, birthday and handle next. */
+export type VerifyResult = { ok: true; next: 'in' | 'profile' } | Fail;
 
 export interface AuthAdapter {
   kind: 'demo' | 'clerk';
@@ -37,14 +44,16 @@ export interface AuthAdapter {
   user: AuthUser | null;
   /** Where the pending code goes (and went), for "sent to (•••) •••-0100". */
   pending: Identifier | null;
-  /** Which flow the pending code belongs to. */
+  /** Which flow the pending code belongs to (null: no code was sent). */
   flow: 'signIn' | 'signUp' | null;
-  /** Look the identifier up; send a log-in code if it exists. */
+  /** A sign-up's code checked out: the app may ask for name, birthday and handle. */
+  verified: boolean;
+  /** Look the identifier up and send a code: log-in if it exists, sign-up if not. */
   start(id: Identifier): Promise<StartResult>;
-  /** New account for `pending`: start the sign-up with the name, and send the code. */
-  createAccount(name: { first: string; last: string }): Promise<CreateResult>;
-  /** Confirm the code for whichever flow is pending; on success the session is active. */
-  verifyCode(code: string): Promise<AuthResult>;
+  /** Finish the verified sign-up with the name; on success the session is active. */
+  createAccount(name: { first: string; last: string }): Promise<AuthResult>;
+  /** Confirm the code for whichever flow is pending. */
+  verifyCode(code: string): Promise<VerifyResult>;
   resendCode(): Promise<AuthResult>;
   signOut(): Promise<void>;
   /** Session token for Supabase (null in the demo or when signed out). */

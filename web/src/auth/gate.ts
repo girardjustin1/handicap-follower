@@ -25,6 +25,12 @@ export interface GateInput {
   lockedOut: boolean;
   /** Name, birthday and handle are all filled in (the sign-up draft). */
   draftReady: boolean;
+  /** A log-in or sign-up code was sent in this tab (the code screen has something to check). */
+  codeSent: boolean;
+  /** A sign-up's code checked out: name, birthday and handle may be asked. */
+  verified: boolean;
+  /** Demo only: any signed-out step may be opened directly (the prototype's Jump to). */
+  anyStep?: boolean;
 }
 
 export type Gate =
@@ -39,7 +45,12 @@ export function gate(g: GateInput): Gate {
   if (g.status === 'loading') return { kind: 'wait' };
   if (g.status === 'signedOut') {
     if (g.lockedOut) return { kind: 'steps', allowed: ['unlock'], target: 'unlock' };
-    return { kind: 'steps', allowed: SIGNED_OUT_STEPS, target: 'welcome' };
+    if (g.anyStep) return { kind: 'steps', allowed: SIGNED_OUT_STEPS, target: 'welcome' };
+    // Each step opens only once its turn has come, so an old link, a reload or Back never lands
+    // on a code screen with no code, or a birthday screen with no verified number (2026-10-22).
+    if (g.verified) return { kind: 'steps', allowed: ['welcome', 'start', ...PROFILE_STEPS], target: g.draftReady ? 'handle' : 'name' };
+    if (g.codeSent) return { kind: 'steps', allowed: ['welcome', 'start', 'code'], target: 'code' };
+    return { kind: 'steps', allowed: ['welcome', 'start'], target: 'welcome' };
   }
   const a = g.account;
   if (a.status === 'error') return { kind: 'error', message: a.error ?? 'Couldn’t load your account.' };

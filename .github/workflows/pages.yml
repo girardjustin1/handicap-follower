@@ -1,14 +1,14 @@
-# Publishes the clickable prototype and Storybook together, from the same commit:
-#   https://<owner>.github.io/<repo>/            → prototype
-#   https://<owner>.github.io/<repo>/storybook/  → Storybook
-# Nothing ships unless the Storybook ⇄ prototype sync test and every story render pass.
-name: Publish prototype + Storybook
+# The old github.io address only sends people to the real app (owner, 2026-10-22). It used to
+# publish a clickable prototype (on Clerk's test login) and Storybook there, public to anyone with
+# the link. Now:
+#   https://<owner>.github.io/<repo>/…  → https://www.roarbet.app (any path, the #route kept)
+#   Storybook                           → the private Vercel project roar-storybook (Vercel login)
+name: Redirect github.io to roarbet.app
 
 on:
   push:
-    # prototype-* branches publish too, so a PR can be tried on a phone before merging.
-    # There is one site: the most recent push wins.
-    branches: [main, 'prototype-*']
+    branches: [main]
+    paths: [.github/workflows/pages.yml]
   workflow_dispatch:
 
 permissions:
@@ -23,50 +23,34 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: web
     steps:
-      - uses: actions/checkout@v7
-
-      - uses: pnpm/action-setup@v6
-        with:
-          package_json_file: web/package.json
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: pnpm
-          cache-dependency-path: web/pnpm-lock.yaml
-
-      - run: pnpm install --frozen-lockfile
-
-      - name: Sync test — every screen has a story and a prototype route
-        run: pnpm test:sync
-
-      - name: Render every story
+      - name: Redirect page (every path, including 404s)
         run: |
-          pnpm exec playwright install --with-deps chromium
-          pnpm exec vitest run --project=storybook
-
-      - name: Build prototype + Storybook
-        run: pnpm build:pages
-        env:
-          # Custom domain (roarbet.app) serves from the root: set repo variables SITE_BASE=/ and
-          # SITE_URL=https://www.roarbet.app. Without them it builds for github.io/<repo>/.
-          VITE_BASE: ${{ vars.SITE_BASE || format('/{0}/', github.event.repository.name) }}
-          VITE_SITE_URL: ${{ vars.SITE_URL || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
-          # Public (publishable) values, set as repository Actions *variables*. When the
-          # Clerk key is empty the prototype falls back to demo login; Storybook never uses them.
-          VITE_CLERK_PUBLISHABLE_KEY: ${{ vars.VITE_CLERK_PUBLISHABLE_KEY }}
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          mkdir -p site
+          cat > site/index.html <<'HTML'
+          <!doctype html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1" />
+            <meta name="robots" content="noindex" />
+            <title>ROAR has moved</title>
+            <meta http-equiv="refresh" content="0; url=https://www.roarbet.app/" />
+            <link rel="canonical" href="https://www.roarbet.app/" />
+            <script>location.replace('https://www.roarbet.app/' + (location.hash.startsWith('#/') ? location.hash : ''));</script>
+            <style>body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:48px 16px;text-align:center;background:#0A0D16;color:#fff}a{color:#7C8CFF}</style>
+          </head>
+          <body>ROAR has moved to <a href="https://www.roarbet.app/">www.roarbet.app</a>.</body>
+          </html>
+          HTML
+          cp site/index.html site/404.html
+          printf 'User-agent: *\nDisallow: /\n' > site/robots.txt
 
       - uses: actions/configure-pages@v6
 
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: web/dist
+          path: site
 
   deploy:
     needs: build

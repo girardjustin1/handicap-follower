@@ -31,10 +31,15 @@ function commit(): string {
   }
 }
 
+// Vercel hands every build its git details as VITE_VERCEL_* (commit message, author login, repo,
+// branch, PR, project ids), and a dependency reads import.meta.env whole, so they all ended up in
+// the public bundle (found 2026-10-22). The app uses none of them: drop them before Vite loads env.
+for (const k of Object.keys(process.env)) if (k.startsWith('VITE_VERCEL_')) delete process.env[k];
+
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 // Absolute site URL for link previews in index.html (%VITE_SITE_URL%). Set per deploy;
-// defaults to the GitHub Pages address.
-process.env.VITE_SITE_URL ||= 'https://girardjustin1.github.io/handicap-follower';
+// defaults to the real site.
+process.env.VITE_SITE_URL ||= 'https://www.roarbet.app';
 
 export default defineConfig({
   // GitHub Pages serves the site under /<repo>/ — the workflow sets VITE_BASE.

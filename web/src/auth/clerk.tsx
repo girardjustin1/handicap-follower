@@ -4,13 +4,16 @@
  * main.tsx imports this file, so Storybook never loads Clerk.
  *
  * Log-in:  signIn.create({ identifier }) → phoneCode/emailCode.sendCode() → verifyCode() → finalize()
- * Sign-up: (create says form_identifier_not_found) → the app collects name, birthday, handle →
- *          signUp.create({ phoneNumber | emailAddress, firstName, lastName }) →
- *          verifications.sendPhoneCode/sendEmailCode() → verify…Code() → finalize()
+ * Sign-up: (create says form_identifier_not_found) → signUp.create({ phoneNumber | emailAddress }) →
+ *          verifications.sendPhoneCode/sendEmailCode() → verify…Code() → the app collects name,
+ *          birthday, handle → signUp.update({ firstName, lastName }) → finalize()
+ * The instance requires first and last name, so a verified sign-up stays "missing_requirements"
+ * (no user yet) until the name arrives after the 21+ check. If names were ever optional again,
+ * the code would finish the sign-up at once and the profile steps run signed in instead.
  */
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useAuth, useClerk, useSignIn, useSignUp, useUser } from '@clerk/react';
-import { AuthContext, type AuthAdapter, type Fail } from './types';
+import { AuthContext, NO_CODE, NO_CODE_CODE, type AuthAdapter, type Fail } from './types';
 import { toE164, type Identifier } from './format';
 
 interface ApiError {
@@ -65,11 +68,13 @@ export function ClerkAuthProvider({ children }: { children: ReactNode }) {
   const [flow, setFlowState] = useState<'signIn' | 'signUp' | null>(null);
   const [pending, setPending] = useState<Identifier | null>(null);
   const pendingRef = useRef<Identifier | null>(null);
+  const [verified, setVerified] = useState(false);
 
   const adapter = useMemo<AuthAdapter>(() => {
     const setFlow = (f: 'signIn' | 'signUp' | null) => {
       flowRef.current = f;
       setFlowState(f);
+      setVerified(false);
     };
     const setTarget = (id: Identifier | null) => {
       pendingRef.current = id;
@@ -98,51 +103,46 @@ export function ClerkAuthProvider({ children }: { children: ReactNode }) {
         : null,
       pending,
       flow,
+      verified,
 
       async start(id) {
         setFlow(null);
         setTarget(id);
         try {
           const c = await signIn.create({ identifier: clerkIdentifier(id) });
-          if (c.error) {
-            // With enumeration protection on "bulk", a single lookup still says plainly
-            // when there's no account (checked against the dev instance). That's the sign-up branch.
-            if (firstError(c.error).code === 'form_identifier_not_found') return { ok: true, next: 'signup' };
-            return fail(c.error);
+          if (!c.error) {
+            const sent = await sendSignInCode(id);
+            return sent ?? { ok: true, flow: 'signIn' };
           }
-          const sent = await sendSignInCode(id);
-          return sent ?? { ok: true, next: 'code' };
+          // With enumeration protection on "bulk", a single lookup still says plainly
+          // when there's no account (checked against the dev instance). That's the sign-up branch.
+          if (firstError(c.error).code !== 'form_identifier_not_found') return fail(c.error);
+          const u = await signUp.create(id.kind === 'phone' ? { phoneNumber: clerkIdentifier(id) } : { emailAddress: id.value });
+          if (u.error) return fail(u.error);
+          const r = id.kind === 'phone' ? await signUp.verifications.sendPhoneCode() : await signUp.verifications.sendEmailCode();
+          if (r.error) return fail(r.error);
+          setFlow('signUp');
+          return { ok: true, flow: 'signUp' };
         } catch (e) {
           return fail(e);
         }
       },
 
       async createAccount({ first, last }) {
-        const id = pendingRef.current;
-        if (!id) return { ok: false, error: 'Start again — go back and enter your phone or email.' };
+        if (flowRef.current !== 'signUp' || !verified) return { ok: false, error: NO_CODE, code: NO_CODE_CODE };
         try {
-          const c = await signUp.create({
-            ...(id.kind === 'phone' ? { phoneNumber: clerkIdentifier(id) } : { emailAddress: id.value }),
-            firstName: first,
-            lastName: last,
-          });
-          if (c.error) {
-            // The account exists after all (e.g. created in another tab meanwhile): log in instead.
-            if (firstError(c.error).code === 'form_identifier_exists') {
-              const s = await signIn.create({ identifier: clerkIdentifier(id) });
-              if (s.error) return fail(s.error);
-              const sent = await sendSignInCode(id);
-              return sent ?? { ok: true, existing: true };
-            }
-            return fail(c.error);
+          const u = await signUp.update({ firstName: first, lastName: last });
+          if (u.error) return fail(u.error);
+          if (signUp.status !== 'complete') {
+            return { ok: false, error: `Your account isn’t finished yet (${signUp.missingFields.join(', ') || signUp.status}). Start again.` };
           }
-          const r = id.kind === 'phone' ? await signUp.verifications.sendPhoneCode() : await signUp.verifications.sendEmailCode();
-          if (r.error) return fail(r.error);
-          setFlow('signUp');
-          return { ok: true, existing: false };
+          const f = await signUp.finalize(stay);
+          if (f.error) return fail(f.error);
         } catch (e) {
           return fail(e);
         }
+        setFlow(null);
+        return { ok: true };
       },
 
       async verifyCode(code) {
@@ -151,30 +151,35 @@ export function ClerkAuthProvider({ children }: { children: ReactNode }) {
           if (flowRef.current === 'signUp' && id) {
             const v = id.kind === 'phone' ? await signUp.verifications.verifyPhoneCode({ code }) : await signUp.verifications.verifyEmailCode({ code });
             if (v.error) return fail(v.error);
-            if (signUp.status !== 'complete') {
-              return { ok: false, error: `Your account isn’t finished yet (${signUp.missingFields.join(', ') || signUp.status}). Go back and try again.` };
+            // Names optional on the instance: the code alone finished the sign-up. Log in and
+            // let the profile steps run signed in.
+            if (signUp.status === 'complete') {
+              const f = await signUp.finalize(stay);
+              if (f.error) return fail(f.error);
+              setFlow(null);
+            } else {
+              setVerified(true);
             }
-            const f = await signUp.finalize(stay);
-            if (f.error) return fail(f.error);
-          } else if (flowRef.current === 'signIn' && id) {
+            return { ok: true, next: 'profile' };
+          }
+          if (flowRef.current === 'signIn' && id) {
             const v = id.kind === 'phone' ? await signIn.phoneCode.verifyCode({ code }) : await signIn.emailCode.verifyCode({ code });
             if (v.error) return fail(v.error);
             if (signIn.status !== 'complete') return { ok: false, error: `Couldn’t finish logging in (${signIn.status}).` };
             const f = await signIn.finalize(stay);
             if (f.error) return fail(f.error);
-          } else {
-            return { ok: false, error: 'There’s no code waiting. Go back and start again.' };
+            setFlow(null);
+            return { ok: true, next: 'in' };
           }
+          return { ok: false, error: NO_CODE, code: NO_CODE_CODE };
         } catch (e) {
           return fail(e);
         }
-        setFlow(null);
-        return { ok: true };
       },
 
       async resendCode() {
         const id = pendingRef.current;
-        if (!id || !flowRef.current) return { ok: false, error: 'There’s no code waiting. Go back and start again.' };
+        if (!id || !flowRef.current) return { ok: false, error: NO_CODE, code: NO_CODE_CODE };
         try {
           const r =
             flowRef.current === 'signUp'
@@ -194,7 +199,7 @@ export function ClerkAuthProvider({ children }: { children: ReactNode }) {
 
       getToken: async () => (await getToken()) ?? null,
     };
-  }, [signIn, signUp, isLoaded, isSignedIn, getToken, user, pending, flow, clerk]);
+  }, [signIn, signUp, isLoaded, isSignedIn, getToken, user, pending, flow, verified, clerk]);
 
   return <AuthContext.Provider value={adapter}>{children}</AuthContext.Provider>;
 }

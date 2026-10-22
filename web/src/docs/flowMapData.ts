@@ -72,12 +72,13 @@ export const NODES: FlowNode[] = [
 
 export const EDGES: FlowEdge[] = [
   { from: 'welcome', to: 'start', via: 'onStart', main: true },
-  { from: 'start', to: 'code', via: 'onNext', note: 'an account exists: log in', main: true },
-  { from: 'start', to: 'name', via: 'onNext', note: 'no account yet: sign up', main: true },
+  { from: 'start', to: 'code', via: 'onNext', note: 'sends a code: log-in if the account exists, sign-up if not', main: true },
+  { from: 'code', to: 'name', via: 'onSubmit', note: 'no account yet: the number is verified, sign up', main: true },
+  { from: 'code', to: 'start', via: 'onStartOver', note: 'no code waiting, or a different number', tableOnly: true },
   { from: 'name', to: 'birthday', via: 'onNext', main: true },
   { from: 'birthday', to: 'handle', via: 'onNext', note: 'under 21 stops here; nothing is created', main: true },
-  { from: 'handle', to: 'code', via: 'onNext', note: 'creates the Clerk sign-up and sends the code', main: true },
-  { from: 'code', to: 'pin', via: 'onSubmit', note: 'new accounts (or no PIN yet)', main: true },
+  { from: 'handle', to: 'pin', via: 'onNext', note: 'creates the account', main: true },
+  { from: 'code', to: 'pin', via: 'onSubmit', note: 'log in with no PIN yet', tableOnly: true },
   { from: 'code', to: 'feed', via: 'onSubmit', note: 'log in: back where the link pointed', tableOnly: true },
   { from: 'pin', to: 'onboard', via: 'onSubmit', main: true },
   { from: 'onboard', to: 'feed', via: 'onDone', main: true },
