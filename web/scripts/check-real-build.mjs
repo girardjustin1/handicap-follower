@@ -5,13 +5,18 @@
 //   VITE_CLERK_PUBLISHABLE_KEY=pk_test_ci pnpm exec vite build --outDir dist-real
 //   node scripts/check-real-build.mjs dist-real
 //
-// Fails if any of the Prototype controls' text is in the built JavaScript. `pnpm build` runs it too,
+// Fails if any of the Prototype controls' text, or Vercel's git details, is in the built JavaScript. `pnpm build` runs it too,
 // so Vercel (which builds with the key) refuses to deploy such a build. A demo build (no key) is
 // skipped: the prototype is the point there.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-const FORBIDDEN = ['Prototype controls', 'Live replay · Oct 8 show', 'Sign out · see the login flow', 'Reset votes, follows & comments'];
+const FORBIDDEN = [
+  // the Prototype controls panel
+  'Prototype controls', 'Live replay · Oct 8 show', 'Sign out · see the login flow', 'Reset votes, follows & comments',
+  // Vercel's git details (commit message, author, repo): stripped in vite.config.ts
+  'VITE_VERCEL_', 'girardjustin1', 'github.io/handicap-follower',
+];
 
 if (!process.env.VITE_CLERK_PUBLISHABLE_KEY) {
   console.log('skipped: demo build (no VITE_CLERK_PUBLISHABLE_KEY), the prototype belongs there');
