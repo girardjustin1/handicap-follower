@@ -6,7 +6,7 @@ import { screenMeta } from './storyData';
 export default { title: 'Screens/Login & sign-up/Code', ...screenMeta } satisfies Meta;
 type Story = StoryObj;
 
-const handlers = { onBack: fn(), onHelp: fn(), onResend: fn(), onSubmit: fn(), onEdit: fn() };
+const handlers = { onBack: fn(), onHelp: fn(), onResend: fn(), onSubmit: fn(), onEdit: fn(), onStartOver: fn() };
 const phone = '(•••) •••-0100';
 
 export const Empty: Story = { name: '3 · Code (empty)', render: () => <CodeScreen destination={phone} {...handlers} /> };
@@ -28,3 +28,7 @@ export const ResendAvailable: Story = { name: '3 · Code · resend available', r
 export const Sending: Story = { name: '3 · Code · sending a new one', render: () => <CodeScreen destination={phone} initialSeconds={0} sending {...handlers} /> };
 export const Resent: Story = { name: '3 · Code · new code sent', render: () => <CodeScreen destination={phone} notice="We sent a new code." {...handlers} /> };
 export const ByEmail: Story = { name: '3 · Code · by email', render: () => <CodeScreen destination="j•••••@example.com" via="email" {...handlers} /> };
+export const NoCodeWaiting: Story = {
+  name: '3 · Code · no code waiting (Start again)',
+  render: () => <CodeScreen destination="your phone" stale initialSeconds={0} error="There’s no code waiting. Start again to get a new one." {...handlers} />,
+};

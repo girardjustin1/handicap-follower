@@ -23,6 +23,8 @@ export function CodeScreen({
   onResend,
   onSubmit,
   onEdit,
+  stale = false,
+  onStartOver,
 }: {
   /** Masked phone or email, shown in the title. */
   destination: string;
@@ -47,6 +49,10 @@ export function CodeScreen({
   onSubmit?: (code: string) => void;
   /** The user changed the code (App clears a stale error). */
   onEdit?: () => void;
+  /** No code is waiting (a reload, an old link): the only way on is to start again. */
+  stale?: boolean;
+  /** Back to "Enter your info" for a new code — a different number, or after a dead end. */
+  onStartOver?: () => void;
 }) {
   const [code, setCode] = useState(onlyDigits(initialCode, CODE_LENGTH));
   const [left, restart] = useCountdown(initialSeconds);
@@ -71,14 +77,22 @@ export function CodeScreen({
       right={<HelpButton onClick={onHelp} />}
       footer={
         <>
-          <Typography aria-hidden variant="body2" sx={{ color: 'text.secondary', textAlign: 'center', mb: 1.5, fontVariantNumeric: 'tabular-nums' }}>
-            {left > 0 ? `You can request another code in ${left} second${left === 1 ? '' : 's'}` : 'Didn’t get it? You can request another code now.'}
-          </Typography>
-          <Box aria-live="polite" sx={srOnly}>{countdownAnnouncement(left)}</Box>
-          <Stack direction="row" spacing={1.5}>
-            <Pill tone="secondary" fullWidth disabled={left > 0 || busy} busy={sending} busyLabel="Sending a new code" onClick={resend}>Resend code</Pill>
-            <Pill fullWidth disabled={!ready || sending} busy={busy} busyLabel="Checking the code" onClick={submit}>Next</Pill>
-          </Stack>
+          {!stale && (
+            <>
+              <Typography aria-hidden variant="body2" sx={{ color: 'text.secondary', textAlign: 'center', mb: 1.5, fontVariantNumeric: 'tabular-nums' }}>
+                {left > 0 ? `You can request another code in ${left} second${left === 1 ? '' : 's'}` : 'Didn’t get it? You can request another code now.'}
+              </Typography>
+              <Box aria-live="polite" sx={srOnly}>{countdownAnnouncement(left)}</Box>
+            </>
+          )}
+          {stale ? (
+            <Pill fullWidth onClick={onStartOver}>Start again</Pill>
+          ) : (
+            <Stack direction="row" spacing={1.5}>
+              <Pill tone="secondary" fullWidth disabled={left > 0 || busy} busy={sending} busyLabel="Sending a new code" onClick={resend}>Resend code</Pill>
+              <Pill fullWidth disabled={!ready || sending} busy={busy} busyLabel="Checking the code" onClick={submit}>Next</Pill>
+            </Stack>
+          )}
         </>
       }
     >
@@ -101,7 +115,10 @@ export function CodeScreen({
       <Typography variant="body2" sx={{ color: 'text.secondary', mt: 2 }}>
         {via === 'text' ? 'Texts can take a minute. Check that the number is right, or go back and use email.' : 'Check your spam folder if it isn’t in your inbox.'}
       </Typography>
-      <Box sx={{ mt: 2 }}><TextLink onClick={onHelp}>Need help logging in?</TextLink></Box>
+      <Stack spacing={1.5} sx={{ mt: 2, alignItems: 'flex-start' }}>
+        {onStartOver && !stale && <TextLink onClick={onStartOver}>Use a different {via === 'text' ? 'number' : 'email'}</TextLink>}
+        <TextLink onClick={onHelp}>Need help logging in?</TextLink>
+      </Stack>
       {sampleCode && <AutofillHint>Prototype: tap the field to fill a code. Any 6 digits work, except 000000.</AutofillHint>}
     </Page>
   );

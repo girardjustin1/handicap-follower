@@ -13,10 +13,17 @@ and comments are sample data. Nothing is saved or sent.
 
 ## Where to see it
 
-| What | Local | Hosted (GitHub Pages) |
+| What | Local | Hosted |
 | --- | --- | --- |
-| Clickable prototype | `pnpm prototype` → http://localhost:5317 | `https://girardjustin1.github.io/handicap-follower/` |
-| Storybook | `pnpm storybook` → http://localhost:6006 | `https://girardjustin1.github.io/handicap-follower/storybook/` |
+| The app (real log-in) | — | https://www.roarbet.app (Vercel project `roar`) |
+| Clickable prototype (sample data) | `pnpm prototype` → http://localhost:5317, with no Clerk key in `.env.local` | not hosted |
+| Storybook | `pnpm storybook` → http://localhost:6006 | Vercel project `roar-storybook`, behind a Vercel login |
+
+The prototype's frame and "Prototype controls" exist only in a build with no Clerk key; the real
+site is the phone layout at every width, and `pnpm build` fails if the controls ever end up in a
+build that has a key (`web/scripts/check-real-build.mjs`). The old github.io address only
+redirects to www.roarbet.app (since 2026-10-22: it was public, on Clerk's test log-in, and had
+Storybook with it).
 
 Every screen has a link, e.g. `…/#/inbox`, `…/#/idea/i-ravens`, `…/#/thread/take/t-sam`.
 On a phone, Share → Add to Home Screen for an app-like icon.
@@ -25,9 +32,8 @@ On a phone, Share → Add to Home Screen for an app-like icon.
 
 They are the same code. `web/src/prototype/manifest.ts` lists every screen; the prototype's
 "Jump to" panel and Storybook's **Prototype** section read from it, and
-`web/src/prototype/sync.test.ts` fails if a screen is missing a story or a route. The Pages
-workflow only publishes after that test and every story render pass, and it builds the
-prototype and Storybook from the same commit.
+`web/src/prototype/sync.test.ts` fails if a screen is missing a story or a route. Pull-request
+checks run that test and every story render before anything merges.
 
 ## Develop
 
@@ -37,7 +43,7 @@ pnpm install
 pnpm prototype        # clickable prototype on :5317 (also on your Wi-Fi, for phones)
 pnpm storybook        # component + screen library on :6006
 pnpm test             # sync test + render every story
-pnpm build:pages      # what GitHub Pages publishes (prototype + storybook in dist/)
+pnpm build            # the real site's build (what Vercel runs), with the prototype check
 ```
 
 ## Log-in and sign-up

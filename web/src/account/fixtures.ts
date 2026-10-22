@@ -4,7 +4,7 @@
  */
 import type { AccountSnapshot, Contact, DeviceSession } from './types';
 
-export const DEMO_INVITE_URL = 'https://girardjustin1.github.io/handicap-follower/';
+export const DEMO_INVITE_URL = 'https://www.roarbet.app/';
 
 export const EMAIL: Contact = { id: 'em-1', kind: 'email', value: 'jordan@example.com', verified: true, primary: true };
 export const PHONE: Contact = { id: 'ph-1', kind: 'phone', value: '+12015550188', verified: true, primary: true };

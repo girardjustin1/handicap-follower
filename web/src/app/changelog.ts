@@ -13,8 +13,19 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.38.0',
+    releasedAt: null,
+    title: 'Log in from any browser, code first',
+    items: [
+      'On a laptop or a wide browser window, ROAR is now the same app you see on a phone, as a column in the middle of the page. Before, it showed an internal design tool with a list of sample screens, and the log-in was pushed down the page.',
+      'Signing up sends the text code right after you enter your number. Then you add your name, birthday and @handle.',
+      'Log-in steps open only in order, so an old link can no longer land you on a code screen with no code. If you do reach a dead end, a Start again button takes you back to enter your number.',
+      'The old GitHub Pages address now just sends you to www.roarbet.app, and your account details are no longer readable in the site’s code.',
+    ],
+  },
+  {
     version: '0.37.0',
-    releasedAt: '2026-10-22T21:47:46Z',
+    releasedAt: '2026-10-22T22:00:22Z',
     title: 'Daft Previews on YouTube, and repeats really skipped',
     items: [
       'Daft Previews’ YouTube picks videos (NBA props, NFL games, WNBA parlays) now count alongside his X posts. His last two weeks are in.',
