@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.37.0',
-    releasedAt: null,
+    releasedAt: '2026-10-22T21:47:46Z',
     title: 'Daft Previews on YouTube, and repeats really skipped',
     items: [
       'Daft Previews’ YouTube picks videos (NBA props, NFL games, WNBA parlays) now count alongside his X posts. His last two weeks are in.',
