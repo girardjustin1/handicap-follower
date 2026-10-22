@@ -31,7 +31,8 @@ echo "=== $(date '+%Y-%m-%d %H:%M:%S %Z') captions"
 # perl alarm: a hung yt-dlp or extract can't hold the lock past 40 minutes.
 /usr/bin/perl -e 'alarm shift; exec @ARGV' 2400 pnpm -s ingest --spend --max-usd 2 --x-daily-usd 10 || echo "ingest exited $?"
 # The same pick posted twice (X and YouTube) counts once, before anyone is alerted.
-pnpm -s dedupe || echo "dedupe exited $?"
+# `run`: plain `pnpm dedupe` is pnpm's own lockfile command, so the check never ran (until 2026-10-22).
+pnpm -s run dedupe || echo "dedupe exited $?"
 pnpm -s notify --no-daily || echo "notify exited $?"
 pnpm -s push || echo "push exited $?"
 echo "=== $(date '+%H:%M:%S') end"

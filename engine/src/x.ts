@@ -160,7 +160,7 @@ export async function ingestX(o: IngestXOptions): Promise<{ rows: XRow[]; xCalls
       // 2. Extract the new posts (paid)
       if (fresh.length) {
         const client = o.client ?? new Anthropic();
-        const user = postsPrompt({ name, handle: acct.handle }, fresh, o.now);
+        const user = postsPrompt({ name, handle: acct.handle, note: acct.note }, fresh, o.now);
         let inputTokens: number;
         try {
           inputTokens = await countInputTokens(client, X_SYSTEM, user, X_SCHEMA);
@@ -171,11 +171,11 @@ export async function ingestX(o: IngestXOptions): Promise<{ rows: XRow[]; xCalls
         const est = xEstimate(inputTokens, past);
         const photoPosts = fresh.filter((p) => p.photos.length).length;
         // Worst case for the photo pass, reserved up front so a flagged slip is never left unread for budget.
-        const photoUsd = photoPosts ? claudeCost(Math.min(MAX_IMAGES, fresh.reduce((n, p) => n + p.photos.length, 0)) * IMAGE_TOKENS + 2000, X_MIN_OUTPUT_TOKENS) : 0;
+        const photoUsd = photoPosts ? claudeCost(Math.min(acct.maxImages ?? MAX_IMAGES, fresh.reduce((n, p) => n + p.photos.length, 0)) * IMAGE_TOKENS + 2000, X_MIN_OUTPUT_TOKENS) : 0;
         const row: XRow = { slug, id: `x:${batchId(slug, fresh)}`, title: `@${acct.handle} · ${fresh.length} new post${fresh.length === 1 ? '' : 's'}`, aired: etDate(maxPost(fresh).created_at), status: '', est, pending: true };
         rows.push(row);
         o.log(`  estimate: ${inputTokens.toLocaleString()} input tokens · ~${est.outputTokens.toLocaleString()} output · ~$${est.totalUsd.toFixed(3)}`);
-        if (photoPosts) o.log(`  ${photoPosts} post${photoPosts === 1 ? '' : 's'} with photos — sent to Claude only if the first pass flags them (≤ ${MAX_IMAGES} photos, ≤ ~$${photoUsd.toFixed(3)} more)`);
+        if (photoPosts) o.log(`  ${photoPosts} post${photoPosts === 1 ? '' : 's'} with photos — sent to Claude only if the first pass flags them (≤ ${acct.maxImages ?? MAX_IMAGES} photos, ≤ ~$${photoUsd.toFixed(3)} more)`);
         if (o.mode === 'dry-run') {
           row.status = 'new posts — would extract';
         } else {

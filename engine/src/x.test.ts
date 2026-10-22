@@ -220,6 +220,24 @@ describe('x — post → bet mapping', () => {
     assert.equal(content.filter((b) => b.type === 'image').length, 3);
   });
 
+  it('leaves out a later post whose photos would not all fit', () => {
+    const ph = (id: string, n: number) => post(id, 'slip', { photos: Array.from({ length: n }, (_, i) => ({ key: `${id}${i}`, url: `https://pbs.twimg.com/media/${id}-${i}.jpg`, alt: null })) });
+    const { content, images } = photosContent({ name: 'TJ Jordan', handle: 'thomasjordaniv' }, [ph('1', 2), ph('2', 2), ph('3', 1)], 3);
+    assert.equal(images, 3);
+    const text = content.filter((b) => b.type === 'text').map((b) => (b as { text: string }).text).join('\n');
+    assert.match(text, /<post id="1"/);
+    assert.ok(!/<post id="2"/.test(text), 'post 2 (2 photos, 1 slot left) is left out');
+    assert.match(text, /<post id="3"/);
+  });
+
+  it("adds an account's own rule to both passes", () => {
+    const acct = { name: 'TJ Jordan', handle: 'thomasjordaniv', note: 'Pick\'em slips are parlays.' };
+    assert.match(postsPrompt(acct, [post('1', 'NFL PrizePicks 🎯')], new Date('2026-10-22T16:00:00Z')), /About this account: Pick'em slips are parlays\./);
+    const { content } = photosContent(acct, [post('1', 'slip', { photos: [{ key: 'k', url: 'https://pbs.twimg.com/media/a.jpg', alt: null }] })]);
+    assert.match((content[0] as { text: string }).text, /About this account: Pick'em slips are parlays\./);
+    assert.ok(!/About this account/.test(postsPrompt({ name: 'Nick Kostos', handle: 'TheKostos' }, [post('1', 'x')], new Date())));
+  });
+
   it('estimates output from past X batches, else ≈ input with a floor', () => {
     assert.equal(xEstimate(2000, []).outputTokens, 4000);
     assert.equal(xEstimate(10_000, []).outputTokens, 10_000);
