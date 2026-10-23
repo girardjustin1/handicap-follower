@@ -81,6 +81,12 @@ export const X_ACCOUNTS: Record<string, XAccount> = {
     handle: 'PropKitchen',
     note: 'Each "PK Dish #N", "NBA/NFL Prop #N" or "PROP OF THE DAY" post is one bet (🍽️ marks a pick; names and lines may be in bold Unicode letters, read them as plain text). A "Prop Menu" lists the day\'s picks again: extract each 🍽️ line as its own bet. Chalkboard, PrizePicks, Courtside, ParlayPlay or Betr combos, slips and boosted parlays are ONE parlay each, a leg per prop. Not bets: giveaways ("$50 to a random LIKE"), promo codes and deposit offers, VIP or Discord ads, and memes.',
   },
+  // Gavin McHugh (@gavinmchughh, owner 2026-10-23), host of Hold The Phone: his own X posts too.
+  gavinmchugh: {
+    userId: '1362608139040776200',
+    handle: 'gavinmchughh',
+    note: 'He hosts Hold The Phone. Posts that list the show\'s results ("UPDATE: Texans +2.5 ✅ …", "thank you hold the phone ✅") are recaps, not new bets. Clips, reposts of the show and jokes are not bets.',
+  },
 };
 
 export interface XAccount {
