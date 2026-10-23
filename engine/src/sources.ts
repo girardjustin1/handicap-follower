@@ -48,6 +48,15 @@ export const YOUTUBE_SHOWS: Record<string, { tab: Tab | Tab[]; hosts: string[]; 
   sloprules: { tab: 'videos', hosts: ['John Hyslop', 'Slop'] },
   // Just Gridiron: Peter Appel with professional bettors Corbie Craig and Adam Trigger, credited as
   // one capper. Every video is a picks video (NFL every-game best bets, ATTD picks, TNF/MNF, college).
+  // Calling Our Shot (222K subscribers): a daily betting show, credited as one capper. Picks
+  // videos only (NBA daily picks, NFL weekly/game picks, props, parlays); talk episodes skipped.
+  callingourshot: {
+    tab: 'videos',
+    hosts: ['Calling Our Shot'],
+    titleMatch: /\bpicks\b|\bprops?\b|\bparlays?\b|\bbest bets?\b/i,
+    extractNote: 'Everyone who gives picks on this show is a Calling Our Shot host: credit every pick to the show (attribution own, who "Calling Our Shot"), never as a guest.',
+    notes: ['Calling Our Shot: only picks videos (picks, props, parlays); talk episodes are skipped.'],
+  },
   justgridiron: { tab: 'videos', hosts: ['Peter Appel', 'Peter', 'Corbie Craig', 'Corbie', 'Adam Trigger', 'Adam', 'Just Gridiron'] },
   // Daft Previews (Sydney): daily NBA player-prop videos, NFL game and weekly picks, WNBA picks
   // and parlays, on Videos. Interviews and betting talks ("I Asked a $500K Sports Bettor…",
