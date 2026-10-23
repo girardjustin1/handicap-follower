@@ -74,6 +74,13 @@ export const X_ACCOUNTS: Record<string, XAccount> = {
     handle: 'IntelliPickz',
     note: 'The picks are the "POTD" posts ("🏀 NBA POTD 🏀 Christian Braun “O” 6.0 Rebounds + Assists"): “O” = Over, “U” = Under. Their "📈 54% Lean Over" is the model\'s confidence, not a soft lean: a POTD is a full own pick (attribution own, never lean). "Simulation:" posts and "we simulated it 50,000 times" game sims are model output, not bets: skip them. "FOOTY POTD 👇" posts with only a link name no bet. Research heatmaps, promo and free-trial posts are not bets.',
   },
+  // PropKitchen (@PropKitchen, owner 2026-10-23): daily NBA/NFL props ("PK Dish #N", "Prop of the
+  // Day"), a "Prop Menu" of the day's card, and DFS combos; lots of ✅ recaps and giveaways.
+  propkitchen: {
+    userId: '1752783290220650496',
+    handle: 'PropKitchen',
+    note: 'Each "PK Dish #N", "NBA/NFL Prop #N" or "PROP OF THE DAY" post is one bet (🍽️ marks a pick; names and lines may be in bold Unicode letters, read them as plain text). A "Prop Menu" lists the day\'s picks again: extract each 🍽️ line as its own bet. Chalkboard, PrizePicks, Courtside, ParlayPlay or Betr combos, slips and boosted parlays are ONE parlay each, a leg per prop. Not bets: giveaways ("$50 to a random LIKE"), promo codes and deposit offers, VIP or Discord ads, and memes.',
+  },
 };
 
 export interface XAccount {

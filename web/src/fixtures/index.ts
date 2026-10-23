@@ -81,6 +81,8 @@ import jgAvatar from '../assets/cappers/justgridiron.jpg';
 import jgBanner from '../assets/cappers/justgridiron-banner.jpg';
 import ipAvatar from '../assets/cappers/intellipickz.jpg';
 import ipBanner from '../assets/cappers/intellipickz-banner.jpg';
+import pkAvatar from '../assets/cappers/propkitchen.jpg';
+import pkBanner from '../assets/cappers/propkitchen-banner.jpg';
 
 export const handicappers: Handicapper[] = [
   {
@@ -615,6 +617,21 @@ export const handicappers: Handicapper[] = [
     followers: 0,
     following: 0,
     sources: [{ kind: 'x', label: '@IntelliPickz', url: 'https://x.com/IntelliPickz' }],
+  },
+  {
+    id: 'propkitchen',
+    kind: 'handicapper',
+    name: 'PropKitchen',
+    handle: 'PropKitchen',
+    hue: '#16A34A',
+    avatarUrl: pkAvatar,
+    bannerUrl: pkBanner,
+    verified: false,
+    tagline: 'Daily NBA & NFL props, served hot 🧑‍🍳',
+    bio: 'Serving daily NBA, NFL, MLB and WNBA props: a few "PK Dishes" a day, a full prop menu, and DFS combos on Chalkboard and PrizePicks.',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'x', label: '@PropKitchen', url: 'https://x.com/PropKitchen' }],
   },
   {
     id: 'martyhurney',

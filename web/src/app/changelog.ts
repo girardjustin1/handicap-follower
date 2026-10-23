@@ -15,8 +15,9 @@ export const CHANGELOG: Release[] = [
   {
     version: '0.40.0',
     releasedAt: null,
-    title: 'New capper: IntelliPickz',
+    title: 'New cappers: IntelliPickz and PropKitchen',
     items: [
+      'PropKitchen (@PropKitchen on X): a few NBA and NFL “PK Dish” props a day, plus DFS combos tracked as parlays. Their last two weeks are in.',
       'IntelliPickz (@IntelliPickz on X): a data-driven pick of the day for the NBA, NFL, NHL and MLB. Their last two weeks are in; their game simulations aren’t counted as bets.',
     ],
   },
