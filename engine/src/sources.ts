@@ -46,6 +46,9 @@ export const YOUTUBE_SHOWS: Record<string, { tab: Tab | Tab[]; hosts: string[]; 
   // John Hyslop ("Slop"), Slop's Locks: every video is a picks video (SGPs, parlays, "Play of
   // the Century"). His X posts (@sloprules) are read too.
   sloprules: { tab: 'videos', hosts: ['John Hyslop', 'Slop'] },
+  // Just Gridiron: Peter Appel with professional bettors Corbie Craig and Adam Trigger, credited as
+  // one capper. Every video is a picks video (NFL every-game best bets, ATTD picks, TNF/MNF, college).
+  justgridiron: { tab: 'videos', hosts: ['Peter Appel', 'Peter', 'Corbie Craig', 'Corbie', 'Adam Trigger', 'Adam', 'Just Gridiron'] },
   // Daft Previews (Sydney): daily NBA player-prop videos, NFL game and weekly picks, WNBA picks
   // and parlays, on Videos. Interviews and betting talks ("I Asked a $500K Sports Bettor…",
   // "Why Your Parlays Always Lose…") have no picks and are skipped. His X posts are read too.

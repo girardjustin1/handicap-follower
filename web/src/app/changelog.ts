@@ -15,9 +15,10 @@ export const CHANGELOG: Release[] = [
   {
     version: '0.39.0',
     releasedAt: null,
-    title: 'New capper: Matty Betss',
+    title: 'New cappers: Matty Betss and Just Gridiron',
     items: [
       'Matty Betss (@MattyBetss on X): UFC and NFL big-payout parlays, live bets and ladders. His last two weeks are in.',
+      'Just Gridiron (YouTube): Peter Appel with pro bettors Corbie Craig and Adam Trigger, with NFL and college best bets, anytime-TD picks and Thursday and Monday night plays. The last week is in.',
     ],
   },
   {
