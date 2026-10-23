@@ -11,22 +11,24 @@ import { PersonAvatar } from './social';
 import { srOnly } from './a11y';
 
 const FLAME = '#F26B1D';
+/** The losing-streak colour (🧊): cool, so a cold run reads apart from a single red loss. */
+const ICE = '#0284C7';
 export const lastNText = (s: Streak) => `${s.lastN.won}-${s.lastN.lost}${s.lastN.push ? `-${s.lastN.push}` : ''}`;
 export const streakSpoken = (s: Streak) =>
   `${s.hot ? 'On a hot streak. ' : ''}${s.run ? `${s.run.length} straight ${s.run.kind === 'won' ? 'wins' : 'losses'}. ` : ''}Last ${s.last.length}: ${s.lastN.won} won, ${s.lastN.lost} lost${s.lastN.push ? `, ${s.lastN.push} push` : ''}.`;
 
 /** 🔥 in the avatar's top-right corner while the capper is hot. */
-export function FlameAvatar({ person, size, hot }: { person: Handicapper; size: number; hot: boolean }) {
+export function FlameAvatar({ person, size, hot, cold = false }: { person: Handicapper; size: number; hot: boolean; cold?: boolean }) {
   const badge = Math.round(size * 0.42);
   return (
     <Box sx={{ position: 'relative', width: size, height: size, flexShrink: 0 }}>
       <PersonAvatar person={person} size={size} />
-      {hot && (
+      {(hot || cold) && (
         <Box aria-hidden sx={{
           position: 'absolute', top: -Math.round(size * 0.06), right: -Math.round(size * 0.06), width: badge, height: badge,
           borderRadius: 99, bgcolor: 'background.default', boxShadow: '0 1px 4px rgba(15,20,40,0.25)',
           display: 'grid', placeItems: 'center', fontSize: Math.round(badge * 0.62), lineHeight: 1,
-        }}>🔥</Box>
+        }}>{hot ? '🔥' : '🧊'}</Box>
       )}
     </Box>
   );
@@ -47,7 +49,7 @@ export function StreakStream({ s, size = 'sm' }: { s: Streak; size?: 'sm' | 'lg'
   const empty = Math.max(0, LAST_N - cells.length);
   const lg = size === 'lg';
   const line = s.run?.kind === 'won' && s.run.length >= 3 ? `🔥 ${s.run.length} straight wins`
-    : s.run?.kind === 'lost' && s.run.length >= 3 ? `${s.run.length} straight losses`
+    : s.run?.kind === 'lost' && s.run.length >= 3 ? `🧊 ${s.run.length} straight losses`
       : `Last ${s.last.length}`;
   return (
     <Box sx={{ mt: lg ? 0 : 1.25, borderRadius: 3, bgcolor: 'background.subtle', px: lg ? 2 : 1.5, pt: lg ? 1.5 : 1.1, pb: lg ? 1.25 : 0.9 }}>
@@ -63,7 +65,7 @@ export function StreakStream({ s, size = 'sm' }: { s: Streak; size?: 'sm' | 'lg'
           </Stack>
         </Stack>
         <Box sx={{ borderTop: 1, borderColor: 'divider', mt: lg ? 1.25 : 0.9, pt: lg ? 1 : 0.75, display: 'flex', justifyContent: 'space-between' }}>
-          <Typography variant="caption" sx={{ fontWeight: 700, color: s.hot ? FLAME : 'text.secondary' }}>{line}</Typography>
+          <Typography variant="caption" sx={{ fontWeight: 700, color: s.hot ? FLAME : s.cold ? ICE : 'text.secondary' }}>{line}</Typography>
           <Typography variant="caption" color="text.secondary" sx={{ fontVariantNumeric: 'tabular-nums' }}>{lastNText(s)} last {s.last.length}</Typography>
         </Box>
       </Box>
