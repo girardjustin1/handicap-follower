@@ -13,8 +13,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.42.0',
+    releasedAt: '2026-10-23T09:54:34Z',
+    title: 'New capper: Calling Our Shot',
+    items: [
+      'Calling Our Shot (YouTube, 222K subscribers): a daily betting show with NBA and NFL picks, player props and a weekly parlay. Their last two weeks are in.',
+    ],
+  },
+  {
     version: '0.41.0',
-    releasedAt: '2026-10-23T09:47:10Z',
+    releasedAt: '2026-10-23T09:46:00Z',
     title: 'Find the cold cappers, and filter open bets by type',
     items: [
       'Cappers › Sort › Coldest puts the longest current losing streak first. A new 🧊 Cold streak chip shows only cappers on 3 or more straight losses, with 🧊 on their card.',

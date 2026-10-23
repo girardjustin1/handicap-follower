@@ -83,6 +83,7 @@ import ipAvatar from '../assets/cappers/intellipickz.jpg';
 import ipBanner from '../assets/cappers/intellipickz-banner.jpg';
 import pkAvatar from '../assets/cappers/propkitchen.jpg';
 import pkBanner from '../assets/cappers/propkitchen-banner.jpg';
+import cosAvatar from '../assets/cappers/callingourshot.jpg';
 
 export const handicappers: Handicapper[] = [
   {
@@ -632,6 +633,20 @@ export const handicappers: Handicapper[] = [
     followers: 0,
     following: 0,
     sources: [{ kind: 'x', label: '@PropKitchen', url: 'https://x.com/PropKitchen' }],
+  },
+  {
+    id: 'callingourshot',
+    kind: 'handicapper',
+    name: 'Calling Our Shot',
+    handle: 'CallingOurShot',
+    hue: '#BE123C',
+    avatarUrl: cosAvatar,
+    verified: false,
+    tagline: 'Daily best bets · NBA, NFL & college football',
+    bio: 'A daily sports betting show with best bets and picks across the NBA, NFL, MLB and college football. Best known for player props, plus a weekly “help you retire” parlay.',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'youtube', label: 'Calling Our Shot', url: 'https://www.youtube.com/@CallingOurShot' }],
   },
   {
     id: 'martyhurney',

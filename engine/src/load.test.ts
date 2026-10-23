@@ -264,6 +264,7 @@ describe('CHANNELS', () => {
     assert.equal(slug("Slop's Locks"), 'sloprules');
     assert.equal(slug('Daft Previews'), 'daftpreviews');
     assert.equal(slug('Just Gridiron '), 'justgridiron');
+    assert.equal(slug('Calling Our Shot'), 'callingourshot');
     assert.equal(slug('Some Other Show'), undefined);
   });
 });
