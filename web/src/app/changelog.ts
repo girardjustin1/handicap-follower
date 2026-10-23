@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.43.0',
-    releasedAt: null,
+    releasedAt: '2026-10-23T11:15:49Z',
     title: 'Hold The Phone, split by person',
     items: [
       'Hold The Phone’s panel now has a record per person: Gavin McHugh, Keyshawn Johnson, Danny and Loops. Every pick from the show is credited to whoever said it, so the show no longer has both sides of a game on one record.',
