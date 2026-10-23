@@ -86,6 +86,9 @@ import pkBanner from '../assets/cappers/propkitchen-banner.jpg';
 import cosAvatar from '../assets/cappers/callingourshot.jpg';
 import gavinAvatar from '../assets/cappers/gavinmchugh.jpg';
 import keyshawnAvatar from '../assets/cappers/keyshawnjohnson.jpg';
+import keyshawnBanner from '../assets/cappers/keyshawnjohnson-banner.jpg';
+import dannyAvatar from '../assets/cappers/htpdanny.jpg';
+import dannyBanner from '../assets/cappers/htpdanny-banner.jpg';
 
 export const handicappers: Handicapper[] = [
   {
@@ -676,6 +679,7 @@ export const handicappers: Handicapper[] = [
     handle: 'keyshawn',
     hue: '#9F1239',
     avatarUrl: keyshawnAvatar,
+    bannerUrl: keyshawnBanner,
     verified: false,
     tagline: 'On the Hold The Phone Monday panel',
     bio: 'USC legend and the 1996 No. 1 overall pick. Gives his side on every game on Hold The Phone’s Monday opening-lines show.',
@@ -687,11 +691,13 @@ export const handicappers: Handicapper[] = [
     id: 'htpdanny',
     kind: 'handicapper',
     name: 'Danny (Hold The Phone)',
-    handle: 'HoldThe_Phone',
+    handle: 'GlueGuy_Sports',
     hue: '#4338CA',
+    avatarUrl: dannyAvatar,
+    bannerUrl: dannyBanner,
     verified: false,
-    tagline: 'Co-host of Hold The Phone',
-    bio: 'Danny, a Hold The Phone co-host: his picks from the show.',
+    tagline: 'Co-host of Hold The Phone · the Glue Guy',
+    bio: 'Danny, “Glue Guy”, a Hold The Phone co-host from Venice, California: his picks from the show.',
     followers: 0,
     following: 0,
     sources: [{ kind: 'youtube', label: 'Hold The Phone', url: 'https://www.youtube.com/@HoldthePhoneShow' }],

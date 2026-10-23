@@ -13,8 +13,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.43.1',
+    releasedAt: null,
+    title: 'Hold The Phone panel photos',
+    items: [
+      'Danny (@GlueGuy_Sports) and Keyshawn Johnson now show their own photos and cover images from X.',
+    ],
+  },
+  {
     version: '0.43.0',
-    releasedAt: '2026-10-23T11:15:49Z',
+    releasedAt: '2026-10-23T11:15:44Z',
     title: 'Hold The Phone, split by person',
     items: [
       'Hold The Phone’s panel now has a record per person: Gavin McHugh, Keyshawn Johnson, Danny and Loops. Every pick from the show is credited to whoever said it, so the show no longer has both sides of a game on one record.',
