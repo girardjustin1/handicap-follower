@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.40.0',
-    releasedAt: null,
+    releasedAt: '2026-10-23T09:42:39Z',
     title: 'New cappers: IntelliPickz and PropKitchen',
     items: [
       'PropKitchen (@PropKitchen on X): a few NBA and NFL “PK Dish” props a day, plus DFS combos tracked as parlays. Their last two weeks are in.',
