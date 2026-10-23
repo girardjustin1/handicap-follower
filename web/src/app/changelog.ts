@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.43.1',
-    releasedAt: null,
+    releasedAt: '2026-10-23T11:36:15Z',
     title: 'Hold The Phone panel photos',
     items: [
       'Danny (@GlueGuy_Sports) and Keyshawn Johnson now show their own photos and cover images from X.',
