@@ -64,7 +64,7 @@ export const CHANNELS: { match: RegExp; slug: string; hosts: string[] }[] = [
   { match: /calling our shot/i, slug: 'callingourshot', hosts: ['Calling Our Shot'] },
   { match: /just gridiron/i, slug: 'justgridiron', hosts: ['Peter Appel', 'Peter', 'Corbie Craig', 'Corbie', 'Adam Trigger', 'Adam', 'Just Gridiron'] },
   { match: /sportsline/i, slug: 'sportsline', hosts: ['Sia Nejad', 'Mike McClure', 'Matt Snyder', 'Snyper', 'Buckets', 'Brad Thomas', 'R.J. White', 'RJ White', 'Mackenzie Brooks', 'Larry Hartstein', 'Eric Cohen', 'Dave Richard', 'Propstarz', 'A-Max', 'A-Mags', 'Will Brinson', 'Chip Patterson', 'Mikey B', 'Meg Shapiro', 'Calvin Wetzel', 'Danny Brasco', 'Emory Hunt', 'Todd Fuhrman', 'Tom Casale', "Ally O'Neal", 'SportsLine'] },
-  { match: /hold the phone/i, slug: 'holdthephone', hosts: ['Gavin', 'Gavin McHugh', 'Loops', 'Loop', 'Danny', 'Dr. Locks', 'Glue Guy', 'Hold The Phone'] },
+  { match: /hold the phone/i, slug: 'holdthephone', hosts: ['Hold The Phone'] },
 ];
 
 export interface AliasRow { handicapper_id: string; alias: string; match: 'attribution' | 'mention' }

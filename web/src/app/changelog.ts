@@ -13,8 +13,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.43.0',
+    releasedAt: '2026-10-23T11:15:49Z',
+    title: 'Hold The Phone, split by person',
+    items: [
+      'Hold The Phone’s panel now has a record per person: Gavin McHugh, Keyshawn Johnson, Danny and Loops. Every pick from the show is credited to whoever said it, so the show no longer has both sides of a game on one record.',
+    ],
+  },
+  {
     version: '0.42.0',
-    releasedAt: '2026-10-23T09:54:34Z',
+    releasedAt: '2026-10-23T09:54:26Z',
     title: 'New capper: Calling Our Shot',
     items: [
       'Calling Our Shot (YouTube, 222K subscribers): a daily betting show with NBA and NFL picks, player props and a weekly parlay. Their last two weeks are in.',
