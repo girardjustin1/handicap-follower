@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.41.0',
-    releasedAt: null,
+    releasedAt: '2026-10-23T09:47:10Z',
     title: 'Find the cold cappers, and filter open bets by type',
     items: [
       'Cappers › Sort › Coldest puts the longest current losing streak first. A new 🧊 Cold streak chip shows only cappers on 3 or more straight losses, with 🧊 on their card.',
