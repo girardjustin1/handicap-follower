@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.42.0',
-    releasedAt: null,
+    releasedAt: '2026-10-23T09:54:34Z',
     title: 'New capper: Calling Our Shot',
     items: [
       'Calling Our Shot (YouTube, 222K subscribers): a daily betting show with NBA and NFL picks, player props and a weekly parlay. Their last two weeks are in.',
