@@ -53,3 +53,36 @@ export const openIdeas: BetIdea[] = [
   ...listIdeas,
   ...OPEN.flatMap(([h, starts, sport]) => starts.map((t, k) => pendingAt(h, k, t, sport))),
 ];
+
+/**
+ * SAMPLE cold streaks (the Coldest sort and 🧊 Cold streak chip): every fourth capper, offset by
+ * two from the hot ones, ends on 3–5 straight losses instead. Same records otherwise.
+ */
+export const coldListIdeas: BetIdea[] = (() => {
+  const cold = new Map(handicappers.filter((_, hi) => hi % 4 === 2).map((h) => [h.id, 3 + ([...h.id].length % 3)]));
+  const mine = new Map<string, BetIdea[]>();
+  for (const i of listIdeas) mine.set(i.handicapperId, [...(mine.get(i.handicapperId) ?? []), i]);
+  return listIdeas.map((i) => {
+    const run = cold.get(i.handicapperId);
+    const list = mine.get(i.handicapperId)!;
+    return run && list.length > run && list.indexOf(i) >= list.length - run ? { ...i, result: 'lost' as const } : i;
+  });
+})();
+
+/** SAMPLE open bets of every kind, for the Bet type chip: [capper, hours from now, sport, bet type]. */
+const TYPED: [string, number, Sport, BetIdea['betType']][] = [
+  ['hedginghenry', 3.5, 'NCAAF', 'spread'],
+  ['hedginghenry', 6, 'NCAAF', 'parlay'],
+  ['zl0ckz21', 7.5, 'NBA', 'player_prop'],
+  ['propitlikeit', 28, 'NBA', 'player_prop'],
+  ['propitlikeit', 31, 'NBA', 'parlay'],
+  ['codybrown', 121, 'NFL', 'parlay'],
+  ['cowherd', 3, 'NFL', 'spread'],
+  ['cowherd', 6, 'NFL', 'total'],
+  ['cowherd', 125, 'NFL', 'teaser'],
+  ['kostos', 26, 'NFL', 'anytime_td'],
+];
+export const typedOpenIdeas: BetIdea[] = [
+  ...coldListIdeas,
+  ...TYPED.map(([h, t, sport, betType], k) => ({ ...pendingAt(h, 100 + k, t, sport), betType })),
+];

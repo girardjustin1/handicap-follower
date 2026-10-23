@@ -6,7 +6,7 @@ import type { BetIdea } from '../domain/types';
 import { handicappers, ideas } from '../fixtures';
 import { screenMeta } from './storyData';
 import { streakIdeas } from '../fixtures/streaks';
-import { LIST_NOW, listIdeas, openIdeas } from '../fixtures/capperList';
+import { LIST_NOW, coldListIdeas, listIdeas, openIdeas, typedOpenIdeas } from '../fixtures/capperList';
 
 export default { title: 'Screens/Cappers/Cappers', ...screenMeta } satisfies Meta;
 type Story = StoryObj;
@@ -56,3 +56,26 @@ const open = (name: string, extra: Partial<Parameters<typeof CappersScreen>[0]> 
 export const OpenBetsList = open('Open bets · on the cards (Hottest)');
 export const OpenBetsOnly = open('Open bets · filter on', { initialFilter: { ...NO_FILTER, openOnly: true } });
 export const OpenBetsStreak = open('Open bets · On a streak + Open bets', { initialFilter: { ...NO_FILTER, streakOnly: true, openOnly: true } });
+
+// Coldest & 🧊 Cold streak (owner, 2026-10-23): longest current losing streak first; the chip keeps
+// only cappers on 3+ straight losses. SAMPLE cold runs (fixtures/capperList.ts coldListIdeas).
+const cold = (name: string, extra: Partial<Parameters<typeof CappersScreen>[0]> = {}): Story => ({
+  name,
+  render: () => <CappersScreen handicappers={handicappers} ideas={coldListIdeas} now={LIST_NOW} following={['kostos', 'abebefe', 'allin', 'codybrown', 'hedginghenry']} onToggleFollow={fn()} onOpen={fn()} {...extra} />,
+});
+export const SortColdest = cold('Coldest · sorted by losing streak', { initialSort: 'cold' });
+export const ColdStreakChip = cold('Coldest · 🧊 Cold streak chip on', { initialSort: 'cold', initialFilter: { ...NO_FILTER, coldOnly: true } });
+export const SortSheetColdest = cold('Coldest · in the Sort sheet', { initialSort: 'cold', initialSortOpen: true });
+
+// Bet type (owner, 2026-10-23): which kinds of open bet count: Straight, Props, Parlays, Teasers.
+// Choosing any turns Open bets on, and each card counts only those ("1 open parlay"). SAMPLE open
+// bets of every kind (fixtures/capperList.ts typedOpenIdeas).
+const typed = (name: string, extra: Partial<Parameters<typeof CappersScreen>[0]> = {}): Story => ({
+  name,
+  render: () => <CappersScreen handicappers={handicappers} ideas={typedOpenIdeas} now={LIST_NOW} following={['kostos', 'abebefe', 'allin', 'codybrown', 'hedginghenry']} onToggleFollow={fn()} onOpen={fn()} {...extra} />,
+});
+export const BetTypeSheetOpen = typed('Bet type · the sheet', { initialFilter: { ...NO_FILTER, openOnly: true }, initialBetTypeOpen: true });
+export const BetTypeParlays = typed('Bet type · Parlays', { initialFilter: { ...NO_FILTER, openOnly: true, betTypes: ['parlays'] } });
+export const BetTypeProps = typed('Bet type · Props', { initialFilter: { ...NO_FILTER, openOnly: true, betTypes: ['props'] } });
+export const BetTypeStraightTeasers = typed('Bet type · Straight + Teasers', { initialFilter: { ...NO_FILTER, openOnly: true, betTypes: ['straight', 'teasers'] } });
+export const BetTypeColdProps = typed('Bet type · Coldest with open props', { initialSort: 'cold', initialFilter: { ...NO_FILTER, openOnly: true, betTypes: ['props'] } });
