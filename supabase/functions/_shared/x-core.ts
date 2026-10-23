@@ -60,6 +60,13 @@ export const X_ACCOUNTS: Record<string, XAccount> = {
     maxImages: 40,
     note: 'Most picks are DFS pick\'em slips (PrizePicks, Betr, Underdog, Sleeper, Courtside) shown as screenshots: each slip is ONE parlay with a leg per player prop (More = Over, Less = Under, the line as shown), named for the app and payout (e.g. "PrizePicks 6-pick 25x"); stated_price null unless American odds are shown. Sportsbook-style plays (Novig, a side, a total) are ordinary bets. Not bets: screenshots of the UpsideTools optimizer, Whale Watch or Live Betting tools that he does not say he played, win or cash-out screenshots ("BANG", "cashed", "$600,000", ✅), recaps of other people\'s wins, and promo/free-trial posts. "Link to tail 👇" posts carry no bet of their own.',
   },
+  // Matty Betss (@MattyBetss, owner 2026-10-22): UFC and NFL, big parlays and live bets, mostly
+  // in the post's words, some on slip photos. Runs a free survivor contest (@Home_of_Fight).
+  mattybetss: {
+    userId: '845762639498264577',
+    handle: 'MattyBetss',
+    note: 'Survivor picks (his free @Home_of_Fight survivor contest, "my survivor pick") are a free game, not bets: skip them. Live bets ("Commanders +13.5 live $11,000 -110") are bets. Ladders ("3 pts ladder - 3,4,5 threes") are one bet per rung. Promo for Novig, Whatnot card giveaways, Discord and sweepstakes casinos, and memorabilia pulls are not bets.',
+  },
 };
 
 export interface XAccount {

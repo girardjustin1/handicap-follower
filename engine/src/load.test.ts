@@ -263,6 +263,7 @@ describe('CHANNELS', () => {
     assert.equal(slug('DK DFS'), 'dkdfs');
     assert.equal(slug("Slop's Locks"), 'sloprules');
     assert.equal(slug('Daft Previews'), 'daftpreviews');
+    assert.equal(slug('Just Gridiron '), 'justgridiron');
     assert.equal(slug('Some Other Show'), undefined);
   });
 });
