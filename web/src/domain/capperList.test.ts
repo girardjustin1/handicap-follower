@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { BetIdea, Handicapper } from './types';
 import { handicappers, ideas } from '../fixtures';
-import { MIN_GRADED, NO_FILTER, activeFilters, capperRows, filterCappers, isOpen, sortCappers } from './capperList';
+import { MIN_GRADED, NO_FILTER, activeFilters, capperRows, filterCappers, isOpen, kindOf, openOf, sortCappers } from './capperList';
 
 const NOW = Date.parse('2026-10-20T16:00:00Z');
 const h = (id: string, extra: Partial<Handicapper> = {}): Handicapper => ({ ...handicappers[0], id, name: id, followers: 0, sources: [{ kind: 'x', label: id, url: '' }], ...extra });
@@ -26,6 +26,13 @@ describe('sortCappers', () => {
   });
   it('on a streak puts the longest current win run first', () => {
     expect(order('hot')[0]).toBe('streaky');
+  });
+  it('coldest puts the longest current losing run first, then the worst last 10', () => {
+    expect(order('cold')).toEqual(['cold', 'big', 'streaky', 'small']); // big's run is L1; then 40% before 100%
+  });
+  it('the Cold streak filter keeps only 3+ straight losses', () => {
+    expect(filterCappers(rows, { ...NO_FILTER, coldOnly: true }, []).map((r) => r.h.id)).toEqual(['cold']);
+    expect(activeFilters({ ...NO_FILTER, coldOnly: true })).toBe(1);
   });
   it('most active counts bets on games in the last two weeks', () => {
     expect(order('active').at(-1)).toBe('cold');
@@ -75,5 +82,27 @@ describe('open bets', () => {
     expect(filterCappers(rows, { ...NO_FILTER, openOnly: true }, []).map((r) => r.h.id)).toEqual(['open']);
     expect(filterCappers(rows, { ...NO_FILTER, openOnly: true, streakOnly: true }, []).map((r) => r.h.id)).toEqual(['open']);
     expect(activeFilters({ ...NO_FILTER, openOnly: true, streakOnly: true })).toBe(2);
+  });
+});
+
+describe('open bet types', () => {
+  const HR = 3_600_000;
+  const typed = (id: string, k: number, inHours: number, betType: BetIdea['betType']): BetIdea =>
+    ({ ...ideas[0], id: `${id}-t${k}`, handicapperId: id, guestId: undefined, attribution: 'own', result: 'pending', betType,
+      legs: [{ ...ideas[0].legs[0], game: { ...ideas[0].legs[0].game, startsAt: new Date(NOW + inHours * HR).toISOString() } }] });
+  const rows = capperRows([h('a'), h('b')], [typed('a', 0, 5, 'parlay'), typed('a', 1, 2, 'spread'), typed('b', 0, 3, 'anytime_td'), typed('b', 1, -1, 'parlay')], NOW);
+  const row = (id: string) => rows.find((r) => r.h.id === id)!;
+  it('groups bet types', () => {
+    expect(['spread', 'moneyline', 'total', 'player_prop', 'anytime_td', 'parlay', 'teaser'].map((t) => kindOf(t as BetIdea['betType'])))
+      .toEqual(['straight', 'straight', 'straight', 'props', 'props', 'parlays', 'teasers']);
+  });
+  it('counts only the chosen kinds, with their own next start', () => {
+    expect(openOf(row('a'))).toEqual({ count: 2, next: new Date(NOW + 2 * HR).toISOString(), kinds: ['straight', 'parlays'] });
+    expect(openOf(row('a'), ['parlays'])).toEqual({ count: 1, next: new Date(NOW + 5 * HR).toISOString(), kinds: ['parlays'] });
+  });
+  it('filters to cappers with an open bet of those kinds (a started parlay does not count)', () => {
+    expect(filterCappers(rows, { ...NO_FILTER, betTypes: ['parlays'] }, []).map((r) => r.h.id)).toEqual(['a']);
+    expect(filterCappers(rows, { ...NO_FILTER, betTypes: ['props', 'teasers'] }, []).map((r) => r.h.id)).toEqual(['b']);
+    expect(activeFilters({ ...NO_FILTER, openOnly: true, betTypes: ['props', 'teasers'] })).toBe(2);
   });
 });

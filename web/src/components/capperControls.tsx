@@ -1,6 +1,6 @@
 /**
- * Sort & filter for the Cappers list: a row of chips (Sort ▾, Open bets, 🔥 On a streak, Following, sports)
- * and the Sort sheet. The rules live in domain/capperList.ts.
+ * Sort & filter for the Cappers list: a row of chips (Sort ▾, Open bets, Bet type ▾, 🔥 On a streak,
+ * 🧊 Cold streak, Following, sports), the Sort sheet and the Bet type sheet. The rules live in domain/capperList.ts.
  */
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -11,7 +11,7 @@ import CheckRounded from '@mui/icons-material/CheckRounded';
 import KeyboardArrowDownRounded from '@mui/icons-material/KeyboardArrowDownRounded';
 import ScheduleRounded from '@mui/icons-material/ScheduleRounded';
 import SwapVertRounded from '@mui/icons-material/SwapVertRounded';
-import { SORTS, SPORT_GROUPS, type CapperFilter, type CapperSort, type SportGroup } from '../domain/capperList';
+import { OPEN_KINDS, SORTS, SPORT_GROUPS, type CapperFilter, type CapperSort, type OpenKind, type SportGroup } from '../domain/capperList';
 import { BottomSheet, SheetBody } from './settings';
 
 export const sortLabel = (s: CapperSort) => SORTS.find((x) => x.key === s)!.label;
@@ -58,14 +58,55 @@ export function SortSheet({ open, value, onChange, onClose }: { open: boolean; v
   );
 }
 
+/** "Bet type", "Props", "Props +1". */
+export function betTypeLabel(kinds: OpenKind[] = []) {
+  if (!kinds.length) return 'Bet type';
+  const first = OPEN_KINDS.find((k) => kinds.includes(k.key))!.label;
+  return kinds.length === 1 ? first : `${first} +${kinds.length - 1}`;
+}
+
+/** Which kinds of open bet count: several can be on. Choosing any turns Open bets on. */
+export function BetTypeSheet({ open, value = [], onChange, onClose }: { open: boolean; value?: OpenKind[]; onChange: (kinds: OpenKind[]) => void; onClose: () => void }) {
+  const toggle = (k: OpenKind) => onChange(value.includes(k) ? value.filter((x) => x !== k) : OPEN_KINDS.map((x) => x.key).filter((x) => x === k || value.includes(x)));
+  return (
+    <BottomSheet open={open} onClose={onClose} label="Open bet types">
+      <Stack direction="row" sx={{ alignItems: 'baseline', justifyContent: 'space-between', mb: 0.5 }}>
+        <Typography variant="h6" component="h2">Open bet type</Typography>
+        <Button onClick={onClose} sx={{ fontWeight: 700 }}>Done</Button>
+      </Stack>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>Show cappers with an open bet of these kinds. Pick as many as you like.</Typography>
+      <SheetBody>
+        <Box role="group" aria-label="Open bet types" sx={{ mx: -2.5 }}>
+          {OPEN_KINDS.map((k) => {
+            const on = value.includes(k.key);
+            return (
+              <ButtonBase key={k.key} role="checkbox" aria-checked={on} onClick={() => toggle(k.key)}
+                sx={{ display: 'flex', width: '100%', justifyContent: 'space-between', textAlign: 'left', px: 2.5, py: 1.25 }}>
+                <Box>
+                  <Typography sx={{ fontWeight: 700 }}>{k.label}</Typography>
+                  <Typography variant="caption" color="text.secondary">{k.hint}</Typography>
+                </Box>
+                {on && <CheckRounded sx={{ color: 'primary.main' }} />}
+              </ButtonBase>
+            );
+          })}
+        </Box>
+        {value.length > 0 && <Button onClick={() => onChange([])} sx={{ mt: 1, fontWeight: 700 }}>Any bet type</Button>}
+      </SheetBody>
+    </BottomSheet>
+  );
+}
+
 /** One row of chips: Sort ▾ first, then quick filters. Scrolls sideways. */
-export function ChipBar({ sort, filter, onSort, onFilter }: { sort: CapperSort; filter: CapperFilter; onSort: () => void; onFilter: (f: CapperFilter) => void }) {
+export function ChipBar({ sort, filter, onSort, onBetTypes, onFilter }: { sort: CapperSort; filter: CapperFilter; onSort: () => void; onBetTypes?: () => void; onFilter: (f: CapperFilter) => void }) {
   const sportChip = (s: SportGroup) => <Chip key={s} on={filter.sports.includes(s)} onClick={() => onFilter({ ...filter, sports: filter.sports.includes(s) ? filter.sports.filter((x) => x !== s) : [...filter.sports, s] })}>{s}</Chip>;
   return (
     <Stack direction="row" spacing={1} sx={{ px: 2, pb: 1.5, overflowX: 'auto', scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}>
       <Chip on={false} onClick={onSort} icon={<SwapVertRounded sx={{ fontSize: 18 }} />}>{sortLabel(sort)}<KeyboardArrowDownRounded sx={{ fontSize: 18, ml: -0.25 }} /></Chip>
-      <Chip on={!!filter.openOnly} onClick={() => onFilter({ ...filter, openOnly: !filter.openOnly })} icon={<ScheduleRounded sx={{ fontSize: 18 }} />}>Open bets</Chip>
-      <Chip on={filter.streakOnly} onClick={() => onFilter({ ...filter, streakOnly: !filter.streakOnly })}>🔥 On a streak</Chip>
+      <Chip on={!!filter.openOnly} onClick={() => onFilter({ ...filter, openOnly: !filter.openOnly, betTypes: filter.openOnly ? [] : filter.betTypes })} icon={<ScheduleRounded sx={{ fontSize: 18 }} />}>Open bets</Chip>
+      {onBetTypes && <Chip on={!!filter.betTypes?.length} onClick={onBetTypes}>{betTypeLabel(filter.betTypes)}<KeyboardArrowDownRounded sx={{ fontSize: 18, ml: -0.25 }} /></Chip>}
+      <Chip on={filter.streakOnly} onClick={() => onFilter({ ...filter, streakOnly: !filter.streakOnly, coldOnly: false })}>🔥 On a streak</Chip>
+      <Chip on={!!filter.coldOnly} onClick={() => onFilter({ ...filter, coldOnly: !filter.coldOnly, streakOnly: false })}>🧊 Cold streak</Chip>
       <Chip on={filter.following === 'following'} onClick={() => onFilter({ ...filter, following: filter.following === 'following' ? 'all' : 'following' })}>Following</Chip>
       {SPORT_GROUPS.map(sportChip)}
     </Stack>

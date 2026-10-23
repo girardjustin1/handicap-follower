@@ -13,8 +13,8 @@ import { BottomNav, FeedTopBar, Screen, type NavKey } from '../components/chrome
 import { srOnly } from '../components/a11y';
 import { FlameAvatar, StreakStream } from '../components/streak';
 import { useState } from 'react';
-import { NO_FILTER, capperRows, filterCappers, sortCappers, type CapperFilter, type CapperSort } from '../domain/capperList';
-import { ChipBar, SortSheet } from '../components/capperControls';
+import { NO_FILTER, OPEN_KINDS, capperRows, filterCappers, openOf, sortCappers, type CapperFilter, type CapperSort } from '../domain/capperList';
+import { BetTypeSheet, ChipBar, SortSheet } from '../components/capperControls';
 import { useRemembered } from '../components/screenMemory';
 
 interface Props {
@@ -31,6 +31,8 @@ interface Props {
   initialFilter?: CapperFilter;
   /** Storybook: open the Sort sheet. */
   initialSortOpen?: boolean;
+  /** Stories: open with the Bet type sheet showing. */
+  initialBetTypeOpen?: boolean;
 }
 
 type Rec = { won: number; lost: number; push: number };
@@ -43,32 +45,37 @@ const fmtNext = (iso: string, now: number) =>
   fmtDay(iso, now) === 'Today' ? `today ${fmtKickoff(iso).replace(/^\w+,?\s*/, '')}` : fmtKickoff(iso);
 const spoken = (r: Rec) => `Record ${r.won} won, ${r.lost} lost${r.push ? `, ${r.push} push` : ''}${winPct(r) === null ? '' : `, ${winPct(r)}% won`}`;
 
-export function CappersScreen({ handicappers, ideas, following, onToggleFollow, onOpen, onNavigate, now = Date.now(), initialSort = 'hot', initialFilter = NO_FILTER, initialSortOpen = false }: Props) {
+export function CappersScreen({ handicappers, ideas, following, onToggleFollow, onOpen, onNavigate, now = Date.now(), initialSort = 'hot', initialFilter = NO_FILTER, initialSortOpen = false, initialBetTypeOpen = false }: Props) {
   // Back from a profile returns to the same sort and filters (screenMemory).
   const [sort, setSort] = useRemembered<CapperSort>('cappers.sort', initialSort);
   const [filter, setFilter] = useRemembered<CapperFilter>('cappers.filter', initialFilter);
   const [sortOpen, setSortOpen] = useState(initialSortOpen);
+  const [typesOpen, setTypesOpen] = useState(initialBetTypeOpen);
   const shown = sortCappers(filterCappers(capperRows(handicappers, ideas, now), filter, following), sort);
   return (
     <Screen top={<FeedTopBar title="Cappers" />} nav={<BottomNav value="cappers" onChange={onNavigate} />}>
       <Typography variant="body2" color="text.secondary" sx={{ px: 2.5, pb: 1 }}>
         Follow a handicapper and every bet they name — on air or on X — lands in your feed with the lines attached.
       </Typography>
-      <ChipBar sort={sort} filter={filter} onSort={() => setSortOpen(true)} onFilter={setFilter} />
+      <ChipBar sort={sort} filter={filter} onSort={() => setSortOpen(true)} onBetTypes={() => setTypesOpen(true)} onFilter={setFilter} />
       {!shown.length && (
         <Box sx={{ px: 2.5, py: 4, textAlign: 'center' }}>
           <Typography color="text.secondary">No cappers match these filters.</Typography>
           <Button onClick={() => setFilter(NO_FILTER)} sx={{ mt: 1, fontWeight: 700 }}>Clear filters</Button>
         </Box>
       )}
-      {shown.map(({ h, stats: s, streak: st, open, nextStart }) => {
+      {shown.map((row) => {
+        const { h, stats: s, streak: st } = row;
+        // Under a Bet type filter only those kinds count: "1 open parlay · next starts …".
+        const { count: open, next: nextStart, kinds } = openOf(row, filter.betTypes);
+        const noun = kinds.length === 1 ? OPEN_KINDS.find((k) => k.key === kinds[0])! : null;
         const graded = s.won + s.lost + s.push;
         const pct = winPct(s);
         const on = following.includes(h.id);
         return (
           <Box key={h.id} sx={{ px: 2, py: 1.75, borderBottom: 1, borderColor: 'divider' }}>
             <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-              <ButtonBase onClick={() => onOpen?.(h)} sx={{ borderRadius: 99, overflow: 'visible' }}><FlameAvatar person={h} size={52} hot={st.hot} /></ButtonBase>
+              <ButtonBase onClick={() => onOpen?.(h)} sx={{ borderRadius: 99, overflow: 'visible' }}><FlameAvatar person={h} size={52} hot={st.hot} cold={st.cold} /></ButtonBase>
               <ButtonBase onClick={() => onOpen?.(h)} sx={{ flex: 1, minWidth: 0, display: 'block', textAlign: 'left' }}>
                 <Typography variant="subtitle1" noWrap>{h.name}</Typography>
                 <Typography variant="caption" color="text.secondary" noWrap component="div">@{h.handle} · {fmtCount(h.followers)} followers</Typography>
@@ -100,7 +107,7 @@ export function CappersScreen({ handicappers, ideas, following, onToggleFollow, 
               <ButtonBase onClick={() => onOpen?.(h)} sx={{ mt: 1, width: '100%', justifyContent: 'flex-start', gap: 0.75, px: 1.5, py: 0.9, borderRadius: 3, border: 1, borderColor: 'divider', color: 'primary.main' }}>
                 <ScheduleRounded sx={{ fontSize: 18 }} />
                 <Typography variant="caption" sx={{ fontWeight: 700, flex: 1, textAlign: 'left' }}>
-                  {open} open {open === 1 ? 'bet' : 'bets'}
+                  {open} open {filter.betTypes?.length && noun ? (open === 1 ? noun.one : noun.many) : open === 1 ? 'bet' : 'bets'}
                   <Box component="span" sx={{ color: 'text.secondary', fontWeight: 500 }}> · next starts {fmtNext(nextStart, now)}</Box>
                 </Typography>
                 <ChevronRightRounded sx={{ fontSize: 18, color: 'text.secondary' }} />
@@ -110,6 +117,7 @@ export function CappersScreen({ handicappers, ideas, following, onToggleFollow, 
         );
       })}
       <SortSheet open={sortOpen} value={sort} onChange={setSort} onClose={() => setSortOpen(false)} />
+      <BetTypeSheet open={typesOpen} value={filter.betTypes} onChange={(betTypes) => setFilter({ ...filter, betTypes, openOnly: betTypes.length ? true : filter.openOnly })} onClose={() => setTypesOpen(false)} />
     </Screen>
   );
 }
