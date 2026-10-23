@@ -79,6 +79,8 @@ import mattyAvatar from '../assets/cappers/mattybetss.jpg';
 import mattyBanner from '../assets/cappers/mattybetss-banner.jpg';
 import jgAvatar from '../assets/cappers/justgridiron.jpg';
 import jgBanner from '../assets/cappers/justgridiron-banner.jpg';
+import ipAvatar from '../assets/cappers/intellipickz.jpg';
+import ipBanner from '../assets/cappers/intellipickz-banner.jpg';
 
 export const handicappers: Handicapper[] = [
   {
@@ -598,6 +600,21 @@ export const handicappers: Handicapper[] = [
     followers: 0,
     following: 0,
     sources: [{ kind: 'youtube', label: 'Just Gridiron', url: 'https://www.youtube.com/@JustGridironFans' }],
+  },
+  {
+    id: 'intellipickz',
+    kind: 'handicapper',
+    name: 'IntelliPickz',
+    handle: 'IntelliPickz',
+    hue: '#65A30D',
+    avatarUrl: ipAvatar,
+    bannerUrl: ipBanner,
+    verified: false,
+    tagline: 'A data-driven POTD every day · NBA, NFL, NHL, MLB',
+    bio: 'A sports research tool’s pick of the day for each sport, built from hit rates, matchups and simulations, posted with the model’s lean.',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'x', label: '@IntelliPickz', url: 'https://x.com/IntelliPickz' }],
   },
   {
     id: 'martyhurney',

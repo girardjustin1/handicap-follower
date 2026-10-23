@@ -67,6 +67,13 @@ export const X_ACCOUNTS: Record<string, XAccount> = {
     handle: 'MattyBetss',
     note: 'Survivor picks (his free @Home_of_Fight survivor contest, "my survivor pick") are a free game, not bets: skip them. Live bets ("Commanders +13.5 live $11,000 -110") are bets. Ladders ("3 pts ladder - 3,4,5 threes") are one bet per rung. Promo for Novig, Whatnot card giveaways, Discord and sweepstakes casinos, and memorabilia pulls are not bets.',
   },
+  // IntelliPickz (@IntelliPickz, owner 2026-10-23): a research tool's account. One "POTD" a day per
+  // sport, written out in the post; model simulations and win recaps around them.
+  intellipickz: {
+    userId: '1750381947971403776',
+    handle: 'IntelliPickz',
+    note: 'The picks are the "POTD" posts ("🏀 NBA POTD 🏀 Christian Braun “O” 6.0 Rebounds + Assists"): “O” = Over, “U” = Under. Their "📈 54% Lean Over" is the model\'s confidence, not a soft lean: a POTD is a full own pick (attribution own, never lean). "Simulation:" posts and "we simulated it 50,000 times" game sims are model output, not bets: skip them. "FOOTY POTD 👇" posts with only a link name no bet. Research heatmaps, promo and free-trial posts are not bets.',
+  },
 };
 
 export interface XAccount {

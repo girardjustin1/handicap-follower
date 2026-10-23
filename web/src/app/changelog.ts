@@ -13,8 +13,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.40.0',
+    releasedAt: null,
+    title: 'New capper: IntelliPickz',
+    items: [
+      'IntelliPickz (@IntelliPickz on X): a data-driven pick of the day for the NBA, NFL, NHL and MLB. Their last two weeks are in; their game simulations aren’t counted as bets.',
+    ],
+  },
+  {
     version: '0.39.0',
-    releasedAt: '2026-10-23T01:01:06Z',
+    releasedAt: '2026-10-23T01:05:41Z',
     title: 'New cappers: Matty Betss and Just Gridiron',
     items: [
       'Matty Betss (@MattyBetss on X): UFC and NFL big-payout parlays, live bets and ladders. His last two weeks are in.',
