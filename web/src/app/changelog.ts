@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.39.0',
-    releasedAt: null,
+    releasedAt: '2026-10-23T01:01:06Z',
     title: 'New cappers: Matty Betss and Just Gridiron',
     items: [
       'Matty Betss (@MattyBetss on X): UFC and NFL big-payout parlays, live bets and ladders. His last two weeks are in.',
