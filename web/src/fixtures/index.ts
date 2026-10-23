@@ -75,6 +75,10 @@ import dkDfsAvatar from '../assets/cappers/dkdfs.jpg';
 import slopAvatar from '../assets/cappers/sloprules.jpg';
 import slopBanner from '../assets/cappers/sloprules-banner.jpg';
 import tjAvatar from '../assets/cappers/tjjordan.jpg';
+import mattyAvatar from '../assets/cappers/mattybetss.jpg';
+import mattyBanner from '../assets/cappers/mattybetss-banner.jpg';
+import jgAvatar from '../assets/cappers/justgridiron.jpg';
+import jgBanner from '../assets/cappers/justgridiron-banner.jpg';
 
 export const handicappers: Handicapper[] = [
   {
@@ -564,6 +568,36 @@ export const handicappers: Handicapper[] = [
     followers: 0,
     following: 0,
     sources: [{ kind: 'x', label: '@thomasjordaniv', url: 'https://x.com/thomasjordaniv' }],
+  },
+  {
+    id: 'mattybetss',
+    kind: 'handicapper',
+    name: 'Matty Betss',
+    handle: 'MattyBetss',
+    hue: '#DC2626',
+    avatarUrl: mattyAvatar,
+    bannerUrl: mattyBanner,
+    verified: false,
+    tagline: 'UFC & NFL · longshots and the Cycle Parlay',
+    bio: 'UFC and NFL bettor from Boca Raton, creator of the "Cycle Parlay". Big-payout parlays, live bets and ladders, with longshot action most weekends.',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'x', label: '@MattyBetss', url: 'https://x.com/MattyBetss' }],
+  },
+  {
+    id: 'justgridiron',
+    kind: 'handicapper',
+    name: 'Just Gridiron',
+    handle: 'JustGridironFans',
+    hue: '#B8860B',
+    avatarUrl: jgAvatar,
+    bannerUrl: jgBanner,
+    verified: false,
+    tagline: 'NFL & college best bets with the pros',
+    bio: 'Peter Appel breaks down his favorite NFL and college football bets all season, with professional sports bettors Corbie Craig and Adam Trigger: best bets for every game, anytime-touchdown picks, and Thursday and Monday night plays.',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'youtube', label: 'Just Gridiron', url: 'https://www.youtube.com/@JustGridironFans' }],
   },
   {
     id: 'martyhurney',
