@@ -84,6 +84,8 @@ import ipBanner from '../assets/cappers/intellipickz-banner.jpg';
 import pkAvatar from '../assets/cappers/propkitchen.jpg';
 import pkBanner from '../assets/cappers/propkitchen-banner.jpg';
 import cosAvatar from '../assets/cappers/callingourshot.jpg';
+import gavinAvatar from '../assets/cappers/gavinmchugh.jpg';
+import keyshawnAvatar from '../assets/cappers/keyshawnjohnson.jpg';
 
 export const handicappers: Handicapper[] = [
   {
@@ -647,6 +649,65 @@ export const handicappers: Handicapper[] = [
     followers: 0,
     following: 0,
     sources: [{ kind: 'youtube', label: 'Calling Our Shot', url: 'https://www.youtube.com/@CallingOurShot' }],
+  },
+  // Hold The Phone's panel, each with their own record (owner, 2026-10-23). Their picks come from
+  // the show's videos, so the source listed is the show.
+  {
+    id: 'gavinmchugh',
+    kind: 'handicapper',
+    name: 'Gavin McHugh',
+    handle: 'gavinmchughh',
+    hue: '#0F766E',
+    avatarUrl: gavinAvatar,
+    verified: false,
+    tagline: 'Host of Hold The Phone',
+    bio: 'The host of Hold The Phone: the Monday opening lines, Thursday and Monday night best bets, college Saturdays and the Sunday live call-in.',
+    followers: 0,
+    following: 0,
+    sources: [
+      { kind: 'youtube', label: 'Hold The Phone', url: 'https://www.youtube.com/@HoldthePhoneShow' },
+      { kind: 'x', label: '@gavinmchughh', url: 'https://x.com/gavinmchughh' },
+    ],
+  },
+  {
+    id: 'keyshawnjohnson',
+    kind: 'handicapper',
+    name: 'Keyshawn Johnson',
+    handle: 'keyshawn',
+    hue: '#9F1239',
+    avatarUrl: keyshawnAvatar,
+    verified: false,
+    tagline: 'On the Hold The Phone Monday panel',
+    bio: 'USC legend and the 1996 No. 1 overall pick. Gives his side on every game on Hold The Phone’s Monday opening-lines show.',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'youtube', label: 'Hold The Phone', url: 'https://www.youtube.com/@HoldthePhoneShow' }],
+  },
+  {
+    id: 'htpdanny',
+    kind: 'handicapper',
+    name: 'Danny (Hold The Phone)',
+    handle: 'HoldThe_Phone',
+    hue: '#4338CA',
+    verified: false,
+    tagline: 'Co-host of Hold The Phone',
+    bio: 'Danny, a Hold The Phone co-host: his picks from the show.',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'youtube', label: 'Hold The Phone', url: 'https://www.youtube.com/@HoldthePhoneShow' }],
+  },
+  {
+    id: 'htploops',
+    kind: 'handicapper',
+    name: 'Loops (Hold The Phone)',
+    handle: 'HoldThe_Phone',
+    hue: '#B45309',
+    verified: false,
+    tagline: 'Co-host of Hold The Phone · runs @HoldThe_Phone',
+    bio: 'Loops ("Dr. Locks"), a Hold The Phone co-host who also runs the show’s X account: his picks from the show.',
+    followers: 0,
+    following: 0,
+    sources: [{ kind: 'youtube', label: 'Hold The Phone', url: 'https://www.youtube.com/@HoldthePhoneShow' }],
   },
   {
     id: 'martyhurney',

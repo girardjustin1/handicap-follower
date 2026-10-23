@@ -93,9 +93,13 @@ export const YOUTUBE_SHOWS: Record<string, { tab: Tab | Tab[]; hosts: string[]; 
   // Gavin McHugh, Loops ("Dr. Locks") and Danny ("Glue Guy"), credited as one capper: the show.
   // Picks episodes on Videos (Monday picks, TNF, college, Saturday best bets, MNF) and the
   // Sunday live call-in on Streams; callers' picks are guest picks. Clips without picks skipped.
+  // The panel is credited per person since 2026-10-23 (owner, after an audit found one show record
+  // holding both sides of 31 games): Gavin McHugh, Keyshawn Johnson, Danny and Loops each have a
+  // capper, so the only "host" is the show itself and every named pick is that person's guest pick.
   holdthephone: {
     tab: ['videos', 'streams'],
-    hosts: ['Gavin', 'Gavin McHugh', 'Loops', 'Loop', 'Danny', 'Dr. Locks', 'Glue Guy', 'Hold The Phone'],
+    hosts: ['Hold The Phone'],
+    extractNote: 'This is a panel show. Name WHO said each pick using these exact names: "Gavin McHugh" (the main host; also called Gavin or Gavo), "Keyshawn Johnson" (the former NFL receiver on the Monday panel; auto-captions may write Keshan, Keyshawn or Kean), "Danny (Hold The Phone)" (a co-host, called Danny; also Glue Guy) and "Loops (Hold The Phone)" (a co-host, called Loops or Dr. Locks). Each of them is a guest pick under that exact name, never the show\'s own. Work out who is talking from who was just asked, who is addressed, and self-references; ">>" marks a change of speaker. Sunday LIVE callers are guests under the name they give. If you cannot tell who said a pick, still extract it with who "Hold The Phone" and confidence at most 0.5.',
     titleMatch: /\bbest bets\b|\bbetting picks\b/i,
     notes: ['Hold The Phone: only picks episodes (Best Bets / Betting Picks) from Videos and Streams; other clips are skipped.'],
   },
