@@ -13,8 +13,17 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.41.0',
+    releasedAt: null,
+    title: 'Find the cold cappers, and filter open bets by type',
+    items: [
+      'Cappers › Sort › Coldest puts the longest current losing streak first. A new 🧊 Cold streak chip shows only cappers on 3 or more straight losses, with 🧊 on their card.',
+      'A new Bet type chip next to Open bets: pick Straight, Props, Parlays or Teasers (any mix) to see only cappers with an open bet of that kind. Each card then counts just those, like “1 open parlay”.',
+    ],
+  },
+  {
     version: '0.40.0',
-    releasedAt: '2026-10-23T09:42:39Z',
+    releasedAt: '2026-10-23T09:41:26Z',
     title: 'New cappers: IntelliPickz and PropKitchen',
     items: [
       'PropKitchen (@PropKitchen on X): a few NBA and NFL “PK Dish” props a day, plus DFS combos tracked as parlays. Their last two weeks are in.',
