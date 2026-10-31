@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.45.0',
-    releasedAt: null,
+    releasedAt: '2026-10-31T17:44:13Z',
     title: 'Tap a capper’s record to break it down',
     items: [
       'On a capper’s Insights tab, tap a league (like NFL) and By bet type recounts for that league alone: their NFL spreads, NFL props, NFL parlays.',
