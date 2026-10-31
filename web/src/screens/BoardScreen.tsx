@@ -51,8 +51,9 @@ interface Props {
   toolbar?: ReactNode;
   /** Concepts: who you follow. When given, picks from cappers you don't follow are shown plainly, with Follow. */
   followedIds?: string[];
-  /** Concepts: under each game, your cappers' picks first, then the rest under "Not following". */
-  groupUnfollowed?: boolean;
+  /** Concepts: the toolbar replaces the Upcoming / Final and sport pills, and sets the status itself. */
+  hideFilters?: boolean;
+  status?: GameStatus;
   onFollow?: (h: Handicapper) => void;
 }
 
@@ -62,7 +63,7 @@ const GAME_WINDOW_MS = 4 * 60 * 60 * 1000;
 export type GameStatus = 'upcoming' | 'live' | 'final';
 
 /** Every game that has a bet idea on it, soonest first — or, under "My bets", the bets you tailed. */
-export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onViewChange, handicappers, onOpenIdea, onOpenHandicapper, onOpenGame, hasGame = () => false, onNavigate, now, onRefresh, refreshing, initialStatus, scoreOf, followsNone = false, onFindCappers, toolbar, followedIds, groupUnfollowed = false, onFollow }: Props) {
+export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onViewChange, handicappers, onOpenIdea, onOpenHandicapper, onOpenGame, hasGame = () => false, onNavigate, now, onRefresh, refreshing, initialStatus, scoreOf, followsNone = false, onFindCappers, toolbar, followedIds, onFollow, hideFilters = false, status: statusProp }: Props) {
   const [sport, setSport] = useState('all');
   // Until you pick one: Live while anything is being played, else Upcoming (Live isn't shown then).
   const [picked, setStatus] = useRemembered<GameStatus | null>('board.status', initialStatus ?? null);
@@ -88,7 +89,7 @@ export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onVi
   byStatus.final.sort((a, b) => t(b) - t(a));
   // Live is only offered while a game is in progress; a pick of it falls back once they're all over.
   const hasLive = byStatus.live.length > 0;
-  const status: GameStatus = picked && (picked !== 'live' || hasLive) ? picked : hasLive ? 'live' : 'upcoming';
+  const status: GameStatus = statusProp ?? (picked && (picked !== 'live' || hasLive) ? picked : hasLive ? 'live' : 'upcoming');
   const list = byStatus[status];
   const EMPTY: Record<GameStatus, string> = {
     upcoming: 'No upcoming games with calls yet.',
@@ -113,7 +114,7 @@ export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onVi
           <FeedTopBar title="Board" />
           <Segmented<BoardView> label="Board view" value={view} onChange={setView} options={[{ key: 'games', label: 'All games' }, { key: 'mine', label: 'My bets' }]} />
           {view === 'games' && toolbar}
-          {view === 'games' && (
+          {view === 'games' && !hideFilters && (
             <PillTabs<GameStatus>
               value={status}
               onChange={setStatus}
@@ -124,7 +125,7 @@ export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onVi
               ]}
             />
           )}
-          {view === 'games' && <PillTabs value={sport} onChange={setSport} tabs={[{ key: 'all', label: 'All sports' }, ...sports.map((s) => ({ key: s, label: s }))]} />}
+          {view === 'games' && !hideFilters && <PillTabs value={sport} onChange={setSport} tabs={[{ key: 'all', label: 'All sports' }, ...sports.map((s) => ({ key: s, label: s }))]} />}
         </>
       }
       nav={<BottomNav value="board" onChange={onNavigate} />}
@@ -139,8 +140,7 @@ export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onVi
         // Who made a pick, for Following vs everyone: a guest pick is its guest's.
         const ownerOf = (i: BetIdea) => (i.attribution === 'guest' && i.guestId ? i.guestId : i.handicapperId);
         const followed = (i: BetIdea) => !followedIds || followedIds.includes(ownerOf(i));
-        const gi = groupUnfollowed ? [...entry.ideas].sort((a, b) => Number(followed(b)) - Number(followed(a))) : entry.ideas;
-        const firstOther = groupUnfollowed ? gi.findIndex((i) => !followed(i)) : -1;
+        const gi = entry.ideas;
         const chip = scoreOf?.(game) ?? null;
         return (
         <Box key={gameKey(game)}>
@@ -167,14 +167,11 @@ export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onVi
             {hasGame(game) && <ChevronRightRounded sx={{ color: 'text.secondary', ml: -0.75 }} />}
           </ButtonBase>
           <Stack spacing={0.75} sx={{ pl: 7 }}>
-            {gi.map((i, k) => {
+            {gi.map((i) => {
               const mine = followed(i);
               const owner = handicappers.find((h) => h.id === ownerOf(i));
               return (
               <Box key={i.id}>
-              {k === firstOther && (
-                <Typography variant="caption" component="div" sx={{ color: 'text.secondary', fontWeight: 700, mt: k ? 0.5 : 0, mb: 0.5 }}>Not following</Typography>
-              )}
               <ButtonBase
                 component="div"
                 onClick={() => onOpenIdea?.(i)}
