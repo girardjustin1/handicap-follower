@@ -13,7 +13,7 @@ import { MyBetsSection } from '../components/myBets';
 import { Matchup, ResultBadge, SportTag } from '../components/bet';
 import { GameStatusChip } from '../components/game';
 import type { LiveChip } from '../live/games';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { LiveDot, PersonalizeCard } from '../components/feedItems';
 import { CapperLink } from '../components/capperLink';
 import { useRemembered } from '../components/screenMemory';
@@ -47,6 +47,13 @@ interface Props {
   refreshing?: boolean;
   /** The engine's live score / final for a game (live/games.ts liveChip). When there is one it also decides Live vs Final. */
   scoreOf?: (g: Game) => LiveChip | null;
+  /** Concepts (Following vs everyone, 2026-10-31): a control under the view switch, games view only. */
+  toolbar?: ReactNode;
+  /** Concepts: who you follow. When given, picks from cappers you don't follow are shown plainly, with Follow. */
+  followedIds?: string[];
+  /** Concepts: under each game, your cappers' picks first, then the rest under "Not following". */
+  groupUnfollowed?: boolean;
+  onFollow?: (h: Handicapper) => void;
 }
 
 /** A game that kicked off this long ago (and isn't graded yet) still counts as live. */
@@ -55,7 +62,7 @@ const GAME_WINDOW_MS = 4 * 60 * 60 * 1000;
 export type GameStatus = 'upcoming' | 'live' | 'final';
 
 /** Every game that has a bet idea on it, soonest first — or, under "My bets", the bets you tailed. */
-export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onViewChange, handicappers, onOpenIdea, onOpenHandicapper, onOpenGame, hasGame = () => false, onNavigate, now, onRefresh, refreshing, initialStatus, scoreOf, followsNone = false, onFindCappers }: Props) {
+export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onViewChange, handicappers, onOpenIdea, onOpenHandicapper, onOpenGame, hasGame = () => false, onNavigate, now, onRefresh, refreshing, initialStatus, scoreOf, followsNone = false, onFindCappers, toolbar, followedIds, groupUnfollowed = false, onFollow }: Props) {
   const [sport, setSport] = useState('all');
   // Until you pick one: Live while anything is being played, else Upcoming (Live isn't shown then).
   const [picked, setStatus] = useRemembered<GameStatus | null>('board.status', initialStatus ?? null);
@@ -105,6 +112,7 @@ export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onVi
         <>
           <FeedTopBar title="Board" />
           <Segmented<BoardView> label="Board view" value={view} onChange={setView} options={[{ key: 'games', label: 'All games' }, { key: 'mine', label: 'My bets' }]} />
+          {view === 'games' && toolbar}
           {view === 'games' && (
             <PillTabs<GameStatus>
               value={status}
@@ -127,7 +135,12 @@ export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onVi
         <Typography variant="body2" sx={{ px: 2.5, py: 3, color: 'text.secondary' }}>{EMPTY[status]}</Typography>
       )}
       {view === 'games' && list.map((entry) => {
-        const { game, ideas: gi } = entry;
+        const { game } = entry;
+        // Who made a pick, for Following vs everyone: a guest pick is its guest's.
+        const ownerOf = (i: BetIdea) => (i.attribution === 'guest' && i.guestId ? i.guestId : i.handicapperId);
+        const followed = (i: BetIdea) => !followedIds || followedIds.includes(ownerOf(i));
+        const gi = groupUnfollowed ? [...entry.ideas].sort((a, b) => Number(followed(b)) - Number(followed(a))) : entry.ideas;
+        const firstOther = groupUnfollowed ? gi.findIndex((i) => !followed(i)) : -1;
         const chip = scoreOf?.(game) ?? null;
         return (
         <Box key={gameKey(game)}>
@@ -154,12 +167,20 @@ export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onVi
             {hasGame(game) && <ChevronRightRounded sx={{ color: 'text.secondary', ml: -0.75 }} />}
           </ButtonBase>
           <Stack spacing={0.75} sx={{ pl: 7 }}>
-            {gi.map((i) => (
+            {gi.map((i, k) => {
+              const mine = followed(i);
+              const owner = handicappers.find((h) => h.id === ownerOf(i));
+              return (
+              <Box key={i.id}>
+              {k === firstOther && (
+                <Typography variant="caption" component="div" sx={{ color: 'text.secondary', fontWeight: 700, mt: k ? 0.5 : 0, mb: 0.5 }}>Not following</Typography>
+              )}
               <ButtonBase
-                key={i.id}
                 component="div"
                 onClick={() => onOpenIdea?.(i)}
-                sx={(t) => ({ justifyContent: 'space-between', minWidth: 0, maxWidth: '100%', px: 1.25, py: 0.9, borderRadius: 2, bgcolor: alpha(t.palette.primary.main, i.attribution === 'own' ? 0.06 : 0.025), gap: 1 })}
+                sx={(t) => ({ display: 'flex', width: '100%', justifyContent: 'space-between', minWidth: 0, maxWidth: '100%', px: 1.25, py: 0.9, borderRadius: 2, gap: 1,
+                  bgcolor: mine ? alpha(t.palette.primary.main, i.attribution === 'own' ? 0.06 : 0.025) : 'transparent',
+                  border: mine ? 0 : 1, borderColor: 'divider' })}
               >
                 <Typography variant="body2" sx={{ fontWeight: 700, minWidth: 0 }} noWrap>
                   {/* A parlay under a game: just its leg(s) on this game, in short; "Parlay" says the rest. */}
@@ -171,9 +192,15 @@ export function BoardScreen({ ideas, tailed = [], view: viewProp = 'games', onVi
                   {nameLink(i)}
                   {i.attribution === 'lean' && ' · lean'}
                   {` · ${i.tails} tails`}
+                  {!mine && owner && onFollow && (
+                    <Box component="span" role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); onFollow(owner); }}
+                      sx={{ ml: 0.75, color: 'primary.main', fontWeight: 800, cursor: 'pointer' }}>+ Follow</Box>
+                  )}
                 </Typography>
               </ButtonBase>
-            ))}
+              </Box>
+              );
+            })}
           </Stack>
         </Box>
         </Box>
