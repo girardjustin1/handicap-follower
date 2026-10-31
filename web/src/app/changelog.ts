@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.44.0',
-    releasedAt: null,
+    releasedAt: '2026-10-31T14:13:30Z',
     title: 'Board filters, like Cappers',
     items: [
       'The Board’s filters are now one row of chips, like on Cappers: Upcoming ▾ (or Live or Final, with counts), ★ Following, Bet type ▾ and the sports.',
