@@ -69,3 +69,20 @@ export const BoardLongNames: Story = {
     await expect(getComputedStyle(page).overflowX).toBe('hidden');
   },
 };
+
+// Filters like the Cappers list (owner, 2026-10-31): Status ▾ · ★ Following · Bet type ▾ · sports.
+// SAMPLE: following Nick Kostos and Cody Brown; Following off shows everyone, with + Follow.
+const FOLLOWING = ['kostos', 'codybrown'];
+const filtered = (extra: Partial<Parameters<typeof BoardScreen>[0]> = {}) => () => (
+  <BoardScreen ideas={ideas} following={FOLLOWING} onFollow={fn()} tailed={tailed} view="games" handicappers={handicappers} onOpenIdea={fn()} onOpenGame={fn()} hasGame={(g) => !!feedIdFor(g)} onNavigate={fn()} now={SUNDAY} initialStatus="upcoming" {...extra} />
+);
+export const FiltersFollowing: Story = { name: 'Filters · ★ Following on (default)', render: filtered() };
+export const FiltersEveryone: Story = { name: 'Filters · Following off: everyone, with + Follow', render: filtered({ initialFollowingOnly: false }) };
+export const FiltersStatusSheet: Story = { name: 'Filters · Games sheet (Live / Upcoming / Final)', render: filtered({ initialSheet: 'status' }) };
+export const FiltersBetTypeSheet: Story = { name: 'Filters · Bet type sheet', render: filtered({ initialSheet: 'types' }) };
+export const FiltersEveryoneProps: Story = { name: 'Filters · everyone + Props only', render: filtered({ initialFollowingOnly: false, initialTypes: ['props'] }) };
+export const FiltersNothing: Story = { name: 'Filters · nothing matches (Clear filters)', render: filtered({ initialTypes: ['teasers'], initialSports: ['MLB'] }) };
+export const FiltersFollowsNone: Story = {
+  name: 'Filters · following nobody: everyone, with Find cappers',
+  render: filtered({ following: [], followsNone: true, onFindCappers: fn() }),
+};
