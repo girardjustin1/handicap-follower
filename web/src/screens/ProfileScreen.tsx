@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import ButtonBase from '@mui/material/ButtonBase';
 import ChevronRightRounded from '@mui/icons-material/ChevronRightRounded';
 import Box from '@mui/material/Box';
@@ -34,6 +34,8 @@ interface Props {
   ideas: BetIdea[];
   /** Every published pick (capper_results in the app), for the record tiles and charts; the lists use `ideas`. */
   recordIdeas?: PickLike[];
+  /** Concepts only (Storybook): draw the record charts another way. */
+  recordChart?: (ideas: PickLike[], handicapperId: string) => ReactNode;
   moments: Moment[];
   /** Episodes the moments come from (each moment names its own). */
   episodes?: Episode[];
@@ -67,7 +69,7 @@ const PENDING_GROUPS: { kind: PendingKind; title: string; note: string }[] = [
   { kind: 'ruling', title: 'Needs a ruling', note: 'The game is over but we couldn’t grade it yet — usually a player who may not have played. Books void those bets; we check before calling it.' },
 ];
 
-export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], videoAt, now, isFollowing = false, initialTab = 'bets', collapsed = false, onBack, onFollow, onOpenIdea, onNavigate, initialPendingOpen = false, appearances, appearancesError = null, showName = () => 'the show', recordIdeas }: Props) {
+export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], videoAt, now, isFollowing = false, initialTab = 'bets', collapsed = false, onBack, onFollow, onOpenIdea, onNavigate, initialPendingOpen = false, appearances, appearancesError = null, showName = () => 'the show', recordIdeas, recordChart }: Props) {
   const [pendingOpen, setPendingOpen] = useState(initialPendingOpen);
   const [shareNote, setShareNote] = useState<string | null>(null);
   /** Native share sheet with this profile's link (its preview: photo + record); on a laptop it copies the link instead. */
@@ -237,7 +239,7 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], v
             })}
           </Stack>
           {stats.won + stats.lost + stats.push > 0 ? (
-            <RecordCharts data={recordBreakdown(recordIdeas ?? ideas, h.id)} />
+            recordChart ? recordChart(recordIdeas ?? ideas, h.id) : <RecordCharts data={recordBreakdown(recordIdeas ?? ideas, h.id)} />
           ) : (
             <Typography variant="body2" color="text.secondary">
               No results yet. Once {first}'s bets are graded, they show here by league and bet type: losses in red, wins in green.

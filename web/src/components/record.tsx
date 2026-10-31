@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
@@ -33,7 +34,8 @@ const barSx = (side: 'left' | 'right', width: string, faded: boolean) => ({
   flexShrink: 0,
 });
 
-function RecordRow({ label, slice, max }: Row & { max: number }) {
+/** One row: label and record on top, red/green bars from the centre line below. `adornment` sits after the label. */
+export function RecordRow({ label, slice, max, adornment }: Row & { max: number; adornment?: ReactNode }) {
   const faded = slice.graded < SMALL_SAMPLE;
   // Counts sit at each bar's outer end, so the bar gets the cell width minus room for the number.
   const w = (n: number) => (n ? `calc((100% - 30px) * ${n / max})` : '0%');
@@ -46,6 +48,7 @@ function RecordRow({ label, slice, max }: Row & { max: number }) {
           <Typography variant="body2" sx={{ fontWeight: 600 }}>
             {label}
             {faded && <Box component="span" sx={{ color: 'text.secondary', fontWeight: 500, fontSize: 12 }}> · small sample</Box>}
+            {adornment}
           </Typography>
           <Typography variant="mono" sx={{ fontSize: 13, color: 'text.secondary' }}>{recordText(slice)} · {pctText(slice)}</Typography>
         </Stack>
@@ -77,7 +80,7 @@ function Section({ title, rows }: { title: string; rows: Row[] }) {
 }
 
 /** Lost ← | → Won, the two colours named once at the top. */
-function Legend() {
+export function Legend() {
   const swatch = (c: string) => <Box sx={{ width: 10, height: 10, borderRadius: '3px', bgcolor: c }} />;
   return (
     <Stack direction="row" aria-hidden sx={{ justifyContent: 'space-between', alignItems: 'center', mt: 2, px: 1.25, py: 0.75, borderRadius: 2, bgcolor: 'background.subtle' }}>
