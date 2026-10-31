@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import ButtonBase from '@mui/material/ButtonBase';
 import ChevronRightRounded from '@mui/icons-material/ChevronRightRounded';
 import Box from '@mui/material/Box';
@@ -21,7 +21,7 @@ import { MomentPost } from '../components/feedItems';
 import { PersonAvatar } from '../components/social';
 import { HeartButton } from '../components/save';
 import { BottomSheet, SheetBody } from '../components/settings';
-import { RECORD_SMALL_SAMPLE, RecordCharts } from '../components/record';
+import { RECORD_SMALL_SAMPLE, RecordCharts, type RecordPick } from '../components/record';
 import { shareUrl } from '../account/types';
 import { capperShareLink } from '../share/link';
 import Snackbar from '@mui/material/Snackbar';
@@ -34,8 +34,8 @@ interface Props {
   ideas: BetIdea[];
   /** Every published pick (capper_results in the app), for the record tiles and charts; the lists use `ideas`. */
   recordIdeas?: PickLike[];
-  /** Concepts only (Storybook): draw the record charts another way. */
-  recordChart?: (ideas: PickLike[], handicapperId: string) => ReactNode;
+  /** Insights opens with this league or bet type picked (stories). */
+  initialRecordPick?: RecordPick;
   moments: Moment[];
   /** Episodes the moments come from (each moment names its own). */
   episodes?: Episode[];
@@ -69,7 +69,7 @@ const PENDING_GROUPS: { kind: PendingKind; title: string; note: string }[] = [
   { kind: 'ruling', title: 'Needs a ruling', note: 'The game is over but we couldn’t grade it yet — usually a player who may not have played. Books void those bets; we check before calling it.' },
 ];
 
-export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], videoAt, now, isFollowing = false, initialTab = 'bets', collapsed = false, onBack, onFollow, onOpenIdea, onNavigate, initialPendingOpen = false, appearances, appearancesError = null, showName = () => 'the show', recordIdeas, recordChart }: Props) {
+export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], videoAt, now, isFollowing = false, initialTab = 'bets', collapsed = false, onBack, onFollow, onOpenIdea, onNavigate, initialPendingOpen = false, appearances, appearancesError = null, showName = () => 'the show', recordIdeas, initialRecordPick }: Props) {
   const [pendingOpen, setPendingOpen] = useState(initialPendingOpen);
   const [shareNote, setShareNote] = useState<string | null>(null);
   /** Native share sheet with this profile's link (its preview: photo + record); on a laptop it copies the link instead. */
@@ -239,7 +239,7 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], v
             })}
           </Stack>
           {stats.won + stats.lost + stats.push > 0 ? (
-            recordChart ? recordChart(recordIdeas ?? ideas, h.id) : <RecordCharts data={recordBreakdown(recordIdeas ?? ideas, h.id)} />
+            <RecordCharts key={h.id} data={recordBreakdown(recordIdeas ?? ideas, h.id)} initialPick={initialRecordPick} />
           ) : (
             <Typography variant="body2" color="text.secondary">
               No results yet. Once {first}'s bets are graded, they show here by league and bet type: losses in red, wins in green.
@@ -249,7 +249,7 @@ export function ProfileScreen({ handicapper: h, ideas, moments, episodes = [], v
             {credited.size
               ? `Counts ${first}'s own bets, including ${credited.size} said as a guest on someone else's show — leans are left out. `
               : `Counts only ${first}'s own bets — guest picks and leans are left out. `}
-            {`Pushes don't count toward win %, and pending bets aren't in the record yet. Rows under ${RECORD_SMALL_SAMPLE} bets are faded: too few to read much into. Updates with every episode.`}
+            {`Pushes don't count toward win %, and pending bets aren't in the record yet. Rows under ${RECORD_SMALL_SAMPLE} bets are faded: too few to read much into. Updates with every episode. Tap a league or bet type to break it down.`}
           </Typography>
         </Box>
       )}

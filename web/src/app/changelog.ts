@@ -13,8 +13,18 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.45.0',
+    releasedAt: null,
+    title: 'Tap a capper’s record to break it down',
+    items: [
+      'On a capper’s Insights tab, tap a league (like NFL) and By bet type recounts for that league alone: their NFL spreads, NFL props, NFL parlays.',
+      'Or tap a bet type (like Player prop) and By league shows how their props do in each league.',
+      'The row you picked is highlighted. Tap it again, or the ✕ chip, to see everything again.',
+    ],
+  },
+  {
     version: '0.44.0',
-    releasedAt: '2026-10-31T14:13:30Z',
+    releasedAt: '2026-10-31T16:45:34Z',
     title: 'Board filters, like Cappers',
     items: [
       'The Board’s filters are now one row of chips, like on Cappers: Upcoming ▾ (or Live or Final, with counts), ★ Following, Bet type ▾ and the sports.',

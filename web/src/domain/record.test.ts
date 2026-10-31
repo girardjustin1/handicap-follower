@@ -20,6 +20,13 @@ describe('record breakdown', () => {
     expect(data.typesBySport.MLB?.map((s) => s.key)).toEqual(['moneyline', 'total']);
   });
 
+  it('cuts each league by bet type and each bet type by league, adding back up to the row', () => {
+    expect(data.sportsByType.player_prop?.map((s) => [s.key, s.won, s.lost, s.push])).toEqual([['NFL', 15, 15, 1], ['NCAAF', 4, 2, 0]]);
+    expect(data.sportsByType.moneyline?.map((s) => s.key)).toEqual(['MLB']);
+    for (const t of data.betTypes) expect(data.sportsByType[t.key]!.reduce((n, s) => n + s.graded, 0)).toBe(t.graded);
+    for (const l of data.sports) expect(data.typesBySport[l.key]!.reduce((n, s) => n + s.graded, 0)).toBe(l.graded);
+  });
+
   it('win % leaves pushes out, and is null with nothing graded', () => {
     expect(data.betTypes.find((s) => s.key === 'player_prop')!.winPct).toBeCloseTo(19 / 36);
     expect(recordBy([{ result: 'push' as const }], () => 'x')[0].winPct).toBeNull();
