@@ -13,8 +13,19 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.44.0',
+    releasedAt: '2026-10-31T14:13:30Z',
+    title: 'Board filters, like Cappers',
+    items: [
+      'The Board’s filters are now one row of chips, like on Cappers: Upcoming ▾ (or Live or Final, with counts), ★ Following, Bet type ▾ and the sports.',
+      '★ Following is on to start, showing only the cappers you follow. Tap it off to see every capper’s bets on each game.',
+      'With Following off, picks from cappers you don’t follow are outlined, with a + Follow button right on the pick.',
+      'Bet type picks Straight, Props, Parlays or Teasers (any mix), the same choices as on Cappers.',
+    ],
+  },
+  {
     version: '0.43.1',
-    releasedAt: '2026-10-23T11:36:15Z',
+    releasedAt: '2026-10-23T11:35:02Z',
     title: 'Hold The Phone panel photos',
     items: [
       'Danny (@GlueGuy_Sports) and Keyshawn Johnson now show their own photos and cover images from X.',

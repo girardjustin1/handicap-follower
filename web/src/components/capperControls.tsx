@@ -66,15 +66,15 @@ export function betTypeLabel(kinds: OpenKind[] = []) {
 }
 
 /** Which kinds of open bet count: several can be on. Choosing any turns Open bets on. */
-export function BetTypeSheet({ open, value = [], onChange, onClose }: { open: boolean; value?: OpenKind[]; onChange: (kinds: OpenKind[]) => void; onClose: () => void }) {
+export function BetTypeSheet({ open, value = [], onChange, onClose, title = 'Open bet type', blurb = 'Show cappers with an open bet of these kinds. Pick as many as you like.' }: { open: boolean; value?: OpenKind[]; onChange: (kinds: OpenKind[]) => void; onClose: () => void; title?: string; blurb?: string }) {
   const toggle = (k: OpenKind) => onChange(value.includes(k) ? value.filter((x) => x !== k) : OPEN_KINDS.map((x) => x.key).filter((x) => x === k || value.includes(x)));
   return (
     <BottomSheet open={open} onClose={onClose} label="Open bet types">
       <Stack direction="row" sx={{ alignItems: 'baseline', justifyContent: 'space-between', mb: 0.5 }}>
-        <Typography variant="h6" component="h2">Open bet type</Typography>
+        <Typography variant="h6" component="h2">{title}</Typography>
         <Button onClick={onClose} sx={{ fontWeight: 700 }}>Done</Button>
       </Stack>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>Show cappers with an open bet of these kinds. Pick as many as you like.</Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{blurb}</Typography>
       <SheetBody>
         <Box role="group" aria-label="Open bet types" sx={{ mx: -2.5 }}>
           {OPEN_KINDS.map((k) => {
