@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { fn } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import { ProfileScreen } from './ProfileScreen';
 import { NOW, appearances, handicappers, ideas, kenSample, moments, showEpisodes } from '../fixtures';
 import type { Appearance, Episode } from '../domain/types';
 import { showNameOf } from '../domain/derive';
 import { sampleRecord } from '../fixtures/records';
+import type { RecordPick } from '../components/record';
 import { episodes, femi, nick, screenMeta, videoAtAny, videoAtEp } from './storyData';
 
 const allIn = handicappers.find((h) => h.id === 'allin')!;
@@ -76,10 +77,27 @@ export const ProfileKenGuestPickRecord: Story = { name: 'Ken · Insights · reco
 
 // Cody with a sample graded record (46-45-1, invented): Insights shows it by league and bet type.
 const cody = handicappers.find((h) => h.id === 'codybrown')!;
-const codyRecord = (collapsed = true) => () => (
-  <ProfileScreen handicapper={cody} ideas={sampleRecord(cody.id)} moments={moments} now={NOW} initialTab="insights" collapsed={collapsed} isFollowing onBack={fn()} onFollow={fn()} onOpenIdea={fn()} />
+const codyRecord = (collapsed = true, initialRecordPick: RecordPick = null) => () => (
+  <ProfileScreen handicapper={cody} ideas={sampleRecord(cody.id)} moments={moments} now={NOW} initialTab="insights" collapsed={collapsed} isFollowing onBack={fn()} onFollow={fn()} onOpenIdea={fn()} initialRecordPick={initialRecordPick} />
 );
 export const ProfileRecordTile: Story = { name: 'Cody · Insights · record by league & bet type (sample)', render: codyRecord() };
+// Tap a row: the other section recounts for it alone. Tap again, or ✕, to clear.
+export const ProfileRecordLeaguePicked: Story = { name: 'Cody · Insights · NFL picked → bet types in NFL (sample)', render: codyRecord(true, { dim: 'league', key: 'NFL' }) };
+export const ProfileRecordTypePicked: Story = { name: 'Cody · Insights · Player prop picked → its leagues (sample)', render: codyRecord(true, { dim: 'type', key: 'player_prop' }) };
+export const ProfileRecordTapToPick: Story = {
+  name: 'Cody · Insights · tap NFL, then ✕ (interaction)',
+  render: codyRecord(),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await userEvent.click(await c.findByRole('button', { name: /^NFL: 31 won, 31 lost/ }));
+    await expect(await c.findByRole('region', { name: 'By bet type, NFL only' })).toBeInTheDocument();
+    await expect(c.getByRole('button', { name: /^NFL: 31 won/ })).toHaveAttribute('aria-pressed', 'true');
+    await expect(c.getByRole('button', { name: /^Spread: 10 won, 6 lost/ })).toBeInTheDocument(); // NFL's spreads alone; all leagues are 14-8
+    await userEvent.click(c.getByRole('button', { name: 'Show all, not just NFL' }));
+    await expect(await c.findByRole('region', { name: 'By bet type' })).toBeInTheDocument();
+    await expect(c.getByRole('button', { name: /^Spread: 14 won, 8 lost/ })).toBeInTheDocument();
+  },
+};
 export const ProfileInsightsNoResults: Story = { name: 'Insights · no results yet', render: profile(handicappers.find((h) => h.id === 'cowherd')!, 'insights', false, false) };
 
 const cowherd = handicappers.find((h) => h.id === 'cowherd')!;
