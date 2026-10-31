@@ -129,16 +129,18 @@ export function recordBy<T extends Graded, K extends string>(items: T[], keyOf: 
   return [...groups].map(([k, g]) => sliceOf(k, g)).sort((a, b) => b.graded - a.graded || a.key.localeCompare(b.key));
 }
 
-/** A handicapper's own record overall, by league, by bet type, and by bet type within each league. */
+/** A handicapper's own record overall, by league, by bet type, and each one within the other (bet types in a league, leagues for a bet type). */
 export function recordBreakdown(ideas: PickLike[], handicapperId: string) {
   const own = ownPicks(ideas, handicapperId);
   const sportOf = (i: PickLike) => i.legs[0].game.sport;
   const sports = recordBy(own, sportOf);
+  const betTypes = recordBy(own, (i) => i.betType);
   return {
     overall: sliceOf('all', own),
     sports,
-    betTypes: recordBy(own, (i) => i.betType),
+    betTypes,
     typesBySport: Object.fromEntries(sports.map((s) => [s.key, recordBy(own.filter((i) => sportOf(i) === s.key), (i) => i.betType)])) as Partial<Record<Sport, RecordSlice<BetType>[]>>,
+    sportsByType: Object.fromEntries(betTypes.map((t) => [t.key, recordBy(own.filter((i) => i.betType === t.key), sportOf)])) as Partial<Record<BetType, RecordSlice<Sport>[]>>,
   };
 }
 export type RecordBreakdown = ReturnType<typeof recordBreakdown>;
