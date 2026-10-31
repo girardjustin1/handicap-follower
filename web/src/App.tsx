@@ -484,7 +484,10 @@ function Prototype({ initialUnlocked = false, persist = false }: { initialUnlock
   /** Board: "All games", or "My bets" (#/bets — it was the My Bets tab). The toggle swaps the URL in place. */
   const board = (view: 'games' | 'mine') => (
     <BoardScreen
-      ideas={followedOnly}
+      // Everyone's bets; the ★ Following chip (on by default) narrows them to who you follow.
+      ideas={visibleIdeas}
+      following={following}
+      onFollow={(h) => toggleFollow(h.id)}
       tailed={visibleIdeas.filter((i) => i.myVote === 'tail')}
       followsNone={!following.length}
       onFindCappers={() => nav('cappers')}
