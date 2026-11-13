@@ -10,11 +10,13 @@
  * `matchBets`) lives in supabase/functions/_shared/match-core.ts, shared with the
  * `x-checks` Edge Function, and is re-exported here for the tests and for `rematch.ts` /
  * `grade.ts`. This file adds the Mac's TheRundown client: once per process, final
- * responses kept on disk, a local ledger, and the RUNDOWN_MAX_DATAPOINTS cap.
+ * responses kept on disk, a local ledger, the RUNDOWN_MAX_DATAPOINTS cap, and the shared
+ * rate limiter (rundown-client.ts).
  */
 import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { describeMatched, matchBets, type Bet, type RundownEvent } from '../../supabase/functions/_shared/match-core.ts';
+import { rundownGate } from '../../supabase/functions/_shared/rundown-client.ts';
 
 export * from '../../supabase/functions/_shared/match-core.ts';
 
@@ -48,9 +50,12 @@ export function get<T = { events?: RundownEvent[] }>(path: string, opts: { persi
       // A hard cap for this process (RUNDOWN_MAX_DATAPOINTS): no new call once it is spent.
       const cap = Number(process.env.RUNDOWN_MAX_DATAPOINTS ?? 0);
       if (cap > 0 && datapoints >= cap) throw new Error(`TheRundown data-point cap reached (${datapoints} of ${cap})`);
-      // TheRundown rate-limits bursts (HTTP 429): back off and retry a few times.
+      // Every request waits its turn at the process's gate (under 5 a second). TheRundown still
+      // rate-limits bursts across processes (HTTP 429): back off and retry a few times.
       let res: Response;
-      for (let attempt = 0; ; attempt++) {
+      let attempt = 0;
+      for (; ; attempt++) {
+        await rundownGate();
         res = await fetch(`${API}/${path}`, { headers: { 'X-TheRundown-Key': key } });
         if (res.status !== 429 || attempt >= 5) break;
         const wait = Number(res.headers.get('retry-after')) * 1000 || 2000 * 2 ** attempt;
@@ -58,9 +63,10 @@ export function get<T = { events?: RundownEvent[] }>(path: string, opts: { persi
       }
       const used = Number(res.headers.get('x-datapoints') ?? 0);
       datapoints += used;
-      // A local ledger of what each call cost (path without the key, never the key).
+      // A local ledger of what each call cost (path without the key, never the key), and how
+      // many times TheRundown refused it first (429).
       mkdirSync(DISK, { recursive: true });
-      appendFileSync(new URL('ledger.jsonl', DISK), `${JSON.stringify({ at: new Date().toISOString(), path, status: res.status, datapoints: used })}\n`);
+      appendFileSync(new URL('ledger.jsonl', DISK), `${JSON.stringify({ at: new Date().toISOString(), path, status: res.status, datapoints: used, ...(attempt ? { retries: attempt } : {}) })}\n`);
       if (!res.ok) throw new Error(`${path.split('?')[0]}: HTTP ${res.status}`);
       const body = await res.json();
       if (typeof opts.persist === 'function' ? opts.persist(body) : opts.persist) {

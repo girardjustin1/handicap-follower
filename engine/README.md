@@ -20,7 +20,13 @@ pnpm load  out/<videoId>.bets.json --dry-run   # what a (re)load would change; w
 - **match** (`src/match.ts`) finds each leg's game on TheRundown (fixing home/away if the
   transcript had it backwards) and prices it at DraftKings, FanDuel, BetMGM and Caesars:
   closing prices for finished games, current main lines otherwise. Parlay legs are priced
-  by the market their selection implies (ML / spread / total / prop). It retries on HTTP 429.
+  by the market their selection implies (ML / spread / total / prop). Every TheRundown
+  request of a process (this client, the live-games poller, the Edge Functions' client)
+  waits its turn at one gate, 220 ms apart (`rundownGate` in
+  `supabase/functions/_shared/rundown-client.ts`): the Pro plan refuses more than 5 a
+  second per key. Processes sharing the key each have their own gate, so a refused call
+  (HTTP 429) is still retried; the ledger line of a call that was refused first carries
+  `retries`.
   A prop whose team or opponent the extractor didn't know ("Unknown") is found by its
   player instead: the day's games whose prop markets (`markets/participants`, free) list
   that player — exactly one game, or the leg stays unmatched (none / several are never

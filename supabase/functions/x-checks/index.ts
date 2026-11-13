@@ -72,7 +72,8 @@ const keys = () => ({
   vapid: !!(env("VAPID_PUBLIC_KEY") && env("VAPID_PRIVATE_KEY") && env("VAPID_SUBJECT")),
 });
 
-// TheRundown with what each call cost (x-datapoints); the shared client retries 429s.
+// TheRundown with what each call cost (x-datapoints); the shared client keeps under the
+// plan's 5 requests a second and retries 429s.
 const rundownGet = rundownClient(env("THERUNDOWN_API_KEY") || undefined, fetch);
 const rundown: PointedGet = (path) => rundownGet(path);
 
