@@ -13,6 +13,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.45.1',
+    releasedAt: null,
+    title: 'Behind the scenes: steadier score and line updates',
+    items: [
+      'Nothing changes in the app. ROAR now paces its requests for scores and betting lines to stay inside our data provider’s limit, instead of being turned away and asking again.',
+    ],
+  },
+  {
     version: '0.45.0',
     releasedAt: '2026-10-31T17:44:13Z',
     title: 'Tap a capper’s record to break it down',
