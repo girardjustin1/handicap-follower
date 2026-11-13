@@ -7,6 +7,7 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { displayAbbr } from './match.ts';
+import { rundownGate } from '../../supabase/functions/_shared/rundown-client.ts';
 
 process.loadEnvFile(new URL('../../.env', import.meta.url));
 const H = { 'X-TheRundown-Key': process.env.THERUNDOWN_API_KEY! };
@@ -15,6 +16,7 @@ if (!eventId || !slug) throw new Error('usage: pnpm game <event id> <slug>');
 
 let datapoints = 0;
 async function get(path: string) {
+  await rundownGate();
   const res = await fetch(`https://therundown.io/api/v2/${path}`, { headers: H });
   datapoints += Number(res.headers.get('x-datapoints') ?? 0);
   if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);

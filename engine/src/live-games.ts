@@ -52,12 +52,14 @@ export const datapointsUsed = () => datapoints;
 export async function rundown<T>(path: string, f: Fetch = fetch, sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))): Promise<{ body: T; points: number }> {
   const get = rundownClient(process.env.THERUNDOWN_API_KEY, f, {
     sleep,
-    onCall: ({ path: p, status, points }) => {
+    // Real calls wait their turn at the process's gate (under 5 a second); a stand-in fetch does not.
+    gate: f === fetch ? undefined : async () => {},
+    onCall: ({ path: p, status, points, retries }) => {
       datapoints += points;
       // A local ledger of what each real call cost (path only, never the key).
       if (f === fetch) try {
         mkdirSync(new URL('./', LEDGER), { recursive: true });
-        appendFileSync(LEDGER, `${JSON.stringify({ at: new Date().toISOString(), path: p, status, datapoints: points })}\n`);
+        appendFileSync(LEDGER, `${JSON.stringify({ at: new Date().toISOString(), path: p, status, datapoints: points, ...(retries ? { retries } : {}) })}\n`);
       } catch {
         // The ledger is a convenience.
       }
