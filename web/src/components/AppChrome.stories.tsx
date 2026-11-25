@@ -4,7 +4,7 @@ import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { fn } from 'storybook/test';
-import { BottomNav, FeedTopBar, HeadlineTabs, MissingScreen, PhoneFrame, PillTabs, ProfileTopBar, Segmented, type NavKey } from './chrome';
+import { BottomNav, FeedTopBar, HeadlineTabs, MissingScreen, PausedNotice, PhoneFrame, PillTabs, ProfileTopBar, Segmented, type NavKey } from './chrome';
 import { AppMark, Logo, ROAR_INK } from './Logo';
 import { HeartButton } from './save';
 import { DEMO_PHOTO } from '../account/fixtures';
@@ -100,7 +100,10 @@ export const TopBars: Story = {
   render: () => (
     <Stack>
       <Strip label="Every tab (Board, Cappers, Feed, Account): logo · title · 🔔 Inbox · 🔍 Search — 1 unread alert">
-        <FeedTopBar title="Board" onInbox={fn()} onSearch={fn()} unread={1} />
+        <FeedTopBar title="Board" onInbox={fn()} onSearch={fn()} unread={1} paused={null} />
+      </Strip>
+      <Strip label="While ROAR is paused (app/status.ts): the notice sits under the bar on every tab">
+        <FeedTopBar title="Board" onInbox={fn()} onSearch={fn()} unread={0} paused={{ since: 'Nov 25' }} />
       </Strip>
       <Strip label="No unread alerts: no dot">
         <FeedTopBar title="Feed" onInbox={fn()} onSearch={fn()} unread={0} />
@@ -116,6 +119,20 @@ export const TopBars: Story = {
       </Strip>
       <Strip label="Profile after scrolling past the header">
         <ProfileTopBar person={handicappers[0]} subtitle={handicappers[0].tagline} onBack={fn()} actions={<HeartButton kind="capper" id="kostos" label="Nick Kostos" variant="round" initial />} />
+      </Strip>
+    </Stack>
+  ),
+};
+
+export const Paused: Story = {
+  name: 'Paused notice',
+  render: () => (
+    <Stack>
+      <Strip label="ROAR is paused: shown under the tab bar until app/status.ts says otherwise">
+        <PausedNotice status={{ since: 'Nov 25' }} />
+      </Strip>
+      <Strip label="Running normally: nothing shown">
+        <PausedNotice status={null} />
       </Strip>
     </Stack>
   ),

@@ -13,8 +13,17 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.46.0',
+    releasedAt: null,
+    title: 'ROAR is taking a break',
+    items: [
+      'ROAR is paused for now: no new picks, lines or results are coming in, and alerts are off.',
+      'A notice under the top bar says so on every tab. Every call, record and streak up to Nov 25 is still here.',
+    ],
+  },
+  {
     version: '0.45.1',
-    releasedAt: '2026-11-13T19:51:54Z',
+    releasedAt: '2026-11-13T19:49:52Z',
     title: 'Behind the scenes: steadier score and line updates',
     items: [
       'Nothing changes in the app. ROAR now paces its requests for scores and betting lines to stay inside our data provider’s limit, instead of being turned away and asking again.',
@@ -22,7 +31,7 @@ export const CHANGELOG: Release[] = [
   },
   {
     version: '0.45.0',
-    releasedAt: '2026-10-31T17:44:13Z',
+    releasedAt: '2026-10-31T21:20:53Z',
     title: 'Tap a capper’s record to break it down',
     items: [
       'On a capper’s Insights tab, tap a league (like NFL) and By bet type recounts for that league alone: their NFL spreads, NFL props, NFL parlays.',
