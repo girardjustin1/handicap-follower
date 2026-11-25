@@ -55,6 +55,7 @@ import TodayOutlined from '@mui/icons-material/TodayOutlined';
 import AlternateEmailOutlined from '@mui/icons-material/AlternateEmailOutlined';
 import NotificationsRounded from '@mui/icons-material/NotificationsRounded';
 import OpenInNewRounded from '@mui/icons-material/OpenInNewRounded';
+import PauseCircleRounded from '@mui/icons-material/PauseCircleRounded';
 import PauseRounded from '@mui/icons-material/PauseRounded';
 import PeopleAltRounded from '@mui/icons-material/PeopleAltRounded';
 import PersonOutlineRounded from '@mui/icons-material/PersonOutlineRounded';
@@ -145,6 +146,7 @@ export const ICONS = {
   AlternateEmailOutlined,
   NotificationsRounded,
   OpenInNewRounded,
+  PauseCircleRounded,
   PauseRounded,
   PeopleAltRounded,
   PersonOutlineRounded,
