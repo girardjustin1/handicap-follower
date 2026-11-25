@@ -17,11 +17,13 @@ import ScoreboardRounded from '@mui/icons-material/ScoreboardRounded';
 import PeopleAltRounded from '@mui/icons-material/PeopleAltRounded';
 import NotificationsRounded from '@mui/icons-material/NotificationsRounded';
 import DynamicFeedRounded from '@mui/icons-material/DynamicFeedRounded';
+import PauseCircleRounded from '@mui/icons-material/PauseCircleRounded';
 import type { Person } from '../domain/types';
 import { PersonAvatar } from './social';
 import { InPhoneFrame } from './frame';
 import { Logo } from './Logo';
 import { ScreenMemory, recall, remember } from './screenMemory';
+import { paused as pausedStatus, type PausedStatus } from '../app/status';
 
 /** A 390×844 phone viewport for screen stories (pass width/height for other phones, e.g. 375×667). */
 export function PhoneFrame({ children, aside, width = 390, height = 844 }: { children: ReactNode; aside?: ReactNode; width?: number; height?: number }) {
@@ -217,11 +219,26 @@ export const ChromeContext = createContext<ChromeActions>({});
 
 const defined = <T extends object>(o: T) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as Partial<T>;
 
-/** The bar on every tab: logo · Title · 🔔 Inbox · 🔍 Search. */
-export function FeedTopBar({ title = 'Feed', onInbox, onSearch, unread: unreadProp }: { title?: string } & Omit<ChromeActions, 'me'>) {
+/** While ROAR is paused (app/status.ts): no new picks, lines or results. Sits under the tab bar. */
+export function PausedNotice({ status = pausedStatus }: { status?: PausedStatus | null }) {
+  if (!status) return null;
+  return (
+    <Stack role="status" direction="row" spacing={1.25} sx={{ alignItems: 'flex-start', mx: 2, mb: 1, px: 1.5, py: 1.25, borderRadius: 3, bgcolor: 'background.subtle' }}>
+      <PauseCircleRounded fontSize="small" color="primary" sx={{ mt: '1px' }} />
+      <Box sx={{ minWidth: 0 }}>
+        <Typography variant="subtitle2">ROAR is taking a break</Typography>
+        <Typography variant="body2" color="text.secondary">New picks, lines and results are paused since {status.since}. Every call and record up to then is still here.</Typography>
+      </Box>
+    </Stack>
+  );
+}
+
+/** The bar on every tab: logo · Title · 🔔 Inbox · 🔍 Search, with the paused notice under it while ROAR is paused. */
+export function FeedTopBar({ title = 'Feed', onInbox, onSearch, unread: unreadProp, paused = pausedStatus }: { title?: string; paused?: PausedStatus | null } & Omit<ChromeActions, 'me'>) {
   const a = { ...useContext(ChromeContext), ...defined({ onInbox, onSearch, unread: unreadProp }) };
   const unread = a.unread ?? 0;
   return (
+    <>
     <Stack direction="row" spacing={1} sx={{ alignItems: 'center', px: 2, py: 1, minHeight: 56 }}>
       <Logo />
       <Typography variant="h6" sx={{ flex: 1, ml: 0.75, minWidth: 0 }} noWrap>{title}</Typography>
@@ -233,6 +250,8 @@ export function FeedTopBar({ title = 'Feed', onInbox, onSearch, unread: unreadPr
       </IconButton>
       <IconButton aria-label="Search" size="medium" onClick={a.onSearch}><SearchRounded /></IconButton>
     </Stack>
+    <PausedNotice status={paused} />
+    </>
   );
 }
 
