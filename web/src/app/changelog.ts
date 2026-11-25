@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.46.0',
-    releasedAt: null,
+    releasedAt: '2026-11-25T14:50:26Z',
     title: 'ROAR is taking a break',
     items: [
       'ROAR is paused for now: no new picks, lines or results are coming in, and alerts are off.',
