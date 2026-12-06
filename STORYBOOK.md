@@ -10,6 +10,7 @@ New here? Start with the [README](README.md).
 What ROAR is, and how to read the rest.
 
 - [Overview](https://girardjustin1.github.io/handicap-follower/?path=/docs/start-here-overview--docs)
+- [In 60 seconds](https://girardjustin1.github.io/handicap-follower/?path=/docs/start-here-in-60-seconds--docs)
 - [How to read this](https://girardjustin1.github.io/handicap-follower/?path=/docs/start-here-how-to-read-this--docs)
 - [About the project](https://girardjustin1.github.io/handicap-follower/?path=/docs/start-here-about-the-project--docs)
 
@@ -87,7 +88,7 @@ Every screen, in every state.
 - [Cappers › Cappers](https://girardjustin1.github.io/handicap-follower/?path=/story/screens-cappers-cappers--cappers) (20 stories)
 - [Cappers › Profile](https://girardjustin1.github.io/handicap-follower/?path=/story/screens-cappers-profile--profile-top) (24 stories)
 - [Feed › Feed](https://girardjustin1.github.io/handicap-follower/?path=/story/screens-feed-feed--feed-following) (20 stories)
-- [Feed › Bet idea](https://girardjustin1.github.io/handicap-follower/?path=/story/screens-feed-bet-idea--idea-saved) (35 stories)
+- [Feed › Bet idea](https://girardjustin1.github.io/handicap-follower/?path=/story/screens-feed-bet-idea--idea-saved) (37 stories)
 - [Feed › Comments](https://girardjustin1.github.io/handicap-follower/?path=/story/screens-feed-comments--thread-take) (8 stories)
 - [Feed › Search](https://girardjustin1.github.io/handicap-follower/?path=/story/screens-feed-search--search) (5 stories)
 - [Account › Account](https://girardjustin1.github.io/handicap-follower/?path=/story/screens-account-account--initials) (10 stories)
@@ -108,6 +109,13 @@ Designs that were built and compared before one shipped.
 - [About](https://girardjustin1.github.io/handicap-follower/?path=/docs/explorations-about--docs)
 - [Log-in & sign-up (Oct 9)](https://girardjustin1.github.io/handicap-follower/?path=/story/explorations-log-in-sign-up-oct-9--a-1-choose-account) (17 stories)
 - [Parlay card (Oct 10)](https://girardjustin1.github.io/handicap-follower/?path=/story/explorations-parlay-card-oct-10--ticket-feed) (42 stories)
+- [Record on the Cappers row (Oct 14)](https://girardjustin1.github.io/handicap-follower/?path=/docs/explorations-record-on-the-cappers-row-oct-14--docs) (3 stories)
+- [Hot streak (Oct 20)](https://girardjustin1.github.io/handicap-follower/?path=/docs/explorations-hot-streak-oct-20--docs) (8 stories)
+- [Sort & filter (Oct 20)](https://girardjustin1.github.io/handicap-follower/?path=/docs/explorations-sort-filter-oct-20--docs) (6 stories)
+- [Signals (Oct 20)](https://girardjustin1.github.io/handicap-follower/?path=/docs/explorations-signals-oct-20--docs) (5 stories)
+- [Board following, round 1 (Oct 31)](https://girardjustin1.github.io/handicap-follower/?path=/docs/explorations-board-following-round-1-oct-31--docs) (6 stories)
+- [Board following, round 2 (Oct 31)](https://girardjustin1.github.io/handicap-follower/?path=/docs/explorations-board-following-round-2-oct-31--docs) (8 stories)
+- [Record breakdown (Oct 31)](https://girardjustin1.github.io/handicap-follower/?path=/docs/explorations-record-breakdown-oct-31--docs) (6 stories)
 
 ## Prototype
 
@@ -125,4 +133,4 @@ The roster, the screen tracker and the flow map.
 
 ---
 
-23 pages and 540 stories in 68 groups.
+24 pages and 584 stories in 76 groups.

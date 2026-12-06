@@ -1,5 +1,7 @@
 import { Meta } from '@storybook/addon-docs/blocks';
-import welcomeArt from '../../assets/brand/welcome-art.webp';
+// The welcome art at 2800 px, upscaled from the approved 1520 px original, so it stays sharp across the
+// wide hero. (The app ships a 780 px version sized for a phone.)
+import welcomeArt from './hero-art.webp';
 import feedPhone from './devices/feed.webp';
 import gamePhone from './devices/game-live.webp';
 import cappersPhone from './devices/cappers.webp';
@@ -19,7 +21,7 @@ import { DB, REPO, graded, n } from './facts';
     actions={
       <CtaRow>
         <Cta href={sb('case-study-the-problem--docs')} kind="primary">Read the case study</Cta>
-        <Cta href={sb('start-here-how-to-read-this--docs')} kind="onDark">5, 15 or 30 minutes</Cta>
+        <Cta href={sb('start-here-in-60-seconds--docs')} kind="onDark">The 60-second version</Cta>
       </CtaRow>
     }
     caption="Justin Girard · product design and direction · Oct 9 to Nov 25, 2026 · built with Claude Code as the engineering partner"

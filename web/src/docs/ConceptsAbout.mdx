@@ -11,3 +11,20 @@ Once a concept is approved it moves: the screen goes into `src/screens` with its
 **Screens**, it's added to the prototype manifest so it's clickable under **Prototype**, and its status in
 the [Screen tracker](?path=/docs/reference-screen-tracker--docs) changes from Concept to In prototype.
 Until then, concepts have the status **Concept** and don't appear in the prototype.
+
+## Restored from the history
+
+Each of the concepts below was deleted by the commit that shipped the chosen option (Signals was never
+merged). They were brought back from the git history on Dec 6, 2026, so the options built for each
+decision can be seen next to what shipped. Each one is the concept as it stood that day. Where the
+options were switches on a real screen, it is a copy of that screen from that day, kept inside
+`src/concepts`; the app does not use any of them. Every concept's Docs page says what was adapted
+to make it run today.
+
+- [Record on the Cappers row](?path=/docs/explorations-record-on-the-cappers-row-oct-14--docs) · Oct 14 · three options. A (inline) shipped in 0.25.0.
+- [Hot streak](?path=/docs/explorations-hot-streak-oct-20--docs) · Oct 20 · four options. D (🔥 on the avatar and a last-10 stream) shipped in 0.27.0, on the Cappers list only.
+- [Sort & filter](?path=/docs/explorations-sort-filter-oct-20--docs) · Oct 20 · three options. A (chips) shipped in 0.30.0.
+- [Signals](?path=/docs/explorations-signals-oct-20--docs) · Oct 20 · five concept screens. Nothing shipped: the concept sits on a branch that was never merged.
+- [Board following, round 1](?path=/docs/explorations-board-following-round-1-oct-31--docs) · Oct 31 · three options. None shipped: round 2 replaced them 15 minutes later.
+- [Board following, round 2](?path=/docs/explorations-board-following-round-2-oct-31--docs) · Oct 31 · two versions of a chip row. The row with the ★ Following chip (version 1) shipped in 0.44.0.
+- [Record breakdown](?path=/docs/explorations-record-breakdown-oct-31--docs) · Oct 31 · two options. B (filter) shipped in 0.45.0.

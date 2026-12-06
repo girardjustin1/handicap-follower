@@ -20,6 +20,11 @@ export const SCREENS = [
   ['screens-feed-feed--feed-live', 'feed-live'],
   ['screens-feed-bet-idea--idea-not-voted', 'pick'],
   ['screens-feed-bet-idea--idea-live', 'pick-live'],
+  ['screens-feed-bet-idea--idea-tailed', 'pick-tailed'],
+  // The ideal case: a real pick and real prices with illustrative votes and takes.
+  ['screens-feed-bet-idea--idea-real-ideal', 'pick-ideal'],
+  ['screens-feed-bet-idea--idea-real-ideal-tailed', 'pick-ideal-tailed'],
+  ['screens-feed-bet-idea--idea-real-ideal', 'pick-ideal-line', 'THE LINE'],
   ['screens-cappers-cappers--cappers-streaks', 'cappers'],
     ['screens-cappers-profile--profile-record-league-picked', 'record'],
   ['screens-cappers-profile--profile-top', 'profile'],
