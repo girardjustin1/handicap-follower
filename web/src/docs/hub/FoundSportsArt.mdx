@@ -1,0 +1,62 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Page, PageHeader, SectionTitle, SectionIntro, DefList, Note, Cta, sb } from './ui';
+import { ArtStats, ArtStates, ArtLogos, ArtHeadshots } from './SportsArt';
+import { ART_TOTALS as T } from './sportsArtModel';
+
+<Meta title="Foundations/Sports art" />
+
+<Page>
+  <PageHeader
+    eyebrow="Foundations"
+    title="Team logos and player headshots."
+    lead="A pick reads faster with a face or a crest beside it. This is the small set of sports art the sample screens use, the rule for when it shows, and why it is not in the live app."
+  />
+
+  <ArtStats />
+
+  <Note tone="warn" title="Not ROAR's art, and not in the live app">
+    Team logos are the trademarks of the leagues, clubs and schools. The headshots are ESPN's photos. They appear in this design library and in the local prototype to show the intended design, as portfolio work. The live app at roarbet.app does not include them: it draws the text marks on the right below.
+  </Note>
+
+  <SectionTitle eyebrow="Both states">The same screens, with and without</SectionTitle>
+  <SectionIntro>
+    <p>Every mark has a text version it falls back to, in the same size and place, so nothing in a layout depends on a picture being there.</p>
+  </SectionIntro>
+  <ArtStates />
+
+  <SectionTitle eyebrow="The rule">When a picture shows</SectionTitle>
+  <DefList
+    termWidth={190}
+    items={[
+      { term: 'A team', detail: 'Its logo on a white circle. If the set has no logo for that sport and abbreviation, the abbreviation on a dark circle, as before.', href: sb('components-bets--marks-with-art') },
+      { term: 'A player prop', detail: 'The player’s headshot beside their team’s logo, but only when it is certain: exactly one rostered player is named in the pick, and their team is playing in that game. Otherwise the two teams.' },
+      { term: 'A parlay, a namesake, a trade', detail: 'No headshot. Two players share one name in this set, and the rule tells them apart by which team is in the game. When it cannot tell, it shows the matchup rather than guess a face.' },
+      { term: 'A sport with no art', detail: 'Text. The library has no baseball or WNBA art, so those games keep their abbreviation marks in every state.' },
+      { term: 'The live app', detail: 'Text, always. The art is never provided there, so every screen takes the fallback.', href: sb('components-bets--marks-text') },
+    ]}
+  />
+
+  <SectionTitle eyebrow={`${T.logos} logos`}>Team logos in the set</SectionTitle>
+  <SectionIntro>
+    <p>Only the teams a sample game names. Each is saved {T.logoPx} pixels wide, under the abbreviation the app's own data uses for it.</p>
+  </SectionIntro>
+  <ArtLogos />
+
+  <SectionTitle eyebrow={`${T.headshots} headshots`}>Player headshots in the set</SectionTitle>
+  <SectionIntro>
+    <p>Only the rostered players a sample pick names, saved {T.headshotPx} pixels wide. The team is the one on the roster the library was built from.</p>
+  </SectionIntro>
+  <ArtHeadshots />
+
+  <SectionTitle eyebrow="Guardrail">How it stays out of the live app</SectionTitle>
+  <DefList
+    termWidth={190}
+    items={[
+      { term: '1 · The library stays local', detail: 'The full library of logos and headshots is on the designer’s machine only, outside the folders a build copies, and ignored by git.' },
+      { term: '2 · A script picks the set', detail: <>A script reads the fixtures and stories, and copies in only the teams and players they name: <code>scripts/build-sports-art.mjs</code>.</> },
+      { term: '3 · One module holds them', detail: <>A single file imports the pictures. The screens never do: they ask a context that is empty by default.</> },
+      { term: '4 · The real build swaps it out', detail: 'A build for the real site replaces that file with an empty stand-in before anything is read, so the pictures are never part of it.' },
+      { term: '5 · A check fails the build', detail: 'The release check compares every built file with every picture, by content, and fails the build if one is found.', href: sb('architecture-quality-release--docs') },
+    ]}
+  />
+</Page>

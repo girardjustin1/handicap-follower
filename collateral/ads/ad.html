@@ -1,0 +1,33 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+@font-face { font-family: Inter; src: url(../../web/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; }
+@font-face { font-family: Mono; src: url(../../web/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2) format('woff2'); font-weight: 100 800; }
+* { box-sizing: border-box; margin: 0; }
+body { width: 1080px; height: 1350px; overflow: hidden; background: #090B12; font-family: Inter, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+.ad { position: relative; width: 1080px; height: 1350px; overflow: hidden; background: #090B12 center / cover no-repeat; }
+.logo { position: absolute; left: 64px; top: 52px; height: 84px; }
+.tag { position: absolute; right: 64px; top: 78px; font: 600 22px/1 Mono, monospace; letter-spacing: .08em; text-transform: uppercase; color: #7D93FF; }
+h1 { position: absolute; left: 64px; top: 190px; font-size: 124px; line-height: .96; font-weight: 800; letter-spacing: -.04em; }
+h1 em { font-style: normal; color: #D7F45B; }
+p.sub { position: absolute; left: 68px; font-size: 34px; line-height: 1.3; font-weight: 500; color: #C3CADB; max-width: 560px; letter-spacing: -.01em; }
+.phone { position: absolute; filter: drop-shadow(0 40px 60px rgba(0,0,0,.55)); }
+.foot { position: absolute; left: 64px; bottom: 56px; display: flex; gap: 14px; align-items: center; font: 600 24px/1 Mono, monospace; color: #fff; }
+.foot span { padding: 14px 20px; border-radius: 999px; background: rgba(9,11,18,.72); border: 1px solid rgba(255,255,255,.22); }
+</style></head><body><div class="ad" id="ad"></div>
+<script>
+const ADS = {
+  call: { bg: 'bg-strokes.jpg', tag: 'The call', h1: 'Said on air.<br><em>On record.</em>', sub: 'Every pick your handicappers call, with the moment they said it.', subTop: 470, phone: 'pick-real.webp', phoneCss: 'right: 56px; top: 600px; width: 480px;' },
+  line: { bg: 'bg-chart.jpg', tag: 'The line', h1: 'Said +6.5.<br><em>Now +7.5.</em>', sub: 'Every call priced at the books, against the number they said.', subTop: 470, subWidth: 470, phone: 'line-real.webp', phoneCss: 'right: 56px; top: 500px; width: 440px;' },
+  tailfade: { bg: 'bg-cross.jpg', tag: 'Tail or fade', h1: 'Tail it.<br><em>Or fade it.</em>', sub: 'Take a side on every call before kickoff.', subTop: 470, phone: 'tailfade-real.webp', phoneCss: 'left: 50%; margin-left: -240px; top: 600px; width: 480px;' },
+  record: { bg: 'bg-ring.jpg', tag: 'The record', h1: 'Every pick.<br><em>On record.</em>', sub: 'Wins and losses alike, graded at the final whistle.', subTop: 470, phone: 'record-real.webp', phoneCss: 'left: 50%; margin-left: -50px; top: 580px; width: 480px;' },
+};
+const a = ADS[new URLSearchParams(location.search).get('ad')];
+document.getElementById('ad').style.backgroundImage = `url(${a.bg})`;
+document.getElementById('ad').innerHTML = `
+  <img class="logo" src="wordmark-white.svg" alt="ROAR">
+  <div class="tag">${a.tag}</div>
+  <h1>${a.h1}</h1>
+  <p class="sub" style="top:${a.subTop}px;${a.subWidth ? `max-width:${a.subWidth}px` : ''}">${a.sub}</p>
+  <img class="phone" src="${a.phone}" style="${a.phoneCss}" alt="">
+  <div class="foot"><span>roarbet.app</span></div>`;
+</script></body></html>

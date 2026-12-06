@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import Stack from '@mui/material/Stack';
 import { fn } from 'storybook/test';
-import { BetIdeaCard, BetRow, BookButton, LinesList, MatchStatus, Matchup, ResultBadge, SportTag, TimestampLink } from './bet';
+import { BetIdeaCard, BetRow, BookButton, LegMark, LinesList, MatchStatus, Matchup, ResultBadge, SportTag, TimestampLink } from './bet';
 import { realConfirmed, realIdea, withGrades } from '../live/sampleData';
 import { gradedSamples, ideaById, videoAt } from '../fixtures';
 import { ideaTitle } from '../domain/derive';
@@ -85,8 +85,8 @@ export const Tags: Story = {
       <Label>Matchup</Label>
       {pad(
         <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
-          <Matchup away="BAL" home="ATL" />
-          <Matchup away="TB" home="DAL" size={28} />
+          <Matchup sport="NFL" away="BAL" home="ATL" />
+          <Matchup sport="NFL" away="TB" home="DAL" size={28} />
         </Stack>,
       )}
       <Label>Timestamp link (jumps the video to when it was said)</Label>
@@ -94,6 +94,42 @@ export const Tags: Story = {
     </>
   ),
 };
+
+// ---- sports art (the Storybook and the prototype only) ---------------------------------
+
+/** Every mark a pick or a game can carry. MLB has no art in the set, so it stays text in both stories. */
+const marks = () => (
+  <>
+    <Label>Matchup · NFL, college, NHL, and MLB (no art in the set)</Label>
+    {pad(
+      <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+        <Matchup sport="NFL" away="TB" home="DAL" />
+        <Matchup sport="NCAAF" away="UGA" home="BAMA" />
+        <Matchup sport="NHL" away="VAN" home="EDM" />
+        <Matchup sport="MLB" away="CLE" home="CWS" />
+        <Matchup sport="NFL" away="TB" home="DAL" size={44} />
+      </Stack>,
+    )}
+    <Label>Leg mark · a player prop (Jake Ferguson, TB @ DAL) and a spread on the same footprint</Label>
+    {pad(
+      <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+        <LegMark leg={ideaById('i-ferguson').legs[0]} />
+        <LegMark leg={ideaById('i-ravens').legs[0]} />
+        <LegMark leg={ideaById('i-ferguson').legs[0]} size={32} />
+      </Stack>,
+    )}
+    <Label>In a row and on a card</Label>
+    <BetRow idea={ideaById('i-ferguson')} onOpen={fn()} />
+    <BetRow idea={ideaById('i-ravens')} onOpen={fn()} />
+    <BetRow idea={ideaById('i-whitesox')} onOpen={fn()} />
+    {pad(<BetIdeaCard idea={ideaById('i-ferguson')} onOpen={fn()} />)}
+  </>
+);
+
+/** With sports art, as every story and the prototype show it: logos for teams, a headshot for a player prop. */
+export const MarksWithArt: Story = { name: 'Team & player marks · with sports art', render: marks };
+/** With the art off, as on the live app: abbreviation chips, and the matchup for a player prop. */
+export const MarksText: Story = { name: 'Team & player marks · text (the live app)', parameters: { sportsArt: false }, render: marks };
 
 // ---- real data (recorded Supabase snapshot, no network) ---------------------------------
 

@@ -17,7 +17,7 @@ import { ideaTitle } from '../domain/derive';
  * The global navigation and everything that sits on top of every screen.
  * Same components the screens and the prototype use.
  */
-const meta: Meta = { title: 'App chrome/Nav, bars & overlays', parameters: { layout: 'fullscreen' } };
+const meta: Meta = { title: 'Components/App chrome', parameters: { layout: 'fullscreen' } };
 export default meta;
 type Story = StoryObj;
 

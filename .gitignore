@@ -11,3 +11,12 @@ __pycache__/
 data/
 engine/out/
 episodes/captions/*.json3
+
+# The full sports library copied from Prop Pool (league logos, ESPN headshots, 215 MB): local only.
+# It lives outside web/public/ so no build copies it. The small set the sample screens use is
+# picked from it by web/scripts/build-sports-art.mjs into web/src/assets/sports/ (committed).
+web/sports-library/
+
+# Bare screen captures for the Storybook device mockups (scripts/capture-hub-screens.mjs writes
+# them). Only the finished renders in web/src/docs/hub/devices/ are used by the pages.
+web/src/docs/hub/screens/

@@ -175,7 +175,7 @@ export function BoardScreen({ ideas, following, onFollow, tailed = [], view: vie
             onClick={() => onOpenGame?.(game)}
             sx={{ display: 'flex', width: '100%', textAlign: 'left', gap: 1.5, alignItems: 'center', mb: 1, borderRadius: 2 }}
           >
-            <Matchup away={game.awayAbbr} home={game.homeAbbr} />
+            <Matchup sport={game.sport} away={game.awayAbbr} home={game.homeAbbr} />
             <Box sx={{ flex: 1, minWidth: 0 }}>
               <Typography variant="subtitle2" noWrap>{teamShort(game.away, game.sport)} @ {teamShort(game.home, game.sport)}</Typography>
               <Typography variant="caption" component="div" noWrap sx={{ color: 'text.secondary', display: 'flex', alignItems: 'center', gap: 0.5, whiteSpace: 'nowrap' }}>

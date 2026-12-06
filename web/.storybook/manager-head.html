@@ -1,0 +1,77 @@
+<!-- ROAR's own tab icon (the brush R on brand blue), in place of Storybook's. -->
+<link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+
+<!-- ============================================================================
+     ROAR Storybook chrome: the sidebar wears the product's dark surface (ROAR Ink).
+     Values match .storybook/roar-chrome.ts:
+       bg #090B12 · text #9AA3B5 · dividers #23283A · active blue #2F4BFF / #7D93FF
+     ============================================================================ -->
+<style id="roar-chrome">
+  :root {
+    --roar-nav-bg: #090b12;
+    --roar-nav-text: #9aa3b5;
+    --roar-nav-divider: #23283a;
+    --roar-nav-active: #2f4bff;
+    --roar-nav-active-soft: #7d93ff;
+    --roar-product-label: "Design System";
+  }
+
+  /* ---- Brand: ROAR wordmark + product label -------------------------------- */
+  .sidebar-header { align-items: center; padding-top: 6px; padding-bottom: 14px; margin-bottom: 12px; border-bottom: 1px solid var(--roar-nav-divider); }
+  .sidebar-header > div:first-of-type { margin-right: 0; }
+  .sidebar-header > div:first-of-type > a {
+    display: flex; align-items: center; gap: 10px; padding: 4px 2px; margin: 0; border: 0;
+    color: #fff; text-decoration: none;
+  }
+  .sidebar-header > div:first-of-type > a img { display: block; height: 34px; width: auto; max-width: none; }
+  .sidebar-header > div:first-of-type > a::after {
+    content: var(--roar-product-label);
+    padding-left: 10px; border-left: 1px solid var(--roar-nav-divider);
+    font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap;
+    color: var(--roar-nav-text);
+  }
+  .sidebar-header button, .sidebar-header button svg { color: var(--roar-nav-text); }
+  .sidebar-header button:hover, .sidebar-header button:hover svg { color: #fff; background: rgba(255, 255, 255, 0.06); }
+
+  /* ---- Search --------------------------------------------------------------- */
+  .search-field { background: rgba(255, 255, 255, 0.04) !important; border-color: var(--roar-nav-divider) !important; box-shadow: none !important; color: #fff; }
+  .search-field:focus-within { border-color: var(--roar-nav-active-soft) !important; box-shadow: 0 0 0 1px var(--roar-nav-active-soft) !important; }
+  .search-field input { color: #fff !important; }
+  .search-field input::placeholder { color: var(--roar-nav-text) !important; opacity: 1; }
+  .search-field svg, .search-field code, .search-field code span, .search-field button { color: var(--roar-nav-text) !important; }
+  .search-field code { background: transparent !important; border-color: var(--roar-nav-divider) !important; }
+  div[role="search"] > button { background: rgba(255, 255, 255, 0.04) !important; border-color: var(--roar-nav-divider) !important; color: var(--roar-nav-text) !important; box-shadow: none !important; }
+  div[role="search"] > button:hover { color: #fff !important; }
+
+  /* ---- Section headings (roots): white, small caps ---------------------------- */
+  .sidebar-subheading { margin-top: 20px; }
+  .sidebar-subheading button { color: #fff !important; }
+  .sidebar-subheading button svg { color: var(--roar-nav-text) !important; }
+  .sidebar-subheading button:hover, .sidebar-subheading button:focus-visible { background: rgba(255, 255, 255, 0.04) !important; }
+  .sidebar-subheading-action { color: var(--roar-nav-text) !important; }
+
+  /* ---- Items: grey at rest, white on hover, blue bar when selected ---------- */
+  .sidebar-item { color: var(--roar-nav-text) !important; border-radius: 0 6px 6px 0 !important; transition: color 100ms linear, background-color 100ms linear; }
+  .sidebar-item a, .sidebar-item > button { color: inherit !important; }
+  .sidebar-item svg { color: currentColor !important; opacity: 0.9; }
+  .sidebar-item:hover, .sidebar-item:focus-within { background: rgba(255, 255, 255, 0.05) !important; color: #fff !important; }
+  .sidebar-item[data-selected="true"] {
+    background: rgba(47, 75, 255, 0.22) !important;
+    box-shadow: inset 4px 0 0 var(--roar-nav-active);
+    color: #fff !important; font-weight: 600;
+  }
+  .sidebar-item[data-selected="true"] svg { color: var(--roar-nav-active-soft) !important; opacity: 1; }
+  /* The per-item "…" button (local dev only) fades the row's text behind it with a halo that Storybook
+     colours for a light sidebar. Give it the row's own colour: #15171d = white 5% on Ink (hover row),
+     #111946 = blue 22% on Ink (selected row). */
+  .sidebar-item [data-testid="context-menu"] { background: #15171d !important; box-shadow: 0 0 5px 5px #15171d !important; color: var(--roar-nav-text) !important; }
+  .sidebar-item [data-testid="context-menu"]:hover, .sidebar-item [data-testid="context-menu"]:focus-visible { color: #fff !important; }
+  .sidebar-item[data-selected="true"] [data-testid="context-menu"] { background: #111946 !important; box-shadow: 0 0 5px 5px #111946 !important; color: #fff !important; }
+  .sidebar-item a:focus-visible, .sidebar-item button:focus-visible { outline: 2px solid var(--roar-nav-active-soft) !important; outline-offset: -2px; }
+
+  /* ---- Scrollbar ------------------------------------------------------------ */
+  .sidebar-container, .sidebar-container * { scrollbar-color: var(--roar-nav-divider) transparent; }
+
+  /* ---- Dev-only panels at the foot of the sidebar stay legible on dark ------ */
+  #storybook-testing-module, #storybook-checklist-widget { border-color: var(--roar-nav-divider) !important; }
+</style>

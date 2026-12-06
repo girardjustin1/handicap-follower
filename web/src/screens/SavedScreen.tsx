@@ -111,7 +111,7 @@ export function SavedScreen({ items, ideas, moments, handicappers, games, realGa
           return {
             title: `${rg.awayAbbr} @ ${rg.homeAbbr}`,
             node: (
-              <Row onOpen={() => onOpen?.(e)} icon={<Matchup away={rg.awayAbbr} home={rg.homeAbbr} />}>
+              <Row onOpen={() => onOpen?.(e)} icon={<Matchup sport={rg.sport} away={rg.awayAbbr} home={rg.homeAbbr} />}>
                 <Typography variant="body2" sx={{ fontWeight: 700 }} noWrap>{teamShort(rg.away, rg.sport)} @ {teamShort(rg.home, rg.sport)}</Typography>
                 <Typography variant="caption" color="text.secondary" noWrap component="div">{rg.sport} · {started ? 'Started ' : ''}{fmtKickoff(rg.startsAt)}</Typography>
               </Row>
@@ -124,7 +124,7 @@ export function SavedScreen({ items, ideas, moments, handicappers, games, realGa
         return {
           title: `${g.away.abbr} @ ${g.home.abbr}`,
           node: (
-            <Row onOpen={() => onOpen?.(e)} icon={<Matchup away={g.away.abbr} home={g.home.abbr} />}>
+            <Row onOpen={() => onOpen?.(e)} icon={<Matchup sport={g.sport} away={g.away.abbr} home={g.home.abbr} />}>
               <Typography variant="body2" sx={{ fontWeight: 700 }} noWrap>{teamShort(g.away.name)} @ {teamShort(g.home.name)}</Typography>
               <Typography variant="caption" color="text.secondary" noWrap component="div">{g.sport.toUpperCase()} · {score}</Typography>
             </Row>

@@ -46,6 +46,8 @@ import { ScreenMemory } from './components/screenMemory';
 import { ToastBanner, HandoffSheet } from './prototype/overlays';
 import { MentionLinks } from './components/mentionText';
 import { ControlPanel } from './prototype/ControlPanel';
+import { SportsArtContext } from './sports/art';
+import { sportsArt } from './sports/artFiles';
 import { FeedbackButton, FeedbackSheet, InstallSheet, WelcomeSheet, type SendFeedback } from './prototype/Welcome';
 import { useInstall } from './prototype/install';
 import { routeLabel } from './prototype/manifest';
@@ -86,6 +88,12 @@ const DEFAULT: Route = { name: 'tab', tab: 'feed' };
  * even in the bundle (checked in CI by scripts/check-real-build.mjs).
  */
 const PROTOTYPE = !import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
+/**
+ * Sports art (team logos, player headshots) for the prototype, never the real site: with a Clerk
+ * key this is `null`, and vite.config.ts has swapped sports/artFiles for an empty stand-in, so no
+ * picture is in the build (checked in CI by scripts/check-real-build.mjs).
+ */
+const PROTOTYPE_ART = PROTOTYPE ? sportsArt() : null;
 /** The real app on a wide screen: a phone-width column (iPhone Pro Max width). */
 const COLUMN_WIDTH = 440;
 const auth$ = (step: AuthStep): Route => ({ name: 'auth', step });
@@ -105,13 +113,15 @@ const EMPTY_DRAFT: Draft = { first: '', last: '', birth: null, handle: '' };
  */
 export default function App({ demo, initialUnlocked }: { demo?: DemoSeed; initialUnlocked?: boolean } = {}) {
   const provided = useContext(AuthContext);
-  if (provided) return <Prototype persist />;
   // A seeded demo (Storybook) keeps saves in memory so stories stay the same every time.
-  return (
+  const app = provided ? <Prototype persist /> : (
     <DemoAuthProvider seed={demo}>
       <Prototype initialUnlocked={initialUnlocked} persist={!demo} />
     </DemoAuthProvider>
   );
+  // Team logos and headshots: the prototype only. The real site provides nothing, so every
+  // screen draws its text marks (and the pictures are not in its bundle).
+  return PROTOTYPE_ART ? <SportsArtContext.Provider value={PROTOTYPE_ART}>{app}</SportsArtContext.Provider> : app;
 }
 
 function Prototype({ initialUnlocked = false, persist = false }: { initialUnlocked?: boolean; persist?: boolean }) {

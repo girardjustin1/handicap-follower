@@ -1,0 +1,68 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Page, PageHeader, SectionTitle, SectionIntro, DefList, Note, NextUp, sb } from './ui';
+
+<Meta title="Architecture/Technology" />
+
+<Page>
+  <PageHeader
+    eyebrow="Architecture · 2 of 4"
+    title="Technology"
+    lead="What powers the platform, and what each piece is for. Versions are the ones resolved in the lockfiles at main (0.46.0)."
+  />
+
+  <SectionTitle eyebrow="Interface">The app and the design library</SectionTitle>
+  <DefList
+    termWidth={230}
+    items={[
+      { term: 'React', meta: '19.3.0', detail: 'The interface.' },
+      { term: 'TypeScript', meta: '6.0.3', detail: 'Types across the app, the engine and the cloud functions.' },
+      { term: 'Vite', meta: '8.3.4', detail: 'Development server and build.' },
+      { term: 'MUI Material + Icons', meta: '9.5.0', detail: 'The component base. ROAR’s theme sits on top of it.', href: sb('foundations-colors--docs') },
+      { term: 'Emotion', meta: '11.14', detail: 'Styling for the theme and components.' },
+      { term: 'Inter, JetBrains Mono', meta: 'Fontsource 5.3.0', detail: 'Inter for the interface; JetBrains Mono for prices, records and other numbers that need to line up.', href: sb('foundations-typography--docs') },
+      { term: 'Storybook', meta: '10.6.1', detail: 'This library. Addons: docs, themes (light and dark switch), accessibility, story tests, and an MCP server that lets the engineering partner read the stories.' },
+    ]}
+  />
+
+  <SectionTitle eyebrow="Product services">Login, data, hosting</SectionTitle>
+  <DefList
+    termWidth={230}
+    items={[
+      { term: 'Clerk', meta: '@clerk/react 6.17.7', detail: 'Passwordless login by email or text code.' },
+      { term: 'Supabase', meta: 'supabase-js 2.117.3', detail: 'Postgres with row-level security, Realtime, Edge Functions, scheduled jobs and a secrets vault.' },
+      { term: 'Vercel', meta: '@vercel/og 0.11.1', detail: 'Hosting, plus generated link-preview images for shared picks and handicappers.', href: sb('components-share-card--single') },
+      { term: 'Web Push', meta: 'web-push 3.6.7', detail: 'Alerts for new calls, line moves and results.' },
+    ]}
+  />
+
+  <SectionTitle eyebrow="The engine">Reading, matching, grading</SectionTitle>
+  <DefList
+    termWidth={230}
+    items={[
+      { term: 'Claude', meta: '@anthropic-ai/sdk 0.133.0', detail: 'Reads transcripts and posts and returns each pick as structured data, with a confidence score.', href: sb('architecture-ai-guardrails--docs') },
+      { term: 'Whisper', meta: 'whisper-1', detail: 'Transcribes a show when YouTube has no captions for it.' },
+      { term: 'yt-dlp', detail: 'Lists each channel’s recent videos and fetches captions.' },
+      { term: 'X API', meta: 'v2, read-only', detail: 'New posts from the accounts that are followed.' },
+      { term: 'TheRundown', detail: 'Games, lines at DraftKings, FanDuel, BetMGM and Caesars, play-by-play and box scores.' },
+      { term: 'Node', meta: '25 engine · 24 web', detail: 'The engine runs its TypeScript files directly.' },
+    ]}
+  />
+
+  <SectionTitle eyebrow="Quality">Tests and checks</SectionTitle>
+  <DefList
+    termWidth={230}
+    items={[
+      { term: 'Vitest', meta: '5.0.3', detail: 'Unit tests, and every story rendered in a real browser.', href: sb('architecture-quality-release--docs') },
+      { term: 'Playwright', meta: '1.64.0', detail: 'The headless Chromium the story tests run in.' },
+      { term: 'oxlint', meta: '1.87.0', detail: 'Lint.' },
+      { term: 'GitHub Actions', detail: 'Runs every check on every pull request.' },
+      { term: 'pnpm', meta: '9.1.0', detail: 'Package manager.' },
+    ]}
+  />
+
+  <Note title="How it was built">
+    The code was written by Claude Code, working from my direction, with one workspace per feature so several could move at once. The design library is what made that practical: an option could be built, shown, compared and chosen without touching the live app.
+  </Note>
+
+  <NextUp title="AI and guardrails" body="Where the AI is used, and the limits placed around it." href={sb('architecture-ai-guardrails--docs')} linkText="AI and guardrails" />
+</Page>

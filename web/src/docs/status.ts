@@ -5,7 +5,7 @@
  * screen file has no entry here.
  *
  * Statuses, least to most done:
- *   Concept       an exploration in Concepts/, not in the app
+ *   Concept       an exploration in Explorations/, not in the app
  *   Designed      a screen story exists, but the prototype can't reach it yet
  *   In prototype  reachable in the clickable prototype, on sample/fixture data
  *   Live data     in the prototype and wired to a real service
@@ -53,5 +53,5 @@ export const SCREEN_STATUS: Record<string, ScreenStatus> = {
   PrivacyScreen: { status: 'Live data', real: 'mixed', data: 'Both switches are saved to your account (profile_settings). People search and fan profiles aren’t live yet, so nothing enforces them so far.' },
 };
 
-/** Everything under Concepts/ (design explorations). */
+/** Everything under Explorations/ (design explorations). */
 export const CONCEPT_STATUS: ScreenStatus = { status: 'Concept', real: 'sample', data: 'Design exploration. Moves to Screens and the prototype once approved.' };

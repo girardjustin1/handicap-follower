@@ -1,0 +1,60 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Page, PageHeader, SectionTitle, SectionIntro, DefList, Columns, Note, NextUp, sb } from './ui';
+import { SystemMap } from './hubCharts';
+import { REPO } from './facts';
+
+<Meta title="Architecture/System overview" />
+
+<Page>
+  <PageHeader
+    eyebrow="Architecture · 1 of 4"
+    title="System overview"
+    lead="ROAR is four parts: sources it reads, an engine that turns speech into structured picks, a database that holds the record, and one React codebase that shows it."
+  />
+
+  <SystemMap />
+
+  <Note title="Read this as how it runs when it is on">
+    The friends beta ended on Nov 25, 2026 and the engine last ran on Dec 6, 2026. The engine jobs and the cloud jobs are switched off; the app and the database are still up. Everything on these pages was read from the code at main (0.46.0).
+  </Note>
+
+  <SectionTitle eyebrow="The parts">What each piece does</SectionTitle>
+  <DefList
+    termWidth={210}
+    items={[
+      { term: 'Web app', meta: 'roarbet.app', detail: 'A React single-page app in a phone layout at every width. It reads from the database and never writes a pick: only the engine does.' },
+      { term: 'Prototype mode', meta: 'local only', detail: 'The same app built without a login key: a phone frame, prototype controls and sample data. A build check makes sure none of that reaches the real site.' },
+      { term: 'This Storybook', meta: `${REPO.storyFiles} story files`, detail: 'The same screens and components as stories, on fixtures. It is the design library and the place every option is compared.' },
+      { term: 'Engine', meta: 'Node, TypeScript', detail: 'Scripts for each step: ingest, extract, match, load, dedupe, grade, refresh lines, notify, push. Scheduled on a Mac, with one shared lock so two runs never overlap.' },
+      { term: 'Database', meta: 'Supabase Postgres', detail: `Row-level security on every table. ${REPO.migrations} migrations describe the whole schema.` },
+      { term: 'Edge Functions', meta: 'Supabase', detail: 'Three: live scores, X checks, and a login webhook that handles account deletion. Two run on a cron inside the database.' },
+      { term: 'Login', meta: 'Clerk', detail: 'Passwordless: a code by email or text. The database trusts the login token directly.' },
+      { term: 'Hosting', meta: 'Vercel', detail: 'The app, plus four small server routes that draw share pages and link-preview images.' },
+      { term: 'Alerts', meta: 'Web Push', detail: 'A service worker used only for push. The app is installable to a phone home screen.' },
+    ]}
+  />
+
+  <SectionTitle eyebrow="Three choices that shaped it">Why it is built this way</SectionTitle>
+  <Columns
+    columns={3}
+    items={[
+      { label: 'One codebase', title: 'Stories and the app render the same components', body: <>No screen or component imports the database or the login library. The app hands them data through one interface, and a story hands them fixtures. <a href={sb('architecture-quality-release--docs')} target="_top">How that is enforced</a></> },
+      { label: 'One pipeline', title: 'The Mac and the cloud run the same code', body: 'The pipeline’s core lives in a shared folder that both the engine and the Edge Functions use. A pick is read and matched the same way wherever it runs.' },
+      { label: 'One writer', title: 'The app reads, the engine writes', body: 'People can follow, tail, fade and comment. Only the engine and a reviewer can create or change a pick, and every reviewer action is logged.' },
+    ]}
+  />
+
+  <SectionTitle eyebrow="The data">What the database holds</SectionTitle>
+  <DefList
+    termWidth={210}
+    items={[
+      { term: 'Content', detail: <>Handicappers and their channels; episodes; <b>moments</b> (a quote at a timestamp, or an X post); <b>bet ideas</b> and their <b>legs</b>; the reasons given; <b>line snapshots</b> (price history per book); games and their plays.</> },
+      { term: 'People and social', detail: 'Profiles and settings, follows, takes (tail or fade plus a note), replies, reactions, saves, favorites, notifications, push subscriptions, feedback.' },
+      { term: 'Review', detail: 'Admins, the review log (each action with before and after), and reports.' },
+      { term: 'Engine bookkeeping', detail: 'Ingest jobs, notify runs, live game state, X batches and spend per day.' },
+      { term: 'Live', detail: 'Moments, bet ideas, takes, replies, reactions, notifications, games and plays stream to open screens as they change.' },
+    ]}
+  />
+
+  <NextUp title="Technology" body="The stack, with versions, and what each piece is used for." href={sb('architecture-technology--docs')} linkText="Technology" />
+</Page>

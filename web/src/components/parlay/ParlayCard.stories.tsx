@@ -23,7 +23,7 @@ import { PARLAY_LIVE_NOW, PARLAY_NOW, PARLAY_SUNDAY_NOW, allInLive, allInEpisode
  * counts and the live progress are sample data.
  */
 export default {
-  title: 'Archive/Parlay card concepts (Oct 10)',
+  title: 'Explorations/Parlay card (Oct 10)',
   parameters: { layout: 'fullscreen' },
   decorators: [(Story, { parameters }) => (parameters.wide ? <Story /> : <Box data-phone sx={{ width: 390, minHeight: '100vh', bgcolor: 'background.default' }}><Story /></Box>)],
 } satisfies Meta;

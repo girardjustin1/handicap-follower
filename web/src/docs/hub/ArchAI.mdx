@@ -1,0 +1,76 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Page, PageHeader, SectionTitle, SectionIntro, DefList, Columns, StatRow, Lead, Note, NextUp, Cta, sb } from './ui';
+import { DB, n, pct } from './facts';
+
+<Meta title="Architecture/AI & guardrails" />
+
+<Page>
+  <PageHeader
+    eyebrow="Architecture · 3 of 4"
+    title="AI and guardrails"
+    lead="The AI does one job in the product: read what was said and write down the bet. Everything around it exists so that a wrong reading cannot quietly become someone’s record."
+  />
+
+  <SectionTitle eyebrow="Where it is used">Two models, two jobs</SectionTitle>
+  <Columns
+    columns={2}
+    items={[
+      { label: 'Reading', title: 'Claude', body: 'Reads show transcripts and X posts and returns each bet as structured data: who made it, whether it is their own pick, a guest’s or a lean, the type, each leg, the quote, the timestamp, the reasons given, and a confidence from 0 to 1. The instructions forbid invented numbers.' },
+      { label: 'Listening', title: 'Whisper', body: 'Transcribes a show only when YouTube has no captions for it. One long live show goes to Whisper ten minutes after it ends, so its picks arrive while they still matter.' },
+    ]}
+  />
+  <SectionIntro>
+    <p>Nothing else in the product is generated. Prices, scores and results come from TheRundown. Records are arithmetic on graded picks.</p>
+  </SectionIntro>
+
+  <SectionTitle eyebrow="Guardrails">Five limits, in order</SectionTitle>
+  <DefList
+    termWidth={230}
+    items={[
+      { term: '1 · A confidence bar', detail: <>A pick publishes when the reading’s confidence is <b>0.75 or higher</b>. Below that it waits for a person and never appears in the app.</> },
+      { term: '2 · A review queue', detail: <>A reviewer sees the quote, the reading and the confidence, and can confirm, fix, reject or undo. Each action is logged with what the pick was before and after. <Cta href={sb('screens-account-review-queue--idea')}>The review queue screens</Cta></> },
+      { term: '3 · Re-review on change', detail: 'If a later reading changes a published pick in a way that matters, it goes back to review instead of silently changing.' },
+      { term: '4 · Duplicates count once', detail: 'The same pick posted twice within three days counts once toward a record.' },
+      { term: '5 · “Pending” is allowed', detail: 'A pick that cannot be graded with certainty stays pending. The engine does not guess a result.' },
+    ]}
+  />
+  <StatRow
+    stats={[
+      { value: n(DB.ideas), label: 'picks read', note: 'by the engine' },
+      { value: pct(DB.confirmed, DB.ideas), label: 'confirmed', note: `${n(DB.confirmed)} picks` },
+      { value: n(DB.needsReview), label: 'held for review', note: 'never shown in the app' },
+      { value: n(DB.reviewDecisions), label: 'review decisions', note: 'each logged' },
+    ]}
+    caption={`Counted in the ROAR database on ${DB.readOn}.`}
+  />
+
+  <SectionTitle eyebrow="Cost control">Spending has a ceiling</SectionTitle>
+  <DefList
+    termWidth={230}
+    items={[
+      { term: 'Opt-in to spend', detail: 'Any step that costs money refuses to run unless it is started with an explicit spend flag.' },
+      { term: 'A cap per run', detail: 'Each engine run has a spending cap, $2 by default, checked before every paid call.' },
+      { term: 'A cap per day', detail: 'Reading X posts on the Mac stops at $10 a day. In the cloud, X checks are capped at $0.50 a pass and $3 a day, with a separate ceiling on odds-data usage.' },
+      { term: 'Failures park', detail: 'A video or batch of posts that fails three times is set aside instead of being retried forever.' },
+    ]}
+  />
+
+  <SectionTitle eyebrow="For the interface">What this asked of the design</SectionTitle>
+  <Lead>
+    <p>A design system for an AI product has to draw <b>uncertainty</b> as carefully as it draws success.</p>
+  </Lead>
+  <DefList
+    termWidth={230}
+    items={[
+      { term: 'Evidence on every card', detail: 'The quote and a link to the moment sit on the pick itself, so anyone can check the reading.', href: sb('screens-feed-bet-idea--idea-not-voted') },
+      { term: 'A colour for the machine', detail: 'The theme has a role called “engine”, used when ROAR itself posts a note in the feed, so the machine never looks like a person.', href: sb('foundations-colors--docs') },
+      { term: 'States for not knowing', detail: 'Pending, needs review and “too few bets to read much into” are designed states with their own stories.' },
+    ]}
+  />
+
+  <Note title="What is not there yet" tone="warn">
+    The confidence bar is one number for every kind of pick. Leans are published as confirmed and tagged, and a simple spread and a five-leg parlay face the same threshold. Tuning that by pick type, using the review log as the evidence, is the obvious next step.
+  </Note>
+
+  <NextUp title="Quality and release" body="How the design library and the app are kept in step, and what has to pass before anything ships." href={sb('architecture-quality-release--docs')} linkText="Quality and release" />
+</Page>
