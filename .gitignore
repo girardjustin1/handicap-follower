@@ -20,3 +20,6 @@ web/sports-library/
 # Bare screen captures for the Storybook device mockups (scripts/capture-hub-screens.mjs writes
 # them). Only the finished renders in web/src/docs/hub/devices/ are used by the pages.
 web/src/docs/hub/screens/
+
+# Design reference screenshots of other products: kept on the owner's Mac only.
+references/

@@ -1,14 +1,15 @@
-# The old github.io address only sends people to the real app (owner, 2026-10-22). It used to
-# publish a clickable prototype (on Clerk's test login) and Storybook there, public to anyone with
-# the link. Now:
-#   https://<owner>.github.io/<repo>/…  → https://www.roarbet.app (any path, the #route kept)
-#   Storybook                           → the private Vercel project roar-storybook (Vercel login)
-name: Redirect github.io to roarbet.app
+# GitHub Pages serves the ROAR Storybook: the case study and the design system.
+#   https://girardjustin1.github.io/handicap-follower/
+# It is rebuilt from main whenever the web app, its stories or this file change.
+# The app itself is at https://www.roarbet.app (Vercel) and is not built here.
+name: Storybook on GitHub Pages
 
 on:
   push:
     branches: [main]
-    paths: [.github/workflows/pages.yml]
+    paths:
+      - web/**
+      - .github/workflows/pages.yml
   workflow_dispatch:
 
 permissions:
@@ -23,34 +24,27 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
     steps:
-      - name: Redirect page (every path, including 404s)
-        run: |
-          mkdir -p site
-          cat > site/index.html <<'HTML'
-          <!doctype html>
-          <html lang="en">
-          <head>
-            <meta charset="utf-8" />
-            <meta name="viewport" content="width=device-width, initial-scale=1" />
-            <meta name="robots" content="noindex" />
-            <title>ROAR has moved</title>
-            <meta http-equiv="refresh" content="0; url=https://www.roarbet.app/" />
-            <link rel="canonical" href="https://www.roarbet.app/" />
-            <script>location.replace('https://www.roarbet.app/' + (location.hash.startsWith('#/') ? location.hash : ''));</script>
-            <style>body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:48px 16px;text-align:center;background:#0A0D16;color:#fff}a{color:#7C8CFF}</style>
-          </head>
-          <body>ROAR has moved to <a href="https://www.roarbet.app/">www.roarbet.app</a>.</body>
-          </html>
-          HTML
-          cp site/index.html site/404.html
-          printf 'User-agent: *\nDisallow: /\n' > site/robots.txt
-
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      # No Clerk key here: the Storybook runs on fixtures and never touches the network.
+      - name: Build the Storybook
+        run: pnpm build:storybook
       - uses: actions/configure-pages@v6
-
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: site
+          path: web/dist/storybook
 
   deploy:
     needs: build
