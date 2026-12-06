@@ -12,6 +12,7 @@ import { Page, PageHeader, SectionTitle, SectionIntro, Decision, Note, NextUp, C
 
   <SectionIntro>
     <p>Times are Eastern and come from the repository: the commit that added the options, and the release that shipped the choice. Where the options still exist as stories, the cards link to them. The others were removed by the commit that shipped the winner and live on in the history.</p>
+    <p style={{ marginTop: 12 }}>The repository records what shipped more often than why. A reason tagged <b>Draft · to confirm</b> was written afterwards from the designs themselves and has not been confirmed yet.</p>
   </SectionIntro>
 
   <SectionTitle eyebrow="Oct 9 to 14">Getting in, and the first hard card</SectionTitle>
@@ -41,6 +42,8 @@ import { Page, PageHeader, SectionTitle, SectionIntro, Decision, Note, NextUp, C
       { letter: 'C3', name: 'Progress ring', note: 'C, with a ring counting legs won.' },
     ]}
     outcome={<>C shipped: a summary with each leg as a chip, opening for detail. The ring and the live chips did not ship. <Cta href={sb('explorations-parlay-card-oct-10--compare')}>A, B and C side by side</Cta> · <Cta href={sb('explorations-parlay-card-oct-10--compare-c')}>C, C2 and C3</Cta></>}
+    whyDraft
+    why="A parlay in the Feed has to stay about as tall as a single pick, or one long parlay pushes everything else off the screen. C stays short and still names every leg, with the detail one tap away. The ring and the live chips added state to a card whose first job is to be read."
   />
 
   <Decision
@@ -54,6 +57,8 @@ import { Page, PageHeader, SectionTitle, SectionIntro, Decision, Note, NextUp, C
       { letter: 'C', name: 'Split bar', note: 'A bar split by wins and losses.' },
     ]}
     outcome="A shipped; B and C were dropped."
+    whyDraft
+    why="The record is the reason to follow someone, so it sits in the line you already read, next to the name. A pill under Follow competed with the button, and a split bar turned three numbers into a chart that needed explaining."
   />
 
   <SectionTitle eyebrow="Oct 20 to 23">A list that grew from 5 to dozens</SectionTitle>
@@ -70,6 +75,8 @@ import { Page, PageHeader, SectionTitle, SectionIntro, Decision, Note, NextUp, C
       { letter: 'D', name: '🔥 on the avatar + last-10 stream', note: 'The flame marks a current run only.', chosen: true, href: sb('screens-cappers-cappers--cappers-streaks') },
     ]}
     outcome="D shipped, on the list only. The rule it settled matters more than the layout: a good last 10 without a current run is not a streak, so the flame means a run that is still going."
+    whyDraft
+    why="The flame sits on the avatar, the first thing the eye lands on in a row, and the last-10 stream beside it shows the evidence. A separate row at the top would have listed the same people twice."
   />
 
   <Decision
@@ -83,6 +90,8 @@ import { Page, PageHeader, SectionTitle, SectionIntro, Decision, Note, NextUp, C
       { letter: 'C', name: 'Leaderboard' },
     ]}
     outcome="A shipped, and chips became the filter pattern everywhere else in the app."
+    whyDraft
+    why="Chips keep every filter in view and one tap away, and the list underneath stays one list. Tabs would have split the handicappers across views, and a leaderboard would have turned following into a ranking."
   >
     <Note>
       Three days later a single mockup extended the same row to cold streaks and a bet-type chip. It was reviewed here in the library and shipped in 0.41.0, 39 minutes after it was drawn.
@@ -116,6 +125,8 @@ import { Page, PageHeader, SectionTitle, SectionIntro, Decision, Note, NextUp, C
       { letter: 'B', name: 'Filter', note: 'Tapping a league recounts the bet-type section for that league alone, and the other way round.', chosen: true, href: sb('screens-cappers-profile--profile-record-league-picked') },
     ]}
     outcome="B shipped: tapping a row in one section recounts the other section for that pick alone."
+    whyDraft
+    why="Expanding a row answers one question and makes the page longer. Filtering leaves both sections where they are and lets either one question the other, so a league then a bet type, or a bet type then a league, is the same tap."
   />
 
   <SectionTitle eyebrow="Not shipped">Explored, and set aside</SectionTitle>

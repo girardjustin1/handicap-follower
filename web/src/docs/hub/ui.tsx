@@ -445,7 +445,7 @@ export interface Option {
  * One design decision: the question, the options that were built, the one that shipped
  * and why. Options link to their stories where the stories still exist.
  */
-export function Decision({ when, title, question, options, outcome, shipped, children }: { when: string; title: string; question: ReactNode; options: Option[]; outcome: ReactNode; shipped?: string; children?: ReactNode }) {
+export function Decision({ when, title, question, options, outcome, shipped, why, whyDraft, children }: { when: string; title: string; question: ReactNode; options: Option[]; outcome: ReactNode; shipped?: string; /** The reason for the choice. */ why?: ReactNode; /** True while `why` was written after the fact and the owner has not confirmed it. Shows a Draft tag. */ whyDraft?: boolean; children?: ReactNode }) {
   return (
     <Box sx={{ my: 2, p: { xs: 2.5, md: 3.5 }, borderRadius: 3, bgcolor: '#fff', border: `1px solid ${LINE}` }}>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 2, rowGap: 0.5 }}>
@@ -479,6 +479,17 @@ export function Decision({ when, title, question, options, outcome, shipped, chi
       <Box sx={{ mt: 2.5, pt: 2, borderTop: `1px solid ${LINE}`, display: 'grid', gridTemplateColumns: { xs: '1fr', md: '110px 1fr' }, columnGap: 2, rowGap: 0.5 }}>
         <Eyebrow>Decision</Eyebrow>
         <Box sx={{ fontSize: 15.5, color: '#3B4459' }}>{outcome}</Box>
+        {why && (
+          <>
+            <Box sx={{ mt: { md: 1.5 } }}><Eyebrow>Why</Eyebrow></Box>
+            <Box sx={{ mt: { md: 1.5 }, fontSize: 15.5, color: '#3B4459' }}>
+              {why}
+              {whyDraft && (
+                <Box component="span" sx={{ display: 'inline-block', ml: 1, px: 1, py: 0.1, borderRadius: 999, bgcolor: '#FFF4D6', border: '1px solid #F1D48A', color: '#7A5200', fontSize: 11.5, fontWeight: 800, letterSpacing: '0.04em', textTransform: 'uppercase', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>Draft · to confirm</Box>
+              )}
+            </Box>
+          </>
+        )}
       </Box>
     </Box>
   );

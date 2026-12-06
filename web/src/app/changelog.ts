@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.46.1',
-    releasedAt: null,
+    releasedAt: '2026-12-06T22:02:50Z',
     title: 'Behind the scenes: a new home for ROAR’s design library',
     items: [
       'Nothing changes in the app. The design library behind ROAR was rebuilt: why it was made, how it is built, and every handicapper it follows.',

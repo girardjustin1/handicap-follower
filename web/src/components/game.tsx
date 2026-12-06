@@ -22,18 +22,16 @@ import { PersonAvatar } from './social';
 import { CapperLink } from './capperLink';
 import { MONO } from '../theme/theme';
 import { srOnly } from './a11y';
+import { TeamCircle } from './teamCircle';
 
 const ET = 'America/New_York';
 const fmtWhen = (t: number) => new Date(t).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: ET });
 
 // ---- scoreboard -------------------------------------------------------------------
 
-function TeamMark({ abbr, dark, size = 44 }: { abbr: string; dark: boolean; size?: number }) {
-  return (
-    <Box sx={{ width: size, height: size, borderRadius: size, bgcolor: dark ? '#0E1220' : '#5B6478', color: '#fff', display: 'grid', placeItems: 'center', fontSize: size * 0.28, fontWeight: 800, flexShrink: 0 }}>
-      {abbr}
-    </Box>
-  );
+/** A team on the scoreboard: its logo with sports art (the Storybook and the prototype), else its abbreviation. */
+function TeamMark({ sport, abbr, dark, size = 44 }: { sport?: string; abbr: string; dark: boolean; size?: number }) {
+  return <TeamCircle sport={sport} abbr={abbr} size={size} hue={dark ? '#0E1220' : '#5B6478'} />;
 }
 
 /** The hero: both teams, the score, and where the game is right now. */
@@ -49,7 +47,7 @@ export function Scoreboard({ feed, g, replay }: { feed: GameFeed; g: GameState; 
     <Box sx={{ px: 2, pt: 1, pb: 2 }}>
       <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
         <Stack sx={{ alignItems: 'center', width: 64 }} spacing={0.5}>
-          <TeamMark abbr={feed.away.abbr} dark />
+          <TeamMark sport={feed.sport} abbr={feed.away.abbr} dark />
           <Typography variant="caption" color="text.secondary" noWrap>{teamShort(feed.away.name)}</Typography>
         </Stack>
         {!pre && score('away')}
@@ -69,7 +67,7 @@ export function Scoreboard({ feed, g, replay }: { feed: GameFeed; g: GameState; 
         </Stack>
         {!pre && score('home')}
         <Stack sx={{ alignItems: 'center', width: 64 }} spacing={0.5}>
-          <TeamMark abbr={feed.home.abbr} dark={false} />
+          <TeamMark sport={feed.sport} abbr={feed.home.abbr} dark={false} />
           <Typography variant="caption" color="text.secondary" noWrap>{teamShort(feed.home.name)}</Typography>
         </Stack>
       </Stack>

@@ -1,6 +1,6 @@
 // Captures app screens from the running Storybook for the front pages' device mockups.
 //
-//   node scripts/capture-hub-screens.mjs [port] [outDir]
+//   node scripts/capture-hub-screens.mjs [port] [outDir] [name ...]   (names: capture only those)
 //
 // Each screen is a real story. The story's phone frame is stripped and the screen is
 // captured bare at iPhone 18 Pro size (402 × 874 pt, @3x = 1206 × 2622 px), with the
@@ -13,7 +13,7 @@
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
 
-const [port = '6007', out = 'src/docs/hub/screens'] = process.argv.slice(2);
+const [port = '6007', out = 'src/docs/hub/screens', ...only] = process.argv.slice(2);
 
 export const SCREENS = [
   ['screens-feed-feed--feed-following', 'feed'],
@@ -23,6 +23,14 @@ export const SCREENS = [
   ['screens-cappers-cappers--cappers-streaks', 'cappers'],
     ['screens-cappers-profile--profile-record-league-picked', 'record'],
   ['screens-cappers-profile--profile-top', 'profile'],
+  // Real data, for collateral: a real graded pick and a real record read from the database.
+  ['screens-feed-bet-idea--idea-real-graded', 'pick-real'],
+  ['screens-cappers-profile--profile-record-real', 'record-real'],
+  ['screens-cappers-profile--profile-kostos-real', 'profile-kostos-real'],
+  ['screens-feed-bet-idea--idea-real-spread', 'tailfade-real'],
+  // A third item scrolls the screen until that heading sits under the top bar.
+  ['screens-feed-bet-idea--idea-real-spread', 'line-real', 'THE LINE'],
+  ['screens-feed-bet-idea--idea-real-teaser', 'teaser-real'],
   ['screens-feed-feed--feed-parlay', 'parlay'],
   ['screens-board-board--board-live', 'board'],
   ['screens-board-game--game-live', 'game-live'],
@@ -61,11 +69,22 @@ mkdirSync(out, { recursive: true });
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 620, height: 1040 }, deviceScaleFactor: 3 });
 let failed = 0;
-for (const [id, name] of SCREENS) {
+for (const [id, name, scrollTo] of SCREENS.filter(([, n]) => only.length === 0 || only.includes(n))) {
   try {
     await page.goto(`http://localhost:${port}/iframe.html?id=${id}&viewMode=story`, { waitUntil: 'networkidle', timeout: 45000 });
     await page.waitForTimeout(1200);
     if (!(await page.evaluate(strip, [W, H]))) throw new Error('no phone frame in this story');
+    if (scrollTo) {
+      const found = await page.evaluate((text) => {
+        const el = [...document.querySelectorAll('#storybook-root *')].find((e) => e.children.length === 0 && e.textContent.trim().toLowerCase() === text.toLowerCase());
+        let sc = el?.parentElement;
+        while (sc && !(sc.scrollHeight > sc.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
+        if (!el || !sc) return false;
+        sc.scrollTop += el.getBoundingClientRect().top - sc.getBoundingClientRect().top - 24;
+        return true;
+      }, scrollTo);
+      if (!found) throw new Error(`nothing to scroll to: ${scrollTo}`);
+    }
     await page.waitForTimeout(400);
     await page.locator('#storybook-root > * > *').first().screenshot({ path: `${out}/${name}.png` });
     console.log('ok  ', name, '←', id);

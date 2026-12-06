@@ -15,6 +15,7 @@ import { BottomSheet, SheetBody } from './settings';
 import { BetTracker } from './betTracker';
 import { CapperLink } from './capperLink';
 import { srOnly } from './a11y';
+import { TeamInline } from './teamCircle';
 
 /**
  * The Feed's Live tab (design A): every bet whose game is being played right now, one row each,
@@ -145,6 +146,8 @@ function OutcomeBadge({ outcome }: { outcome: BetOutcome }) {
 /** A capper's avatar or name that opens their profile — inside a row that opens something else. */
 const LiveDot = () => <Box component="span" sx={{ display: 'inline-block', width: 7, height: 7, borderRadius: 4, bgcolor: 'fade.main', mr: 0.6, verticalAlign: 1 }} />;
 const gameLine = (g: LiveGameInfo) => `${g.clock} · ${g.away} ${g.score[0]}–${g.score[1]} ${g.home}`;
+/** The same line for the eye: with sports art (the Storybook and the prototype) each team gets its small logo. */
+const GameLine = ({ g }: { g: LiveGameInfo }) => <>{g.clock} · <TeamInline sport={g.sport} abbr={g.away} /> {g.score[0]}–{g.score[1]} <TeamInline sport={g.sport} abbr={g.home} /></>;
 
 /** The right-hand column: the mini tracker and its number, when there is one. */
 function Tracker({ l }: { l: LiveLeg }) {
@@ -183,7 +186,7 @@ function Row({ b, onOpen, onOpenCapper }: { b: LiveBet; onOpen: () => void; onOp
             {parlay && <Box component="span" aria-hidden sx={{ color: 'primary.main', fontWeight: 700 }}> · {b.legs.length}-leg parlay</Box>}
           </Typography>
           <Typography noWrap aria-hidden sx={{ fontWeight: 800, fontSize: 16, lineHeight: 1.25 }}>{title}</Typography>
-          <Typography variant="caption" aria-hidden sx={{ color: 'text.secondary', display: 'block' }}>{b.outcome ? <OutcomeBadge outcome={b.outcome} /> : <LiveDot />}{gameLine(l.game)}</Typography>
+          <Typography variant="caption" aria-hidden sx={{ color: 'text.secondary', display: 'block' }}>{b.outcome ? <OutcomeBadge outcome={b.outcome} /> : <LiveDot />}<GameLine g={l.game} /></Typography>
         </Box>
         <Box aria-hidden sx={{ width: 108, flexShrink: 0 }}><Tracker l={l} /></Box>
       </Stack>
@@ -217,7 +220,7 @@ export function ParlaySheet({ b, open, onClose, onOpenBet, onOpenCapper }: { b: 
             </Box>
             <Box sx={{ flex: 1, minWidth: 0 }}>
               <Typography sx={{ fontWeight: 700, fontSize: 14.5, lineHeight: 1.3 }}>{l.selection}</Typography>
-              <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>{statusOf(l) !== 'pending' && <LiveDot />}{gameLine(l.game)}</Typography>
+              <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>{statusOf(l) !== 'pending' && <LiveDot />}<GameLine g={l.game} /></Typography>
               <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', mt: 0.25 }}>
                 <Typography sx={{ fontWeight: 700, fontSize: 13, color: toneOf(statusOf(l), c) }}>{labelOf(l)}</Typography>
                 <Chip side={legSide(l)} />
@@ -249,7 +252,7 @@ export function BetSheet({ b, open, onClose, onOpenBet, onOpenCapper }: { b: Liv
         </Stack>
         <Button onClick={onClose} sx={{ fontWeight: 700, flexShrink: 0 }}>Done</Button>
       </Stack>
-      <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mt: 0.75 }}>{b.outcome ? <OutcomeBadge outcome={b.outcome} /> : <LiveDot />}{gameLine(l.game)}</Typography>
+      <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mt: 0.75 }}>{b.outcome ? <OutcomeBadge outcome={b.outcome} /> : <LiveDot />}<GameLine g={l.game} /></Typography>
       <SheetBody>
       {l.race ? (
         <BetTracker race={l.race} />

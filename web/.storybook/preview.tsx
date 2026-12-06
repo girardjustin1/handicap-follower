@@ -4,7 +4,11 @@ import CssBaseline from '@mui/material/CssBaseline';
 import { ThemeProvider } from '@mui/material/styles';
 import { darkTheme, lightTheme } from '../src/theme/theme';
 import { PausedContext } from '../src/components/chrome';
+import { SportsArtContext } from '../src/sports/art';
+import { sportsArt } from '../src/sports/artFiles';
 import { roarDocsTheme } from './roar-chrome';
+
+const SPORTS_ART = sportsArt();
 
 const preview: Preview = {
   parameters: {
@@ -26,7 +30,7 @@ const preview: Preview = {
           'Start here', ['Overview', 'How to read this', 'About the project'],
           'Case study', ['The problem', 'Strategy', 'The engine', 'Process', 'Design decisions', 'Results & learnings'],
           'Architecture', ['System overview', 'Technology', 'AI & guardrails', 'Quality & release'],
-          'Foundations', ['Brand', 'Colors', 'Typography', 'Icons & spacing', 'Sports art'],
+          'Foundations', ['Brand', 'Colors', 'Typography', 'Icons & spacing', 'Sports art', 'Collateral'],
           'Components', ['App chrome', 'Bets', 'Social', 'Feed items', 'Game', 'Inputs', 'Share card'],
           'Flows', ['Log in', 'Sign up', 'Tail a bet', 'Comment on a bet', 'Save and come back', 'Follow a handicapper', 'Watch a game', 'Live show', 'Manage your account'],
           'Screens', ['Login & sign-up', 'Board', ['Board', 'Game'], 'Cappers', ['Cappers', 'Profile'], 'Feed', ['Feed', 'Bet idea', 'Comments', 'Search'], 'Account', ['Account', 'Saved', 'Personal information', 'Security', 'Favorites', 'Privacy', 'Review queue'], 'Top bar', ['Inbox']],
@@ -41,9 +45,13 @@ const preview: Preview = {
   decorators: [
     // Screens are drawn as designed, without the live site's "taking a break" notice.
     // The notice itself is a story: Components › App chrome › Paused notice.
-    (Story) => (
+    // Team logos and player headshots are on in every story, as in the prototype. A story that
+    // shows the text fallback turns them off with `parameters: { sportsArt: false }`.
+    (Story, { parameters }) => (
       <PausedContext.Provider value={null}>
-        <Story />
+        <SportsArtContext.Provider value={parameters.sportsArt === false ? null : SPORTS_ART}>
+          <Story />
+        </SportsArtContext.Provider>
       </PausedContext.Provider>
     ),
     withThemeFromJSXProvider({

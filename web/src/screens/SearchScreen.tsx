@@ -10,7 +10,7 @@ import CancelRounded from '@mui/icons-material/CancelRounded';
 import type { BetIdea, Handicapper, Person } from '../domain/types';
 import { ideaHeadline, ideaTitle } from '../domain/derive';
 import { fmtKickoff } from '../domain/format';
-import { Matchup, SportTag } from '../components/bet';
+import { LegMark, Matchup, SportTag } from '../components/bet';
 import { PersonAvatar } from '../components/social';
 import { Screen } from '../components/chrome';
 import { SAMPLES, useAutofill } from '../components/autofill';
@@ -131,7 +131,7 @@ export function SearchScreen({ handicappers, ideas, users, following, initialQue
         const who = i.guestName ?? capper(i.handicapperId)?.name;
         return (
           <ButtonBase key={i.id} onClick={() => onOpenIdea?.(i)} sx={{ width: '100%', textAlign: 'left', gap: 1.5, px: 2, py: 1.25, borderBottom: 1, borderColor: 'divider' }}>
-            <Matchup away={leg.game.awayAbbr} home={leg.game.homeAbbr} />
+            {i.legs.length === 1 ? <LegMark leg={leg} /> : <Matchup sport={leg.game.sport} away={leg.game.awayAbbr} home={leg.game.homeAbbr} />}
             <Box sx={{ flex: 1, minWidth: 0 }}>
               <Typography variant="body2" sx={{ fontWeight: 700 }} noWrap>{ideaHeadline(i)}</Typography>
               <Typography variant="caption" color="text.secondary" component="div" noWrap>
