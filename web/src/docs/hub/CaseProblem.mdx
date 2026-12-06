@@ -1,0 +1,47 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Page, PageHeader, SectionTitle, SectionIntro, Lead, Columns, Prose, Note, NextUp, sb } from './ui';
+
+<Meta title="Case study/The problem" />
+
+<Page>
+  <PageHeader
+    eyebrow="Case study · 1 of 6"
+    title="The pick is said once, then it’s gone."
+    lead="Bettors follow handicappers across podcasts, YouTube and X. The picks are scattered, the line moves before you find it, and nobody keeps score."
+  />
+
+  <SectionTitle>Two sides of the same call</SectionTitle>
+  <Columns
+    columns={3}
+    items={[
+      { label: 'The follower', title: 'Hears it late, bets it later', body: <>A pick can land <b>2:58:34</b> into a three-hour live show. The follower then has to find the market. By then the price has moved.</> },
+      { label: 'The handicapper', title: 'Calls in five places a week', body: 'Shows, clips, posts, slips, guest spots. Wins get reposted. Losses scroll away.' },
+      { label: 'Neither', title: 'Has a record that counts every pick', body: 'There is no neutral place that holds the call, the price it was made at, and how it finished.' },
+    ]}
+  />
+
+  <SectionTitle>Why this is hard</SectionTitle>
+  <Prose>
+    <p>Three things about the material shaped the product.</p>
+    <ul>
+      <li><b>A pick is rarely a clean sentence.</b> It is spoken mid-conversation, corrected, hedged, or attributed to a guest. Some are firm bets and some are leans. Treating them all as the same thing would make any record meaningless.</li>
+      <li><b>The price is part of the pick.</b> “Over 27.5” at −108 and at −125 are different bets. A record that ignores the price at the time of the call is not an honest record.</li>
+      <li><b>Promotion and performance are published in different places.</b> The post that sells a pick is loud. The result, if it lost, is usually nowhere.</li>
+    </ul>
+  </Prose>
+
+  <SectionTitle>How might we</SectionTitle>
+  <Lead>
+    <p>How might we capture every call the moment it is made, price it against the live line, and <b>keep it on record</b>, so followers can tail or fade with their eyes open?</p>
+  </Lead>
+
+  <SectionIntro>
+    <p>That question has an engineering half and a design half. The engineering half is reading hours of speech and matching it to real markets. The design half is deciding what a person needs to see to trust a pick they did not hear being made.</p>
+  </SectionIntro>
+
+  <Note title="What ROAR is not">
+    ROAR does not place bets, hold money or sell picks. It shows the call, the line and the record, then hands off to the sportsbook.
+  </Note>
+
+  <NextUp title="Strategy" body="One promise, four stories every pick has to tell, and the open question of how far to trust the machine." href={sb('case-study-strategy--docs')} linkText="Strategy" />
+</Page>

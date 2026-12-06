@@ -1,0 +1,60 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import adCall from './collateral/ad-call.webp';
+import adLine from './collateral/ad-line.webp';
+import adTailfade from './collateral/ad-tailfade.webp';
+import adRecord from './collateral/ad-record.webp';
+import { Page, PageHeader, SectionTitle, SectionIntro, FigureRow, DefList, Note, Cta, sb } from './ui';
+
+<Meta title="Foundations/Collateral" />
+
+<Page>
+  <PageHeader
+    eyebrow="Foundations · Collateral"
+    title="The brand, outside the app."
+    lead="Four launch ads, one for each story the product tells. Every screen in them is the real interface on real data."
+  />
+
+  <FigureRow
+    tone="dark"
+    shots={[
+      { src: adCall, alt: 'Ad: Said on air. On record. A phone shows a real graded pick with the quote it came from.', label: '01 · The call' },
+      { src: adLine, alt: 'Ad: Said +6.5. Now +7.5. A phone shows the quote and three sportsbook prices.', label: '02 · The line' },
+    ]}
+  />
+  <FigureRow
+    tone="dark"
+    shots={[
+      { src: adTailfade, alt: 'Ad: Tail it. Or fade it. A phone shows a pick with Tail and Fade buttons.', label: '03 · Tail or fade' },
+      { src: adRecord, alt: 'Ad: Every pick. On record. A phone shows a handicapper record by league and bet type.', label: '04 · The record' },
+    ]}
+    caption="Portrait 4:5, made at 2160 × 2700 px. The full-size files and the layout that builds them are in collateral/ads in the repository."
+  />
+
+  <SectionTitle eyebrow="How they are made">Three layers, and only one of them is generated</SectionTitle>
+  <DefList
+    termWidth={170}
+    items={[
+      { term: 'Backdrop', meta: 'generated', detail: 'Abstract brush art in the three brand colours, made with Higgsfield. The brief rules out people, text and devices, so the generated layer never carries a fact.' },
+      { term: 'Phone', meta: 'real', detail: 'A story from this library, captured at iPhone 18 Pro size and rendered on the device. Nothing in the interface is redrawn, so every number on a screen is the app’s own.' },
+      { term: 'Logo and type', meta: 'real', detail: 'The brush wordmark, Inter and JetBrains Mono, set in one small layout file. Changing a headline is a one-line edit and a re-render.' },
+    ]}
+  />
+
+  <SectionTitle eyebrow="Real data only">What each screen shows</SectionTitle>
+  <SectionIntro>
+    <p>Most stories in this library mix real picks with sample votes and comments. The ads use only the stories built on real data, which means the vote counts are honest too: the beta was small, and they read zero.</p>
+  </SectionIntro>
+  <DefList
+    termWidth={170}
+    items={[
+      { term: 'The call', detail: 'A real pick from a real show, with the sentence it came from, the timestamp and its grade.', href: sb('screens-feed-bet-idea--idea-real-graded') },
+      { term: 'The line', detail: 'The number said on air, +6.5, beside three book prices at +7.5.', href: sb('screens-feed-bet-idea--idea-real-spread') },
+      { term: 'Tail or fade', detail: 'The same real pick before anyone has voted.', href: sb('screens-feed-bet-idea--idea-real-spread') },
+      { term: 'The record', detail: 'One handicapper’s 143 published picks, read from the database on Dec 6, 2026.', href: sb('screens-cappers-profile--profile-record-real') },
+    ]}
+  />
+
+  <Note title="Next in this set">
+    A second series is planned on the hard states: a parlay graded leg by leg, a pick sent to review, a guest’s pick credited to the guest. The brand rules these follow are in <Cta href={sb('foundations-brand--docs')}>Brand</Cta>.
+  </Note>
+</Page>

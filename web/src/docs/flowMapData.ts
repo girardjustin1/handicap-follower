@@ -67,7 +67,7 @@ export const NODES: FlowNode[] = [
   { id: 'notifications', label: 'Notifications', file: 'NotificationsScreen', story: ['Screens/Account/Notifications', 'Off'], x: 510, y: 840 },
   { id: 'review', label: 'Review queue', file: 'ReviewScreen', story: ['Screens/Account/Review queue', 'Idea'], x: 860, y: 840, note: 'admins only' },
   { id: 'feedbacklist', label: 'Feedback notes', file: 'FeedbackScreen', story: ['Screens/Account/Feedback (owner)', 'List'], x: 680, y: 840, note: 'admins only' },
-  { id: 'handoff', label: 'Book hand-off', file: null, story: ['App chrome/Nav, bars & overlays', 'HandoffSlip'], x: 620, y: 550 },
+  { id: 'handoff', label: 'Book hand-off', file: null, story: ['Components/App chrome', 'HandoffSlip'], x: 620, y: 550 },
 ];
 
 export const EDGES: FlowEdge[] = [

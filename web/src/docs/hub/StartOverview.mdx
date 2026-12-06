@@ -1,0 +1,82 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import welcomeArt from '../../assets/brand/welcome-art.webp';
+import feedPhone from './devices/feed.webp';
+import gamePhone from './devices/game-live.webp';
+import cappersPhone from './devices/cappers.webp';
+import recordPhone from './devices/record.webp';
+import { Page, PhoneRow, Hero, Lead, SectionTitle, SectionIntro, StatRow, StepStrip, ExploreCards, Cta, CtaRow, Note, sb } from './ui';
+import { DB, REPO, graded, n } from './facts';
+
+<Meta title="Start here/Overview" />
+
+<Page>
+  <Hero
+    eyebrow="ROAR · Case study and design system"
+    title="Every pick. On record."
+    lead={<>ROAR follows sports handicappers across YouTube and X, captures every bet they call, prices it against the live line and grades it at the final whistle. I designed it, directed the build, and shipped <b>{REPO.releases} releases</b> to a live friends beta.</>}
+    chips={[`${REPO.releases} releases`, `${REPO.screens} screens`, `${n(REPO.stories)} stories`, `${DB.handicappers} handicappers tracked`, `${n(graded)} picks graded`]}
+    art={welcomeArt}
+    actions={
+      <CtaRow>
+        <Cta href={sb('case-study-the-problem--docs')} kind="primary">Read the case study</Cta>
+        <Cta href={sb('start-here-how-to-read-this--docs')} kind="onDark">5, 15 or 30 minutes</Cta>
+      </CtaRow>
+    }
+    caption="Justin Girard · product design and direction · Oct 9 to Nov 25, 2026 · built with Claude Code as the engineering partner"
+  />
+
+  <Lead>
+    <p>Bettors follow handicappers across podcasts, live streams and X. The picks are scattered, the line moves before you find it, and <b>nobody keeps score</b>.</p>
+  </Lead>
+
+  <SectionIntro>
+    <p>This site is the working design library for ROAR, and the record of how it was made. Everything in it is the real product: the screens are the app's own code, and the numbers come from its database. All {DB.handicappers} handicappers it follows are in <Cta href={sb('reference-handicappers--docs')}>the roster</Cta>.</p>
+  </SectionIntro>
+
+  <StatRow
+    dark
+    stats={[
+      { value: DB.handicappers, label: 'handicappers tracked', note: `${DB.channels} channels on YouTube and X` },
+      { value: n(DB.ideas), label: 'picks captured', note: `from ${n(DB.moments)} moments in shows and posts` },
+      { value: n(graded), label: 'picks graded', note: 'by the engine, none by hand' },
+      { value: n(DB.snapshots), label: 'price snapshots', note: 'across four sportsbooks' },
+    ]}
+    caption={`Counted in the ROAR database on ${DB.readOn}.`}
+  />
+
+  <PhoneRow
+    shots={[
+      { src: feedPhone, alt: 'The Feed: a pick from a live show with its quote, timestamp and prices at two sportsbooks', label: 'The call', note: 'Every pick, with the moment it was said', href: sb('screens-feed-feed--feed-following') },
+      { src: gamePhone, alt: 'A live game with every followed bet tracked against its number', label: 'The line', note: 'Watch each bet play out, live', href: sb('screens-board-game--game-live') },
+      { src: cappersPhone, alt: 'The Cappers list with streaks and the last ten results for each handicapper', label: 'The form', note: 'Who is hot, from graded picks', href: sb('screens-cappers-cappers--cappers-streaks') },
+      { src: recordPhone, alt: 'A handicapper record broken down by league and bet type', label: 'The record', note: 'Wins and losses alike', href: sb('screens-cappers-profile--profile-record-league-picked') },
+    ]}
+    caption="Four screens from the app, rendered from the stories in this library. Each one opens its story."
+  />
+
+  <SectionTitle eyebrow="The short version">How it came together</SectionTitle>
+  <StepStrip
+    steps={[
+      { label: 'Frame', title: 'One promise, four stories', body: 'A pick is only worth following if you can see the call, the line, the conversation and the record. Those four became the product requirements.', href: sb('case-study-strategy--docs'), linkText: 'Strategy' },
+      { label: 'Explore', title: 'Several designs, on real picks', body: 'Seven design questions were each built two to five ways in this Storybook, on real picks, and shipped the day they were decided.', href: sb('case-study-design-decisions--docs'), linkText: 'Design decisions' },
+      { label: 'Ship', title: `${REPO.releases} releases in ${REPO.releaseDays} release days`, body: 'A chosen design was already most of the feature, because the design library and the app share one codebase.', href: sb('case-study-process--docs'), linkText: 'Process' },
+    ]}
+  />
+
+  <SectionTitle eyebrow="Explore">What is in this library</SectionTitle>
+  <ExploreCards
+    columns={3}
+    cards={[
+      { eyebrow: 'Case study', title: 'The problem and the strategy', body: 'Who it is for, what was broken, and the principles every screen answers to.', href: sb('case-study-the-problem--docs'), linkText: 'Start the case study', meta: '6 pages' },
+      { eyebrow: 'Case study', title: 'The engine', body: 'How one sentence on a live show becomes a graded pick, followed through a real example.', href: sb('case-study-the-engine--docs'), linkText: 'See the engine' },
+      { eyebrow: 'Architecture', title: 'How it is built', body: 'The system map, the technology behind it, and the guardrails around the AI.', href: sb('architecture-system-overview--docs'), linkText: 'System overview', meta: '4 pages' },
+      { eyebrow: 'Foundations', title: 'Brand and design language', body: 'The brush wordmark, colour roles for tail and fade, type, icons and spacing, read from the app theme.', href: sb('foundations-brand--docs'), linkText: 'Brand' },
+      { eyebrow: 'Screens', title: `All ${REPO.screens} screens, every state`, body: 'Loading, empty, error, live, graded. Each state is a story, grouped by the tab it lives under.', href: sb('reference-screen-tracker--docs'), linkText: 'Screen tracker' },
+      { eyebrow: 'Prototype', title: 'The clickable app', body: 'The real app code on sample data, opened on any screen.', href: sb('prototype-open-on-a-screen--feed'), linkText: 'Open the prototype' },
+    ]}
+  />
+
+  <Note title="Where things stand">
+    ROAR ran as an invite-only friends beta from Oct 9 to <b>{REPO.betaEnded}</b>, and ended to stop its running costs. The engine last ran on {DB.engineLastRan}. The site at <Cta href="https://www.roarbet.app">roarbet.app</Cta> still shows every call and record. What worked, what did not, and what I would do next are in <Cta href={sb('case-study-results-learnings--docs')}>Results and learnings</Cta>.
+  </Note>
+</Page>

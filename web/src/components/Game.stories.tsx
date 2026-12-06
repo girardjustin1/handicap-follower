@@ -37,6 +37,9 @@ export const Scoreboards: Story = {
   ),
 };
 
+/** The same scoreboards with the sports art off, as on the live app: abbreviation marks. */
+export const ScoreboardsText: Story = { ...Scoreboards, name: 'Scoreboard · text marks (the live app)', parameters: { sportsArt: false } };
+
 export const Spread: Story = {
   name: 'Spread chart',
   render: () => {

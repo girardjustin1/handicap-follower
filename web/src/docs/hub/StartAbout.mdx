@@ -1,0 +1,73 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Page, PageHeader, SectionTitle, SectionIntro, Columns, DefList, Prose, Lead, Note, Cta, sb } from './ui';
+import { REPO } from './facts';
+
+<Meta title="Start here/About the project" />
+
+<Page>
+  <PageHeader
+    eyebrow="Start here"
+    title="About the project"
+    lead="Who made ROAR, how the work was divided, and why I built it."
+  />
+
+  <SectionTitle>Why I built it</SectionTitle>
+  <Lead>
+    <p>Sports media runs on calls. <b>Nobody keeps the receipts.</b></p>
+  </Lead>
+  <Prose>
+    <p>At Barstool Sports I designed One Bite, which turned one voice's pizza reviews into a product with a score on every slice. It had 175,000 downloads in its first week. Betting shows run on the same thing, louder and with real money on the line. But the calls disappear when the show ends.</p>
+    <p>So I built the scoreboard: the voices of sports betting, with every call captured and followed through.</p>
+  </Prose>
+
+  <SectionTitle>Who made it</SectionTitle>
+  <Columns
+    columns={2}
+    items={[
+      { label: 'Product · design · direction', title: 'Justin Girard', body: 'Problem framing, every design decision, the brand, and every “merge it” decision. Nothing reached the live app without my go-ahead.' },
+      { label: 'Engineering partner', title: 'Claude Code', body: 'Built the app and the pick engine from my direction, with many agents working in parallel, one feature each.' },
+    ]}
+  />
+  <SectionIntro>
+    <p>I say this plainly because it is the point of the project: one designer can now take a product from a problem statement to a live, tested, data-backed app, and the design library is what makes that safe.</p>
+  </SectionIntro>
+
+  <SectionTitle>What it stands on</SectionTitle>
+  <DefList
+    items={[
+      { term: 'The calls', detail: 'Shows and posts from handicappers on YouTube and X: podcasts, live streams, bet slips posted as pictures.' },
+      { term: 'The reading', detail: 'Claude reads transcripts and posts and pulls out each pick, with a confidence score.' },
+      { term: 'The line', detail: 'TheRundown: odds across sportsbooks, live scores and play-by-play, for matching and grading every pick.' },
+      { term: 'The beta', detail: 'An invite-only friends beta on roarbet.app with real accounts and real picks.' },
+    ]}
+  />
+
+  <SectionTitle>Timeline</SectionTitle>
+  <DefList
+    termWidth={160}
+    items={[
+      { term: 'Oct 9, 2026', detail: 'First clickable prototype, real login and the ROAR brand, all on day one (0.1.0 to 0.4.0).' },
+      { term: 'Oct 9 to 31', detail: `${REPO.releasesInOctober} of the ${REPO.releases} releases. The busiest day was ${REPO.busiestDay}, with ${REPO.busiestDayReleases}.` },
+      { term: 'Nov 13', detail: 'Upkeep release for a change of data plan (0.45.1).' },
+      { term: 'Nov 25', detail: 'The beta ends, to stop the running costs. The app shows a notice and keeps every call and record (0.46.0).' },
+      { term: 'Dec 6', detail: 'The engine runs for the last time. Its jobs are switched off.' },
+    ]}
+  />
+
+  <SectionTitle>About me</SectionTitle>
+  <Prose>
+    <p>I'm Justin. I have 18 years of full-stack design behind me: user experience, interface design, brand and design systems. I work directly with founders, and today I build design systems as working code and ship full products with AI-assisted development. A lot of that work has been in sports.</p>
+  </Prose>
+  <DefList
+    termWidth={160}
+    items={[
+      { term: 'DraftKings', meta: '2017', detail: 'Sr. Product Designer. Visual language and component library for the Android Fantasy Sports app, unified with iOS and desktop.' },
+      { term: 'Barstool Sports', meta: '2017–2019', detail: 'Art director. One Bite: an iOS app built and launched in 6 weeks, with 175,000 downloads in its first week. Rough N’ Rowdy, e-commerce.' },
+      { term: 'TenFore Golf', meta: '2025–now', detail: 'Design systems for a golf venue platform: booking, point of sale, kiosk. The Crane app runs 13+ golf course brands.' },
+      { term: 'ROAR', meta: '2026', detail: 'This case study.' },
+    ]}
+  />
+  <Note>
+    More of my work is at <Cta href="https://girardjustin.com">girardjustin.com</Cta>. To go straight to the work here, start with <Cta href={sb('case-study-the-problem--docs')}>The problem</Cta>.
+  </Note>
+</Page>

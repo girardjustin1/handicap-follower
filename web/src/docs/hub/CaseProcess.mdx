@@ -1,0 +1,72 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Page, PageHeader, SectionTitle, SectionIntro, Lead, StepStrip, Timeline, StatRow, DefList, Note, NextUp, sb } from './ui';
+import { ReleaseBars } from './hubCharts';
+import { REPO, n } from './facts';
+
+<Meta title="Case study/Process" />
+
+<Page>
+  <PageHeader
+    eyebrow="Case study · 4 of 6"
+    title="How an idea reached the app in an afternoon."
+    lead="Speed came from the system, not from shortcuts. Design and code lived in one place, so a chosen mockup was already most of the feature."
+  />
+
+  <SectionTitle eyebrow="The loop">Ask, explore, pick, build, ship, tell</SectionTitle>
+  <StepStrip
+    columns={3}
+    steps={[
+      { label: 'Ask', title: 'One sentence', body: 'A question in plain words, often from my phone: “Can I tap a league and see bet types?”' },
+      { label: 'Explore', title: 'Several designs, real picks', body: 'Each option built as stories in this Storybook, using real shows and real picks.', href: sb('explorations-about--docs'), linkText: 'Explorations' },
+      { label: 'Pick', title: 'I choose', body: 'Screenshots to my phone. I pick one, or ask for another round.', href: sb('case-study-design-decisions--docs'), linkText: 'Design decisions' },
+      { label: 'Build', title: 'Every state, tested', body: 'A story for every state, tests for the logic, checks on every pull request.', href: sb('architecture-quality-release--docs'), linkText: 'Quality and release' },
+      { label: 'Ship', title: 'Nothing merges without me', body: 'A change reaches the live app only when I say “merge PR 72”.' },
+      { label: 'Tell', title: 'Say what changed', body: 'A version bump, an entry in the in-app “What’s new”, and a plain-English summary.' },
+    ]}
+  />
+
+  <SectionTitle eyebrow="Pace">Shipping in bursts</SectionTitle>
+  <ReleaseBars />
+  <StatRow
+    stats={[
+      { value: REPO.releases, label: 'releases', note: `${REPO.featureReleases} feature, ${REPO.patchReleases} fix` },
+      { value: REPO.pullRequests, label: 'pull requests merged', note: 'each one approved by me' },
+      { value: n(REPO.stories), label: 'stories', note: `about, across ${REPO.storyFiles} files` },
+      { value: REPO.worktrees, label: 'parallel workspaces', note: 'one per feature' },
+    ]}
+    caption={`Counted in the repository on ${REPO.countedOn}.`}
+  />
+
+  <SectionTitle eyebrow="Phases">What shipped, in order</SectionTitle>
+  <Timeline
+    phases={[
+      { when: 'Oct 9', title: 'A clickable prototype, with its Storybook', body: 'The first release was the prototype and the design library together.', marks: ['0.1.0'] },
+      { when: 'Oct 9', title: 'Real login and the ROAR brand', body: 'Passwordless login, the name, the brush wordmark, alerts and an installable app, the same day.', marks: ['0.2.0', '0.3.0', '0.4.0'] },
+      { when: 'Oct 9–10', title: 'Live data', body: 'The live board, open calls, live scores and player props.', marks: ['0.5.0', '0.7.0', '0.8.0'] },
+      { when: 'Oct 10–11', title: 'Social and sharing', body: 'Follows, comments, mentions, the parlay card and share cards.', marks: ['0.10.0', '0.15.0', '0.19.1'] },
+      { when: 'Oct 11', title: 'Watching bets live', body: 'Every followed bet tracked against its number during a game.', marks: ['0.20.0', '0.23.0'] },
+      { when: 'Oct 11–14', title: 'Records', body: 'Won, lost and push on every handicapper, graded by the engine.', marks: ['0.17.0', '0.25.0', '0.26.0'] },
+      { when: 'Oct 20–23', title: 'More handicappers, ranking, cleaner picks', body: 'Streaks, 17 more handicappers in a morning, sort and filter, cold streaks.', marks: ['0.27.0', '0.29.0', '0.30.0', '0.41.0'] },
+      { when: 'Oct 31', title: 'Filters and drill-down', body: 'Following on the Board, and tapping a record to break it down.', marks: ['0.44.0', '0.45.0'] },
+      { when: 'Nov 13–25', title: 'Upkeep, then the end of the beta', body: 'A data-plan change, then a notice in the app while ROAR takes a break.', marks: ['0.45.1', '0.46.0'] },
+    ]}
+  />
+
+  <SectionTitle eyebrow="What kept it safe">The rules of the road</SectionTitle>
+  <DefList
+    termWidth={230}
+    items={[
+      { term: 'The library and the app are one', detail: 'Screens take their data as inputs, so the same component renders in a story and in the app. A test fails if a screen has no story, or a story has no screen.', href: sb('architecture-quality-release--docs') },
+      { term: 'Every state is drawn', detail: 'Loading, empty, error, live and graded are stories, not afterthoughts. If a state cannot be shown here, it is not designed yet.' },
+      { term: 'A person approves every merge', detail: 'The engineering partner opens the pull request. I decide whether it goes live.' },
+      { term: 'Every release is explained', detail: 'The app carries its own changelog, written for users, not engineers.' },
+      { term: 'Spending has a ceiling', detail: 'Paid steps refuse to run without an explicit flag, and each run has a cap.', href: sb('architecture-ai-guardrails--docs') },
+    ]}
+  />
+
+  <Note title="What I would keep">
+    The single habit that mattered most: decide on real data. A design that looks right with three sample rows can fail with a five-leg parlay or a handicapper with 400 picks. Building options in the library meant every option met the real edge cases before it was chosen.
+  </Note>
+
+  <NextUp title="Design decisions" body="Seven questions, the options that were built for each, and the one that shipped." href={sb('case-study-design-decisions--docs')} linkText="Design decisions" />
+</Page>

@@ -251,7 +251,7 @@ export function GameInfoScreen({ id, game, ideas, handicappers, now, onBack, onO
       }
     >
       <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', px: 2, pt: 1.5 }}>
-        <Matchup away={game.awayAbbr} home={game.homeAbbr} size={44} />
+        <Matchup sport={game.sport} away={game.awayAbbr} home={game.homeAbbr} size={44} />
         <Box sx={{ minWidth: 0 }}>
           <Typography variant="subtitle1" sx={{ lineHeight: 1.25 }}>{game.away}</Typography>
           <Typography variant="subtitle1" sx={{ lineHeight: 1.25 }}>@ {game.home}</Typography>

@@ -17,7 +17,7 @@ import { handicappers, ideas, users } from '../../fixtures';
 import { screenMeta } from '../../screens/storyData';
 
 export default {
-  title: 'Concepts/Login & sign-up',
+  title: 'Explorations/Log-in & sign-up (Oct 9)',
   ...screenMeta,
   parameters: {
     ...screenMeta.parameters,

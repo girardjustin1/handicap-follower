@@ -14,12 +14,14 @@ import LinkOffRounded from '@mui/icons-material/LinkOffRounded';
 import OpenInNewRounded from '@mui/icons-material/OpenInNewRounded';
 import FormatQuoteRounded from '@mui/icons-material/FormatQuoteRounded';
 import PlayArrowRounded from '@mui/icons-material/PlayArrowRounded';
-import type { BetIdea, Line, Moment, Sport } from '../domain/types';
+import type { BetIdea, Leg, Line, Moment, Sport } from '../domain/types';
 import { BET_TYPE_LABEL, BOOKS, fmtKickoff, fmtLine, fmtPrice, fmtTimestamp } from '../domain/format';
 import { bestLine, ideaHeadline, ideaTitle, movement } from '../domain/derive';
 import { isParlay, legMarket } from '../domain/parlay';
 import { ParlayCard } from './parlay';
 import { HeartButton } from './save';
+import { PlayerCircle, TeamCircle } from './teamCircle';
+import { playerHeadshot, useSportsArt } from '../sports/art';
 
 /**
  * When provided (the prototype), book buttons call this instead of following the link,
@@ -39,17 +41,34 @@ export function SportTag({ sport, label }: { sport: Sport; label?: string }) {
   );
 }
 
-/** Two team marks overlapped, like a ticker logo. */
-export function Matchup({ away, home, size = 36 }: { away: string; home: string; size?: number }) {
-  const mark = (t: string, z: number, hue: string) => (
-    <Box sx={{ width: size, height: size, borderRadius: size, bgcolor: hue, color: '#fff', display: 'grid', placeItems: 'center', fontSize: size * 0.26, fontWeight: 800, letterSpacing: '-0.02em', border: 2, borderColor: 'background.default', zIndex: z }}>
-      {t}
-    </Box>
-  );
+const overlap = (size: number) => ({ flexShrink: 0, '& > :last-of-type': { ml: `-${size * 0.22}px` } });
+const ringed = (z: number) => ({ letterSpacing: '-0.02em', border: 2, borderColor: 'background.default', zIndex: z });
+
+/**
+ * Two team marks overlapped, like a ticker logo. With `sport` and sports art (the Storybook and
+ * the prototype) each mark is the team's logo; otherwise its abbreviation, as on the real app.
+ */
+export function Matchup({ sport, away, home, size = 36 }: { sport?: string; away: string; home: string; size?: number }) {
   return (
-    <Stack direction="row" sx={{ flexShrink: 0, '& > :last-of-type': { ml: `-${size * 0.22}px` } }}>
-      {mark(away, 1, '#0E1220')}
-      {mark(home, 2, '#5B6478')}
+    <Stack direction="row" sx={overlap(size)}>
+      <TeamCircle sport={sport} abbr={away} size={size} hue="#0E1220" textScale={0.26} sx={ringed(1)} />
+      <TeamCircle sport={sport} abbr={home} size={size} hue="#5B6478" textScale={0.26} sx={ringed(2)} />
+    </Stack>
+  );
+}
+
+/**
+ * The mark for one leg, the same footprint as a Matchup. A player prop whose player the art
+ * knows for certain shows the player with their team's logo; every other leg shows the matchup.
+ */
+export function LegMark({ leg, size = 36 }: { leg: Leg; size?: number }) {
+  const { sport, awayAbbr, homeAbbr } = leg.game;
+  const player = playerHeadshot(useSportsArt(), sport, leg.selection, [awayAbbr, homeAbbr]);
+  if (!player) return <Matchup sport={sport} away={awayAbbr} home={homeAbbr} size={size} />;
+  return (
+    <Stack direction="row" sx={overlap(size)}>
+      <PlayerCircle player={player} size={size} sx={ringed(1)} />
+      <TeamCircle sport={sport} abbr={player.team} size={size} hue="#5B6478" textScale={0.26} sx={ringed(2)} />
     </Stack>
   );
 }
@@ -151,7 +170,7 @@ function SingleBetCard({ idea, onOpen, saveable }: { idea: BetIdea; onOpen?: () 
           </Typography>
         </Stack>
         <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center' }}>
-          {idea.legs.length === 1 && <Matchup away={leg.game.awayAbbr} home={leg.game.homeAbbr} size={32} />}
+          {idea.legs.length === 1 && <LegMark leg={leg} size={32} />}
           <Box sx={{ minWidth: 0, flex: 1 }}>
             <Typography variant="subtitle1" sx={{ lineHeight: 1.2 }}>{ideaTitle(idea)}</Typography>
             <Typography variant="caption" color="text.secondary" component="div">
@@ -289,7 +308,7 @@ export function BetRow({ idea, onOpen, status }: { idea: BetIdea; onOpen?: () =>
   const resultColor = RESULT_COLOR[idea.result];
   return (
     <ButtonBase onClick={onOpen} sx={{ width: '100%', textAlign: 'left', px: 2.5, py: 1.5, gap: 1.5 }}>
-      {idea.legs.length === 1 ? <Matchup away={leg.game.awayAbbr} home={leg.game.homeAbbr} /> : (
+      {idea.legs.length === 1 ? <LegMark leg={leg} /> : (
         <Box sx={{ width: 58, height: 36, borderRadius: 18, bgcolor: 'background.subtle', display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 800 }}>{idea.legs.length} legs</Box>
       )}
       <Box sx={{ flex: 1, minWidth: 0 }}>

@@ -1,6 +1,6 @@
 /// <reference types="vitest/config" />
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 
 // https://vite.dev/config/
 import path from 'node:path';
@@ -41,10 +41,24 @@ for (const k of Object.keys(process.env)) if (k.startsWith('VITE_VERCEL_')) dele
 // defaults to the real site.
 process.env.VITE_SITE_URL ||= 'https://www.roarbet.app';
 
-export default defineConfig({
+/**
+ * The real site (built with a Clerk key) must not ship the sports art: team logos are the leagues'
+ * trademarks and the headshots are ESPN's photos. They are for the Storybook and the prototype.
+ * Dropping the code that uses them is not enough, because Vite writes an imported picture to the
+ * build even when nothing refers to it any more. So on a real build the one module that imports
+ * the pictures (src/sports/artFiles.ts) is swapped for an empty stand-in before anything is read.
+ * Storybook removes this swap (.storybook/main.ts); scripts/check-real-build.mjs checks the result.
+ */
+export const SPORTS_ART_SWAP = /^.*\/sports\/artFiles$/;
+const realSite = (mode: string) => !!loadEnv(mode, dirname, 'VITE_').VITE_CLERK_PUBLISHABLE_KEY;
+
+export default defineConfig(({ mode }) => ({
   // GitHub Pages serves the site under /<repo>/ — the workflow sets VITE_BASE.
   base: process.env.VITE_BASE || '/',
   plugins: [react()],
+  resolve: {
+    alias: realSite(mode) ? [{ find: SPORTS_ART_SWAP, replacement: path.join(dirname, 'src/sports/artFiles.none.ts') }] : [],
+  },
   define: {
     'import.meta.env.VITE_APP_COMMIT': JSON.stringify(commit()),
     // ROAR's version (web/package.json): bump the minor for every feature deploy, the patch for fixes-only.
@@ -80,4 +94,4 @@ export default defineConfig({
       }
     }]
   }
-});
+}));
