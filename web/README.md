@@ -9,7 +9,7 @@ looks the same in all three. For what ROAR is, start at the [main README](../REA
 | --- | --- | --- |
 | The app (real login) | not run locally | https://www.roarbet.app (Vercel project `roar`) |
 | Clickable prototype (sample data) | `pnpm prototype` → http://localhost:5317, with no Clerk key in `.env.local` | not hosted |
-| Storybook | `pnpm storybook` → http://localhost:6006 | https://roar-storybook.vercel.app (Vercel project `roar-storybook`, public) |
+| Storybook | `pnpm storybook` → http://localhost:6006 | https://girardjustin1.github.io/handicap-follower/ (GitHub Pages, rebuilt from `main` by `.github/workflows/pages.yml`) |
 
 Every screen has a link, e.g. `…/#/inbox`, `…/#/idea/i-ravens`, `…/#/thread/take/t-sam`.
 On a phone, Share → Add to Home Screen gives an app-like icon.
