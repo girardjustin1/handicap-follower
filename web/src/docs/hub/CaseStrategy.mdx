@@ -1,0 +1,87 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import pickPhone from './devices/pick.webp';
+import gamePhone from './devices/game-live.webp';
+import feedPhone from './devices/feed.webp';
+import recordPhone from './devices/record.webp';
+import { Page, PhoneRow, PageHeader, SectionTitle, SectionIntro, Lead, Columns, DefList, StatRow, Note, NextUp, sb } from './ui';
+import { DB, n, pct } from './facts';
+
+<Meta title="Case study/Strategy" />
+
+<Page>
+  <PageHeader
+    eyebrow="Case study · 2 of 6"
+    title="One promise: every pick, on record."
+    lead="The strategy is small enough to hold in one line, and strict enough to say no with."
+  />
+
+  <SectionTitle eyebrow="Principles">Four stories every pick tells</SectionTitle>
+  <SectionIntro>
+    <p>A pick is worth following only if you can see all four. They became the structure of the pick screen, the navigation, and the brand voice.</p>
+  </SectionIntro>
+  <Columns
+    columns={4}
+    dark
+    items={[
+      { label: '01', title: 'The call', body: 'Who made the pick, their reasoning, and the original moment, word for word.' },
+      { label: '02', title: 'The line', body: 'The odds when it was called, what has moved since, and the best price right now.' },
+      { label: '03', title: 'The conversation', body: 'Who is tailing or fading it, and why. A community, not a tip sheet.' },
+      { label: '04', title: 'The record', body: 'How the pick finished, and how it fits the handicapper’s history. Wins and losses alike.' },
+    ]}
+  />
+
+  <PhoneRow
+    tone="light"
+    shots={[
+      { src: pickPhone, alt: 'The pick screen: the bet, the quote it came from and a link to that second of the show', label: '01 · The call', href: sb('screens-feed-bet-idea--idea-not-voted') },
+      { src: gamePhone, alt: 'A live game with every followed bet tracked against its number', label: '02 · The line', href: sb('screens-board-game--game-live') },
+      { src: feedPhone, alt: 'The Feed with tail and fade on each pick', label: '03 · The conversation', href: sb('screens-feed-feed--feed-following') },
+      { src: recordPhone, alt: 'A handicapper record broken down by league and bet type', label: '04 · The record', href: sb('screens-cappers-profile--profile-record-league-picked') },
+    ]}
+    caption="One screen for each story. Each opens its story in this library."
+  />
+
+  <SectionTitle eyebrow="From principles to requirements">What each story demands of the product</SectionTitle>
+  <DefList
+    termWidth={180}
+    items={[
+      { term: 'The call', detail: 'Every pick links back to where it was said: the show’s timestamp or the X post. Guest picks and leans are tagged; only a handicapper’s own picks count toward their record.', href: sb('screens-feed-bet-idea--idea-not-voted') },
+      { term: 'The line', detail: 'Each pick is matched to a real game and market, priced across four books, with one tap into the DraftKings or FanDuel bet slip.' },
+      { term: 'The conversation', detail: 'Tail or fade on every pick; takes, replies and @mentions; share cards for any pick or handicapper.', href: sb('components-share-card--single') },
+      { term: 'The record', detail: 'Graded automatically at the final whistle. Records, streaks and splits come from every pick, not only the latest posts.', href: sb('screens-cappers-profile--profile-insights') },
+    ]}
+  />
+
+  <SectionTitle eyebrow="The open question">How much do we trust the machine?</SectionTitle>
+  <Lead>
+    <p>Claude reads hours of shows in minutes, but it is not always right. A wrong pick on someone’s public record is worse than a missing one.</p>
+  </Lead>
+  <SectionIntro>
+    <p>So trust is a design decision with a number on it. A pick the engine reads at <b>75% confidence or higher</b> publishes. Anything lower waits for a person, who keeps, fixes or rejects it and says why. Every one of those decisions is logged with what the pick was before and after.</p>
+  </SectionIntro>
+  <StatRow
+    stats={[
+      { value: pct(DB.confirmed, DB.ideas), label: 'of picks confirmed', note: `${n(DB.confirmed)} of ${n(DB.ideas)}` },
+      { value: n(DB.needsReview), label: 'waiting for a person', note: 'held back from the app' },
+      { value: n(DB.rejected), label: 'rejected', note: 'removed by a reviewer' },
+      { value: n(DB.reviewDecisions), label: 'review decisions logged', note: 'each with a before and after' },
+    ]}
+    caption={`Counted in the ROAR database on ${DB.readOn}.`}
+  />
+
+  <SectionTitle eyebrow="What the strategy ruled out">Three things it said no to</SectionTitle>
+  <Columns
+    columns={3}
+    items={[
+      { title: 'Selling picks', body: 'A tip sheet has a reason to hide losses. A record does not. ROAR never sells a pick.' },
+      { title: 'Crowning small samples', body: 'Rows with fewer than 10 bets are faded on a record. Nobody gets crowned on two lucky bets.' },
+      { title: 'Features that are not the record', body: 'Signals, a concept for surfacing injuries and passes from the shows, was explored and set aside until the record was solid.' },
+    ]}
+  />
+
+  <Note title="Brand follows strategy">
+    The tagline is “Follow the call.” The promise is “Every pick. On record.” The voice is a sharp friend watching the game. See <a href={sb('foundations-brand--docs')} target="_top">Foundations › Brand</a>.
+  </Note>
+
+  <NextUp title="The engine" body="How a sentence on a live show becomes a graded pick, followed through one real call." href={sb('case-study-the-engine--docs')} linkText="The engine" />
+</Page>

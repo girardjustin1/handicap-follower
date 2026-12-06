@@ -1,0 +1,77 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import profilePhone from './devices/profile.webp';
+import recordPhone from './devices/record.webp';
+import cappersPhone from './devices/cappers.webp';
+import { Page, PhoneRow, PageHeader, SectionTitle, SectionIntro, StatRow, Columns, DefList, Lead, Note, NextUp, sb } from './ui';
+import { DB, REPO, graded, n } from './facts';
+
+<Meta title="Case study/Results & learnings" />
+
+<Page>
+  <PageHeader
+    eyebrow="Case study · 6 of 6"
+    title="The record landed. The conversation hasn’t, yet."
+    lead="What the beta showed, said plainly, including the part that did not work."
+  />
+
+  <SectionTitle eyebrow="What exists">The product, counted</SectionTitle>
+  <StatRow
+    dark
+    stats={[
+      { value: DB.handicappers, label: 'handicappers tracked', note: `${DB.channels} channels on YouTube and X` },
+      { value: n(DB.ideas), label: 'picks captured', note: `since ${REPO.firstRelease}` },
+      { value: n(graded), label: 'picks graded', note: 'no hand-scoring' },
+      { value: n(DB.snapshots), label: 'price snapshots', note: 'across four sportsbooks' },
+    ]}
+  />
+  <StatRow
+    stats={[
+      { value: DB.accounts, label: 'friends-beta accounts', note: 'invite only' },
+      { value: DB.follows, label: 'follows', note: 'of handicappers' },
+      { value: n(DB.alerts), label: 'alerts sent', note: 'new calls, line moves, results' },
+      { value: DB.takes, label: 'takes posted', note: `${DB.replies} replies, ${DB.reactions} reactions` },
+    ]}
+    caption={`Counted in the ROAR database on ${DB.readOn}. A friends beta is a small sample: these are facts about what was built and used, not evidence of market demand.`}
+  />
+
+  <PhoneRow
+    tone="light"
+    shots={[
+      { src: profilePhone, alt: 'A handicapper profile with their show, bio and bets', label: 'The handicapper', href: sb('screens-cappers-profile--profile-top') },
+      { src: recordPhone, alt: 'A record broken down by league and bet type, with small samples faded', label: 'Their record, broken down', href: sb('screens-cappers-profile--profile-record-league-picked') },
+      { src: cappersPhone, alt: 'The Cappers list with streaks and last-ten results', label: 'Everyone, ranked by form', href: sb('screens-cappers-cappers--cappers-streaks') },
+    ]}
+    caption="The part that landed: a record for every handicapper, built from every graded pick."
+  />
+
+  <SectionTitle eyebrow="What I learned">Three findings</SectionTitle>
+  <Columns
+    columns={3}
+    items={[
+      { label: 'Worked', title: 'The record', body: 'Automatic grading made every claim checkable. Records and streaks became the reason to open the app.' },
+      { label: 'Not yet', title: 'The conversation', body: <>In the beta, people followed: <b>{DB.follows} follows</b>. They did not talk: <b>{DB.takes} takes</b>, no replies, no reactions. That is the next design problem.</> },
+      { label: 'Next', title: 'Open it up', body: 'Grow the beta, design for the first take, and bring Signals back once the record is solid.' },
+    ]}
+  />
+
+  <SectionTitle eyebrow="Looking back">What I would do differently</SectionTitle>
+  <DefList
+    termWidth={240}
+    items={[
+      { term: 'Design the first take, not the feed of takes', detail: 'The conversation screens were designed for a busy thread. A new product has an empty one. The first-comment moment deserved its own exploration, the way the parlay card got five.' },
+      { term: 'Measure before the beta, not after', detail: 'The app has no analytics library. The counts on this page come from the database, which says what people did and not where they gave up.' },
+      { term: 'Finish the accessibility pass', detail: 'The accessibility checks run on every story and report what they find, but they do not yet block a release, and the screen-by-screen pass on the roadmap is not done.' },
+      { term: 'Watch the running costs from day one', detail: 'Spending caps were built in from the start. A daily cost log was on the roadmap and never built, and the beta ended on Nov 25 to stop its costs.' },
+    ]}
+  />
+
+  <Lead>
+    <p>The promise held up: <b>every pick, on record</b>. The next version has to earn the second half of the product, the reason to say something back.</p>
+  </Lead>
+
+  <Note title="Where it stands">
+    The friends beta ended on Nov 25, 2026 and the engine last ran on Dec 6, 2026. The engine and the cloud jobs are off, the app shows a notice, and every call and record is still there at roarbet.app.
+  </Note>
+
+  <NextUp label="Keep going" title="How it is built" body="The system map, the technology, and the guardrails around the AI." href={sb('architecture-system-overview--docs')} linkText="Architecture" />
+</Page>

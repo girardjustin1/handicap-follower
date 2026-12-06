@@ -1,0 +1,55 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Page, PageHeader, SectionTitle, SectionIntro, ExploreCards, DefList, Note, sb } from './ui';
+import { REPO } from './facts';
+
+<Meta title="Start here/How to read this" />
+
+<Page>
+  <PageHeader
+    eyebrow="Start here"
+    title="How to read this"
+    lead="Three ways through, by how much time you have. Each one ends somewhere you can stop."
+  />
+
+  <ExploreCards
+    columns={3}
+    cards={[
+      { eyebrow: '5 minutes', title: 'The case in brief', body: 'The Overview, then Results and learnings. You will know what ROAR is, what shipped, and what I would change.', href: sb('case-study-results-learnings--docs'), linkText: 'Results and learnings', meta: '2 pages' },
+      { eyebrow: '15 minutes', title: 'The decisions', body: 'The problem, the strategy, then Design decisions: each question, the options that were built, and the one that shipped.', href: sb('case-study-the-problem--docs'), linkText: 'Begin at the problem', meta: '4 pages' },
+      { eyebrow: 'A closer look', title: 'The system and the build', body: 'Foundations and Components for the design language, then Architecture for how the product runs and how quality is held.', href: sb('foundations-brand--docs'), linkText: 'Begin at the brand', meta: 'Open-ended' },
+    ]}
+  />
+
+  <SectionTitle>The sidebar, top to bottom</SectionTitle>
+  <SectionIntro>
+    <p>The story comes first and the reference after it. The first four sections open by default. The rest start closed and are all still there.</p>
+  </SectionIntro>
+  <DefList
+    items={[
+      { term: 'Start here', detail: 'This page, the Overview, and who made what.', href: sb('start-here-overview--docs') },
+      { term: 'Case study', detail: 'The problem, the strategy, the engine, the process, each design decision, and the results.', href: sb('case-study-the-problem--docs') },
+      { term: 'Architecture', detail: 'The system map, the technology, the guardrails around the AI, and how quality and releases are held.', href: sb('architecture-system-overview--docs') },
+      { term: 'Foundations', detail: 'Brand, colour, typography, icons and spacing. Each page reads its values from the app theme.', href: sb('foundations-brand--docs') },
+      { term: 'Components', detail: 'The building blocks, one page per file: app chrome, bets, social, feed items, game, inputs, share card.', href: sb('components-bets--bet-idea-cards') },
+      { term: 'Flows', detail: `${REPO.flows} user journeys as numbered steps. The steps reuse the screen stories.`, href: sb('flows-tail-a-bet--docs') },
+      { term: 'Screens', detail: `All ${REPO.screens} screens in every state, grouped by the tab they live under.` },
+      { term: 'Explorations', detail: 'The designs that were built and compared before a decision, kept as they were.', href: sb('explorations-about--docs') },
+      { term: 'Prototype', detail: 'The real app code on sample data, opened on a given screen.', href: sb('prototype-open-on-a-screen--feed') },
+      { term: 'Reference', detail: 'The handicapper roster (everyone ROAR follows, with their profiles), the screen tracker (status of every screen and state) and the flow map (how the screens connect).', href: sb('reference-handicappers--docs') },
+    ]}
+  />
+
+  <SectionTitle>Reading a screen</SectionTitle>
+  <DefList
+    items={[
+      { term: 'A story is a state', detail: 'Each entry under a screen is one state of it: loading, empty, an error, a live game, a graded pick. The names say which.' },
+      { term: 'Light and dark', detail: 'The toolbar switch above a story changes the theme. The live app ships the light theme; dark is designed and built here.' },
+      { term: 'Real and sample data', detail: 'Stories use fixtures. Where a fixture is real (a real show, a real game), the story says so; book prices, other users, votes and comments are sample data.' },
+      { term: 'Phone layout', detail: 'ROAR is a phone layout at every width, so screens render in a phone-sized frame.' },
+    ]}
+  />
+
+  <Note title="One home per fact">
+    Each fact lives on one page and the others link to it: numbers in one file, process on the Process page, decisions on Design decisions. If two pages disagree, that is a bug in this library.
+  </Note>
+</Page>

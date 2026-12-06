@@ -1,0 +1,79 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Page, PageHeader, SectionTitle, SectionIntro, DefList, Columns, StatRow, StepStrip, Note, NextUp, sb } from './ui';
+import { REPO, n } from './facts';
+
+<Meta title="Architecture/Quality & release" />
+
+<Page>
+  <PageHeader
+    eyebrow="Architecture · 4 of 4"
+    title="Quality and release"
+    lead="Shipping many times a day is only safe if the checks are automatic and the design library cannot drift from the app."
+  />
+
+  <StatRow
+    stats={[
+      { value: REPO.screens, label: 'screens', note: 'each with a story file' },
+      { value: n(REPO.stories), label: 'stories', note: 'about; one per state' },
+      { value: REPO.testFiles, label: 'test files', note: '33 app · 20 engine · 3 cloud' },
+      { value: REPO.pullRequests, label: 'pull requests', note: 'every one checked' },
+    ]}
+    caption={`Counted in the repository on ${REPO.countedOn}.`}
+  />
+
+  <SectionTitle eyebrow="The sync test">The library cannot drift from the app</SectionTitle>
+  <SectionIntro>
+    <p>One test compares this Storybook with the app’s own code. It fails the build when any of these is true.</p>
+  </SectionIntro>
+  <DefList
+    termWidth={250}
+    items={[
+      { term: 'A screen has no story', detail: 'Every screen file must have a story file under Screens, in the right tab.' },
+      { term: 'A screen is not in the app', detail: 'A screen that the app never renders is a concept, and belongs under Explorations.' },
+      { term: 'A screen is missing from a list', detail: 'The prototype manifest, the status list and the flow map must all include it.', href: sb('reference-screen-tracker--docs') },
+      { term: 'A flow uses a story that is gone', detail: 'Flows are built from real screen stories, in numbered steps. A missing or misnumbered step fails.', href: sb('reference-flow-map--docs') },
+      { term: 'A flow-map link no longer exists', detail: 'Each arrow on the flow map names the code that makes the move. If the code goes, the arrow fails.' },
+      { term: 'The Icons page is out of date', detail: 'It must list exactly the icons the app imports: no more, no fewer.', href: sb('foundations-icons-spacing--docs') },
+    ]}
+  />
+
+  <SectionTitle eyebrow="On every pull request">What has to pass</SectionTitle>
+  <StepStrip
+    columns={3}
+    steps={[
+      { label: 'Types', title: 'Typecheck', body: 'The whole app.' },
+      { label: 'Lint', title: 'oxlint', body: 'Code rules, with errors blocking.' },
+      { label: 'Logic', title: 'Unit tests', body: 'The app’s logic, and the sync test above.' },
+      { label: 'Design', title: 'Every story renders', body: 'Each story is opened in a headless browser. A screen state that crashes fails the build.' },
+      { label: 'Build', title: 'The real-build check', body: 'The production build is searched for prototype controls and internal details. Finding any fails it.' },
+      { label: 'Engine', title: 'Engine tests', body: 'A second job tests the pipeline, including that its schedules match the code.' },
+    ]}
+  />
+
+  <SectionTitle eyebrow="Releasing">From approved to live</SectionTitle>
+  <DefList
+    termWidth={250}
+    items={[
+      { term: 'A person says merge', detail: 'A pull request merges only on my explicit go-ahead, by number.' },
+      { term: 'A version on every deploy', detail: 'Minor for features, patch for fixes. The version, commit and build time are shown on the Account screen.', href: sb('screens-account-account--whats-new') },
+      { term: 'A changelog for users', detail: `One entry per release, ${REPO.releases} so far, written in plain language and shown in the app as “What’s new”.` },
+      { term: 'A check after it ships', detail: 'After a deploy, the live site is checked for the new version and for anything that should not be public.' },
+    ]}
+  />
+
+  <SectionTitle eyebrow="For a design manager">What the system gives a team</SectionTitle>
+  <Columns
+    columns={3}
+    items={[
+      { label: 'Tokens', title: 'One theme file', body: <>Light and dark are built by one function. Custom roles (tail, fade, engine, pending) are typed into the theme, so a component cannot use a colour that is not in the language. <a href={sb('foundations-colors--docs')} target="_top">Colors</a></> },
+      { label: 'States', title: 'Every state is a story', body: 'Loading, empty, error, live and graded are drawn for each screen. Review happens on states, not on a happy-path mockup.' },
+      { label: 'Status', title: 'A tracker that cannot lie', body: <>Each screen is Concept, Designed, In prototype or Live data. The list is generated from the code. <a href={sb('reference-screen-tracker--docs')} target="_top">Screen tracker</a></> },
+    ]}
+  />
+
+  <Note title="Known gaps" tone="warn">
+    The accessibility checks run on every story and report what they find, but they do not block a release yet, and a screen-by-screen accessibility pass is still on the roadmap. Dark mode is designed and switchable here; the live app ships the light theme only. There is no analytics or error tracking in the app.
+  </Note>
+
+  <NextUp label="The system" title="Foundations" body="The brand, colour roles, type, icons and spacing the product is built from." href={sb('foundations-brand--docs')} linkText="Brand" />
+</Page>

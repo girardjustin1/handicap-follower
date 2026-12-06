@@ -219,6 +219,13 @@ export const ChromeContext = createContext<ChromeActions>({});
 
 const defined = <T extends object>(o: T) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as Partial<T>;
 
+/**
+ * Whether the paused notice shows under the top bar. The app uses the default, app/status.ts.
+ * The design library sets it to null (.storybook/preview.tsx) so screens are drawn as designed;
+ * the notice has its own story under Components › App chrome.
+ */
+export const PausedContext = createContext<PausedStatus | null>(pausedStatus);
+
 /** While ROAR is paused (app/status.ts): no new picks, lines or results. Sits under the tab bar. */
 export function PausedNotice({ status = pausedStatus }: { status?: PausedStatus | null }) {
   if (!status) return null;
@@ -234,8 +241,10 @@ export function PausedNotice({ status = pausedStatus }: { status?: PausedStatus 
 }
 
 /** The bar on every tab: logo · Title · 🔔 Inbox · 🔍 Search, with the paused notice under it while ROAR is paused. */
-export function FeedTopBar({ title = 'Feed', onInbox, onSearch, unread: unreadProp, paused = pausedStatus }: { title?: string; paused?: PausedStatus | null } & Omit<ChromeActions, 'me'>) {
+export function FeedTopBar({ title = 'Feed', onInbox, onSearch, unread: unreadProp, paused: pausedProp }: { title?: string; paused?: PausedStatus | null } & Omit<ChromeActions, 'me'>) {
   const a = { ...useContext(ChromeContext), ...defined({ onInbox, onSearch, unread: unreadProp }) };
+  const fromContext = useContext(PausedContext);
+  const paused = pausedProp === undefined ? fromContext : pausedProp;
   const unread = a.unread ?? 0;
   return (
     <>

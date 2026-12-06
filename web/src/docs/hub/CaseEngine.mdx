@@ -1,0 +1,86 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import pickPhone from './devices/pick.webp';
+import reviewPhone from './devices/review.webp';
+import { Page, PhoneRow, PageHeader, SectionTitle, SectionIntro, Pipeline, DefList, StatRow, Columns, Note, NextUp, Cta, sb } from './ui';
+import { DB, graded, n, pct } from './facts';
+
+<Meta title="Case study/The engine" />
+
+<Page>
+  <PageHeader
+    eyebrow="Case study · 3 of 6"
+    title="From a sentence on air to a graded pick."
+    lead="The interface only works if the data under it is trustworthy. This is the pipeline the design depends on, followed through one real call."
+  />
+
+  <SectionTitle eyebrow="How it works">Six steps, no hand-scoring</SectionTitle>
+  <Pipeline
+    steps={[
+      { name: 'Listen', what: 'Show captions and X posts, checked every 15 minutes.', by: 'YouTube · X', outside: true },
+      { name: 'Read', what: 'Each pick, its quote, who said it, and how sure the reading is.', by: 'Claude', outside: true },
+      { name: 'Match', what: 'A real game and market, priced at four sportsbooks.', by: 'TheRundown', outside: true },
+      { name: 'Check', what: '75% confidence or higher publishes. The rest go to a person.', by: 'Review queue' },
+      { name: 'Grade', what: 'At the final whistle, parlays leg by leg.', by: 'Live scores' },
+      { name: 'Tell', what: 'New calls, line moves and results.', by: 'Inbox · web push' },
+    ]}
+    caption="Dark steps are outside services. The full technical version is in Architecture › System overview."
+  />
+
+  <SectionTitle eyebrow="One real call">Jake Ferguson, over 27.5 receiving yards</SectionTitle>
+  <SectionIntro>
+    <p>Nick Kostos hosts <i>You Better You Bet</i>, a three-hour live show on YouTube. On Oct 8, 2026, two hours and fifty-eight minutes in, he said one sentence. Here is what happened to it.</p>
+  </SectionIntro>
+  <DefList
+    termWidth={200}
+    items={[
+      { term: '1 · The moment', meta: '2:58:34 into the show', detail: <>“So, in the presence or the absence, excuse me, of Winfield, <b>Jake Ferguson over 27 and a half receiving yards.</b>” Taken from the show’s captions.</> },
+      { term: '2 · Claude reads it', meta: 'confidence 95%', detail: <>A <b>player prop</b>, <b>his own pick</b> (not a guest’s, not a lean). Over the 75% bar, so it published without review.</> },
+      { term: '3 · TheRundown matches it', meta: 'TB @ DAL · Thu 8:15 PM ET', detail: <>Market: player receiving yards. DraftKings 27.5 at −108, BetMGM 27.5 at −111, FanDuel 26.5 at −113, Caesars 27.5 at −114. One book had a different number.</> },
+      { term: '4 · On the Feed', detail: <>The pick appears with the quote, a link to that second of the show, the four prices, and tail or fade. <Cta href={sb('screens-feed-bet-idea--idea-not-voted')}>The pick screen</Cta></> },
+      { term: '5 · Graded', meta: 'Oct 9, final whistle', detail: <><b>Lost.</b> Counted in his record like every other pick.</> },
+    ]}
+  />
+  <Columns
+    columns={2}
+    items={[
+      { label: 'That one show', title: '18 picks found', body: '6 were his own, 6 came from guests, and 6 were leans. Telling those apart is what makes a record fair.' },
+      { label: 'His own picks from it', title: '1–5', body: 'Guests went 2–4. Leans went 2–4 and do not count toward anyone’s record.' },
+    ]}
+  />
+
+  <PhoneRow
+    shots={[
+      { src: pickPhone, alt: 'The pick screen: the bet, the quote and a link to the moment in the show', label: 'What the follower sees', note: 'The quote, the moment, the books', href: sb('screens-feed-bet-idea--idea-not-voted') },
+      { src: reviewPhone, alt: 'The review queue: the quote said on air beside what the engine heard, with reject, fix and confirm', label: 'What the reviewer sees', note: 'Said on air, beside what the engine heard', href: sb('screens-account-review-queue--idea') },
+    ]}
+    caption="The same pick from both sides. A reading under the confidence bar reaches the right-hand screen first, and the left-hand one only if a person confirms it."
+  />
+
+  <SectionTitle eyebrow="At scale">Every pick, accounted for</SectionTitle>
+  <StatRow
+    dark
+    stats={[
+      { value: n(DB.episodes), label: 'shows and videos', note: `plus posts from X: ${n(DB.moments)} moments in all` },
+      { value: n(DB.ideas), label: 'picks found', note: `${n(DB.legs)} legs, counting each leg of a parlay` },
+      { value: n(DB.confirmed), label: 'confirmed', note: `${pct(DB.confirmed, DB.ideas)} of picks found` },
+      { value: n(graded), label: 'graded', note: `${n(DB.won)} won · ${n(DB.lost)} lost · ${DB.push} push` },
+    ]}
+    caption={`Counted in the ROAR database on ${DB.readOn}. ${n(DB.pending)} confirmed picks were still pending a result.`}
+  />
+  <Note title="An honest number">
+    Across every handicapper tracked, confirmed picks won <b>{pct(DB.won, DB.won + DB.lost)}</b> of the time, pushes aside. That figure is the product working as intended: it is the number no promotional post will show you.
+  </Note>
+
+  <SectionTitle eyebrow="Design consequences">What the engine asked of the interface</SectionTitle>
+  <DefList
+    termWidth={220}
+    items={[
+      { term: 'Show the source', detail: 'A reading can be wrong, so every pick carries its quote and a link to the exact moment. The user can check it in one tap.' },
+      { term: 'Name whose pick it is', detail: 'Own pick, guest pick and lean are tagged on the card, because they are counted differently.' },
+      { term: 'Give reviewers the evidence', detail: <>The review queue shows the quote, the reading and the confidence side by side, with keep, fix and reject. <Cta href={sb('screens-account-review-queue--idea')}>Review queue</Cta></> },
+      { term: 'Admit what is unknown', detail: 'A pick that cannot be graded with certainty stays pending. The record shows pending as pending.' },
+    ]}
+  />
+
+  <NextUp title="Process" body="How an idea reached the live app in an afternoon, and what kept that pace safe." href={sb('case-study-process--docs')} linkText="Process" />
+</Page>

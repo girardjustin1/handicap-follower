@@ -1,0 +1,66 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import profilePhone from './devices/profile.webp';
+import cappersPhone from './devices/cappers.webp';
+import recordPhone from './devices/record.webp';
+import { Page, PageHeader, SectionTitle, SectionIntro, DefList, PhoneRow, Note, NextUp, sb } from './ui';
+import { RosterStats, RosterGrowth, RosterGrid } from './Roster';
+import { ROSTER_TOTALS as T, ROSTER_BY_DAY, ROSTER_BIGGEST_DAY } from './rosterModel';
+
+<Meta title="Reference/Handicappers" />
+
+<Page>
+  <PageHeader
+    eyebrow="Reference · The roster"
+    title="Every handicapper ROAR follows."
+    lead={<>All {T.all} people and shows in the database, each drawn with the same parts as their profile in the app: photo, banner, name, tagline, bio, sources and record.</>}
+  />
+
+  <RosterStats />
+
+  <SectionTitle eyebrow="How it grew">{T.all} profiles, added on {ROSTER_BY_DAY.length} days</SectionTitle>
+  <SectionIntro>
+    <p>The roster started with {ROSTER_BY_DAY[0].count} on {ROSTER_BY_DAY[0].day}, the first day of the beta. The biggest day was {ROSTER_BIGGEST_DAY.day}, with {ROSTER_BIGGEST_DAY.count} added. Seventeen of those were found through the accounts one handicapper follows on X: accounts whose own posts had carried picks in the week before.</p>
+  </SectionIntro>
+  <RosterGrowth />
+
+  <SectionTitle eyebrow="Anatomy">What a profile is made of</SectionTitle>
+  <DefList
+    termWidth={190}
+    items={[
+      { term: 'Photo', meta: `${T.photos} of ${T.all}`, detail: 'A profile photo or logo in a circle. Without one, the avatar is the handicapper’s initials on their colour.' },
+      { term: 'Banner', meta: `${T.banners} of ${T.all}`, detail: 'A wide image across the top of the profile screen. Without one, the header is a gradient of the same colour.' },
+      { term: 'Colour', meta: `${T.all} of ${T.all}`, detail: 'One colour per handicapper. It fills in for a missing photo or banner, so no profile is ever blank.' },
+      { term: 'Name and handle', detail: <>The name, the handle and the app’s verified tick. A placeholder’s handle is a stand-in, so this page shows <b>Handle to come</b> instead.</> },
+      { term: 'Tagline and bio', detail: 'One line that says who they are, written for ROAR, then a short paragraph. For the accounts found on X, the bio is the one from their own X profile.' },
+      { term: 'Sources', meta: `${T.youtube} YouTube · ${T.x} X`, detail: 'Links to their YouTube channel and their X account. Each one opens the real channel.' },
+      { term: 'Record', meta: `${T.picks.toLocaleString('en-US')} picks`, detail: 'Won, lost and push, counted from confirmed picks only. A guest’s pick counts on the guest’s record, and leans never count.', href: sb('screens-cappers-profile--profile-record-league-picked') },
+    ]}
+  />
+
+  <PhoneRow
+    tone="light"
+    shots={[
+      { src: cappersPhone, alt: 'The Cappers list: each handicapper with photo, record and a follow button', label: 'In the list', note: 'Photo, record, follow', href: sb('screens-cappers-cappers--cappers-streaks') },
+      { src: profilePhone, alt: 'A handicapper profile: banner, photo, name, tagline, bio and sources', label: 'On the profile', note: 'Banner, bio, sources', href: sb('screens-cappers-profile--profile-top') },
+      { src: recordPhone, alt: 'A handicapper record broken down by league and bet type', label: 'In the record', note: 'By league and bet type', href: sb('screens-cappers-profile--profile-record-league-picked') },
+    ]}
+    caption="The same profile data in the three places the app uses it. Each opens its story in this library."
+  />
+
+  <SectionTitle eyebrow={`All ${T.all}`} id="roster">The roster</SectionTitle>
+  <SectionIntro>
+    <p>Filter by what the profile has, or sort by how many picks were published. The cards use the app’s own avatar component, photos and banners.</p>
+  </SectionIntro>
+  <RosterGrid />
+
+  <Note title={`About the ${T.stubs} placeholders`}>
+    Guests on the shows sometimes make picks before they have a profile. A placeholder gives each one a name and a colour, so their picks can be followed and credited to them. There is no photo, bio or source until one is written.
+  </Note>
+
+  <NextUp
+    title="Screen tracker"
+    body="Every screen in the app, the states built for each, and where its stories live."
+    href={sb('reference-screen-tracker--docs')}
+    linkText="Open the screen tracker"
+  />
+</Page>
