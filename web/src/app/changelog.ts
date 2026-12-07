@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.46.2',
-    releasedAt: null,
+    releasedAt: '2026-12-07T00:01:51Z',
     title: 'Behind the scenes: more of the design story',
     items: [
       'Nothing changes in the app. The design library now has a 60-second summary and the early designs that were tried before each feature shipped.',
