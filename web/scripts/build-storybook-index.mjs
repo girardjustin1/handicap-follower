@@ -12,7 +12,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const BASE = 'https://girardjustin1.github.io/handicap-follower/';
+const BASE = 'https://girardjustin1.github.io/roar/';
 const ROOTS = ['Start here', 'Case study', 'Architecture', 'Foundations', 'Components', 'Flows', 'Screens', 'Explorations', 'Prototype', 'Reference'];
 const ABOUT = {
   'Start here': 'What ROAR is, and how to read the rest.',

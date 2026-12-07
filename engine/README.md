@@ -569,7 +569,7 @@ The workflow is `workflow_dispatch` only, and a **dry run** unless the repositor
 terminal. To turn it on:
 
 ```bash
-R=girardjustin1/handicap-follower
+R=girardjustin1/roar
 gh secret set THERUNDOWN_API_KEY        -R $R   # each prompts for the value; nothing is echoed
 gh secret set ANTHROPIC_API_KEY         -R $R
 gh secret set X_BEARER_TOKEN            -R $R   # X posts (x.ts)

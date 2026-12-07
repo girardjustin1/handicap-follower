@@ -24,7 +24,7 @@ const FORBIDDEN = [
   // the sports art's list of files (src/assets/sports/manifest.json)
   'build-sports-art',
   // Vercel's git details (commit message, author, repo): stripped in vite.config.ts
-  'VITE_VERCEL_', 'girardjustin1', 'github.io/handicap-follower',
+  'VITE_VERCEL_', 'girardjustin1', 'github.io/handicap-follower', 'github.io/roar',
 ];
 
 if (!process.env.VITE_CLERK_PUBLISHABLE_KEY) {

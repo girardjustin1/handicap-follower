@@ -157,7 +157,7 @@ export const TEST_ALERT = {
 // Service worker + Supabase (real)
 // ---------------------------------------------------------------------------
 
-const BASE = import.meta.env.BASE_URL; // "/" or "/handicap-follower/"
+const BASE = import.meta.env.BASE_URL; // "/" or "/roar/"
 
 async function registration(create: boolean): Promise<ServiceWorkerRegistration | null> {
   const existing = (await navigator.serviceWorker.getRegistration(BASE)) ?? null;

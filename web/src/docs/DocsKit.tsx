@@ -20,7 +20,7 @@ export const storyId = (title: string, exportName: string) => toId(title, storyN
 
 /**
  * Links open in the Storybook manager (the top window), not inside the docs
- * iframe. Relative, so they work locally and under /handicap-follower/storybook/.
+ * iframe. Relative, so they work locally and under /roar/storybook/.
  */
 export const storyHref = (id: string) => `./?path=/story/${id}`;
 export const docsHref = (title: string) => `./?path=/docs/${toId(title, 'docs')}`;
