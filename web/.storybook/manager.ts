@@ -12,6 +12,25 @@ addons.setConfig({
   sidebar: { collapsedRoots: ['components', 'flows', 'screens', 'explorations', 'prototype', 'reference'] },
 });
 
+// Links shared before the sections were renamed still land on the right page.
+const MOVED: [RegExp, string][] = [
+  [/^overview-welcome--/, 'start-here-overview--'],
+  [/^overview-screen-tracker--/, 'reference-screen-tracker--'],
+  [/^overview-flow-map--/, 'reference-flow-map--'],
+  [/^concepts-/, 'explorations-'],
+  [/^app-chrome--/, 'components-app-chrome--'],
+];
+const url = new URL(window.location.href);
+const path = url.searchParams.get('path');
+const m = path?.match(/^\/(docs|story)\/(.+)$/);
+if (m) {
+  const rule = MOVED.find(([from]) => from.test(m[2]));
+  if (rule) {
+    url.searchParams.set('path', `/${m[1]}/${m[2].replace(rule[0], rule[1])}`);
+    window.location.replace(url.toString());
+  }
+}
+
 // Storybook titles the tab "<page> ⋅ Storybook". Put the product's name where "Storybook" is,
 // and keep it there as you move between stories.
 const applyTitle = () => {

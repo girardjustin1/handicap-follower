@@ -11,7 +11,7 @@ import { Page, PageHeader, SectionTitle, SectionIntro, Decision, Note, NextUp, C
   />
 
   <SectionIntro>
-    <p>Times are Eastern and come from the repository: the commit that added the options, and the release that shipped the choice. Where the options still exist as stories, the cards link to them. The others were removed by the commit that shipped the winner and live on in the history.</p>
+    <p>Times are Eastern and come from the repository: the commit that added the options, and the release that shipped the choice. Every option that was built links to its story. The one that shipped opens the live screen. The others were removed when the winner shipped, and have been restored under Explorations so they can be seen side by side.</p>
     <p style={{ marginTop: 12 }}>The repository records what shipped more often than why. A reason tagged <b>Draft · to confirm</b> was written afterwards from the designs themselves and has not been confirmed yet.</p>
   </SectionIntro>
 
@@ -53,8 +53,8 @@ import { Page, PageHeader, SectionTitle, SectionIntro, Decision, Note, NextUp, C
     question="Once picks were graded, every handicapper had a won-lost-push record. The question was where it sits on a row of the Cappers list."
     options={[
       { letter: 'A', name: 'Inline', note: 'The record in the row’s own line of text.', chosen: true, href: sb('screens-cappers-cappers--cappers-records') },
-      { letter: 'B', name: 'Pill under Follow', note: 'A separate pill below the button.' },
-      { letter: 'C', name: 'Split bar', note: 'A bar split by wins and losses.' },
+      { letter: 'B', name: 'Pill under Follow', note: 'A separate pill below the button.', href: sb('explorations-record-on-the-cappers-row-oct-14--b-pill-under-follow') },
+      { letter: 'C', name: 'Split bar', note: 'A bar split by wins and losses.', href: sb('explorations-record-on-the-cappers-row-oct-14--c-split-bar') },
     ]}
     outcome="A shipped; B and C were dropped."
     whyDraft
@@ -69,9 +69,9 @@ import { Page, PageHeader, SectionTitle, SectionIntro, Decision, Note, NextUp, C
     title="Who’s hot right now?"
     question="How to show current form on the Cappers list. Three ways were built, then a fourth."
     options={[
-      { letter: 'A', name: 'Flame badge + last 10' },
-      { letter: 'B', name: 'Last-10 form strip' },
-      { letter: 'C', name: '“Hot right now” row', note: 'A separate row at the top, plus a card on the profile.' },
+      { letter: 'A', name: 'Flame badge + last 10', href: sb('explorations-hot-streak-oct-20--a-flame-badge') },
+      { letter: 'B', name: 'Last-10 form strip', href: sb('explorations-hot-streak-oct-20--b-form-strip') },
+      { letter: 'C', name: '“Hot right now” row', note: 'A separate row at the top, plus a card on the profile.', href: sb('explorations-hot-streak-oct-20--c-hot-right-now') },
       { letter: 'D', name: '🔥 on the avatar + last-10 stream', note: 'The flame marks a current run only.', chosen: true, href: sb('screens-cappers-cappers--cappers-streaks') },
     ]}
     outcome="D shipped, on the list only. The rule it settled matters more than the layout: a good last 10 without a current run is not a streak, so the flame means a run that is still going."
@@ -86,8 +86,8 @@ import { Page, PageHeader, SectionTitle, SectionIntro, Decision, Note, NextUp, C
     question="Seventeen handicappers were added in one morning. A list of five needs no controls; a list of dozens does."
     options={[
       { letter: 'A', name: 'Chips', note: 'One row of chips above the list, with a sheet for sort.', chosen: true, href: sb('screens-cappers-cappers--sort-hottest') },
-      { letter: 'B', name: 'Tabs + filter sheet' },
-      { letter: 'C', name: 'Leaderboard' },
+      { letter: 'B', name: 'Tabs + filter sheet', href: sb('explorations-sort-filter-oct-20--b-tabs') },
+      { letter: 'C', name: 'Leaderboard', href: sb('explorations-sort-filter-oct-20--c-leaderboard') },
     ]}
     outcome="A shipped, and chips became the filter pattern everywhere else in the app."
     whyDraft
@@ -106,11 +106,11 @@ import { Page, PageHeader, SectionTitle, SectionIntro, Decision, Note, NextUp, C
     title="The Board: yours, or everyone’s?"
     question="How to switch the Board between the games of the handicappers you follow and everyone’s."
     options={[
-      { letter: 'A', name: 'Toggle row', note: 'Round 1.' },
-      { letter: 'B', name: 'Following chip', note: 'Round 1.' },
-      { letter: 'C', name: 'Everyone, yours first', note: 'Round 1.' },
+      { letter: 'A', name: 'Toggle row', note: 'Round 1.', href: sb('explorations-board-following-round-1-oct-31--a-toggle-row') },
+      { letter: 'B', name: 'Following chip', note: 'Round 1.', href: sb('explorations-board-following-round-1-oct-31--b-following-chip') },
+      { letter: 'C', name: 'Everyone, yours first', note: 'Round 1.', href: sb('explorations-board-following-round-1-oct-31--c-everyone-yours-first') },
       { letter: '1', name: '★ Following chip', note: 'Round 2, in the same chip row as the other filters.', chosen: true, href: sb('screens-board-board--filters-following') },
-      { letter: '2', name: 'Cappers ▾ chip', note: 'Round 2, a chip that opens a list of handicappers.' },
+      { letter: '2', name: 'Cappers ▾ chip', note: 'Round 2, a chip that opens a list of handicappers.', href: sb('explorations-board-following-round-2-oct-31--v-2-following') },
     ]}
     outcome="After the first three, my direction was one line: filter the Board like the Cappers list. That replaced all three with two versions of the chip row, and the ★ Following chip shipped. The Board now filters the way the Cappers list already did."
   />
@@ -121,7 +121,7 @@ import { Page, PageHeader, SectionTitle, SectionIntro, Decision, Note, NextUp, C
     title="Tap a record to break it down"
     question="A profile shows a record by league and by bet type. The question was how to combine them: how does this handicapper do on NFL player props specifically?"
     options={[
-      { letter: 'A', name: 'Expand', note: 'The tapped row opens in place.' },
+      { letter: 'A', name: 'Expand', note: 'The tapped row opens in place.', href: sb('explorations-record-breakdown-oct-31--a-expand-league') },
       { letter: 'B', name: 'Filter', note: 'Tapping a league recounts the bet-type section for that league alone, and the other way round.', chosen: true, href: sb('screens-cappers-profile--profile-record-league-picked') },
     ]}
     outcome="B shipped: tapping a row in one section recounts the other section for that pick alone."
@@ -135,7 +135,7 @@ import { Page, PageHeader, SectionTitle, SectionIntro, Decision, Note, NextUp, C
     title="Signals"
     question="The shows say more than their picks: injuries, games they passed on, spots to fade. Signals was a concept for surfacing those as research leads, with how the line moved since."
     options={[
-      { letter: '–', name: 'Five concept screens', note: 'A list, starters, avoided games, signals on a game, and leans. Storybook only, sample data.' },
+      { letter: '–', name: 'Five concept screens', note: 'A list, starters, avoided games, signals on a game, and leans. Storybook only, sample data.', href: sb('explorations-signals-oct-20--list') },
     ]}
     outcome="On hold. It was promising, and it was not the record. I set it aside until the record was solid, and it has not come back yet."
   />

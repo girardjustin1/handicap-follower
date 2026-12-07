@@ -1,0 +1,57 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import pickPhone from './devices/pick.webp';
+import gamePhone from './devices/game-live.webp';
+import reviewPhone from './devices/review.webp';
+import recordPhone from './devices/record.webp';
+import { Page, PageHeader, SectionTitle, Columns, PhoneRow, StatRow, Cta, CtaRow, Note, sb } from './ui';
+import { DB, REPO, graded, n } from './facts';
+
+<Meta title="Start here/In 60 seconds" />
+
+<Page>
+  <PageHeader
+    eyebrow="Start here · The short version"
+    title="ROAR in 60 seconds."
+    lead="One page, four points. Everything here is said in full elsewhere in this library, and each point links to it."
+  />
+
+  <Columns
+    columns={2}
+    items={[
+      { label: '1 · The problem', title: 'The pick is said once, then it’s gone', body: <>Bettors follow handicappers across podcasts, YouTube and X. The picks are scattered, the line moves before you find it, and nobody keeps score. <Cta href={sb('case-study-the-problem--docs')}>The problem</Cta></> },
+      { label: '2 · What I built', title: 'Every pick, on record', body: <>An app that captures each pick from shows and posts, prices it at the books and grades it at the final whistle. <b>{REPO.screens} screens</b>, <b>{REPO.releases} releases</b> on {REPO.releaseDays} release days. <Cta href={sb('case-study-strategy--docs')}>Strategy</Cta></> },
+      { label: '3 · How I decided', title: 'Built more than one way', body: <>Seven hard questions were each built two to five ways in this library, on real picks, compared side by side, and one shipped the same day. <Cta href={sb('case-study-design-decisions--docs')}>Design decisions</Cta></> },
+      { label: '4 · What happened', title: 'The record landed, the conversation hasn’t yet', body: <>In a {DB.accounts}-account friends beta, people followed (<b>{DB.follows} follows</b>) and did not talk (<b>{DB.takes} takes</b>). Automatic grading made every claim checkable. Getting the first take is the next design problem. <Cta href={sb('case-study-results-learnings--docs')}>Results and learnings</Cta></> },
+    ]}
+  />
+
+  <PhoneRow
+    shots={[
+      { src: pickPhone, alt: 'The pick screen: the bet, the quote it came from and tail or fade', label: 'The call', note: 'With the moment it was said', href: sb('screens-feed-bet-idea--idea-not-voted') },
+      { src: gamePhone, alt: 'A live game with every followed bet tracked against its number', label: 'The line', note: 'Each bet, tracked live', href: sb('screens-board-game--game-live') },
+      { src: reviewPhone, alt: 'The review queue: what was said on air beside what the engine heard', label: 'The check', note: 'A person confirms an unsure reading', href: sb('screens-account-review-queue--idea') },
+      { src: recordPhone, alt: 'A handicapper record broken down by league and bet type', label: 'The record', note: 'Wins and losses alike', href: sb('screens-cappers-profile--profile-record-league-picked') },
+    ]}
+    caption="Four screens from the app. Each opens its story in this library. The picks and quotes are real; votes and follower counts on these screens are illustrative."
+  />
+
+  <SectionTitle eyebrow="By the numbers">What exists</SectionTitle>
+  <StatRow
+    stats={[
+      { value: DB.handicappers, label: 'handicappers tracked', note: `${DB.channels} channels on YouTube and X` },
+      { value: n(DB.ideas), label: 'picks captured', note: `from ${n(DB.moments)} moments` },
+      { value: n(graded), label: 'picks graded', note: 'by the engine, none by hand' },
+      { value: n(REPO.stories), label: 'stories in this library', note: `across ${REPO.screens} screens` },
+    ]}
+    caption={`Database counted on ${DB.readOn}; repository counted on ${REPO.countedOn}.`}
+  />
+
+  <Note title="My part">
+    Product design and direction. Claude Code wrote the code as the engineering partner. Who did what is on <Cta href={sb('start-here-about-the-project--docs')}>About the project</Cta>.
+  </Note>
+
+  <CtaRow>
+    <Cta href={sb('case-study-the-problem--docs')} kind="primary">Read the case study</Cta>
+    <Cta href={sb('prototype-open-on-a-screen--feed')} kind="secondary">Open the prototype</Cta>
+  </CtaRow>
+</Page>

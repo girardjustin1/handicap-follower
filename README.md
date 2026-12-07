@@ -14,6 +14,7 @@ Designed and directed by Justin Girard, built with Claude Code as the engineerin
 
 | You have | Read |
 | --- | --- |
+| 60 seconds | [ROAR in 60 seconds](https://girardjustin1.github.io/handicap-follower/?path=/docs/start-here-in-60-seconds--docs) |
 | 5 minutes | [Overview](https://girardjustin1.github.io/handicap-follower/?path=/docs/start-here-overview--docs) |
 | 15 minutes | [The problem](https://girardjustin1.github.io/handicap-follower/?path=/docs/case-study-the-problem--docs) · [Strategy](https://girardjustin1.github.io/handicap-follower/?path=/docs/case-study-strategy--docs) · [Design decisions](https://girardjustin1.github.io/handicap-follower/?path=/docs/case-study-design-decisions--docs) |
 | 30 minutes | [The engine](https://girardjustin1.github.io/handicap-follower/?path=/docs/case-study-the-engine--docs) · [Process](https://girardjustin1.github.io/handicap-follower/?path=/docs/case-study-process--docs) · [Results and learnings](https://girardjustin1.github.io/handicap-follower/?path=/docs/case-study-results-learnings--docs) |

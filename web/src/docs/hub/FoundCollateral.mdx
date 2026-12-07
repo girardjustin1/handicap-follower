@@ -11,7 +11,7 @@ import { Page, PageHeader, SectionTitle, SectionIntro, FigureRow, DefList, Note,
   <PageHeader
     eyebrow="Foundations · Collateral"
     title="The brand, outside the app."
-    lead="Four launch ads, one for each story the product tells. Every screen in them is the real interface on real data."
+    lead="Four launch ads, one for each story the product tells. Every screen in them is the real interface, shown at its fullest."
   />
 
   <FigureRow
@@ -40,17 +40,17 @@ import { Page, PageHeader, SectionTitle, SectionIntro, FigureRow, DefList, Note,
     ]}
   />
 
-  <SectionTitle eyebrow="Real data only">What each screen shows</SectionTitle>
+  <SectionTitle eyebrow="Real and ideal">What each screen shows</SectionTitle>
   <SectionIntro>
-    <p>Most stories in this library mix real picks with sample votes and comments. The ads use only the stories built on real data, which means the vote counts are honest too: the beta was small, and they read zero.</p>
+    <p>The ads show the interface at its fullest. The picks, quotes, timestamps and book prices are real. The votes, comments and takes are illustrative, because the beta was small.</p>
   </SectionIntro>
   <DefList
     termWidth={170}
     items={[
-      { term: 'The call', detail: 'A real pick from a real show, with the sentence it came from, the timestamp and its grade.', href: sb('screens-feed-bet-idea--idea-real-graded') },
-      { term: 'The line', detail: 'The number said on air, +6.5, beside three book prices at +7.5.', href: sb('screens-feed-bet-idea--idea-real-spread') },
-      { term: 'Tail or fade', detail: 'The same real pick before anyone has voted.', href: sb('screens-feed-bet-idea--idea-real-spread') },
-      { term: 'The record', detail: 'One handicapper’s 143 published picks, read from the database on Dec 6, 2026.', href: sb('screens-cappers-profile--profile-record-real') },
+      { term: 'The call', meta: 'real pick', detail: 'A real pick from a real show, with the sentence it came from and the timestamps. The vote and comment counts are illustrative.', href: sb('screens-feed-bet-idea--idea-not-voted') },
+      { term: 'The line', meta: 'real prices', detail: 'The number said on air, +6.5, beside three real book prices at +7.5. The two takes underneath are illustrative.', href: sb('screens-feed-bet-idea--idea-real-ideal') },
+      { term: 'Tail or fade', meta: 'real pick', detail: 'The same real pick after you tail it, when the split appears. The split is illustrative.', href: sb('screens-feed-bet-idea--idea-real-ideal-tailed') },
+      { term: 'The record', meta: 'all real', detail: 'One handicapper’s 143 published picks, read from the database on Dec 6, 2026.', href: sb('screens-cappers-profile--profile-record-real') },
     ]}
   />
 

@@ -79,7 +79,7 @@ export const IdeaFromX: Story = { name: 'Posted on X', render: ideaStory('i-femi
 export const IdeaFromDiscord: Story = { name: 'Posted in Discord', render: ideaStory('i-cody') };
 
 /** A real idea from the recorded snapshot (real names, prices and grades), with no conversation yet. */
-const realStory = (idea: BetIdea) => () => {
+const realStory = (idea: BetIdea, ideaTakes: Take[] = []) => () => {
   const moment = realMomentOf(idea);
   const ep = realEpisodeOf(moment);
   return (
@@ -89,7 +89,7 @@ const realStory = (idea: BetIdea) => () => {
       author={handicappers.find((h) => h.id === idea.handicapperId)!}
       episode={ep}
       videoAt={ep ? (t) => liveVideoAt(ep, t) : undefined}
-      takes={[]}
+      takes={ideaTakes}
       people={people}
       now={NOW}
       onBack={fn()}
@@ -103,6 +103,16 @@ const realStory = (idea: BetIdea) => () => {
 };
 
 export const IdeaRealSpread: Story = { name: 'Real · Eagles +6.5 (full team names, real prices)', render: realStory(realIdea('9feff9e2')) };
+// The ideal case for showing the screen at its fullest: a real pick (the quote, the timestamp and
+// the book prices are from the database) with a conversation going. The votes and the two takes
+// are illustrative, like the social layer in the fixtures.
+const eaglesIdeal = { ...realIdea('9feff9e2'), tails: 214, fades: 61, comments: 18 };
+const eaglesTakes: Take[] = [
+  { id: 't-ideal-sam', ideaId: eaglesIdeal.id, authorId: 'sam', action: 'tail', postedAt: '2026-10-08T13:02:00Z', text: 'Took +7.5 at BetMGM. A full point better than he said it.', reactions: { '🔥': 9, '💰': 4 } },
+  { id: 't-ideal-dana', ideaId: eaglesIdeal.id, authorId: 'dana', action: 'fade', postedAt: '2026-10-08T13:20:00Z', text: 'London games get weird. Fading this one.', reactions: { '👀': 3 } },
+];
+export const IdeaRealIdeal: Story = { name: 'Ideal · Eagles +6.5 (real pick and prices, illustrative votes and takes)', render: realStory(eaglesIdeal, eaglesTakes) };
+export const IdeaRealIdealTailed: Story = { name: 'Ideal · Eagles +6.5 · you tailed (the split shows)', render: realStory({ ...eaglesIdeal, myVote: 'tail' }, eaglesTakes) };
 export const IdeaRealTeaser: Story = { name: 'Real · teaser, no combined price (graded lost)', render: realStory(withGrades(realIdea('6c4ad2f2'))) };
 export const IdeaRealGraded: Story = { name: 'Real · Buccaneers +10 (won)', render: realStory(withGrades(realIdea('fc6458ab'))) };
 export const IdeaAmbiguousNoMarket: Story = {

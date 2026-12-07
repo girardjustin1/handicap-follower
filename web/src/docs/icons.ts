@@ -6,6 +6,7 @@
  */
 import AccountCircleRounded from '@mui/icons-material/AccountCircleRounded';
 import AddRounded from '@mui/icons-material/AddRounded';
+import AirRounded from '@mui/icons-material/AirRounded';
 import AlternateEmailRounded from '@mui/icons-material/AlternateEmailRounded';
 import ArrowBackRounded from '@mui/icons-material/ArrowBackRounded';
 import AutoAwesomeRounded from '@mui/icons-material/AutoAwesomeRounded';
@@ -39,6 +40,8 @@ import IosShareRounded from '@mui/icons-material/IosShareRounded';
 import KeyboardArrowDownRounded from '@mui/icons-material/KeyboardArrowDownRounded';
 import LaptopMacRounded from '@mui/icons-material/LaptopMacRounded';
 import LinkOffRounded from '@mui/icons-material/LinkOffRounded';
+import LocalFireDepartmentRounded from '@mui/icons-material/LocalFireDepartmentRounded';
+import LocalHospitalRounded from '@mui/icons-material/LocalHospitalRounded';
 import LockOutlined from '@mui/icons-material/LockOutlined';
 import LockRounded from '@mui/icons-material/LockRounded';
 import LogoutRounded from '@mui/icons-material/LogoutRounded';
@@ -51,6 +54,7 @@ import NotificationsOutlined from '@mui/icons-material/NotificationsOutlined';
 import RecordVoiceOverOutlined from '@mui/icons-material/RecordVoiceOverOutlined';
 import ShowChartOutlined from '@mui/icons-material/ShowChartOutlined';
 import SportsScoreOutlined from '@mui/icons-material/SportsScoreOutlined';
+import SwapHorizRounded from '@mui/icons-material/SwapHorizRounded';
 import TodayOutlined from '@mui/icons-material/TodayOutlined';
 import AlternateEmailOutlined from '@mui/icons-material/AlternateEmailOutlined';
 import NotificationsRounded from '@mui/icons-material/NotificationsRounded';
@@ -85,7 +89,9 @@ import StopRounded from '@mui/icons-material/StopRounded';
 import SwapVertRounded from '@mui/icons-material/SwapVertRounded';
 import ThumbDownRounded from '@mui/icons-material/ThumbDownRounded';
 import ThumbUpRounded from '@mui/icons-material/ThumbUpRounded';
+import TrendingDownRounded from '@mui/icons-material/TrendingDownRounded';
 import TrendingUpRounded from '@mui/icons-material/TrendingUpRounded';
+import TuneRounded from '@mui/icons-material/TuneRounded';
 import UndoRounded from '@mui/icons-material/UndoRounded';
 import VerifiedRounded from '@mui/icons-material/VerifiedRounded';
 import VisibilityOutlined from '@mui/icons-material/VisibilityOutlined';
@@ -97,6 +103,7 @@ import { ShareIcon } from '../components/shareIcon';
 export const ICONS = {
   AccountCircleRounded,
   AddRounded,
+  AirRounded,
   AlternateEmailRounded,
   ArrowBackRounded,
   AutoAwesomeRounded,
@@ -130,6 +137,8 @@ export const ICONS = {
   KeyboardArrowDownRounded,
   LaptopMacRounded,
   LinkOffRounded,
+  LocalFireDepartmentRounded,
+  LocalHospitalRounded,
   LockOutlined,
   LockRounded,
   LogoutRounded,
@@ -142,6 +151,7 @@ export const ICONS = {
   RecordVoiceOverOutlined,
   ShowChartOutlined,
   SportsScoreOutlined,
+  SwapHorizRounded,
   TodayOutlined,
   AlternateEmailOutlined,
   NotificationsRounded,
@@ -176,7 +186,9 @@ export const ICONS = {
   SwapVertRounded,
   ThumbDownRounded,
   ThumbUpRounded,
+  TrendingDownRounded,
   TrendingUpRounded,
+  TuneRounded,
   UndoRounded,
   VerifiedRounded,
   VisibilityOutlined,
