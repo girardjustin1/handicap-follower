@@ -527,6 +527,33 @@ export function Columns({ items, columns = 3, dark }: { items: { label?: string;
   );
 }
 
+/**
+ * Usage rules in two columns: what to do, and what not to do. The headings are the app's own
+ * tail green and fade red (`palette.tail.main` and `palette.fade.main` in src/theme/theme.ts),
+ * set large and bold, with a mark and a word so the colour is never the only signal.
+ */
+export function DoDont({ dos, donts }: { dos: ReactNode[]; donts: ReactNode[] }) {
+  const sides = [
+    { label: 'Do', mark: '✓', color: lightTheme.palette.tail.main, items: dos },
+    { label: 'Don’t', mark: '✕', color: lightTheme.palette.fade.main, items: donts },
+  ];
+  return (
+    <Box sx={{ my: 3, display: 'grid', gap: 1.5, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' } }}>
+      {sides.map((s) => (
+        <Box key={s.label} sx={{ p: 3, borderRadius: 3, bgcolor: '#fff', border: `1px solid ${LINE}`, borderTop: `4px solid ${s.color}` }}>
+          <Box component="h3" sx={{ m: 0, display: 'flex', alignItems: 'center', gap: 1, fontSize: 19, lineHeight: 1.25, fontWeight: 800, letterSpacing: '-0.01em', color: s.color }}>
+            <span aria-hidden="true">{s.mark}</span>
+            {s.label}
+          </Box>
+          <Box component="ul" sx={{ m: 0, mt: 1.5, pl: 2.5, fontSize: 15, color: '#3B4459', '& li + li': { mt: 1 } }}>
+            {s.items.map((it, i) => <li key={i}>{it}</li>)}
+          </Box>
+        </Box>
+      ))}
+    </Box>
+  );
+}
+
 /** The closing band of a page: where to go from here. */
 export function NextUp({ label = 'Next', title, body, href, linkText }: { label?: string; title: string; body: ReactNode; href: string; linkText: string }) {
   return (

@@ -36,6 +36,10 @@ export const SCREENS = [
   // A third item scrolls the screen until that heading sits under the top bar.
   ['screens-feed-bet-idea--idea-real-spread', 'line-real', 'THE LINE'],
   ['screens-feed-bet-idea--idea-real-teaser', 'teaser-real'],
+  // Edge cases, for the poster series.
+  ['screens-feed-bet-idea--idea-parlay-missed-by-one', 'edge-parlay'],
+  ['screens-top-bar-inbox--inbox', 'edge-line-moved'],
+  ['screens-feed-bet-idea--idea-guest', 'edge-guest'],
   ['screens-feed-feed--feed-parlay', 'parlay'],
   ['screens-board-board--board-live', 'board'],
   ['screens-board-game--game-live', 'game-live'],

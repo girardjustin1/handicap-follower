@@ -1,0 +1,120 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as SocialStories from '../../components/Social.stories';
+import * as FeedStories from '../../components/FeedItems.stories';
+import { Page, PageHeader, SectionTitle, SectionIntro, DefList, DoDont, NextUp, sb } from '../hub/ui';
+import { StateList, A11y, Examples, Example } from './parts';
+
+<Meta of={SocialStories} />
+
+<Page>
+  <PageHeader
+    eyebrow="Components · Guidance"
+    title="Tail / fade vote"
+    lead={<><code>TailFadeVote</code> and <code>EngagementBar</code> in <code>src/components/social.tsx</code>. When voting closes is decided by <code>votingClosed</code> in <code>src/domain/derive.ts</code>.</>}
+  />
+
+  <SectionTitle eyebrow="1 · Purpose">What it is for</SectionTitle>
+  <SectionIntro>
+    <p>A member tails a bet to side with it, or fades it to side against it. The vote control takes that one choice on the Bet idea page, and the engagement bar shows the two counts under a post. Both keep the numbers hidden until the member has voted or voting has closed.</p>
+  </SectionIntro>
+
+  <SectionTitle eyebrow="2 · Anatomy">The vote control</SectionTitle>
+  <DefList
+    termWidth={190}
+    items={[
+      { term: 'Tail button', detail: 'A thumbs-up and the word Tail, in the tail green on a light green fill. One half of the row.' },
+      { term: 'Fade button', detail: 'A thumbs-down and the word Fade, in the fade red on a light red fill. The other half.' },
+      { term: 'Caption, before a vote', detail: 'The number of votes, when voting closes if the screen passes it, and “vote to see the split”.' },
+      { term: 'Split bars', detail: 'After a vote, or once voting has closed, the buttons give way to one bar per side, 40 px high. The fill is that side’s share, never drawn narrower than 8% of the bar.' },
+      { term: 'Your side', detail: 'The bar you chose has a stronger fill and “· You” after its label.' },
+      { term: 'Percentage', detail: 'Each side’s share, rounded to a whole number, to the right of its bar.' },
+      { term: 'Caption, after', detail: 'The number of votes and when voting closes. Once closed: a lock, the number of votes and “Voting closed at kickoff”, with “you didn’t vote” added when that is the case.' },
+    ]}
+  />
+
+  <SectionTitle eyebrow="2 · Anatomy">The engagement bar</SectionTitle>
+  <DefList
+    termWidth={190}
+    items={[
+      { term: 'Comments', detail: 'A speech bubble and the number of comments. Tapping it opens the comments.' },
+      { term: 'Save', detail: 'A slot for the heart that saves the bet or the post.' },
+      { term: 'Share', detail: 'The share arrow. Left out when there is nothing to share, such as a bet still in review.' },
+      { term: 'Tail and fade counts', detail: 'On the right: a green thumbs-up with the number of tails, and a red thumbs-down with the number of fades.' },
+      { term: 'Hidden counts', detail: '“Vote to see” and the two thumbs at half strength, in place of the numbers.' },
+    ]}
+  />
+
+  <SectionTitle eyebrow="3 · States">States and variants</SectionTitle>
+  <StateList
+    rows={[
+      { state: 'Not voted', what: 'Two buttons and the caption. The split is hidden.', story: { id: 'components-social--vote', name: 'Social › Tail / Fade vote' } },
+      { state: 'Tailed', what: 'The split, with the Tail bar marked as yours.', story: { id: 'screens-feed-bet-idea--idea-tailed', name: 'Bet idea › Ravens +3.5 (you tailed)' } },
+      { state: 'Faded', what: 'The split, with the Fade bar marked as yours.', story: { id: 'components-social--vote', name: 'Social › Tail / Fade vote' } },
+      { state: 'Closed, not voted', what: 'The split with no buttons, a lock, and “Voting closed at kickoff · you didn’t vote”.', story: { id: 'screens-feed-bet-idea--idea-voting-closed', name: 'Bet idea › kicked off · voting closed' } },
+      { state: 'Closed, voted', what: 'The split with your side marked, a lock, and “Voting closed at kickoff”.', story: { id: 'screens-feed-bet-idea--idea-voting-closed-tailed', name: 'Bet idea › kicked off · you tailed' } },
+      { state: 'Graded', what: 'Closed in the same way. A graded bet counts as closed whatever the clock says.', story: { id: 'screens-feed-bet-idea--idea-real-graded', name: 'Bet idea › Real · Buccaneers +10 (won)' } },
+      { state: 'No votes yet', what: 'Both sides read 0% and both bars are drawn at their 8% minimum.' },
+      { state: 'Counts hidden', what: 'Under a post, “Vote to see” in place of the numbers, until you vote on one of the post’s bets or voting on one has closed.', story: { id: 'components-feed-items--counts-before-vote', name: 'Feed items › counts before you vote' } },
+      { state: 'Counts shown', what: 'The numbers of tails and fades. A post with several bets shows their totals.', story: { id: 'components-feed-items--counts-after-vote', name: 'Feed items › counts after you vote' } },
+      { state: 'No share arrow', what: 'The bar without the arrow, for a bet that cannot be shared yet.', story: { id: 'components-social--engagement', name: 'Social › Engagement & post actions' } },
+      { state: 'Sending, failed', what: 'Not implemented in the control: it has no pending or error state. If voting has closed by the time a button is tapped, the app shows a notice instead of sending the vote.' },
+    ]}
+  />
+
+  <SectionTitle eyebrow="4 · Rules">Do and don’t</SectionTitle>
+  <DoDont
+    dos={[
+      'Keep the split and the counts hidden until the member has voted, or voting has closed.',
+      <>Close voting when the first of the bet’s games kicks off, or when the bet is graded. Ask <code>votingClosed</code>: the database applies the same rule and refuses a late vote.</>,
+      'Keep tail green and fade red, in both themes.',
+      'Under a post with several bets, add their counts together and show them once any one of those bets is voted on or closed.',
+    ]}
+    donts={[
+      'Don’t show the vote buttons after kickoff. A closed vote shows the split and the lock.',
+      'Don’t show the share arrow for a bet that is still in review.',
+      'Don’t show the tail and fade split in a shared link’s preview.',
+    ]}
+  />
+
+  <SectionTitle eyebrow="5 · Accessibility">Accessibility</SectionTitle>
+  <A11y
+    does={[
+      'Tail and Fade are native buttons, each named by its visible word.',
+      'After a vote, your side is marked in text (“· You”) and each share is a written percentage, so the result does not depend on colour or on the length of a bar.',
+      'The lock beside “Voting closed at kickoff” is hidden from screen readers. The sentence carries the meaning.',
+      <>The comments button is labelled with its count (“12 comments”) and the share button is labelled “Share”. Both set a minimum height of 32 px.</>,
+      'The counts are labelled “12 tails” and “34 fades”, and the hidden state is labelled “Vote to see tails and fades”.',
+    ]}
+    gaps={[
+      <>The two vote buttons have no visible focus style. They are MUI <code>ButtonBase</code>, which removes the browser’s outline, and the code adds nothing in its place.</>,
+      'The vote buttons set padding and no minimum height.',
+      'When a vote is cast, the buttons are replaced by the split. Nothing announces the split, and focus is not moved to it.',
+      'Once you have voted, the control shows no buttons, so the vote cannot be changed or undone from here.',
+      'The bars have no role and no value of their own. The percentage beside each one is the only text.',
+      'The labels on the tail and fade counts sit on plain elements with no role.',
+    ]}
+  />
+
+  <SectionTitle eyebrow="6 · Examples">Live examples</SectionTitle>
+  <Examples>
+    <Example title="The vote, in each state" story="components-social--vote">
+      <Canvas of={SocialStories.Vote} sourceState="none" />
+    </Example>
+    <Example title="Engagement bar" story="components-social--engagement">
+      <Canvas of={SocialStories.Engagement} sourceState="none" />
+    </Example>
+    <Example title="A post before you vote" story="components-feed-items--counts-before-vote">
+      <Canvas of={FeedStories.CountsBeforeVote} sourceState="none" />
+    </Example>
+    <Example title="The same post after you tail it" story="components-feed-items--counts-after-vote">
+      <Canvas of={FeedStories.CountsAfterVote} sourceState="none" />
+    </Example>
+  </Examples>
+
+  <NextUp
+    title="Team and player marks"
+    body="The circles that stand for a team or a player, with sports art and without it."
+    href={sb('components-guidance-team-and-player-marks--docs')}
+    linkText="Open the marks"
+  />
+</Page>

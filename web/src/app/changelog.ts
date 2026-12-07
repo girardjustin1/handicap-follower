@@ -13,6 +13,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.46.3',
+    releasedAt: '2026-12-07T00:42:35Z',
+    title: 'Behind the scenes: guidance for the core components',
+    items: [
+      'Nothing changes in the app. The design library now explains its six core components: what each is for, its states and the rules for using it.',
+    ],
+  },
+  {
     version: '0.46.2',
     releasedAt: '2026-12-07T00:01:51Z',
     title: 'Behind the scenes: more of the design story',

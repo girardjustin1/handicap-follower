@@ -1,0 +1,144 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as BetsStories from '../../components/Bets.stories';
+import * as FeedStories from '../../components/FeedItems.stories';
+import { Page, PageHeader, SectionTitle, SectionIntro, DefList, DoDont, NextUp, sb } from '../hub/ui';
+import { StateList, A11y, Examples, Example } from './parts';
+
+<Meta of={BetsStories} />
+
+<Page>
+  <PageHeader
+    eyebrow="Components · Guidance"
+    title="Bet card"
+    lead={<><code>BetIdeaCard</code> in <code>src/components/bet.tsx</code>, the parlay card it hands off to in <code>parlay.tsx</code>, and the post that carries it, <code>MomentPost</code> in <code>feedItems.tsx</code>.</>}
+  />
+
+  <SectionTitle eyebrow="1 · Purpose">What it is for</SectionTitle>
+  <SectionIntro>
+    <p>The bet card shows one bet a handicapper named: what the bet is, which game it is on, the best line now or the result, and buttons that open it at a sportsbook. In the feed it sits inside the post the bet came from.</p>
+  </SectionIntro>
+
+  <SectionTitle eyebrow="2 · Anatomy">The parts of a single bet</SectionTitle>
+  <DefList
+    termWidth={190}
+    items={[
+      { term: 'Sport tag', detail: 'The sport’s emoji, the league and the bet type: “NFL · Spread”.' },
+      { term: 'Attribution label', detail: 'Top right. BET IDEA for the handicapper’s own pick, GUEST and the guest’s name for a guest’s pick, LEAN for a lean.' },
+      { term: 'Leg mark', detail: 'The team or player mark, 32 px. Only on a bet with one leg.', href: sb('components-guidance-team-and-player-marks--docs') },
+      { term: 'Title', detail: 'The selection: “Ravens +3.5”. A bet with several legs that is not a parlay, such as a teaser, reads as its legs joined with +.' },
+      { term: 'Game line', detail: 'Away @ home for each leg, then the kickoff time of the first leg.' },
+      { term: 'Line and price', detail: 'On the right while the bet is pending: the best line across the books, with its price and the book’s short name under it. A bet with no line number, or with several legs, shows the price alone.' },
+      { term: 'Result badge', detail: 'WON, LOST or PUSH, in place of the line and price once the bet is graded.' },
+      { term: 'Reason', detail: 'The first reason given for the bet, after a quote mark, cut at two lines. Left out when there is none.' },
+      { term: 'Match status', detail: 'Whether the bet was matched to a market: a green tick and the market’s name, an amber question mark and “Check the market”, or grey “Not on the board yet”.' },
+      { term: 'Save heart', detail: 'The top right corner. Present when the card stands on its own, absent inside a post.' },
+      { term: 'Book buttons', detail: 'One for each line the bet has at DraftKings and FanDuel. Filled in the book’s colour when the link opens the bet slip, outlined and named “game” when it opens the game page, disabled and named “No link” when there is none.' },
+    ]}
+  />
+
+  <SectionTitle eyebrow="2 · Anatomy">The parts of a parlay</SectionTitle>
+  <SectionIntro>
+    <p>A bet whose type is parlay and that has more than one leg gets the leg-by-leg card instead. Teasers keep the single layout.</p>
+  </SectionIntro>
+  <DefList
+    termWidth={190}
+    items={[
+      { term: 'Sport tag and label', detail: 'The sport with “Parlay” or “Same-game parlay”, and the same attribution label as a single bet.' },
+      { term: 'Headline', detail: 'The number of legs, then one price with its label: the handicapper’s stated price, or the legs multiplied at one book.' },
+      { term: 'Status line', detail: 'Before any leg has started or been graded: how many games, and the first kickoff. After that: a tally of where the legs stand, green once the parlay has won and red once it has lost.' },
+      { term: 'Leg chips', detail: 'One chip per leg while the card is closed. A won leg is green with a tick, a lost leg is red, struck through, with a cross, and a live leg has a pulsing dot.' },
+      { term: 'Progress bar', detail: 'One segment per leg, coloured by where the leg stands.' },
+      { term: 'Show legs', detail: 'Opens the leg rail: each leg’s selection, market, game, status and price on one unbroken line. Open, the card also says how the price was worked out.' },
+      { term: 'Bet link', detail: 'The link the handicapper posted with the bet, when the post has one and the bet can still be placed.' },
+    ]}
+  />
+
+  <SectionTitle eyebrow="2 · Anatomy">The post around it</SectionTitle>
+  <SectionIntro>
+    <p>A post is the handicapper’s avatar and byline, where it was said (the show and a timestamp link, a link to the post on X, or the Discord channel), the words, the bet cards, and a footer with comments, save, share and the tail and fade counts. A post with no bet says “Betting context · no bet named”.</p>
+  </SectionIntro>
+
+  <SectionTitle eyebrow="3 · States">States and variants</SectionTitle>
+  <StateList
+    rows={[
+      { state: 'Bet idea', what: 'A solid outline and a light tint, both in the primary colour. The label reads BET IDEA.', story: { id: 'components-bets--bet-idea-cards', name: 'Bets › Bet idea card' } },
+      { state: 'Guest pick', what: 'The label reads GUEST and the guest’s name, in the secondary colour. The outline is the same as a bet idea’s.', story: { id: 'components-bets--bet-idea-cards', name: 'Bets › Bet idea card' } },
+      { state: 'Lean', what: 'A dashed outline in the divider colour, no tint, and the label LEAN in secondary text.', story: { id: 'components-bets--bet-idea-cards', name: 'Bets › Bet idea card' } },
+      { state: 'Pending, with a line', what: 'The best line, its price and the book on the right.', story: { id: 'components-bets--bet-idea-cards', name: 'Bets › Bet idea card' } },
+      { state: 'Pending, no line', what: 'Nothing on the right and no book buttons. A bet that has not been matched reads “Not on the board yet”. The last card in the story is one.', story: { id: 'components-bets--bet-idea-cards', name: 'Bets › Bet idea card' } },
+      { state: 'Ambiguous market', what: 'The match status turns amber and reads “Check the market”, with the market’s name when it is known.', story: { id: 'components-bets--market-labels', name: 'Bets › Match chip · every case' } },
+      { state: 'Graded', what: 'The result badge replaces the line and price: green for won, red for lost, grey for push.', story: { id: 'components-bets--real-bet-idea-cards', name: 'Bets › Bet idea card · real data' } },
+      { state: 'Book link: slip, game, none', what: 'Filled, outlined, or disabled, as in the anatomy above.', story: { id: 'components-bets--book-buttons', name: 'Bets › Book button' } },
+      { state: 'Inside a post', what: 'No heart on the card. The post’s footer heart saves the bet when the post has one bet, and the post itself when it has several.', story: { id: 'components-feed-items--transcript-moment', name: 'Feed items › Transcript moment + bets' } },
+      { state: 'Parlay, closed', what: 'The headline, the status line and the leg chips. This is how the feed shows it.', story: { id: 'components-bets--parlay-cards', name: 'Bets › Parlay card' } },
+      { state: 'Parlay, open', what: 'The leg rail in place of the chips. This is how the Bet idea page shows it.', story: { id: 'components-bets--parlay-card-open', name: 'Bets › Parlay card · open' } },
+      { state: 'Parlay, live', what: 'Legs on a game in play pulse and show the score.', story: { id: 'components-bets--parlay-card-live', name: 'Bets › Parlay card · live' } },
+      { state: 'Parlay, over six legs', what: 'In the feed, the first five chips and a “+” count of the rest.' },
+      { state: 'Live, single bet', what: 'Not implemented on the card. A single bet keeps its pending layout while its game is played.' },
+      { state: 'Long text', what: 'The title wraps and is never cut. The reason is cut at two lines. A post over 180 characters is cut at four lines, with “read more”. Parlay chips wrap onto new rows.', story: { id: 'components-feed-items--parlay-post-long', name: 'Feed items › Post with a 6-leg parlay' } },
+      { state: 'No bet in the post', what: 'The post shows its words and “Betting context · no bet named”.', story: { id: 'components-feed-items--context-only-moment', name: 'Feed items › Transcript moment (context, no bet)' } },
+      { state: 'Missing art', what: 'The leg mark falls back to text in the same size and place.', story: { id: 'components-bets--marks-text', name: 'Bets › Team & player marks · text' } },
+      { state: 'Loading, failed, signed out', what: 'The card has no state of its own for these. The list shows a spinner, an error with Try again, or a log-in prompt, in place of the cards.', story: { id: 'components-feed-items--load-states', name: 'Feed items › Loading, failed, signed out' } },
+      { state: 'Row, for lists', what: 'The same bet as one row: the mark, a one-line headline cut with an ellipsis, the sport and kickoff, and the line or the result.', story: { id: 'components-bets--bet-rows', name: 'Bets › Bet row' } },
+    ]}
+  />
+
+  <SectionTitle eyebrow="4 · Rules">Do and don’t</SectionTitle>
+  <DoDont
+    dos={[
+      <>Render every bet through <code>BetIdeaCard</code>. It picks the layout: the parlay card for a parlay, the single card for everything else.</>,
+      <>Pass <code>saveable={'{false}'}</code> when the card sits inside a post. The post’s footer heart saves the bet.</>,
+      'Show the result badge in place of the line and price once a bet is graded.',
+      'Draw a lean with the dashed outline and the LEAN label.',
+      'Label every parlay price with where it comes from: the handicapper’s price, or the legs multiplied at a named book.',
+    ]}
+    donts={[
+      'Don’t show a parlay as one long title. A parlay is one card with a chip per leg.',
+      'Don’t put a second heart on a card that is inside a post.',
+      'Don’t style a link that opens the game page like one that opens the bet slip. Filled means the slip, outlined means the game.',
+      'Don’t show a load, error or signed-out state beside sample data. It replaces the list.',
+    ]}
+  />
+
+  <SectionTitle eyebrow="5 · Accessibility">Accessibility</SectionTitle>
+  <A11y
+    does={[
+      'The card’s body is one native button, so the whole summary is one tap target. It has no label of its own: its name is the text inside it.',
+      <>The heart is a separate button placed over the corner, outside the card’s button. Its label is “Save” and the bet’s title, and <code>aria-pressed</code> says whether it is saved.</>,
+      'Book buttons are links that open in a new tab. In the prototype they open a hand-off sheet instead. Each has a tooltip that says where it goes, and that sentence is also its accessible label.',
+      'A disabled “No link” button sits inside a span, so its tooltip still shows.',
+      'Results are words (WON, LOST, PUSH) and the match status is an icon with a sentence, so neither depends on colour alone.',
+      <>On a parlay, Show legs carries <code>aria-expanded</code>. Each dot on the leg rail is an image labelled Won, Lost, Push, Live, Not started or Awaiting a ruling. The progress bar is hidden from screen readers.</>,
+      'Team logos and player headshots carry alt text.',
+    ]}
+    gaps={[
+      <>The card’s body has no visible focus style. It is an MUI <code>ButtonBase</code>, which removes the browser’s outline, and the code adds nothing in its place. The heart and the book buttons show MUI’s focus ripple.</>,
+      'No tap size is set for the heart or the book buttons. They use MUI’s small icon button and small button.',
+      'The sport emoji in the tag is plain text: not hidden from screen readers, and not labelled.',
+      'The reason is cut at two lines and the card has no way to expand it.',
+    ]}
+  />
+
+  <SectionTitle eyebrow="6 · Examples">Live examples</SectionTitle>
+  <Examples>
+    <Example title="Bet idea card" story="components-bets--bet-idea-cards">
+      <Canvas of={BetsStories.BetIdeaCards} sourceState="none" />
+    </Example>
+    <Example title="Parlay card" story="components-bets--parlay-cards">
+      <Canvas of={BetsStories.ParlayCards} sourceState="none" />
+    </Example>
+    <Example title="A post with its bets" story="components-feed-items--transcript-moment">
+      <Canvas of={FeedStories.TranscriptMoment} sourceState="none" />
+    </Example>
+    <Example title="Book button" story="components-bets--book-buttons">
+      <Canvas of={BetsStories.BookButtons} sourceState="none" />
+    </Example>
+  </Examples>
+
+  <NextUp
+    title="Tail / fade vote"
+    body="How a member sides with a bet or against it, and when the counts under a post are shown."
+    href={sb('components-social--docs')}
+    linkText="Open the vote"
+  />
+</Page>

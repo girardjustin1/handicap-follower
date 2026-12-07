@@ -1,6 +1,6 @@
-# Launch ads
+# Launch ads and posters
 
-Four static ads, 4:5 (2160 × 2700 px), one per product story: the call, the line, tail or fade, the record.
+Eight static pieces, 4:5 (2160 × 2700 px). Four launch ads, one per product story: the call, the line, tail or fade, the record. Four posters on the hard states: a parlay graded leg by leg, a line that moved, a reading the engine was unsure of, a guest's pick.
 
 Each ad is three layers:
 
@@ -22,6 +22,15 @@ The votes, comments and takes are illustrative, because the beta was small.
 | Tail or fade | `screens-feed-bet-idea--idea-real-ideal-tailed` | The pick, the quote, the prices | The vote split |
 | The record | `screens-cappers-profile--profile-record-real` | 143 published picks read from the database on Dec 6, 2026 | Nothing |
 
+The four posters (`roar-ad-edge-*.jpg`) use the library's design fixtures: picks and quotes from a real show, with illustrative votes, prices and alerts.
+
+| Poster | Story |
+| --- | --- |
+| A parlay, leg by leg | `screens-feed-bet-idea--idea-parlay-missed-by-one` |
+| A line that moved | `screens-top-bar-inbox--inbox` |
+| A reading the engine was unsure of | `screens-account-review-queue--idea` |
+| A guest's pick | `screens-feed-bet-idea--idea-guest` |
+
 `teaser-real.webp` is a spare render (a real two-leg teaser, graded lost) for the edge-case posters.
 
 ## Rebuild
@@ -30,7 +39,7 @@ With `pnpm install` done in `web/`:
 
 ```bash
 cd web
-node ../collateral/ads/render.cjs "$PWD/../collateral/ads" call line tailfade record
+node ../collateral/ads/render.cjs "$PWD/../collateral/ads" call line tailfade record edge-parlay edge-line-moved edge-review edge-guest
 ```
 
 To change copy or layout, edit the `ADS` table in `ad.html`.

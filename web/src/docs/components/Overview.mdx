@@ -1,0 +1,54 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Page, PageHeader, SectionTitle, SectionIntro, DefList, Columns, Note, sb } from '../hub/ui';
+import { GUIDANCE } from './guidance';
+
+<Meta title="Components/Overview" />
+
+<Page>
+  <PageHeader
+    eyebrow="Components"
+    title="Six core components, and the rules for using them."
+    lead="The Components section holds the building blocks as stories. Six of them also have a guidance page: what it is for, its parts, its states, the rules the code keeps, and what it does for accessibility."
+  />
+
+  <SectionTitle eyebrow="How they fit">One screen, six pieces</SectionTitle>
+  <SectionIntro>
+    <p>The top bar and the bottom navigation frame every tab. The Board and the Cappers list each open with a row of filter chips. A bet shows as a bet card, with a team or player mark beside its title. Under a post sit the tail and fade counts, and the Bet idea page holds the vote itself. A handicapper’s profile shows their record as the record chart.</p>
+  </SectionIntro>
+  <Columns
+    columns={3}
+    items={[
+      { label: 'Frame', title: 'Top bar and bottom navigation', body: 'On every tab: the logo, the tab’s title, Inbox and Search above; Board, Cappers, Feed and Account below.' },
+      { label: 'Find', title: 'Filter chips and sheets', body: 'One row that scrolls sideways. A chip is a filter that is on or off, or it opens a sheet of choices.' },
+      { label: 'Read', title: 'Bet card and marks', body: 'The bet, its game, the best line or the result. The mark is a logo or a headshot where the art exists, text where it does not.' },
+      { label: 'Act', title: 'Tail / fade vote', body: 'Two buttons until kickoff. The split and the counts show after a vote, or once voting has closed.' },
+      { label: 'Judge', title: 'Record chart', body: 'Won against lost, by league and by bet type, from graded bets only. Tap a row to narrow the other section to it.' },
+    ]}
+  />
+
+  <SectionTitle eyebrow="The pages">Guidance, one page per component</SectionTitle>
+  <SectionIntro>
+    <p>Five of the pages are the Docs page of the story group they describe. Team and player marks have no story group of their own, so their page stands alone under Guidance.</p>
+  </SectionIntro>
+  <DefList
+    termWidth={250}
+    items={GUIDANCE.map((g) => ({ term: g.name, meta: g.where, detail: g.what, href: sb(g.id) }))}
+  />
+
+  <SectionTitle eyebrow="How to read one">The same six parts, in the same order</SectionTitle>
+  <DefList
+    termWidth={190}
+    items={[
+      { term: '1 · What it is for', detail: 'One or two sentences.' },
+      { term: '2 · Anatomy', detail: 'The parts, named, each with what it shows.' },
+      { term: '3 · States and variants', detail: 'Every state the code implements, each with a link to the story that shows it. Where no story shows a state, the row says so.' },
+      { term: '4 · Do and don’t', detail: 'Rules the code enforces, or that its comments, tests or the changelog state.' },
+      { term: '5 · Accessibility', detail: 'What the code does, and what it does not handle, as two lists.' },
+      { term: '6 · Live examples', detail: 'The component’s own stories, running in the page.' },
+    ]}
+  />
+
+  <Note title="Where the statements come from">
+    Every statement on these pages was read from the component’s code, its comments, its tests or the app’s changelog. A few accessibility facts, such as whether a control shows a focus style, were also checked in the running stories. Sizes are the values the code sets. Where the reason for a rule is not recorded, the page gives the rule without one.
+  </Note>
+</Page>

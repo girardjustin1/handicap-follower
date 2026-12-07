@@ -1,0 +1,105 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as BetsStories from '../../components/Bets.stories';
+import * as GameStories from '../../components/Game.stories';
+import { Page, PageHeader, SectionTitle, SectionIntro, DefList, DoDont, NextUp, sb } from '../hub/ui';
+import { StateList, A11y, Examples, Example } from './parts';
+
+<Meta title="Components/Guidance/Team and player marks" />
+
+<Page>
+  <PageHeader
+    eyebrow="Components · Guidance"
+    title="Team and player marks"
+    lead={<><code>TeamCircle</code>, <code>PlayerCircle</code> and <code>TeamInline</code> in <code>src/components/teamCircle.tsx</code>, <code>Matchup</code> and <code>LegMark</code> in <code>bet.tsx</code>, and the two lookups in <code>src/sports/art.ts</code>.</>}
+  />
+
+  <SectionTitle eyebrow="1 · Purpose">What it is for</SectionTitle>
+  <SectionIntro>
+    <p>A mark stands for a team or a player beside a bet, a game or a score. With sports art it is a logo or a headshot. Without it, it is the team’s abbreviation in the same circle, so no layout depends on a picture being there.</p>
+  </SectionIntro>
+
+  <SectionTitle eyebrow="2 · Anatomy">The parts</SectionTitle>
+  <DefList
+    termWidth={190}
+    items={[
+      { term: 'Team circle', detail: 'A circle at the size it is given. With a logo: the logo at 72% of the circle, on white, inside a 1 px ring. Without one: the abbreviation in white, weight 800, on the colour the caller passes.' },
+      { term: 'Player circle', detail: 'A headshot that fills the circle, cropped from near the top of the picture. Only drawn when the lookup found a player.' },
+      { term: 'Matchup', detail: 'Two team circles, away then home, the second overlapping the first by 22% of the size. Each has a 2 px ring in the page’s background colour. The default size is 36 px.' },
+      { term: 'Leg mark', detail: 'The mark for one leg of a bet, on the same footprint as a matchup. For a player prop it is the player’s headshot with their team’s logo. For every other leg it is the matchup.' },
+      { term: 'Inline team', detail: 'Inside a line of text: a 14 px logo before the abbreviation, or the abbreviation alone.' },
+      { term: 'Scoreboard mark', detail: 'A team circle at 44 px, one for each side of the score.' },
+      { term: 'Legs pill', detail: 'In a bet row, a bet with several legs has no mark. A pill 58 px wide and 36 px high says how many legs it has.' },
+    ]}
+  />
+
+  <SectionTitle eyebrow="3 · States">States and variants</SectionTitle>
+  <StateList
+    rows={[
+      { state: 'With sports art', what: 'Logos for teams, and a headshot for a player prop. This is the Storybook and the local prototype.', story: { id: 'components-bets--marks-with-art', name: 'Bets › Team & player marks · with sports art' } },
+      { state: 'Text', what: 'An abbreviation in each circle, and the matchup for a player prop. This is the live app, which never provides the art.', story: { id: 'components-bets--marks-text', name: 'Bets › Team & player marks · text' } },
+      { state: 'A sport with no art', what: 'Text in both states. The set has no baseball art, so an MLB matchup keeps its abbreviations.', story: { id: 'components-bets--marks-with-art', name: 'Bets › Team & player marks · with sports art' } },
+      { state: 'A team not in the set', what: 'Text for that team alone, beside a logo if the other team has one.' },
+      { state: 'No sport passed', what: 'Text. The lookup needs the sport as well as the abbreviation.' },
+      { state: 'Player prop, certain', what: 'The headshot and the player’s team logo. Certain means exactly one rostered player is named in the pick, and their team is playing in that game.', story: { id: 'components-bets--marks-with-art', name: 'Bets › Team & player marks · with sports art' } },
+      { state: 'Player prop, not certain', what: 'The matchup, with no headshot: a pick that names two players, a name shared with a player on a team that is not in the game, or a player who has moved.' },
+      { state: 'On a scoreboard', what: 'The larger mark, in both states.', story: { id: 'components-game--scoreboards', name: 'Game › Scoreboard · pre-game, live, final' } },
+      { state: 'On a scoreboard, text', what: 'The same scoreboards with the art off.', story: { id: 'components-game--scoreboards-text', name: 'Game › Scoreboard · text marks' } },
+      { state: 'Picture fails to load', what: 'Not implemented. The code has no handler for a picture that does not load.' },
+    ]}
+  />
+
+  <SectionTitle eyebrow="4 · Rules">Do and don’t</SectionTitle>
+  <DoDont
+    dos={[
+      <>Pass the sport and the abbreviation the app’s own data uses for the team. The lookup is by those two.</>,
+      'Keep the text mark in the same size and place as the picture it stands in for.',
+      'Show a headshot only when exactly one rostered player is named and their team is in the game.',
+      <>Read the art through its context, <code>useSportsArt</code>. A screen never imports a picture.</>,
+    ]}
+    donts={[
+      'Don’t guess a face. Two players in one pick, or a name two players share, gets the matchup.',
+      'Don’t let a layout depend on a picture being there. Every mark has a text version.',
+      'Don’t ship the pictures in the real site’s build. The release check fails a build that contains one.',
+    ]}
+  />
+
+  <SectionTitle eyebrow="5 · Accessibility">Accessibility</SectionTitle>
+  <A11y
+    does={[
+      'A logo’s alt text is the team’s abbreviation, and its title is the team’s full name.',
+      'A headshot’s alt text and title are the player’s name.',
+      'The small logo inside a line of text has empty alt text, because the abbreviation follows it as text.',
+      'A text mark is plain text: the abbreviation is read as written.',
+      'Marks are not interactive. The row or card around them takes the tap.',
+    ]}
+    gaps={[
+      'A matchup has no label for the pair. Its two marks are read one after the other, with nothing that says which is away and which is home.',
+      'A text mark is white on the colour the caller passes. The code does not check that pair for contrast.',
+      'There is no fallback for a picture that fails to load.',
+    ]}
+  />
+
+  <SectionTitle eyebrow="6 · Examples">Live examples</SectionTitle>
+  <Examples>
+    <Example title="With sports art" story="components-bets--marks-with-art">
+      <Canvas of={BetsStories.MarksWithArt} sourceState="none" />
+    </Example>
+    <Example title="Text, as on the live app" story="components-bets--marks-text">
+      <Canvas of={BetsStories.MarksText} sourceState="none" />
+    </Example>
+    <Example title="Scoreboard marks" story="components-game--scoreboards">
+      <Canvas of={GameStories.Scoreboards} sourceState="none" />
+    </Example>
+    <Example title="Scoreboard marks, text" story="components-game--scoreboards-text">
+      <Canvas of={GameStories.ScoreboardsText} sourceState="none" />
+    </Example>
+  </Examples>
+
+  <NextUp
+    label="Related"
+    title="Sports art"
+    body="The set of logos and headshots, the rule for when a picture shows, and how the art stays out of the live app."
+    href={sb('foundations-sports-art--docs')}
+    linkText="Open Sports art"
+  />
+</Page>
