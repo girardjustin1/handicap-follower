@@ -9,7 +9,7 @@
  *
  * No fetch handler and no caches, on purpose: every request goes straight to the network,
  * so a deploy shows up on the next load. Paths are relative to this file, so it works at
- * / (www.roarbet.app) and under a base path (/handicap-follower/ on GitHub Pages).
+ * / (www.roarbet.app) and under a base path (/roar/ on GitHub Pages).
  */
 const SCOPE = self.registration.scope; // ends with "/"
 const ICON = new URL('icons/icon-192.png', SCOPE).href;

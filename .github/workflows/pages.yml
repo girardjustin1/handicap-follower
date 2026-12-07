@@ -1,5 +1,5 @@
 # GitHub Pages serves the ROAR Storybook: the case study and the design system.
-#   https://girardjustin1.github.io/handicap-follower/
+#   https://girardjustin1.github.io/roar/
 # It is rebuilt from main whenever the web app, its stories or this file change.
 # The app itself is at https://www.roarbet.app (Vercel) and is not built here.
 name: Storybook on GitHub Pages
