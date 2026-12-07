@@ -1,0 +1,107 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as RecordStories from '../../components/Record.stories';
+import { Page, PageHeader, SectionTitle, SectionIntro, DefList, DoDont, NextUp, sb } from '../hub/ui';
+import { StateList, A11y, Examples, Example } from './parts';
+
+<Meta of={RecordStories} />
+
+<Page>
+  <PageHeader
+    eyebrow="Components · Guidance"
+    title="Record chart"
+    lead={<><code>RecordCharts</code> in <code>src/components/record.tsx</code>. Its numbers come from <code>recordBreakdown</code> in <code>src/domain/derive.ts</code>.</>}
+  />
+
+  <SectionTitle eyebrow="1 · Purpose">What it is for</SectionTitle>
+  <SectionIntro>
+    <p>The record chart shows where a handicapper’s record comes from: won against lost, by league and by bet type. It sits on the Insights tab of a profile and counts graded bets only.</p>
+  </SectionIntro>
+
+  <SectionTitle eyebrow="2 · Anatomy">The parts</SectionTitle>
+  <DefList
+    termWidth={190}
+    items={[
+      { term: 'Legend', detail: 'One line at the top that names the two colours once: “← Lost” in red on the left, “Won →” in green on the right, and “centre = even” between them.' },
+      { term: 'Section', detail: 'Two of them, each with a heading: By league, then By bet type. Rows are ordered by the number of graded bets, most first.' },
+      { term: 'Row label', detail: 'The league or the bet type. A row with fewer than 10 graded bets adds “· small sample”.' },
+      { term: 'Record and win rate', detail: 'On the right of the label: won-lost, with pushes as a third number when there are any, then the win rate as a percentage. A dash when nothing is won or lost.' },
+      { term: 'Centre line', detail: 'A 2 px vertical line in the middle of the row. Even.' },
+      { term: 'Bars', detail: 'Losses grow left from the centre in red, wins grow right in green. Each bar is 10 px high, rounded at its outer end and square at the centre. Its length is the number of bets, scaled to the largest count in its section.' },
+      { term: 'Counts', detail: 'The number lost and the number won, at the outer end of each bar.' },
+      { term: 'Clear chip', detail: 'Beside a section’s heading while it is narrowed: the name of the pick and a ✕.' },
+    ]}
+  />
+
+  <SectionTitle eyebrow="3 · States">States and variants</SectionTitle>
+  <StateList
+    rows={[
+      { state: 'Nothing picked', what: 'Every league and every bet type, each on its own section’s scale.', story: { id: 'components-record-chart--whole', name: 'Record chart › By league and by bet type' } },
+      { state: 'A league picked', what: 'Its row is highlighted and the other leagues drop to half strength. By bet type recounts for that league alone, and its heading adds the league’s name and the clear chip.', story: { id: 'components-record-chart--league-picked', name: 'Record chart › A league picked (NFL)' } },
+      { state: 'A bet type picked', what: 'The same, the other way round: By league recounts for that bet type alone.', story: { id: 'components-record-chart--type-picked', name: 'Record chart › A bet type picked (Player prop)' } },
+      { state: 'Pick, then clear', what: 'Tapping the picked row again, or the clear chip, shows everything again.', story: { id: 'screens-cappers-profile--profile-record-tap-to-pick', name: 'Profile › tap NFL, then ✕ (interaction)' } },
+      { state: 'Small sample', what: 'A row with fewer than 10 graded bets: its bars are drawn at 45% strength and its label adds “small sample”.', story: { id: 'components-record-chart--whole', name: 'Record chart › By league and by bet type' } },
+      { state: 'A side with no bets', what: 'No bar on that side, and the count reads 0. Any other bar is at least 3 px long.' },
+      { state: 'Narrowed to nothing', what: 'A narrowed section with no rows says there are no graded bets for that pick yet.' },
+      { state: 'A pick the record lacks', what: 'A pick carried over from another record, which this one does not have, counts as no pick.' },
+      { state: 'On a profile', what: 'The chart under the Insights tab, with the note that explains what is counted.', story: { id: 'screens-cappers-profile--profile-record-tile', name: 'Profile › record by league & bet type' } },
+      { state: 'Real data', what: 'One handicapper’s record as read from the database.', story: { id: 'screens-cappers-profile--profile-record-real', name: 'Profile › Real · record from the database' } },
+      { state: 'Nothing graded', what: 'Not a state of the chart. The profile shows a sentence in its place.', story: { id: 'screens-cappers-profile--profile-insights-no-results', name: 'Profile › Insights · no results yet' } },
+      { state: 'Loading', what: 'Not implemented. The chart draws from the data it is given and has no loading state.' },
+    ]}
+  />
+
+  <SectionTitle eyebrow="4 · Rules">Do and don’t</SectionTitle>
+  <DoDont
+    dos={[
+      'Count graded bets only. A pending bet is not in the record yet.',
+      'Draw losses to the left in red and wins to the right in green, from the centre line, and name the two colours once in the legend.',
+      'Keep the full record’s scale when a section is narrowed, so its bars shrink to the pick’s share.',
+      'Fade a row with fewer than 10 graded bets and mark it “small sample”.',
+    ]}
+    donts={[
+      'Don’t count a push toward the win rate. A push shows as the third number of the record, and has no bar.',
+      'Don’t show a win rate where nothing is won or lost. The row shows a dash.',
+      'Don’t draw the chart for a handicapper with nothing graded. The profile shows a sentence instead.',
+      'Don’t carry a pick from one handicapper’s record to another’s.',
+    ]}
+  />
+
+  <SectionTitle eyebrow="5 · Accessibility">Accessibility</SectionTitle>
+  <A11y
+    does={[
+      'Each row carries a sentence for screen readers, such as “NFL: 31 won, 31 lost, 1 push. 50% wins.” The bars and numbers it describes are hidden from them.',
+      <>Each row is a native button, and <code>aria-pressed</code> says whether it is the pick.</>,
+      'Each section is a labelled region with a heading. Narrowed, its label says so: “By bet type, NFL only”.',
+      'The clear chip is labelled with what it does: “Show all, not just NFL”.',
+      'A small sample is said in words, on screen and in the row’s sentence.',
+      'Each bar has its count beside it and a fixed side, so won and lost do not depend on colour alone.',
+      'A story on the profile taps a row and the clear chip, and checks these labels and the pressed state.',
+    ]}
+    gaps={[
+      <>A row has no visible focus style. It is an MUI <code>ButtonBase</code>, which removes the browser’s outline, and the code adds nothing in its place. The same is true of the clear chip.</>,
+      'When a pick narrows the other section, nothing announces the change.',
+      'A row sets padding and no minimum height.',
+      'The legend is hidden from screen readers. Each row’s sentence carries the same meaning.',
+    ]}
+  />
+
+  <SectionTitle eyebrow="6 · Examples">Live examples</SectionTitle>
+  <Examples>
+    <Example title="By league and by bet type" story="components-record-chart--whole">
+      <Canvas of={RecordStories.Whole} sourceState="none" />
+    </Example>
+    <Example title="A league picked" story="components-record-chart--league-picked">
+      <Canvas of={RecordStories.LeaguePicked} sourceState="none" />
+    </Example>
+    <Example title="A bet type picked" story="components-record-chart--type-picked">
+      <Canvas of={RecordStories.TypePicked} sourceState="none" />
+    </Example>
+  </Examples>
+
+  <NextUp
+    title="Filter chips and sheets"
+    body="The chip row on the Cappers list and the Board, and the sheets two of its chips open."
+    href={sb('components-filter-chips--docs')}
+    linkText="Open the filters"
+  />
+</Page>

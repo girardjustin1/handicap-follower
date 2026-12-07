@@ -19,6 +19,11 @@ const ADS = {
   call: { bg: 'bg-strokes.jpg', tag: 'The call', h1: 'Said on air.<br><em>On record.</em>', sub: 'Every pick your handicappers call, with the moment they said it.', subTop: 470, phone: 'pick-ideal.webp', phoneCss: 'right: 56px; top: 600px; width: 480px;' },
   line: { bg: 'bg-chart.jpg', tag: 'The line', h1: 'Said +6.5.<br><em>Now +7.5.</em>', sub: 'Every call priced at the books, against the number they said.', subTop: 470, subWidth: 470, phone: 'pick-ideal-line.webp', phoneCss: 'right: 56px; top: 500px; width: 440px;' },
   tailfade: { bg: 'bg-cross.jpg', tag: 'Tail or fade', h1: 'Tail it.<br><em>Or fade it.</em>', sub: 'Take a side on every call before kickoff.', subTop: 470, phone: 'pick-ideal-tailed.webp', phoneCss: 'left: 50%; margin-left: -240px; top: 600px; width: 480px;' },
+  // Second series: the hard states.
+  'edge-parlay': { bg: 'bg-tally.jpg', tag: 'Edge case · Parlays', h1: '3 of 4 legs hit.<br><em>Lost by one leg.</em>', sub: 'Parlays are graded leg by leg, so you see exactly where it ended.', subTop: 470, phone: 'edge-parlay.webp', phoneCss: 'left: 50%; margin-left: -240px; top: 600px; width: 480px;' },
+  'edge-line-moved': { bg: 'bg-step.jpg', tag: 'Edge case · Alerts', h1: 'The line moved.<br><em>You were told.</em>', sub: 'New calls, line moves and results land in one inbox.', subTop: 470, phone: 'edge-line-moved.webp', phoneCss: 'right: 56px; top: 600px; width: 480px;' },
+  'edge-review': { bg: 'bg-tick.jpg', tag: 'Edge case · Review', h1: 'Engine not sure?<br><em>A person checks.</em>', sub: 'A reading under 75% confidence waits for a person before it publishes.', subTop: 470, phone: 'edge-review.webp', phoneCss: 'left: 50%; margin-left: -240px; top: 610px; width: 480px;' },
+  'edge-guest': { bg: 'bg-pair.jpg', tag: 'Edge case · Credit', h1: 'Said by a guest.<br><em>On their record.</em>', sub: 'A guest’s pick counts for the guest, not for the host of the show.', subTop: 470, phone: 'edge-guest.webp', phoneCss: 'right: 56px; top: 600px; width: 480px;' },
   record: { bg: 'bg-ring.jpg', tag: 'The record', h1: 'Every pick.<br><em>On record.</em>', sub: 'Wins and losses alike, graded at the final whistle.', subTop: 470, phone: 'record-real.webp', phoneCss: 'left: 50%; margin-left: -50px; top: 580px; width: 480px;' },
 };
 const a = ADS[new URLSearchParams(location.search).get('ad')];

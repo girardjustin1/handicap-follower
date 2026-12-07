@@ -31,7 +31,7 @@ const preview: Preview = {
           'Case study', ['The problem', 'Strategy', 'The engine', 'Process', 'Design decisions', 'Results & learnings'],
           'Architecture', ['System overview', 'Technology', 'AI & guardrails', 'Quality & release'],
           'Foundations', ['Brand', 'Colors', 'Typography', 'Icons & spacing', 'Sports art', 'Collateral'],
-          'Components', ['App chrome', 'Bets', 'Social', 'Feed items', 'Game', 'Inputs', 'Share card'],
+          'Components', ['Overview', 'App chrome', 'Bets', 'Social', 'Feed items', 'Game', 'Inputs', 'Share card', 'Record chart', 'Filter chips', 'Guidance'],
           'Flows', ['Log in', 'Sign up', 'Tail a bet', 'Comment on a bet', 'Save and come back', 'Follow a handicapper', 'Watch a game', 'Live show', 'Manage your account'],
           'Screens', ['Login & sign-up', 'Board', ['Board', 'Game'], 'Cappers', ['Cappers', 'Profile'], 'Feed', ['Feed', 'Bet idea', 'Comments', 'Search'], 'Account', ['Account', 'Saved', 'Personal information', 'Security', 'Favorites', 'Privacy', 'Review queue'], 'Top bar', ['Inbox']],
           'Explorations', ['About', 'Log-in & sign-up (Oct 9)', 'Parlay card (Oct 10)', 'Record on the Cappers row (Oct 14)', 'Hot streak (Oct 20)', 'Sort & filter (Oct 20)', 'Signals (Oct 20)', 'Board following, round 1 (Oct 31)', 'Board following, round 2 (Oct 31)', 'Record breakdown (Oct 31)', '*'],

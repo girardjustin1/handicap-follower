@@ -1,6 +1,6 @@
 # ROAR
 
-[![Two iPhones: Nick Kostos's profile, and a handicapper's record by league and bet type](collateral/readme-hero.jpg)](https://girardjustin1.github.io/roar/?path=/docs/start-here-overview--docs)
+[![Two iPhones: Nick Kostos's profile, and his Ravens +3.5 pick with the quote it came from](collateral/readme-hero.jpg)](https://girardjustin1.github.io/roar/?path=/docs/start-here-overview--docs)
 
 **Every pick. On record.** ROAR follows sports handicappers across YouTube and X, captures every
 bet they call, prices it against the live line and grades it at the final whistle.

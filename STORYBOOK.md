@@ -49,13 +49,17 @@ Brand, colour, type, icons, sports art and collateral.
 
 The shared pieces every screen is made from.
 
-- [App chrome](https://girardjustin1.github.io/roar/?path=/story/components-app-chrome--bottom-nav-all-tabs) (22 stories)
-- [Bets](https://girardjustin1.github.io/roar/?path=/story/components-bets--bet-idea-cards) (18 stories)
-- [Social](https://girardjustin1.github.io/roar/?path=/story/components-social--vote) (10 stories)
+- [Overview](https://girardjustin1.github.io/roar/?path=/docs/components-overview--docs)
+- [App chrome](https://girardjustin1.github.io/roar/?path=/docs/components-app-chrome--docs) (22 stories)
+- [Bets](https://girardjustin1.github.io/roar/?path=/docs/components-bets--docs) (18 stories)
+- [Social](https://girardjustin1.github.io/roar/?path=/docs/components-social--docs) (10 stories)
 - [Feed items](https://girardjustin1.github.io/roar/?path=/story/components-feed-items--transcript-moment) (15 stories)
 - [Game](https://girardjustin1.github.io/roar/?path=/story/components-game--scoreboards) (8 stories)
 - [Inputs](https://girardjustin1.github.io/roar/?path=/story/components-inputs--composer-states) (4 stories)
 - [Share card](https://girardjustin1.github.io/roar/?path=/story/components-share-card--single) (10 stories)
+- [Record chart](https://girardjustin1.github.io/roar/?path=/docs/components-record-chart--docs) (3 stories)
+- [Filter chips](https://girardjustin1.github.io/roar/?path=/docs/components-filter-chips--docs) (5 stories)
+- [Guidance › Team and player marks](https://girardjustin1.github.io/roar/?path=/docs/components-guidance-team-and-player-marks--docs)
 
 ## Flows
 
@@ -133,4 +137,4 @@ The roster, the screen tracker and the flow map.
 
 ---
 
-24 pages and 584 stories in 76 groups.
+26 pages and 592 stories in 80 groups.

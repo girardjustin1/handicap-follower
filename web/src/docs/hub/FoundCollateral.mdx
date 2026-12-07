@@ -3,6 +3,10 @@ import adCall from './collateral/ad-call.webp';
 import adLine from './collateral/ad-line.webp';
 import adTailfade from './collateral/ad-tailfade.webp';
 import adRecord from './collateral/ad-record.webp';
+import edgeParlay from './collateral/ad-edge-parlay.webp';
+import edgeMoved from './collateral/ad-edge-line-moved.webp';
+import edgeReview from './collateral/ad-edge-review.webp';
+import edgeGuest from './collateral/ad-edge-guest.webp';
 import { Page, PageHeader, SectionTitle, SectionIntro, FigureRow, DefList, Note, Cta, sb } from './ui';
 
 <Meta title="Foundations/Collateral" />
@@ -11,7 +15,7 @@ import { Page, PageHeader, SectionTitle, SectionIntro, FigureRow, DefList, Note,
   <PageHeader
     eyebrow="Foundations · Collateral"
     title="The brand, outside the app."
-    lead="Four launch ads, one for each story the product tells. Every screen in them is the real interface, shown at its fullest."
+    lead="Four launch ads, one for each story the product tells, and four posters on the hard states. Every screen in them is the real interface, shown at its fullest."
   />
 
   <FigureRow
@@ -54,7 +58,34 @@ import { Page, PageHeader, SectionTitle, SectionIntro, FigureRow, DefList, Note,
     ]}
   />
 
-  <Note title="Next in this set">
-    A second series is planned on the hard states: a parlay graded leg by leg, a pick sent to review, a guest’s pick credited to the guest. The brand rules these follow are in <Cta href={sb('foundations-brand--docs')}>Brand</Cta>.
+  <SectionTitle eyebrow="Second series">The hard states</SectionTitle>
+  <SectionIntro>
+    <p>Four posters on the cases a simpler product would skip. Each one is a real state in the app, with its own story in this library.</p>
+  </SectionIntro>
+  <FigureRow
+    tone="dark"
+    shots={[
+      { src: edgeParlay, alt: 'Poster: 3 of 4 legs hit. Lost by one leg. A phone shows a four-leg parlay graded leg by leg.', label: '05 · A parlay, leg by leg' },
+      { src: edgeMoved, alt: 'Poster: The line moved. You were told. A phone shows the inbox with a line-move alert.', label: '06 · A line that moved' },
+    ]}
+  />
+  <FigureRow
+    tone="dark"
+    shots={[
+      { src: edgeReview, alt: 'Poster: Engine not sure? A person checks. A phone shows the review queue with a 70% reading.', label: '07 · A reading the engine was unsure of' },
+      { src: edgeGuest, alt: 'Poster: Said by a guest. On their record. A phone shows a guest pick on a host’s show.', label: '08 · A guest’s pick' },
+    ]}
+  />
+  <DefList
+    termWidth={230}
+    items={[
+      { term: 'A parlay, leg by leg', detail: 'Each leg is graded on its own, so a parlay that lost by one says which one.', href: sb('screens-feed-bet-idea--idea-parlay-missed-by-one') },
+      { term: 'A line that moved', detail: 'New calls, line moves and results arrive in one inbox.', href: sb('screens-top-bar-inbox--inbox') },
+      { term: 'A reading the engine was unsure of', detail: 'A reading under 75% confidence waits in the review queue for a person.', href: sb('screens-account-review-queue--idea') },
+      { term: 'A guest’s pick', detail: 'A pick said by a guest counts on the guest’s record, not the host’s.', href: sb('screens-feed-bet-idea--idea-guest') },
+    ]}
+  />
+  <Note title="About these screens">
+    The second series uses the library’s design fixtures: the picks and quotes come from a real show, and the votes, prices and alerts are illustrative. The brand rules all eight pieces follow are in <Cta href={sb('foundations-brand--docs')}>Brand</Cta>.
   </Note>
 </Page>

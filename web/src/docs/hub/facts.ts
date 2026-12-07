@@ -3,7 +3,7 @@
  *
  * DB: counted in the ROAR database, read-only, on Dec 6, 2026.
  * REPO: counted in this repository at main (0.46.0) on Dec 6, 2026. The two story counts were
- * recounted at 0.46.2, after the early concepts were restored under Explorations.
+ * recounted at 0.46.3, after the early concepts were restored and the component guidance was added.
  * Nothing on these pages is an estimate: a figure that could not be counted is not shown.
  */
 export const DB = {
@@ -52,8 +52,8 @@ export const REPO = {
   pullRequests: 74,
   commits: 268,
   screens: 26,
-  storyFiles: 52,
-  stories: 584,
+  storyFiles: 54,
+  stories: 592,
   flows: 9,
   testFiles: 56,
   worktrees: 50,

@@ -1,0 +1,122 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as FilterStories from '../../components/Filters.stories';
+import { Page, PageHeader, SectionTitle, SectionIntro, DefList, DoDont, NextUp, sb } from '../hub/ui';
+import { StateList, A11y, Examples, Example } from './parts';
+
+<Meta of={FilterStories} />
+
+<Page>
+  <PageHeader
+    eyebrow="Components · Guidance"
+    title="Filter chips and sheets"
+    lead={<><code>Chip</code>, <code>ChipBar</code>, <code>SortSheet</code> and <code>BetTypeSheet</code> in <code>src/components/capperControls.tsx</code>, and <code>BottomSheet</code> in <code>settings.tsx</code>. The Board builds its own row from the same chip in <code>src/screens/BoardScreen.tsx</code>.</>}
+  />
+
+  <SectionTitle eyebrow="1 · Purpose">What it is for</SectionTitle>
+  <SectionIntro>
+    <p>One row of chips sorts and narrows a list: the Cappers list, and the games on the Board. A chip is either a filter that is on or off, or a door to a sheet of choices.</p>
+  </SectionIntro>
+
+  <SectionTitle eyebrow="2 · Anatomy">The parts</SectionTitle>
+  <DefList
+    termWidth={190}
+    items={[
+      { term: 'Chip', detail: 'A pill 34 px high. Off: the subtle background with a 1 px border in the divider colour. On: filled in the text colour, with its label in the background colour.' },
+      { term: 'Chip row', detail: 'The chips in one line that scrolls sideways, with the scrollbar hidden.' },
+      { term: 'Sheet chip', detail: 'A chip with a down arrow. Its label is the current value: the sort in use, “Bet type” or the types chosen (“Props +1”), or on the Board the games showing and how many.' },
+      { term: 'Toggle chip', detail: 'A chip that turns one filter on or off: Open bets, On a streak, Cold streak, Following, and one chip per sport.' },
+      { term: 'Sheet', detail: 'A panel that rises from the bottom of the screen over a dimmed backdrop, with a short bar at its top, a title and Done. Its list scrolls inside it, so a long sheet never pushes its own top off the screen.' },
+      { term: 'One-choice rows', detail: 'In the Sort sheet and the Board’s Games sheet: a name, a one-line hint, and a tick on the row in use.' },
+      { term: 'Several-choice rows', detail: 'In the Bet type sheet: the same rows, with a tick on each one chosen, and “Any bet type” under them once one is.' },
+    ]}
+  />
+
+  <SectionTitle eyebrow="2 · Anatomy">The two rows</SectionTitle>
+  <DefList
+    termWidth={190}
+    items={[
+      { term: 'Cappers list', detail: 'Sort, Open bets, Bet type, On a streak, Cold streak, Following, then the sports: NBA, NFL, WNBA, MLB, NHL and College.', href: sb('screens-cappers-cappers--sort-hottest') },
+      { term: 'Board', detail: 'Games (Live, Upcoming or Final, with a count), Following, Bet type, then one chip for each sport that has a bet.', href: sb('screens-board-board--filters-following') },
+    ]}
+  />
+
+  <SectionTitle eyebrow="3 · States">States and variants</SectionTitle>
+  <StateList
+    rows={[
+      { state: 'Chip off, chip on', what: 'Subtle, or filled.', story: { id: 'components-filter-chips--chips', name: 'Filter chips › Chip · off and on' } },
+      { state: 'Row, nothing on', what: 'Only the sort chip carries a value. It is never drawn as on.', story: { id: 'components-filter-chips--row', name: 'Filter chips › Chip row · Cappers' } },
+      { state: 'Row, filters on', what: 'Each filter in use is filled. The Bet type chip is filled and names what was chosen.', story: { id: 'components-filter-chips--row-filtered', name: 'Filter chips › Chip row · filters on' } },
+      { state: 'Sort sheet', what: 'Eight ways to sort, one in use. Choosing one closes the sheet.', story: { id: 'components-filter-chips--sort', name: 'Filter chips › Sort sheet' } },
+      { state: 'Bet type sheet', what: 'Four kinds of bet, any number chosen. The sheet stays open until Done.', story: { id: 'components-filter-chips--bet-types', name: 'Filter chips › Bet type sheet' } },
+      { state: 'On the Cappers list', what: 'The row above the list, and the list it leaves.', story: { id: 'screens-cappers-cappers--sort-following-streak', name: 'Cappers › Sort Following Streak' } },
+      { state: 'Nothing matches', what: 'The list says so and offers Clear filters.', story: { id: 'screens-cappers-cappers--sort-no-match', name: 'Cappers › Sort No Match' } },
+      { state: 'On the Board', what: 'The Board’s row. Following is on by default for a member who follows someone.', story: { id: 'screens-board-board--filters-following', name: 'Board › Filters · ★ Following on' } },
+      { state: 'Board, Games sheet', what: 'Live, Upcoming and Final, each with a count. Live is offered only while a game is being played.', story: { id: 'screens-board-board--filters-status-sheet', name: 'Board › Filters · Games sheet' } },
+      { state: 'Board, nothing matches', what: 'A sentence for the games showing, and Clear filters when a bet type or a sport is on.', story: { id: 'screens-board-board--filters-nothing', name: 'Board › Filters · nothing matches' } },
+      { state: 'Row wider than the screen', what: 'The row scrolls sideways. The page does not.', story: { id: 'screens-cappers-cappers--sort-hottest', name: 'Cappers › Sort Hottest' } },
+      { state: 'Disabled chip', what: 'Not implemented. A chip is on or off.' },
+    ]}
+  />
+
+  <SectionTitle eyebrow="4 · Rules">Do and don’t</SectionTitle>
+  <DoDont
+    dos={[
+      'Keep the filters in one row that scrolls sideways. On the Cappers list, Sort comes first.',
+      'Fill a chip when its filter is on.',
+      'Give a chip that opens a sheet a down arrow, and make its label the current value.',
+      'Close a one-choice sheet as soon as a row is tapped. Keep a several-choice sheet open until Done.',
+      'Keep the sort and the filters when the member opens an item and comes back.',
+      'Offer Clear filters when nothing matches.',
+    ]}
+    donts={[
+      'Don’t let On a streak and Cold streak be on together. Turning one on turns the other off.',
+      'Don’t keep a bet type chosen when Open bets is turned off. On the Cappers list the two go together: choosing a bet type turns Open bets on, and turning it off clears the types.',
+      'Don’t offer Live in the Games sheet when no game is being played.',
+      'Don’t build the Board’s sport chips from the filtered list. They come from every bet, so a sport does not vanish while another filter is on.',
+    ]}
+  />
+
+  <SectionTitle eyebrow="5 · Accessibility">Accessibility</SectionTitle>
+  <A11y
+    does={[
+      <>Each chip is a native button, and <code>aria-pressed</code> says whether it is on.</>,
+      <>A sheet is a dialog: <code>role="dialog"</code>, <code>aria-modal</code> and a label that names it.</>,
+      'A one-choice sheet is a radio group. Each row is a radio that says whether it is checked.',
+      'The Bet type sheet is a labelled group of checkboxes. Each row says whether it is checked.',
+      'The tick on a chosen row is also reported as the row’s checked state.',
+      'A sheet’s title is a heading, and Done is a button with that word on it.',
+    ]}
+    gaps={[
+      'A sheet does not take focus when it opens, does not keep focus inside it, and does not return focus when it closes. It is a plain panel, not a modal component.',
+      'Escape does not close a sheet. Done and a tap on the backdrop do.',
+      'The backdrop has no role and no label. It closes the sheet on a click or a tap only.',
+      'The rows of a radio group are each a tab stop. The arrow keys do not move between them.',
+      <>A chip that opens a sheet reports <code>aria-pressed</code> and nothing about the sheet: there is no <code>aria-haspopup</code> or <code>aria-expanded</code>.</>,
+      <>Chips and sheet rows have no visible focus style. They are MUI <code>ButtonBase</code>, which removes the browser’s outline, and the code adds nothing in its place.</>,
+      'Nothing shows that the row continues past the edge of the screen. Its scrollbar is hidden.',
+    ]}
+  />
+
+  <SectionTitle eyebrow="6 · Examples">Live examples</SectionTitle>
+  <Examples>
+    <Example title="Chip row, working" story="components-filter-chips--row">
+      <Canvas of={FilterStories.Row} sourceState="none" />
+    </Example>
+    <Example title="Sort sheet" story="components-filter-chips--sort">
+      <Canvas of={FilterStories.Sort} sourceState="none" />
+    </Example>
+    <Example title="Bet type sheet" story="components-filter-chips--bet-types">
+      <Canvas of={FilterStories.BetTypes} sourceState="none" />
+    </Example>
+    <Example title="Chip, off and on" story="components-filter-chips--chips">
+      <Canvas of={FilterStories.Chips} sourceState="none" />
+    </Example>
+  </Examples>
+
+  <NextUp
+    title="Top bar and bottom navigation"
+    body="The bar at the top of every screen and the four tabs at the bottom."
+    href={sb('components-app-chrome--docs')}
+    linkText="Open the app chrome"
+  />
+</Page>

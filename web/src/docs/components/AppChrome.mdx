@@ -1,0 +1,136 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as ChromeStories from '../../components/AppChrome.stories';
+import { Page, PageHeader, SectionTitle, SectionIntro, DefList, DoDont, NextUp, sb } from '../hub/ui';
+import { StateList, A11y, Examples, Example } from './parts';
+
+<Meta of={ChromeStories} />
+
+<Page>
+  <PageHeader
+    eyebrow="Components · Guidance"
+    title="Top bar and bottom navigation"
+    lead={<><code>FeedTopBar</code>, <code>ProfileTopBar</code>, <code>BottomNav</code> and <code>Screen</code> in <code>src/components/chrome.tsx</code>.</>}
+  />
+
+  <SectionTitle eyebrow="1 · Purpose">What it is for</SectionTitle>
+  <SectionIntro>
+    <p>The top bar says where you are and holds what is reachable from every tab: the Inbox and Search. The bottom navigation moves between the four tabs. A screen pins one above and one below a body that scrolls.</p>
+  </SectionIntro>
+
+  <SectionTitle eyebrow="2 · Anatomy">The top bar on a tab</SectionTitle>
+  <DefList
+    termWidth={190}
+    items={[
+      { term: 'Logo', detail: 'The ROAR wordmark, 24 px high.' },
+      { term: 'Title', detail: 'The tab’s name, on one line. A title too long for the bar is cut with an ellipsis.' },
+      { term: 'Inbox', detail: 'A bell. A red dot sits on it while there are unread alerts.' },
+      { term: 'Search', detail: 'A magnifying glass.' },
+      { term: 'Paused notice', detail: 'Under the bar, on every tab, while the app is paused: a pause icon, “ROAR is taking a break”, and since when.' },
+    ]}
+  />
+
+  <SectionTitle eyebrow="2 · Anatomy">The top bar on a pushed screen</SectionTitle>
+  <DefList
+    termWidth={190}
+    items={[
+      { term: 'Back', detail: 'A chevron, on the left.' },
+      { term: 'Title', detail: 'Centred, when the screen is about a thing: Bet idea, Comments.' },
+      { term: 'Person', detail: 'When the screen is about a person: a 36 px avatar, the name, then the handle and a subtitle on a second line. Both lines are cut with an ellipsis.' },
+      { term: 'Actions', detail: 'A slot on the right, for a heart that saves what the screen shows.' },
+      { term: 'Share', detail: 'After the actions, only on a person’s screen that passes a share handler.' },
+    ]}
+  />
+
+  <SectionTitle eyebrow="2 · Anatomy">The bottom navigation</SectionTitle>
+  <DefList
+    termWidth={190}
+    items={[
+      { term: 'Bar', detail: '78 px high with 16 px of padding under the tabs, a 1 px line above it, on the page’s background.' },
+      { term: 'Tabs', detail: 'Four, in this order: Board, Cappers, Feed, Account. Each is an icon over a label, and the label always shows.' },
+      { term: 'Selected tab', detail: 'In the primary colour. The others are in the disabled text colour. The label is the same size either way.' },
+      { term: 'Account icon', detail: 'Your photo at 26 px. Without a photo, your initials in a circle. Signed out, or with no name yet, a person icon. Selected, the photo or the initials gain a ring in the primary colour.' },
+    ]}
+  />
+
+  <SectionTitle eyebrow="3 · States">States and variants</SectionTitle>
+  <StateList
+    rows={[
+      { state: 'Unread alerts', what: 'The red dot on the bell.', story: { id: 'components-app-chrome--top-bars', name: 'App chrome › Top bars' } },
+      { state: 'Nothing unread', what: 'The bell with no dot.', story: { id: 'components-app-chrome--top-bars', name: 'App chrome › Top bars' } },
+      { state: 'Long title', what: 'One line, cut with an ellipsis.', story: { id: 'components-app-chrome--top-bars', name: 'App chrome › Top bars' } },
+      { state: 'Paused', what: 'The notice under the bar. While the app runs normally nothing is drawn there.', story: { id: 'components-app-chrome--paused', name: 'App chrome › Paused notice' } },
+      { state: 'Pushed, with a title', what: 'Back, a centred title, and a heart where the screen can be saved.', story: { id: 'components-app-chrome--top-bars', name: 'App chrome › Top bars' } },
+      { state: 'Pushed, with a person', what: 'Back, the avatar, the name and handle, and the actions.', story: { id: 'components-app-chrome--top-bars', name: 'App chrome › Top bars' } },
+      { state: 'Pushed, with Share', what: 'The person’s bar with the share button, as a profile shows it after scrolling past its header.', story: { id: 'screens-cappers-profile--profile-bets', name: 'Profile › Nick · Bets' } },
+      { state: 'Each tab selected', what: 'The bottom navigation four times, one for each tab.', story: { id: 'components-app-chrome--bottom-nav-all-tabs', name: 'App chrome › Bottom nav · each tab selected' } },
+      { state: 'Account icon', what: 'A photo, a photo selected, initials, and the person icon.', story: { id: 'components-app-chrome--bottom-nav-account-icon', name: 'App chrome › Bottom nav · Account tab' } },
+      { state: 'Loading a pushed screen', what: 'The pushed top bar over a spinner.', story: { id: 'components-app-chrome--shared-link-loading', name: 'App chrome › Shared link · loading' } },
+      { state: 'Nothing to show', what: 'The pushed top bar over a headline and a line of text.', story: { id: 'components-app-chrome--shared-take-gone', name: 'App chrome › Shared link · take gone' } },
+      { state: 'Refreshing', what: 'On a touch screen, on a screen that can refresh, pulling down from the top shows a progress ring and “Pull to refresh”, then “Release to refresh”, then “Refreshing…”.', story: { id: 'screens-board-board--board-refreshing', name: 'Board › pull to refresh (refreshing)' } },
+      { state: 'A badge on a tab', what: 'Not implemented. The bottom navigation shows no counts. Unread alerts show on the bell.' },
+    ]}
+  />
+
+  <SectionTitle eyebrow="4 · Rules">Do and don’t</SectionTitle>
+  <DoDont
+    dos={[
+      'Use the same top bar on every tab: logo, title, Inbox, Search.',
+      'Keep four tabs: Board, Cappers, Feed, Account. My bets is a view on the Board, and the Inbox is the bell.',
+      'Use the pushed bar on a screen reached from another: Back, a title or a person, then actions.',
+      'Show unread alerts as the dot on the bell.',
+      'Show the paused notice under the top bar on every tab while the app is paused.',
+      'Pass a prop to override what the app provides. A prop on the bar wins over the app’s own handlers.',
+    ]}
+    donts={[
+      'Don’t let a title wrap. It stays on one line.',
+      'Don’t hide a tab’s label. The labels always show.',
+      'Don’t show Share on a pushed screen that is not about a person.',
+      'Don’t draw the paused notice in a story of a screen. Screens are drawn as designed, and the notice has its own story.',
+    ]}
+  />
+
+  <SectionTitle eyebrow="5 · Accessibility">Accessibility</SectionTitle>
+  <A11y
+    does={[
+      'The logo is an image labelled “ROAR”.',
+      'The Inbox button is labelled “Inbox”, or “Inbox, 3 unread” with the count. The dot itself is hidden from screen readers.',
+      'Search is labelled “Search”, Back is labelled “Back”, and Share is labelled with whose profile it shares.',
+      'The top bar sets a minimum height of 56 px.',
+      'Every tab is a native button named by its visible label.',
+      'On the Account tab the photo has empty alt text and the initials are hidden from screen readers, so the tab is read as “Account”.',
+      <>The paused notice and the pull-to-refresh indicator are status regions (<code>role="status"</code>).</>,
+      'The icon buttons and the tabs show MUI’s focus ripple when reached by keyboard.',
+    ]}
+    gaps={[
+      <>The selected tab is not exposed to assistive technology. It differs by colour, and on Account by a ring, with no <code>aria-current</code> or selected state.</>,
+      <>The bottom navigation is not a <code>nav</code> landmark and the top bar is not a <code>header</code>. Both are plain containers.</>,
+      'The title is set as a level-six heading on every tab.',
+      'No size is set for the Inbox, Search, Back and Share buttons. They use MUI’s medium icon button.',
+      'The bar’s 16 px of bottom padding is fixed. It does not read the device’s safe area.',
+    ]}
+  />
+
+  <SectionTitle eyebrow="6 · Examples">Live examples</SectionTitle>
+  <Examples>
+    <Example title="Top bars" story="components-app-chrome--top-bars">
+      <Canvas of={ChromeStories.TopBars} sourceState="none" />
+    </Example>
+    <Example title="Bottom navigation, each tab selected" story="components-app-chrome--bottom-nav-all-tabs">
+      <Canvas of={ChromeStories.BottomNavAllTabs} sourceState="none" />
+    </Example>
+    <Example title="Bottom navigation, the Account icon" story="components-app-chrome--bottom-nav-account-icon">
+      <Canvas of={ChromeStories.BottomNavAccountIcon} sourceState="none" />
+    </Example>
+    <Example title="Bottom navigation, working" story="components-app-chrome--bottom-nav-interactive">
+      <Canvas of={ChromeStories.BottomNavInteractive} sourceState="none" />
+    </Example>
+  </Examples>
+
+  <NextUp
+    label="Back to"
+    title="Components overview"
+    body="How the six components fit together, and the other five guidance pages."
+    href={sb('components-overview--docs')}
+    linkText="Open the overview"
+  />
+</Page>
