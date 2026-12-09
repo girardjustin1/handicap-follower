@@ -13,6 +13,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.46.4',
+    releasedAt: '2026-12-09T17:07:14Z',
+    title: 'The browser tab says ROAR',
+    items: [
+      'The browser tab now reads “ROAR · Follow the call”, the same name a shared link shows, instead of “ROAR · Prototype”.',
+    ],
+  },
+  {
     version: '0.46.3',
     releasedAt: '2026-12-07T00:42:35Z',
     title: 'Behind the scenes: guidance for the core components',
